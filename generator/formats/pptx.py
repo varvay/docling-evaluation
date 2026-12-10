@@ -3,10 +3,14 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.oxml.ns import qn
 from pptx.oxml.xmlchemy import OxmlElement
+from pptx.chart.data import CategoryChartData, XyChartData
 from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE
 from pptx.util import Inches, Pt
 
-from generator.model import BULLET_GLYPHS, Case, ListBlock, Run, SideBySide, Table, TableLayout, Text, TextBox, Title, Unsupported
+from generator import chartdata
+from generator.formats import pictures
+from generator.model import BULLET_GLYPHS, Case, ListBlock, Picture, Run, SideBySide, Table, TableLayout, Text, TextBox, Title, Unsupported
 
 SLIDE_WIDTH = Inches(10)
 MARGIN = Inches(0.5)
@@ -108,6 +112,58 @@ def add_list_paragraphs(frame, block: ListBlock, depth: int, first: list[bool]) 
             add_list_paragraphs(frame, entry.children, depth + 1, first)
 
 
+CHART_TYPES = {
+    "bar": XL_CHART_TYPE.COLUMN_CLUSTERED,
+    "line": XL_CHART_TYPE.LINE_MARKERS,
+    "pie": XL_CHART_TYPE.PIE,
+    "stacked-bar": XL_CHART_TYPE.COLUMN_STACKED,
+    "scatter": XL_CHART_TYPE.XY_SCATTER,
+}
+
+
+def chart_data(kind: str):
+    if kind == "scatter":
+        data = XyChartData()
+        series = data.add_series(chartdata.Y_AXIS)
+        for x, y in chartdata.SCATTER_POINTS:
+            series.add_data_point(x, y)
+        return data
+    data = CategoryChartData()
+    data.categories = chartdata.CATEGORIES
+    for name in (["Revenue", "Costs"] if kind == "stacked-bar" else ["Revenue"]):
+        data.add_series(name, chartdata.SERIES[name])
+    return data
+
+
+def add_chart(slide, kind: str, left, top, width, height) -> None:
+    chart = slide.shapes.add_chart(CHART_TYPES[kind], left, top, width, height, chart_data(kind)).chart
+    chart.has_title = True
+    chart.chart_title.text_frame.text = chartdata.CHART_TITLE
+    if kind != "pie":
+        x_title, y_title = chartdata.axes(kind)
+        chart.category_axis.has_title = True
+        chart.category_axis.axis_title.text_frame.text = x_title
+        chart.value_axis.has_title = True
+        chart.value_axis.axis_title.text_frame.text = y_title
+
+
+def add_figure(slide, block: Picture, left, top, width) -> int:
+    if block.encoding == "tiles":
+        raise Unsupported("PPTX pictures are not tiled here")
+    height = int(width * pictures.aspect(block.kind))
+    if block.is_chart:
+        add_chart(slide, block.kind, left, top, width, height)
+    else:
+        slide.shapes.add_picture(pictures.png_bytes(block.kind), left, top, width=width)
+    if block.caption is not None:
+        if block.caption_position != "below":
+            raise Unsupported("PPTX captions are placed below the picture here")
+        box = slide.shapes.add_textbox(left, top + height, width, Inches(0.4))
+        add_runs(box.text_frame.paragraphs[0], [Run(block.caption)])
+        height += Inches(0.4)
+    return top + height
+
+
 def render(case: Case, stem: Path) -> Path:
     presentation = Presentation()
     slide = presentation.slides.add_slide(presentation.slide_layouts[TITLE_ONLY_LAYOUT])
@@ -127,6 +183,9 @@ def render(case: Case, stem: Path) -> Path:
             top = add_table(slide, block, MARGIN, top, content_width)
             if block.layout.gap_after:
                 top += Inches(0.2)
+        elif isinstance(block, Picture):
+            width = max(int(content_width * block.width_ratio), Inches(0.33))
+            top = add_figure(slide, block, MARGIN, top, width) + Inches(0.2)
         elif isinstance(block, TextBox):
             box = slide.shapes.add_textbox(Inches(block.left), Inches(block.top), Inches(block.width), Inches(block.height))
             box.text_frame.word_wrap = True

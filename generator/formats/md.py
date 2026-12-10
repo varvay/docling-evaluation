@@ -1,6 +1,8 @@
+import base64
 from pathlib import Path
 
-from generator.model import Case, Heading, ListBlock, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.formats import pictures
+from generator.model import Case, Heading, ListBlock, Picture, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -70,6 +72,11 @@ def render(case: Case, stem: Path) -> Path:
             lines += table_lines(block)
         elif isinstance(block, ListBlock):
             lines += list_lines(block, 0) + [""]
+        elif isinstance(block, Picture):
+            if block.caption is not None or block.encoding != "raster":
+                raise Unsupported("Markdown pictures have no caption and are raster only")
+            data = base64.b64encode(pictures.png_bytes(block.kind).getvalue()).decode("ascii")
+            lines += [f"![](data:image/png;base64,{data})", ""]
         elif isinstance(block, SideBySide):
             raise Unsupported("Markdown has no side-by-side layout")
     path = stem.parent / f"{stem.name}.md"

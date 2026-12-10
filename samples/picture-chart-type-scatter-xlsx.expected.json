@@ -1,0 +1,175 @@
+{
+  "case": "picture-chart-type-scatter-xlsx",
+  "feature": "picture",
+  "axis": "chart-type",
+  "level": "scatter",
+  "rank": 4,
+  "format": "xlsx",
+  "elements": [
+    {
+      "label": "table",
+      "under_test": false,
+      "num_rows": 6,
+      "num_cols": 2,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "text": "Staff",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "text": "Revenue",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "text": "12",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "text": "42",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "text": "18",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "text": "68",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "text": "15",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "text": "55",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "text": "24",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "text": "81",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 5,
+          "col": 0,
+          "text": "9",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 5,
+          "col": 1,
+          "text": "30",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        }
+      ]
+    },
+    {
+      "label": "chart",
+      "kind": "scatter",
+      "check": "detected",
+      "under_test": true,
+      "chart": {
+        "title": "Revenue by region (EUR m)",
+        "axes": [
+          "Staff (hundreds)",
+          "Revenue"
+        ],
+        "values": [
+          12,
+          42,
+          18,
+          68,
+          15,
+          55,
+          24,
+          81,
+          9,
+          30
+        ]
+      }
+    }
+  ]
+}

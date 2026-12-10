@@ -1,5 +1,8 @@
 from dataclasses import dataclass, field
 
+from generator import chartdata
+from generator.chartdata import CHART_KINDS
+
 
 class Unsupported(Exception):
     pass
@@ -108,8 +111,22 @@ class Table:
 
 @dataclass
 class Picture:
-    kind: str = "chart"
+    kind: str = "bar"
     width_ratio: float = 0.6
+    under_test: bool = False
+    encoding: str = "raster"
+    caption: str | None = None
+    caption_position: str = "below"
+    check: str = "detected"
+
+    @property
+    def is_chart(self) -> bool:
+        return self.kind in CHART_KINDS
+
+
+@dataclass
+class FigureRow:
+    pictures: list[Picture]
 
 
 @dataclass
@@ -178,7 +195,7 @@ class SideBySide:
     right: Table
 
 
-Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox
+Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox | FigureRow
 
 
 @dataclass
@@ -264,6 +281,18 @@ def list_elements(block: ListBlock, depth: int, elements: list[dict]) -> None:
             list_elements(entry.children, depth + 1, elements)
 
 
+def picture_elements(block: Picture, elements: list[dict]) -> None:
+    if not block.under_test:
+        return
+    index = len(elements)
+    element = {"label": "chart" if block.is_chart else "picture", "kind": block.kind, "check": block.check, "under_test": True}
+    if block.is_chart:
+        element["chart"] = {"title": chartdata.CHART_TITLE, "axes": chartdata.axes(block.kind), "values": chartdata.values(block.kind)}
+    elements.append(element)
+    if block.caption is not None:
+        elements.append({"label": "caption", "text": block.caption, "under_test": True, "caption_of": index})
+
+
 def text_element(block: Text) -> dict:
     element = {"label": "text", "text": block.text, "under_test": block.under_test}
     if block.runs is not None:
@@ -307,4 +336,9 @@ def block_elements(blocks: list[Block]) -> list[dict]:
             elements += [text_element(text) for text in block.main + block.side]
         elif isinstance(block, TextBox):
             elements.append(text_element(block.text))
+        elif isinstance(block, Picture):
+            picture_elements(block, elements)
+        elif isinstance(block, FigureRow):
+            for picture in block.pictures:
+                picture_elements(picture, elements)
     return elements

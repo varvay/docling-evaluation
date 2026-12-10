@@ -65,7 +65,7 @@ def figure_cases(rank: int) -> list[Case]:
             "figure-interrupts",
             rank,
             fmt,
-            [Title(REPORT_TITLE), head, Picture("chart"), tail] + rest,
+            [Title(REPORT_TITLE), head, Picture("bar"), tail] + rest,
             expected_blocks=[Title(REPORT_TITLE), whole] + rest,
         )
         for fmt in LAYOUT_FORMATS

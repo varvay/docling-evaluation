@@ -344,6 +344,18 @@ Each finding sets a severity and adds a kind. An element's severity is the worst
 
 Bullet glyphs are not compared: for bullets, the test is whether the item is still recognised as a list item.
 
+**Pictures, charts, captions**
+
+| Finding | Severity | Kind |
+|---|---|---|
+| picture or chart not detected | `FAIL` | `missing` |
+| `picture` where `chart` is expected, or the reverse | `DEGRADED` | `role` |
+| chart title and axis labels (or data values) not recovered at all, for cases that check them | `FAIL` | `missing` |
+| some but not all of them recovered | `DEGRADED` | `text` |
+| caption text extracted but not linked to its picture | `DEGRADED` | `nesting` |
+
+Pictures match in document order. Chart labels and values count as recovered when they appear in the chart data Docling attaches to the picture, or anywhere in the extracted text or tables. (In XLSX the chart's data cells are part of the sheet, so they are always present.)
+
 **Tables**
 
 | Finding | Severity | Kind |

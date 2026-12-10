@@ -22,7 +22,7 @@ from reportlab.platypus import TableStyle
 
 from generator.formats import scan
 from generator.formats import pictures
-from generator.model import Case, ColumnSection, Heading, ListBlock, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
+from generator.model import Case, ColumnSection, FigureRow, Heading, ListBlock, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 rl_config.invariant = 1
 FONT_DIR = Path("/System/Library/Fonts/Supplemental")
@@ -80,6 +80,7 @@ class Styles:
         }
         self.body = self.paragraph("body", self.regular, size, space_after=size * 0.7)
         self.side = self.paragraph("side", self.regular, size * 0.9, space_after=size * 0.5)
+        self.caption = self.paragraph("caption", self.italic, size * 0.85, space_after=size * 0.5)
         self.pull_quote = ParagraphStyle(
             "pull-quote",
             parent=self.paragraph("pull-quote-base", self.italic, size * 1.6, space_after=size),
@@ -269,9 +270,12 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         pair = PdfTable([[build_table(block.left, styles), build_table(block.right, styles)]], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
         return [pair, Spacer(0, 8)]
     if isinstance(block, Picture):
-        width = FRAME_WIDTH * block.width_ratio
-        image = PdfImage(pictures.png_bytes(block.kind), width=width, height=width * pictures.SIZE[1] / pictures.SIZE[0])
-        return [image, Spacer(0, 8)]
+        return figure_flowables(block, styles) + [Spacer(0, 8)]
+    if isinstance(block, FigureRow):
+        width = FRAME_WIDTH / len(block.pictures)
+        row = [picture_flowable(picture, width * 0.92) for picture in block.pictures]
+        captions = [PdfParagraph(html.escape(picture.caption or ""), styles.caption) for picture in block.pictures]
+        return [PdfTable([row, captions], colWidths=[width] * len(block.pictures), style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")])), Spacer(0, 8)]
     if isinstance(block, ColumnSection):
         inner = [flowable for child in block.blocks for flowable in block_flowables(child, styles)]
         if block.breaks:
@@ -282,6 +286,46 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
     if isinstance(block, TextBox):
         raise Unsupported("Positioned text boxes are a DOCX/PPTX construct")
     raise ValueError(f"Unknown block: {block!r}")
+
+
+def picture_flowable(block: Picture, width: float) -> Flowable:
+    if block.encoding == "vector":
+        if not block.is_chart:
+            raise Unsupported("Only charts have a vector rendering")
+        drawing = pictures.chart_drawing(block.kind)
+        factor = width / drawing.width
+        drawing.scale(factor, factor)
+        drawing.width, drawing.height = drawing.width * factor, drawing.height * factor
+        return drawing
+    height = width * pictures.aspect(block.kind)
+    if block.encoding == "tiles":
+        image = pictures.image_for(block.kind)
+        half_w, half_h = image.width // 2, image.height // 2
+        tiles = []
+        for top in [0, half_h]:
+            row = []
+            for left in [0, half_w]:
+                buffer = io.BytesIO()
+                image.crop((left, top, left + half_w, top + half_h)).save(buffer, format="PNG")
+                buffer.seek(0)
+                row.append(PdfImage(buffer, width=width / 2, height=height / 2))
+            tiles.append(row)
+        padding = [("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]
+        return PdfTable(tiles, colWidths=[width / 2] * 2, rowHeights=[height / 2] * 2, style=TableStyle(padding))
+    return PdfImage(pictures.png_bytes(block.kind), width=width, height=height)
+
+
+def figure_flowables(block: Picture, styles: Styles) -> list[Flowable]:
+    picture = picture_flowable(block, FRAME_WIDTH * block.width_ratio)
+    if block.caption is None:
+        return [picture]
+    caption = PdfParagraph(html.escape(block.caption), styles.caption)
+    if block.caption_position == "above":
+        return [caption, picture]
+    if block.caption_position == "beside":
+        widths = [FRAME_WIDTH * block.width_ratio + 12, FRAME_WIDTH * (1 - block.width_ratio) - 12]
+        return [PdfTable([[picture, caption]], colWidths=widths, style=TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))]
+    return [picture, caption]
 
 
 def column_table(block: ColumnSection, styles: Styles) -> PdfTable:

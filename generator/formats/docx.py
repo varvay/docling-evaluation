@@ -10,7 +10,7 @@ from docx.enum.text import WD_BREAK
 from docx.shared import Inches, Pt
 
 from generator.formats import pictures
-from generator.model import BULLET_GLYPHS, Case, Cell, ColumnSection, Heading, ListBlock, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
+from generator.model import BULLET_GLYPHS, Case, Cell, ColumnSection, FigureRow, Heading, ListBlock, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 INDENT_STEP = Pt(12)
 
@@ -178,6 +178,27 @@ def add_frame(paragraph, left: float, top: float, width: float, height: float) -
     properties.append(border)
 
 
+def check_picture(block: Picture) -> None:
+    if block.encoding != "raster":
+        raise Unsupported("DOCX pictures are embedded as raster images here")
+
+
+def add_figure(document, block: Picture) -> None:
+    check_picture(block)
+    width = Inches(CONTENT_WIDTH_INCHES * block.width_ratio)
+    if block.caption is not None and block.caption_position == "beside":
+        grid = document.add_table(rows=1, cols=2)
+        grid.cell(0, 0).paragraphs[0].add_run().add_picture(pictures.png_bytes(block.kind), width=width)
+        grid.cell(0, 1).paragraphs[0].text = block.caption
+        grid.cell(0, 1).paragraphs[0].style = document.styles["Caption"]
+        return
+    if block.caption is not None and block.caption_position == "above":
+        document.add_paragraph(block.caption, style="Caption")
+    document.add_picture(pictures.png_bytes(block.kind), width=width)
+    if block.caption is not None and block.caption_position == "below":
+        document.add_paragraph(block.caption, style="Caption")
+
+
 def add_text(document, block: Text):
     style = "Intense Quote" if block.role == "pull-quote" else None
     paragraph = document.add_paragraph(style=style)
@@ -199,7 +220,14 @@ def add_block(document, numbering: "Numbering", block) -> None:
     elif isinstance(block, ListBlock):
         add_list(document, numbering, block)
     elif isinstance(block, Picture):
-        document.add_picture(pictures.png_bytes(block.kind), width=Inches(CONTENT_WIDTH_INCHES * block.width_ratio))
+        add_figure(document, block)
+    elif isinstance(block, FigureRow):
+        width = CONTENT_WIDTH_INCHES / len(block.pictures) * 0.9
+        grid = document.add_table(rows=2, cols=len(block.pictures))
+        for column, picture in enumerate(block.pictures):
+            grid.cell(0, column).paragraphs[0].add_run().add_picture(pictures.png_bytes(picture.kind), width=Inches(width))
+            grid.cell(1, column).paragraphs[0].text = picture.caption or ""
+            grid.cell(1, column).paragraphs[0].style = document.styles["Caption"]
     elif isinstance(block, ColumnSection):
         set_columns(document.sections[-1], 1)
         set_columns(document.add_section(WD_SECTION.CONTINUOUS), block.columns)

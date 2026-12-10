@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from docling_core.types.doc import ContentLayer, DoclingDocument, GroupItem, GroupLabel, ListItem, SectionHeaderItem, TableItem, TextItem
+from docling_core.types.doc import ContentLayer, DoclingDocument, GroupItem, GroupLabel, ListItem, PictureItem, SectionHeaderItem, TableItem, TextItem
 
 ROOT = Path(__file__).parent
 SAMPLES = ROOT / "samples"
@@ -21,7 +21,7 @@ MAX_SPLIT_PIECES = 12
 
 SEVERITY = ["PASS", "DEGRADED", "FAIL"]
 KINDS = ["text", "structure", "role", "inline", "nesting", "split", "merged", "order", "missing"]
-ADJACENT_LABELS = [{"title", "section_header"}, {"text", "paragraph"}, {"list_item", "text"}, {"list_item", "paragraph"}]
+ADJACENT_LABELS = [{"title", "section_header"}, {"text", "paragraph"}, {"list_item", "text"}, {"list_item", "paragraph"}, {"picture", "chart"}, {"caption", "text"}]
 TEXT_SUBSTITUTIONS = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-"})
 
 
@@ -47,6 +47,9 @@ class ActualItem:
     list_group: str | None = None
     parent: str | None = None
     self_ref: str | None = None
+    picture: PictureItem | None = None
+    captions: list[str] = field(default_factory=list)
+    picture_data: str = ""
 
 
 @dataclass
@@ -109,7 +112,11 @@ def flatten(document: DoclingDocument) -> list[ActualItem]:
                     text = "".join(child.text for child in children)
                     items.append(ActualItem(children[0].label.value, children[0].content_layer.value, text, runs=[run_of(child) for child in children]))
             continue
-        if isinstance(item, TableItem):
+        if isinstance(item, PictureItem):
+            captions = [reference.resolve(document).text for reference in item.captions]
+            data = json.dumps([item.meta.model_dump(mode="json") if item.meta else None, [annotation.model_dump(mode="json") for annotation in item.annotations]])
+            items.append(ActualItem(item.label.value, item.content_layer.value, picture=item, captions=captions, picture_data=data, self_ref=item.self_ref))
+        elif isinstance(item, TableItem):
             items.append(ActualItem(item.label.value, item.content_layer.value, table=item))
         elif isinstance(item, TextItem):
             level = item.level if isinstance(item, SectionHeaderItem) else None
@@ -160,10 +167,15 @@ def positional_score(expected: dict, actual: TableItem) -> float:
     return close / len(cells)
 
 
+PICTURE_LABELS = {"picture", "chart"}
+
+
 def match_score(expected: dict, actual: ActualItem) -> float:
+    if expected["label"] in PICTURE_LABELS:
+        return 1.0 if actual.picture is not None else 0.0
     if expected["label"] == "table":
         return table_match_score(expected, actual)
-    if actual.table is not None:
+    if actual.table is not None or actual.picture is not None:
         return 0.0
     return similarity(expected["text"], actual.text)
 
@@ -182,7 +194,7 @@ def align(expected_elements: list[dict], actual_items: list[ActualItem]) -> list
             if matches[position] is not None:
                 continue
             scored = [(score(expected, actual), index) for index, actual in enumerate(actual_items) if index not in consumed]
-            best_score, best_index = max(scored, default=(0.0, None))
+            best_score, best_index = max(scored, key=lambda pair: (pair[0], -pair[1]), default=(0.0, None))
             if best_index is not None and best_score >= MATCH_THRESHOLD:
                 consumed.add(best_index)
                 matches[position] = best_index
@@ -317,6 +329,47 @@ def judge_table(expected: dict, actual: ActualItem, others: list[dict], result: 
         result.add("DEGRADED", "role", "; ".join(role_errors))
 
 
+NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def document_haystack(actual_items: list[ActualItem]) -> tuple[str, set[float]]:
+    parts = []
+    for item in actual_items:
+        parts.append(item.text)
+        parts.append(item.picture_data)
+        if item.table is not None:
+            parts += [cell.text for cell in item.table.data.table_cells]
+    text = normalise(" ".join(parts))
+    return text, {float(number) for number in NUMBER.findall(text)}
+
+
+def judge_picture(expected: dict, actual: ActualItem, actual_items: list[ActualItem], result: ElementResult) -> None:
+    if actual.label != expected["label"]:
+        result.add("DEGRADED", "role", f"label {actual.label}, expected {expected['label']}")
+    if expected["check"] == "detected":
+        return
+    text, numbers = document_haystack(actual_items)
+    if expected["check"] == "title-axes":
+        wanted = [expected["chart"]["title"]] + expected["chart"]["axes"]
+        found = [label for label in wanted if normalise(label).lower() in text.lower()]
+    else:
+        wanted = expected["chart"]["values"]
+        found = [value for value in wanted if float(value) in numbers]
+    if not found:
+        result.add("FAIL", "missing", f"chart {expected['check']} not recovered")
+    elif len(found) < len(wanted):
+        result.add("DEGRADED", "text", f"chart {expected['check']}: {len(found)} of {len(wanted)} recovered")
+
+
+def judge_caption_link(expected: dict, matches: list[int | None], actual_items: list[ActualItem], result: ElementResult) -> None:
+    picture_index = matches[expected["caption_of"]]
+    if picture_index is None:
+        return
+    captions = actual_items[picture_index].captions
+    if not any(similarity(expected["text"], caption) >= TEXT_FAIL_THRESHOLD for caption in captions):
+        result.add("DEGRADED", "nesting", "caption not linked to its picture")
+
+
 def judge_missing_table(expected: dict, actual_items: list[ActualItem], claimed: set[int], expected_elements: list[dict], result: ElementResult) -> None:
     partial = [(table_match_score(expected, item), index) for index, item in enumerate(actual_items) if item.table is not None]
     partial = [(score, index) for score, index in partial if score > 0]
@@ -431,10 +484,14 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
     for position, (expected, index) in enumerate(zip(expected_elements, matches)):
         result = ElementResult(expected)
         if index is None:
-            if expected["label"] == "table":
+            if expected["label"] in PICTURE_LABELS:
+                result.add("FAIL", "missing", "not found; no picture detected")
+            elif expected["label"] == "table":
                 judge_missing_table(expected, actual_items, claimed, expected_elements, result)
             else:
                 judge_missing_text(expected, actual_items, result)
+        elif expected["label"] in PICTURE_LABELS:
+            judge_picture(expected, actual_items[index], actual_items, result)
         else:
             actual = actual_items[index]
             if expected["label"] == "table":
@@ -445,6 +502,8 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
                 judge_text(expected, actual, result, split)
             if "parent" in expected:
                 judge_nesting(expected, actual, matches, actual_items, result)
+            if "caption_of" in expected:
+                judge_caption_link(expected, matches, actual_items, result)
             if position not in ordered and not expected.get("order_free"):
                 result.add("DEGRADED", "order", "out of reading order")
         results.append(result)

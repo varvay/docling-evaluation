@@ -1,0 +1,50 @@
+{
+  "case": "picture-chart-type-scatter-pdf",
+  "feature": "picture",
+  "axis": "chart-type",
+  "level": "scatter",
+  "rank": 4,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "chart",
+      "kind": "scatter",
+      "check": "detected",
+      "under_test": true,
+      "chart": {
+        "title": "Revenue by region (EUR m)",
+        "axes": [
+          "Staff (hundreds)",
+          "Revenue"
+        ],
+        "values": [
+          12,
+          42,
+          18,
+          68,
+          15,
+          55,
+          24,
+          81,
+          9,
+          30
+        ]
+      }
+    },
+    {
+      "label": "text",
+      "text": "The figures above summarise the main operational results for the quarter.",
+      "under_test": false
+    }
+  ]
+}

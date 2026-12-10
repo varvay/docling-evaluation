@@ -1,6 +1,6 @@
-from generator import crosscut, lists, reading, tables, text
+from generator import crosscut, figures, lists, reading, tables, text
 from generator.model import Case
 
 
 def all_cases() -> list[Case]:
-    return tables.all_cases() + crosscut.all_cases() + text.all_cases() + lists.all_cases() + reading.all_cases()
+    return tables.all_cases() + crosscut.all_cases() + text.all_cases() + lists.all_cases() + reading.all_cases() + figures.all_cases()

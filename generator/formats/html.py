@@ -1,7 +1,9 @@
+import base64
 import html
 from pathlib import Path
 
-from generator.model import Case, Cell, Heading, ListBlock, Run, SideBySide, Table, Text, Title, Unsupported
+from generator.formats import pictures
+from generator.model import Case, Cell, FigureRow, Heading, ListBlock, Picture, Run, SideBySide, Table, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -50,6 +52,24 @@ def run_markup(run: Run) -> str:
     return markup
 
 
+def image_markup(block: Picture) -> str:
+    if block.encoding != "raster":
+        raise Unsupported("HTML pictures are embedded as raster images here")
+    data = base64.b64encode(pictures.png_bytes(block.kind).getvalue()).decode("ascii")
+    width = max(int(640 * block.width_ratio), 24)
+    return f'<img src="data:image/png;base64,{data}" width="{width}" alt="">'
+
+
+def figure_markup(block: Picture) -> str:
+    if block.caption is None:
+        return f"<figure>{image_markup(block)}</figure>"
+    if block.caption_position == "beside":
+        raise Unsupported("A caption beside its figure needs CSS, which Docling does not apply")
+    caption = f"<figcaption>{html.escape(block.caption)}</figcaption>"
+    inner = caption + image_markup(block) if block.caption_position == "above" else image_markup(block) + caption
+    return f"<figure>{inner}</figure>"
+
+
 LIST_TYPES = {"decimal": "1", "alpha": "a", "roman": "i"}
 
 
@@ -87,6 +107,10 @@ def render(case: Case, stem: Path) -> Path:
             parts.append(table_markup(block))
         elif isinstance(block, ListBlock):
             parts.append(list_markup(block))
+        elif isinstance(block, Picture):
+            parts.append(figure_markup(block))
+        elif isinstance(block, FigureRow):
+            parts.append("<div>" + "".join(figure_markup(picture) for picture in block.pictures) + "</div>")
         elif isinstance(block, SideBySide):
             raise Unsupported("HTML side-by-side layout depends on CSS, which Docling does not apply")
     parts.append("</body></html>")

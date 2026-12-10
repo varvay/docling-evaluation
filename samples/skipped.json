@@ -158,5 +158,9 @@
   {
     "case": "list-marker-custom-asciidoc",
     "reason": "AsciiDoc has no custom bullet glyphs"
+  },
+  {
+    "case": "picture-caption-position-beside-html",
+    "reason": "A caption beside its figure needs CSS, which Docling does not apply"
   }
 ]
