@@ -36,7 +36,7 @@ def fill_cell(target, cell: Cell) -> None:
         paragraph.paragraph_format.left_indent = INDENT_STEP * cell.indent
 
 
-def add_table(container, table: Table) -> None:
+def add_table(container, table: Table, write=None) -> None:
     if table.layout.borders != "grid" or table.layout.rotated:
         raise Unsupported("DOCX tables are rendered with a full grid and no rotation")
     built = container.add_table(rows=table.num_rows, cols=table.num_cols)
@@ -46,7 +46,12 @@ def add_table(container, table: Table) -> None:
         if cell.row_span > 1 or cell.col_span > 1:
             target = target.merge(built.cell(cell.row + cell.row_span - 1, cell.col + cell.col_span - 1))
         if cell.nested is not None:
-            add_table(target, cell.nested)
+            add_table(target, cell.nested, write)
+        elif cell.blocks is not None:
+            if write is None:
+                raise Unsupported("This DOCX table cannot hold blocks")
+            for child in cell.blocks:
+                write(target, child)
         else:
             fill_cell(target, cell)
     header_rows = {row for cell in table.cells if cell.column_header for row in range(cell.row, cell.row + cell.row_span)}
@@ -138,7 +143,7 @@ class Numbering:
         return number_id
 
 
-def add_list(document, numbering: Numbering, block: ListBlock, number_id: int | None = None, depth: int = 0) -> None:
+def add_list(document, numbering: Numbering, block: ListBlock, number_id: int | None = None, depth: int = 0, write=None) -> None:
     number_id = number_id if number_id is not None else numbering.number_id(block)
     for entry in block.entries:
         paragraph = document.add_paragraph(entry.text, style="List Paragraph")
@@ -148,8 +153,12 @@ def add_list(document, numbering: Numbering, block: ListBlock, number_id: int | 
         for extra in entry.extra_paragraphs:
             continuation = document.add_paragraph(extra, style="List Paragraph")
             continuation.paragraph_format.left_indent = Pt(18 * (depth + 1))
+        for child in entry.blocks:
+            if write is None:
+                raise Unsupported("This DOCX list cannot hold blocks")
+            write(child)
         if entry.children is not None:
-            add_list(document, numbering, entry.children, number_id, depth + 1)
+            add_list(document, numbering, entry.children, number_id, depth + 1, write)
 
 
 TWIPS_PER_INCH = 1440
@@ -209,19 +218,26 @@ def add_text(document, block: Text):
     return paragraph
 
 
-def add_block(document, numbering: "Numbering", block) -> None:
+def add_block(document, numbering: "Numbering", block, target=None) -> None:
+    if target is not None and not isinstance(block, CELL_BLOCKS):
+        raise Unsupported(f"{type(block).__name__} cannot go inside a DOCX table cell")
+    target = target if target is not None else document
     if isinstance(block, Title):
         document.add_heading(block.text, level=0)
     elif isinstance(block, Heading):
-        document.add_heading(block.text, level=block.level)
+        heading = document.add_heading("", level=block.level)
+        add_runs(heading, block.parts())
     elif isinstance(block, Text):
-        add_text(document, block)
+        add_text(target, block)
     elif isinstance(block, Table):
-        add_table(document, block)
+        add_table(target, block, lambda cell, child: add_block(document, numbering, child, cell))
         if block.layout.gap_after:
-            document.add_paragraph()
+            target.add_paragraph()
     elif isinstance(block, ListBlock):
-        add_list(document, numbering, block)
+        add_list(target, numbering, block, write=lambda child: add_block(document, numbering, child))
+    elif isinstance(block, Picture) and target is not document:
+        check_picture(block)
+        target.add_paragraph().add_run().add_picture(pictures.png_bytes(block.kind), width=Inches(CONTENT_WIDTH_INCHES * block.width_ratio * 0.5))
     elif isinstance(block, Picture):
         add_figure(document, block)
     elif isinstance(block, FigureRow):
@@ -240,6 +256,8 @@ def add_block(document, numbering: "Numbering", block) -> None:
             add_block(document, numbering, child)
         set_columns(document.add_section(WD_SECTION.CONTINUOUS), 1)
     elif isinstance(block, Sidebar):
+        if not all(isinstance(child, Text) for child in block.side):
+            raise Unsupported("DOCX sidebars are framed paragraphs of text")
         for text in block.side:
             add_frame(add_text(document, text), CONTENT_WIDTH_INCHES * 0.66, 1.2, CONTENT_WIDTH_INCHES * 0.34, 1.0)
         for text in block.main:
@@ -247,13 +265,13 @@ def add_block(document, numbering: "Numbering", block) -> None:
     elif isinstance(block, TextBox):
         add_frame(add_text(document, block.text), block.left, block.top, block.width, block.height)
     elif isinstance(block, Formula):
-        document.add_paragraph()._p.append(math_element(block.latex, display=True))
+        target.add_paragraph()._p.append(math_element(block.latex, display=True))
     elif isinstance(block, InlineFormula):
         paragraph = document.add_paragraph(block.before + " ")
         paragraph._p.append(math_element(block.latex, display=False))
         paragraph.add_run(" " + block.after)
     elif isinstance(block, CodeBlock):
-        add_code(document, block)
+        add_code(target, block)
     elif isinstance(block, Commented):
         if block.reply is not None:
             raise Unsupported("python-docx cannot write threaded comment replies")
@@ -269,10 +287,10 @@ def add_block(document, numbering: "Numbering", block) -> None:
     elif isinstance(block, Checklist):
         if block.style not in CHECK_GLYPHS:
             raise Unsupported("DOCX checklists are written with glyph characters here")
-        document.add_paragraph(block.question)
+        target.add_paragraph(block.question)
         checked_glyph, empty_glyph = CHECK_GLYPHS[block.style]
         for text, checked in block.options:
-            document.add_paragraph(f"{checked_glyph if checked else empty_glyph} {text}")
+            target.add_paragraph(f"{checked_glyph if checked else empty_glyph} {text}")
     elif isinstance(block, Notes):
         add_notes(document, block)
     elif isinstance(block, Contents):
@@ -284,6 +302,8 @@ def add_block(document, numbering: "Numbering", block) -> None:
             paragraph.paragraph_format.first_line_indent = Pt(-18)
     elif isinstance(block, SideBySide):
         raise Unsupported("DOCX cannot place two tables side by side without a layout table")
+    else:
+        raise Unsupported(f"DOCX has no rendering for {type(block).__name__}")
 
 
 NOTE_PARTS = {
@@ -407,6 +427,7 @@ def add_contents(document, block: Contents) -> None:
     end._r.append(character)
 
 
+CELL_BLOCKS = (Text, Table, ListBlock, Picture, Formula, CodeBlock, Checklist)
 CHECK_GLYPHS = {"glyphs": ("☑", "☐"), "radio": ("◉", "○")}
 MATH_NAMESPACE = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"'
 

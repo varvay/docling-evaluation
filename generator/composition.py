@@ -1,0 +1,132 @@
+from collections.abc import Callable
+
+from generator.common import ALL_FORMATS, REPORT_INTRO, REPORT_TITLE, data_table
+from generator.formats.math import FORMULAS
+from generator.model import Block, Case, Cell, Checklist, CodeBlock, Formula, Heading, ListBlock, ListEntry, Picture, Run, Sidebar, Table, Text, Title
+from generator.text import SENTENCES
+
+FEATURE = "composition"
+URL = "https://example.com/operations"
+CODE = "\n".join(["total = 0", "for item in items:", "    total += item.cost"])
+
+
+def formatted() -> Text:
+    return Text.from_runs([Run("Costs "), Run("fell sharply", bold=True), Run(" this quarter.")])
+
+
+def hyperlink() -> Text:
+    return Text.from_runs([Run("See "), Run("the operations portal", link=URL), Run(" for detail.")])
+
+
+def inner_list(list_id: str = "inner") -> ListBlock:
+    return ListBlock([ListEntry("Review supplier contracts"), ListEntry("Confirm delivery schedule"), ListEntry("Update the risk register")], list_id=list_id)
+
+
+def checklist() -> Checklist:
+    return Checklist("Attached documents:", [("Signed contract", True), ("Proof of address", False)])
+
+
+def small_table() -> Table:
+    return data_table(3, 2, text=lambda r, c: f"Inner R{r}C{c + 1}", header=lambda c: f"Inner H{c + 1}")
+
+
+def picture() -> Picture:
+    return Picture("diagram", width_ratio=0.3, under_test=True)
+
+
+def formula() -> Formula:
+    return Formula(FORMULAS["fraction"])
+
+
+def code() -> CodeBlock:
+    return CodeBlock(CODE, "python")
+
+
+CONTENTS: dict[str, Callable[[], Block]] = {
+    "formatted-text": formatted,
+    "hyperlink": hyperlink,
+    "list": inner_list,
+    "checkbox": checklist,
+    "table": small_table,
+    "picture": picture,
+    "formula": formula,
+    "code": code,
+}
+CONTAINER_CONTENTS = {
+    "table-cell": ["formatted-text", "hyperlink", "list", "checkbox", "picture", "formula", "code"],
+    "list-item": ["formatted-text", "hyperlink", "checkbox", "table", "picture", "formula", "code"],
+    "sidebar": ["formatted-text", "hyperlink", "list", "checkbox", "table", "picture", "formula"],
+    "heading": ["formatted-text", "hyperlink"],
+}
+
+
+def in_cell(content: list[Block]) -> Table:
+    table = data_table(3, 3)
+    table.cells = [cell for cell in table.cells if (cell.row, cell.col) != (1, 1)] + [Cell(1, 1, [""], blocks=content)]
+    table.cells.sort(key=lambda cell: (cell.row, cell.col))
+    return table
+
+
+def in_list_item(content: list[Block], list_id: str = "outer") -> ListBlock:
+    entries = [ListEntry(text) for text in ["Prepare the quarterly figures", "Check the following item", "Send the report to the committee"]]
+    entries[1].blocks = content
+    return ListBlock(entries, list_id=list_id)
+
+
+def in_sidebar(content: list[Block]) -> Sidebar:
+    return Sidebar([Text(SENTENCES[0], under_test=True), Text(SENTENCES[1], under_test=True)], content)
+
+
+def in_heading(name: str) -> Heading:
+    runs = formatted().runs if name == "formatted-text" else hyperlink().runs
+    return Heading("".join(run.text for run in runs), level=1, under_test=True, runs=runs)
+
+
+def wrap(container: str, content: list[Block]) -> list[Block]:
+    if container == "table-cell":
+        return [in_cell(content)]
+    if container == "list-item":
+        return [in_list_item(content)]
+    return [in_sidebar(content)]
+
+
+def depth_one_cases() -> list[Case]:
+    result = []
+    rank = 0
+    for container, names in CONTAINER_CONTENTS.items():
+        for name in names:
+            if container == "heading":
+                blocks = [in_heading(name), Text(SENTENCES[2])]
+            else:
+                blocks = wrap(container, [CONTENTS[name]()])
+            for fmt in ALL_FORMATS:
+                result.append(Case(FEATURE, container, name, rank, fmt, [Title(REPORT_TITLE), Text(REPORT_INTRO)] + blocks))
+            rank += 1
+    return result
+
+
+def chain_cases() -> list[Case]:
+    chains: dict[str, Callable[[], list[Block]]] = {
+        "cell-list-checkbox": lambda: [in_cell([in_list_item([checklist()], list_id="chain")])],
+        "cell-list-hyperlink": lambda: [in_cell([in_list_item([hyperlink()], list_id="chain")])],
+        "cell-table-checkbox": lambda: [in_cell([table_with(checklist())])],
+        "item-table-formula": lambda: [in_list_item([table_with(formula())])],
+        "item-list-code": lambda: [in_list_item([in_list_item([code()], list_id="chain")])],
+        "sidebar-list-checkbox": lambda: [in_sidebar([in_list_item([checklist()], list_id="chain")])],
+    }
+    return [
+        Case(FEATURE, "chain", name, rank, fmt, [Title(REPORT_TITLE), Text(REPORT_INTRO)] + build())
+        for rank, (name, build) in enumerate(chains.items())
+        for fmt in ALL_FORMATS
+    ]
+
+
+def table_with(content: Block) -> Table:
+    table = small_table()
+    table.cells = [cell for cell in table.cells if (cell.row, cell.col) != (1, 1)] + [Cell(1, 1, [""], blocks=[content])]
+    table.cells.sort(key=lambda cell: (cell.row, cell.col))
+    return table
+
+
+def all_cases() -> list[Case]:
+    return depth_one_cases() + chain_cases()

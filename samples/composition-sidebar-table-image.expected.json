@@ -1,0 +1,105 @@
+{
+  "case": "composition-sidebar-table-image",
+  "feature": "composition",
+  "axis": "sidebar",
+  "level": "table",
+  "rank": 18,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
+      "under_test": true
+    },
+    {
+      "label": "table",
+      "under_test": true,
+      "num_rows": 3,
+      "num_cols": 2,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "text": "Inner H1",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "text": "Inner H2",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "text": "Inner R1C1",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "text": "Inner R1C2",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "text": "Inner R2C1",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "text": "Inner R2C2",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        }
+      ],
+      "order_free": true
+    }
+  ]
+}

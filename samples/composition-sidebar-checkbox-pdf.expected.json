@@ -1,0 +1,51 @@
+{
+  "case": "composition-sidebar-checkbox-pdf",
+  "feature": "composition",
+  "axis": "sidebar",
+  "level": "checkbox",
+  "rank": 17,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Attached documents:",
+      "under_test": false,
+      "order_free": true
+    },
+    {
+      "label": "checkbox_group",
+      "options": [
+        {
+          "text": "Signed contract",
+          "checked": true
+        },
+        {
+          "text": "Proof of address",
+          "checked": false
+        }
+      ],
+      "under_test": true,
+      "order_free": true
+    }
+  ]
+}

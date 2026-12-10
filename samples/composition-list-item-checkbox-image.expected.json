@@ -1,0 +1,73 @@
+{
+  "case": "composition-list-item-checkbox-image",
+  "feature": "composition",
+  "axis": "list-item",
+  "level": "checkbox",
+  "rank": 9,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Prepare the quarterly figures",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    },
+    {
+      "label": "list_item",
+      "text": "Check the following item",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    },
+    {
+      "label": "text",
+      "text": "Attached documents:",
+      "under_test": false,
+      "container": {
+        "element": 3,
+        "kind": "list_item"
+      },
+      "order_free": true
+    },
+    {
+      "label": "checkbox_group",
+      "options": [
+        {
+          "text": "Signed contract",
+          "checked": true
+        },
+        {
+          "text": "Proof of address",
+          "checked": false
+        }
+      ],
+      "under_test": true,
+      "order_free": true,
+      "container": {
+        "element": 3,
+        "kind": "list_item"
+      }
+    },
+    {
+      "label": "list_item",
+      "text": "Send the report to the committee",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    }
+  ]
+}

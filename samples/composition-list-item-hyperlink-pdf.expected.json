@@ -1,0 +1,65 @@
+{
+  "case": "composition-list-item-hyperlink-pdf",
+  "feature": "composition",
+  "axis": "list-item",
+  "level": "hyperlink",
+  "rank": 8,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Prepare the quarterly figures",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    },
+    {
+      "label": "list_item",
+      "text": "Check the following item",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    },
+    {
+      "label": "text",
+      "text": "See the operations portal for detail.",
+      "under_test": true,
+      "runs": [
+        {
+          "text": "the operations portal",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "strikethrough": false,
+          "script": "baseline",
+          "link": "https://example.com/operations"
+        }
+      ],
+      "container": {
+        "element": 3,
+        "kind": "list_item"
+      },
+      "order_free": true
+    },
+    {
+      "label": "list_item",
+      "text": "Send the report to the committee",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    }
+  ]
+}

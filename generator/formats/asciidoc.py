@@ -6,6 +6,14 @@ MAX_HEADING_LEVEL = 5
 
 
 def cell_lines(cell: Cell) -> list[str]:
+    if cell.blocks is not None:
+        if any(isinstance(child, Table) for child in cell.blocks):
+            raise Unsupported("AsciiDoc tables inside cells are covered by the table nesting axis")
+        spec = (str(cell.col_span) if cell.col_span > 1 else "") + (f".{cell.row_span}" if cell.row_span > 1 else "")
+        content = [line for child in cell.blocks for line in block_lines(child) + [""]]
+        while content and not content[-1]:
+            content.pop()
+        return [f"{spec}{'+' if spec else ''}a|"] + content
     spec = ""
     if cell.col_span > 1:
         spec += str(cell.col_span)
@@ -72,33 +80,46 @@ def list_lines(block: ListBlock, depth: int) -> list[str]:
         lines.append(f"{marker} {entry.text}")
         for paragraph in entry.extra_paragraphs:
             lines += ["+", paragraph]
+        for child in entry.blocks:
+            if isinstance(child, ListBlock):
+                raise Unsupported("AsciiDoc list continuations cannot attach a nested list at the right depth here")
+            content = block_lines(child)
+            while content and not content[-1]:
+                content.pop()
+            lines += ["+"] + content
         if entry.children is not None:
             lines += list_lines(entry.children, depth + 1)
     return lines
 
 
-def render(case: Case, stem: Path) -> Path:
+def block_lines(block) -> list[str]:
     lines: list[str] = []
-    for block in case.blocks:
-        if isinstance(block, Title):
-            lines += [f"= {block.text}", ""]
-        elif isinstance(block, Heading):
-            if block.level > MAX_HEADING_LEVEL:
-                raise Unsupported("AsciiDoc sections stop at level 5")
-            lines += [f"{'=' * (block.level + 1)} {block.text}", ""]
-        elif isinstance(block, Text):
-            lines += ["".join(run_markup(run) for run in block.parts()), ""]
-        elif isinstance(block, Table):
-            lines += table_lines(block)
-        elif isinstance(block, ListBlock):
-            lines += list_lines(block, 1) + [""]
-        elif isinstance(block, Admonition):
-            lines += [f"{block.kind.upper()}: {block.text}", ""]
-        elif isinstance(block, CodeBlock):
-            attributes = f"[source,{block.language}]" if block.language else "[source]"
-            lines += [attributes, "----"] + block.code.split("\n") + ["----", ""]
-        elif isinstance(block, SideBySide):
-            raise Unsupported("AsciiDoc has no side-by-side layout")
+    if isinstance(block, Title):
+        lines += [f"= {block.text}", ""]
+    elif isinstance(block, Heading):
+        if block.level > MAX_HEADING_LEVEL:
+            raise Unsupported("AsciiDoc sections stop at level 5")
+        lines += [f"{'=' * (block.level + 1)} {block.text}", ""]
+    elif isinstance(block, Text):
+        lines += ["".join(run_markup(run) for run in block.parts()), ""]
+    elif isinstance(block, Table):
+        lines += table_lines(block)
+    elif isinstance(block, ListBlock):
+        lines += list_lines(block, 1) + [""]
+    elif isinstance(block, Admonition):
+        lines += [f"{block.kind.upper()}: {block.text}", ""]
+    elif isinstance(block, CodeBlock):
+        attributes = f"[source,{block.language}]" if block.language else "[source]"
+        lines += [attributes, "----"] + block.code.split("\n") + ["----", ""]
+    elif isinstance(block, SideBySide):
+        raise Unsupported("AsciiDoc has no side-by-side layout")
+    else:
+        raise Unsupported(f"AsciiDoc has no rendering for {type(block).__name__}")
+    return lines
+
+
+def render(case: Case, stem: Path) -> Path:
+    lines = [line for block in case.blocks for line in block_lines(block)]
     path = stem.parent / f"{stem.name}.adoc"
     path.write_text("\n".join(lines), encoding="utf-8")
     return path

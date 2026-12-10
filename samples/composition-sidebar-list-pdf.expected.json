@@ -1,0 +1,57 @@
+{
+  "case": "composition-sidebar-list-pdf",
+  "feature": "composition",
+  "axis": "sidebar",
+  "level": "list",
+  "rank": 16,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Review supplier contracts",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "inner",
+      "order_free": true
+    },
+    {
+      "label": "list_item",
+      "text": "Confirm delivery schedule",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "inner",
+      "order_free": true
+    },
+    {
+      "label": "list_item",
+      "text": "Update the risk register",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "inner",
+      "order_free": true
+    }
+  ]
+}

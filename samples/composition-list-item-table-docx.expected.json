@@ -1,0 +1,123 @@
+{
+  "case": "composition-list-item-table-docx",
+  "feature": "composition",
+  "axis": "list-item",
+  "level": "table",
+  "rank": 10,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Prepare the quarterly figures",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    },
+    {
+      "label": "list_item",
+      "text": "Check the following item",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    },
+    {
+      "label": "table",
+      "under_test": true,
+      "num_rows": 3,
+      "num_cols": 2,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "text": "Inner H1",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "text": "Inner H2",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "text": "Inner R1C1",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "text": "Inner R1C2",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "text": "Inner R2C1",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "text": "Inner R2C2",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        }
+      ],
+      "container": {
+        "element": 3,
+        "kind": "list_item"
+      },
+      "order_free": true
+    },
+    {
+      "label": "list_item",
+      "text": "Send the report to the committee",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    }
+  ]
+}

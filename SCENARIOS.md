@@ -271,6 +271,20 @@ A chain is container → container → content. Chains are tested only if both o
 | Form region → table → checkbox | application and KYC forms |
 | Sidebar → list → checkbox | magazine and brochure checklists |
 
+**Status.** Built:
+- containers: table cell, list item, sidebar and heading
+- 6 of the 7 depth-2 chains (form region → table → checkbox needs a form container)
+
+Not built yet:
+- containers: footnote, caption, form region and slide placeholder
+- the footnote-reference content
+
+**Judging.** A contained element must have its container among its ancestors in Docling's tree:
+- table cell: the cell's `RichTableCell.ref`
+- list item: the item itself
+
+If not, it is `DEGRADED [nesting]`. If the element is missing but its text is inside the container's text, it was flattened: `DEGRADED [nesting]`, plus `[inline]` if its formatting is lost.
+
 The ceiling is depth 2. Deeper chains are already covered by the nesting axes (tables nested 3 deep, lists nested 4 deep); mixing more than three element types is pathological.
 
 ## 6. Rubric

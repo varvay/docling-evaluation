@@ -20,6 +20,10 @@ class Heading:
     level: int
     under_test: bool = False
     cue: str = "bold-large"
+    runs: list["Run"] | None = None
+
+    def parts(self) -> list["Run"]:
+        return self.runs if self.runs is not None else [Run(self.text)]
 
 
 @dataclass
@@ -103,6 +107,9 @@ class Table:
     def header_row_count(self) -> int:
         return len({row for cell in self.cells if cell.column_header for row in range(cell.row, cell.row + cell.row_span)})
 
+    def has_rich_cells(self) -> bool:
+        return any(cell.blocks is not None for cell in self.cells)
+
     def has_multiline(self) -> bool:
         return any(len(cell.lines) > 1 for cell in self.cells)
 
@@ -140,7 +147,7 @@ class ColumnSection:
 @dataclass
 class Sidebar:
     main: list[Text]
-    side: list[Text]
+    side: list["Block"]
 
 
 @dataclass
@@ -430,9 +437,11 @@ def table_elements(table: Table, parent: dict | None, elements: list[dict]) -> N
             contained(block_elements(cell.blocks), {"element": index, "kind": "cell", "row": cell.row, "col": cell.col}, elements)
 
 
-def contained(content: list[dict], container: dict, elements: list[dict]) -> None:
+def contained(content: list[dict], container: dict, elements: list[dict], depth_offset: int = 0) -> None:
     offset = len(elements)
     for element in content:
+        if element["label"] == "list_item":
+            element["depth"] += depth_offset
         for key in ["parent", "parent_item", "caption_of"]:
             if key == "parent" and key in element:
                 element[key] = {**element[key], "element": element[key]["element"] + offset}
@@ -463,7 +472,7 @@ def list_elements(block: ListBlock, depth: int, elements: list[dict]) -> None:
         for paragraph in entry.extra_paragraphs:
             elements.append({"label": "text", "text": paragraph, "under_test": block.under_test, "parent_item": item_index})
         if entry.blocks:
-            contained(block_elements(entry.blocks), {"element": item_index, "kind": "list_item"}, elements)
+            contained(block_elements(entry.blocks), {"element": item_index, "kind": "list_item"}, elements, depth_offset=depth)
         if entry.children is not None:
             list_elements(entry.children, depth + 1, elements)
 
@@ -528,7 +537,10 @@ def block_elements(blocks: list[Block]) -> list[dict]:
         if isinstance(block, Title):
             elements.append({"label": "title", "text": block.text, "under_test": block.under_test})
         elif isinstance(block, Heading):
-            elements.append({"label": "section_header", "text": block.text, "level": block.level, "under_test": block.under_test})
+            element = {"label": "section_header", "text": block.text, "level": block.level, "under_test": block.under_test}
+            if block.runs is not None:
+                element["runs"] = [vars(run) for run in block.runs if not run.is_plain()]
+            elements.append(element)
         elif isinstance(block, Text):
             elements.append(text_element(block))
         elif isinstance(block, Table):
@@ -541,7 +553,10 @@ def block_elements(blocks: list[Block]) -> list[dict]:
         elif isinstance(block, ColumnSection):
             elements += block_elements(block.blocks)
         elif isinstance(block, Sidebar):
-            elements += [text_element(text) for text in block.main + block.side]
+            elements += [text_element(text) for text in block.main]
+            for element in block_elements(block.side):
+                element["order_free"] = True
+                elements.append(element)
         elif isinstance(block, TextBox):
             elements.append(text_element(block.text))
         elif isinstance(block, Workbook):

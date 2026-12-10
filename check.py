@@ -111,7 +111,7 @@ def flatten(document: DoclingDocument) -> list[ActualItem]:
                 absorbed.update(child.self_ref for child in children)
                 if children:
                     text = "".join(child.text for child in children)
-                    items.append(ActualItem(children[0].label.value, children[0].content_layer.value, text, runs=[run_of(child) for child in children]))
+                    items.append(ActualItem(children[0].label.value, children[0].content_layer.value, text, runs=[run_of(child) for child in children], self_ref=item.self_ref))
                     items += [ActualItem("formula", child.content_layer.value, child.text) for child in children if child.label.value == "formula"]
             continue
         if isinstance(item, PictureItem):
@@ -119,7 +119,7 @@ def flatten(document: DoclingDocument) -> list[ActualItem]:
             data = json.dumps([item.meta.model_dump(mode="json") if item.meta else None, [annotation.model_dump(mode="json") for annotation in item.annotations]])
             items.append(ActualItem(item.label.value, item.content_layer.value, picture=item, captions=captions, picture_data=data, self_ref=item.self_ref))
         elif isinstance(item, TableItem):
-            items.append(ActualItem(item.label.value, item.content_layer.value, table=item))
+            items.append(ActualItem(item.label.value, item.content_layer.value, table=item, self_ref=item.self_ref))
         elif isinstance(item, TextItem):
             level = item.level if isinstance(item, SectionHeaderItem) else None
             actual = ActualItem(item.label.value, item.content_layer.value, item.text, level, runs=[run_of(item)])
@@ -634,6 +634,55 @@ def judge_nesting(expected: dict, actual: ActualItem, matches: list[int | None],
         result.add("DEGRADED", "nesting", f"not nested in cell ({link['row']}, {link['col']}) of element {link['element']}")
 
 
+def parent_map(document: DoclingDocument) -> dict[str, str]:
+    return {item.self_ref: item.parent.cref for item, _ in document.iterate_items(included_content_layers=set(ContentLayer), with_groups=True) if item.parent is not None}
+
+
+def ancestors(reference: str | None, parents: dict[str, str]) -> set[str]:
+    chain = set()
+    while reference is not None and reference not in chain:
+        chain.add(reference)
+        reference = parents.get(reference)
+    return chain
+
+
+def container_target(container: dict, matches: list[int | None], actual_items: list[ActualItem]) -> tuple[str | None, str]:
+    index = matches[container["element"]]
+    if index is None:
+        return None, ""
+    holder = actual_items[index]
+    if container["kind"] == "list_item":
+        return holder.self_ref, holder.text
+    if holder.table is None:
+        return None, ""
+    for cell in holder.table.data.table_cells:
+        if (cell.start_row_offset_idx, cell.start_col_offset_idx) == (container["row"], container["col"]):
+            reference = getattr(cell, "ref", None)
+            return (reference.cref if reference is not None else None), cell.text
+    return None, ""
+
+
+def judge_containment(expected_elements: list[dict], matches: list[int | None], actual_items: list[ActualItem], document: DoclingDocument, results: list[ElementResult]) -> None:
+    parents = parent_map(document)
+    for position, expected in enumerate(expected_elements):
+        container = expected.get("container")
+        if container is None or expected["label"] in DOCUMENT_LEVEL:
+            continue
+        target, container_text = container_target(container, matches, actual_items)
+        index = matches[position]
+        if index is None:
+            text = expected.get("text")
+            if text and normalise(text).lower() in normalise(container_text).lower():
+                result = results[position]
+                result.findings = [finding for finding in result.findings if finding.kind != "missing"]
+                result.add("DEGRADED", "nesting", "flattened into its container's text")
+                if expected.get("runs"):
+                    result.add("DEGRADED", "inline", "formatting lost when flattened")
+            continue
+        if target is None or target not in ancestors(actual_items[index].self_ref, parents):
+            results[position].add("DEGRADED", "nesting", f"not inside its container ({container['kind']})")
+
+
 def judge_list_grouping(expected_elements: list[dict], matches: list[int | None], actual_items: list[ActualItem], results: list[ElementResult]) -> None:
     top_level: dict[str, list[int]] = {}
     for position, expected in enumerate(expected_elements):
@@ -718,6 +767,7 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
         results.append(result)
 
     judge_list_grouping(expected_elements, matches, actual_items, results)
+    judge_containment(expected_elements, matches, actual_items, document, results)
 
     filler_failures = [r for r in results if not r.expected["under_test"] and r.severity == "FAIL"]
     if filler_failures:

@@ -309,7 +309,7 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
     if isinstance(block, Title):
         return [PdfParagraph(html.escape(block.text), styles.title)]
     if isinstance(block, Heading):
-        return [PdfParagraph(html.escape(block.text), styles.headings[(block.level, block.cue)])]
+        return [PdfParagraph("".join(run_markup(run) for run in block.parts()), styles.headings[(block.level, block.cue)])]
     if isinstance(block, Text):
         style = styles.pull_quote if block.role == "pull-quote" else styles.body
         return [PdfParagraph(text_markup(block, styles), style)]
@@ -550,7 +550,7 @@ def column_table(block: ColumnSection, styles: Styles) -> PdfTable:
 
 def sidebar_table(block: Sidebar, styles: Styles) -> PdfTable:
     main = [PdfParagraph(text_markup(text, styles), styles.body) for text in block.main]
-    side = [PdfParagraph(text_markup(text, styles), styles.side) for text in block.side]
+    side = [flowable for child in block.side for flowable in block_flowables(child, styles)]
     commands = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("BOX", (1, 0), (1, 0), 0.75, styles.color),

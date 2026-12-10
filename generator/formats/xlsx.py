@@ -13,8 +13,8 @@ from generator.model import Case, Commented, Picture, SideBySide, Table, TableLa
 
 
 def write_table(sheet, table: Table, top: int, left: int) -> None:
-    if table.has_nesting():
-        raise Unsupported("XLSX cells cannot contain tables")
+    if table.has_nesting() or table.has_rich_cells():
+        raise Unsupported("XLSX cells hold plain values only")
     if table.layout != TableLayout(gap_after=table.layout.gap_after):
         raise Unsupported("XLSX tables have no borders, rotation or repeated headers here")
     for cell in table.cells:

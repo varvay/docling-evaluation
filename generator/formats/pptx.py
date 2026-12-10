@@ -21,6 +21,8 @@ TITLE_ONLY_LAYOUT = 5
 
 
 def check_expressible(table: Table) -> None:
+    if table.has_rich_cells():
+        raise Unsupported("PPTX table cells hold text only")
     if table.num_rows > MAX_ROWS:
         raise Unsupported(f"A slide table with more than {MAX_ROWS} rows is not realistic")
     if table.has_nesting() or any(cell.row_section or cell.indent for cell in table.cells):
@@ -97,6 +99,8 @@ def set_bullet(paragraph, block: ListBlock | None, depth: int) -> None:
 
 
 def count_items(block: ListBlock) -> int:
+    if any(entry.blocks for entry in block.entries):
+        raise Unsupported("PPTX list paragraphs hold text only")
     return sum(1 + len(entry.extra_paragraphs) + (count_items(entry.children) if entry.children else 0) for entry in block.entries)
 
 

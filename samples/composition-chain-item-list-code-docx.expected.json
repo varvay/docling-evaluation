@@ -1,0 +1,94 @@
+{
+  "case": "composition-chain-item-list-code-docx",
+  "feature": "composition",
+  "axis": "chain",
+  "level": "item-list-code",
+  "rank": 4,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Prepare the quarterly figures",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    },
+    {
+      "label": "list_item",
+      "text": "Check the following item",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    },
+    {
+      "label": "list_item",
+      "text": "Prepare the quarterly figures",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 2,
+      "list": "chain",
+      "container": {
+        "element": 3,
+        "kind": "list_item"
+      },
+      "order_free": true
+    },
+    {
+      "label": "list_item",
+      "text": "Check the following item",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 2,
+      "list": "chain",
+      "container": {
+        "element": 3,
+        "kind": "list_item"
+      },
+      "order_free": true
+    },
+    {
+      "label": "code",
+      "text": "total = 0\nfor item in items:\n    total += item.cost",
+      "language": "python",
+      "under_test": true,
+      "container": {
+        "element": 5,
+        "kind": "list_item"
+      },
+      "order_free": true
+    },
+    {
+      "label": "list_item",
+      "text": "Send the report to the committee",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 2,
+      "list": "chain",
+      "container": {
+        "element": 3,
+        "kind": "list_item"
+      },
+      "order_free": true
+    },
+    {
+      "label": "list_item",
+      "text": "Send the report to the committee",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    }
+  ]
+}
