@@ -126,6 +126,7 @@ class Picture:
     caption: str | None = None
     caption_position: str = "below"
     check: str = "detected"
+    caption_runs: list["Run"] | None = None
 
     @property
     def is_chart(self) -> bool:
@@ -165,6 +166,10 @@ class Notes:
     notes: list[str]
     kind: str = "footnote"
     columns: int = 1
+    note_runs: list[list["Run"]] | None = None
+
+    def runs_for(self, index: int) -> list["Run"]:
+        return self.note_runs[index] if self.note_runs is not None else [Run(self.notes[index])]
 
 
 @dataclass
@@ -487,7 +492,10 @@ def picture_elements(block: Picture, elements: list[dict]) -> None:
         element["chart"] = {"title": chartdata.CHART_TITLE, "axes": chartdata.axes(block.kind), "values": chartdata.values(block.kind)}
     elements.append(element)
     if block.caption is not None:
-        elements.append({"label": "caption", "text": block.caption, "under_test": True, "caption_of": index})
+        caption = {"label": "caption", "text": block.caption, "under_test": True, "caption_of": index}
+        if block.caption_runs is not None:
+            caption["runs"] = [vars(run) for run in block.caption_runs if not run.is_plain()]
+        elements.append(caption)
 
 
 def text_element(block: Text) -> dict:
@@ -613,7 +621,11 @@ def block_elements(blocks: list[Block]) -> list[dict]:
             elements.append({"label": "code", "text": block.code, "language": block.language, "under_test": True})
         elif isinstance(block, Notes):
             elements += [{"label": "text", "text": paragraph, "under_test": False} for paragraph in block.body]
-            elements += [{"label": "footnote", "text": f"{index + 1} {note}", "under_test": True, "order_free": True} for index, note in enumerate(block.notes)]
+            for index, note in enumerate(block.notes):
+                element = {"label": "footnote", "text": f"{index + 1} {note}", "under_test": True, "order_free": True}
+                if block.note_runs is not None:
+                    element["runs"] = [vars(run) for run in block.note_runs[index] if not run.is_plain()]
+                elements.append(element)
         elif isinstance(block, Contents):
             elements.append({"label": "document_index", "entries": [entry.title for entry in block.entries], "under_test": True})
         elif isinstance(block, Bibliography):

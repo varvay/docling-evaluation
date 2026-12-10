@@ -277,11 +277,12 @@ A chain is container → container → content. Chains are tested only if both o
 | Sidebar → list → checkbox | magazine and brochure checklists |
 
 **Status.** Built:
-- containers: table cell, list item, sidebar and heading
+- containers: table cell, list item, sidebar, heading, caption and footnote (heading, caption and footnote hold formatted text and hyperlinks)
 - 6 of the 7 depth-2 chains (form region → table → checkbox needs a form container)
 
 Not built yet:
-- containers: footnote, caption, form region and slide placeholder
+- containers: form region and slide placeholder
+- formulas inside headings, captions and footnotes
 - the footnote-reference content
 
 **Judging.** A contained element must have its container among its ancestors in Docling's tree:

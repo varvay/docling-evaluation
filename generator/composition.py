@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 from generator.common import ALL_FORMATS, REPORT_INTRO, REPORT_TITLE, data_table
 from generator.formats.math import FORMULAS
-from generator.model import Block, Case, Cell, Checklist, CodeBlock, Formula, Heading, ListBlock, ListEntry, Picture, Run, Sidebar, Table, Text, Title
+from generator.model import Block, Case, Cell, Checklist, CodeBlock, Formula, Heading, ListBlock, ListEntry, Notes, Picture, Run, Sidebar, Table, Text, Title
 from generator.text import SENTENCES
 
 FEATURE = "composition"
@@ -57,6 +57,8 @@ CONTAINER_CONTENTS = {
     "list-item": ["formatted-text", "hyperlink", "checkbox", "table", "picture", "formula", "code"],
     "sidebar": ["formatted-text", "hyperlink", "list", "checkbox", "table", "picture", "formula"],
     "heading": ["formatted-text", "hyperlink"],
+    "caption": ["formatted-text", "hyperlink"],
+    "footnote": ["formatted-text", "hyperlink"],
 }
 
 
@@ -75,6 +77,20 @@ def in_list_item(content: list[Block], list_id: str = "outer") -> ListBlock:
 
 def in_sidebar(content: list[Block]) -> Sidebar:
     return Sidebar([Text(SENTENCES[0], under_test=True), Text(SENTENCES[1], under_test=True)], content)
+
+
+def inline_runs(name: str) -> list[Run]:
+    return formatted().runs if name == "formatted-text" else hyperlink().runs
+
+
+def in_caption(name: str) -> Picture:
+    runs = inline_runs(name)
+    return Picture("diagram", under_test=True, caption="".join(run.text for run in runs), caption_runs=runs)
+
+
+def in_footnote(name: str) -> Notes:
+    runs = inline_runs(name)
+    return Notes(["Operating costs fell in every region during the quarter"], ["".join(run.text for run in runs)], note_runs=[runs])
 
 
 def in_heading(name: str) -> Heading:
@@ -97,6 +113,10 @@ def depth_one_cases() -> list[Case]:
         for name in names:
             if container == "heading":
                 blocks = [in_heading(name), Text(SENTENCES[2])]
+            elif container == "caption":
+                blocks = [in_caption(name)]
+            elif container == "footnote":
+                blocks = [in_footnote(name)]
             else:
                 blocks = wrap(container, [CONTENTS[name]()])
             for fmt in ALL_FORMATS:

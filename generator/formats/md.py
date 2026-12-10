@@ -96,7 +96,7 @@ def block_lines(block) -> list[str]:
             raise Unsupported("Markdown has single-column footnotes only")
         for index, paragraph in enumerate(block.body):
             lines += [f"{paragraph}[^{index + 1}]", ""]
-        lines += [""] + [f"[^{index + 1}]: {note}" for index, note in enumerate(block.notes)] + [""]
+        lines += [""] + [f"[^{index + 1}]: " + "".join(run_markup(run) for run in block.runs_for(index)) for index in range(len(block.notes))] + [""]
     elif isinstance(block, Picture):
         if block.caption is not None or block.encoding != "raster":
             raise Unsupported("Markdown pictures have no caption and are raster only")

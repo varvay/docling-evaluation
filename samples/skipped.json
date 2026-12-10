@@ -640,6 +640,82 @@
     "reason": "A CSV file holds exactly one table"
   },
   {
+    "case": "composition-caption-formatted-text-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-caption-formatted-text-md",
+    "reason": "Markdown pictures have no caption and are raster only"
+  },
+  {
+    "case": "composition-caption-formatted-text-asciidoc",
+    "reason": "AsciiDoc has no rendering for Picture"
+  },
+  {
+    "case": "composition-caption-formatted-text-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-caption-hyperlink-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-caption-hyperlink-md",
+    "reason": "Markdown pictures have no caption and are raster only"
+  },
+  {
+    "case": "composition-caption-hyperlink-asciidoc",
+    "reason": "AsciiDoc has no rendering for Picture"
+  },
+  {
+    "case": "composition-caption-hyperlink-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-footnote-formatted-text-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "composition-footnote-formatted-text-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-footnote-formatted-text-html",
+    "reason": "HTML has no rendering for Notes"
+  },
+  {
+    "case": "composition-footnote-formatted-text-asciidoc",
+    "reason": "AsciiDoc has no rendering for Notes"
+  },
+  {
+    "case": "composition-footnote-formatted-text-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-footnote-hyperlink-docx",
+    "reason": "Hyperlinks inside DOCX notes need a relationship in the notes part"
+  },
+  {
+    "case": "composition-footnote-hyperlink-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "composition-footnote-hyperlink-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-footnote-hyperlink-html",
+    "reason": "HTML has no rendering for Notes"
+  },
+  {
+    "case": "composition-footnote-hyperlink-asciidoc",
+    "reason": "AsciiDoc has no rendering for Notes"
+  },
+  {
+    "case": "composition-footnote-hyperlink-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
     "case": "composition-chain-cell-list-checkbox-pptx",
     "reason": "PPTX table cells hold text only"
   },

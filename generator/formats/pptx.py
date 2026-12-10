@@ -163,7 +163,7 @@ def add_figure(slide, block: Picture, left, top, width) -> int:
         if block.caption_position != "below":
             raise Unsupported("PPTX captions are placed below the picture here")
         box = slide.shapes.add_textbox(left, top + height, width, Inches(0.4))
-        add_runs(box.text_frame.paragraphs[0], [Run(block.caption)])
+        add_runs(box.text_frame.paragraphs[0], block.caption_runs if block.caption_runs is not None else [Run(block.caption)])
         height += Inches(0.4)
     return top + height
 

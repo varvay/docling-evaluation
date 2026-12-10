@@ -399,7 +399,8 @@ def figure_flowables(block: Picture, styles: Styles) -> list[Flowable]:
     picture = picture_flowable(block, FRAME_WIDTH * block.width_ratio)
     if block.caption is None:
         return [picture]
-    caption = PdfParagraph(html.escape(block.caption), styles.caption)
+    caption_markup = "".join(run_markup(run) for run in block.caption_runs) if block.caption_runs is not None else html.escape(block.caption)
+    caption = PdfParagraph(caption_markup, styles.caption)
     if block.caption_position == "above":
         return [caption, picture]
     if block.caption_position == "beside":
@@ -472,12 +473,16 @@ def note_text(index: int, note: str) -> str:
     return f"{index + 1} {note}"
 
 
+def note_markup(block: Notes, index: int) -> str:
+    return f"{index + 1} " + "".join(run_markup(run) for run in block.runs_for(index))
+
+
 def notes_flowables(block: Notes, styles: Styles) -> list[Flowable]:
     body = [PdfParagraph(f"{html.escape(paragraph)}<super>{index + 1}</super>", styles.body) for index, paragraph in enumerate(block.body)]
     if block.columns > 1:
         body = [BalancedColumns(body, nCols=block.columns, spaceAfter=8)]
     if block.kind == "endnote":
-        notes = [PdfParagraph(html.escape(note_text(index, note)), styles.note) for index, note in enumerate(block.notes)]
+        notes = [PdfParagraph(note_markup(block, index), styles.note) for index in range(len(block.notes))]
         return body + [PdfParagraph("Notes", styles.headings[(1, "bold-large")])] + notes
     return body
 
@@ -495,7 +500,7 @@ def footnote_painter(block: Notes, styles: Styles):
         canvas.line(72 + FRAME_PADDING, bottom + per_column * styles.size * 1.6 + 6, 72 + FRAME_PADDING + 120, bottom + per_column * styles.size * 1.6 + 6)
         for index, note in enumerate(block.notes):
             column, row = divmod(index, per_column)
-            paragraph = PdfParagraph(html.escape(note_text(index, note)), styles.note)
+            paragraph = PdfParagraph(note_markup(block, index), styles.note)
             paragraph.wrapOn(canvas, width, 100)
             x = 72 + FRAME_PADDING + column * (width + 12)
             y = bottom + (per_column - row - 1) * styles.size * 1.6

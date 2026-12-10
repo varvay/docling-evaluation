@@ -208,7 +208,8 @@ def add_figure(document, block: Picture) -> None:
         document.add_paragraph(block.caption, style="Caption")
     document.add_picture(pictures.png_bytes(block.kind), width=width)
     if block.caption is not None and block.caption_position == "below":
-        document.add_paragraph(block.caption, style="Caption")
+        caption = document.add_paragraph(style="Caption")
+        add_runs(caption, block.caption_runs if block.caption_runs is not None else [Run(block.caption)])
 
 
 def add_text(document, block: Text):
@@ -313,7 +314,7 @@ NOTE_PARTS = {
 W_NAMESPACE = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 
 
-def note_xml(kind: str, notes: list[str]) -> bytes:
+def note_xml(kind: str, notes: list[list[Run]]) -> bytes:
     root, _, _, _ = NOTE_PARTS[kind]
     separators = (
         f'<w:{kind} w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:{kind}>'
@@ -322,10 +323,17 @@ def note_xml(kind: str, notes: list[str]) -> bytes:
     reference = "footnoteRef" if kind == "footnote" else "endnoteRef"
     bodies = "".join(
         f'<w:{kind} w:id="{index + 1}"><w:p><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:{reference}/></w:r>'
-        f'<w:r><w:t xml:space="preserve"> {html_escape(note)}</w:t></w:r></w:p></w:{kind}>'
-        for index, note in enumerate(notes)
+        f'<w:r><w:t xml:space="preserve"> </w:t></w:r>{"".join(note_run_xml(run) for run in runs)}</w:p></w:{kind}>'
+        for index, runs in enumerate(notes)
     )
     return f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:{root} {W_NAMESPACE}>{separators}{bodies}</w:{root}>'.encode("utf-8")
+
+
+def note_run_xml(run: Run) -> str:
+    if run.link:
+        raise Unsupported("Hyperlinks inside DOCX notes need a relationship in the notes part")
+    flags = "".join(tag for flag, tag in [("bold", "<w:b/>"), ("italic", "<w:i/>"), ("underline", '<w:u w:val="single"/>'), ("strikethrough", "<w:strike/>")] if getattr(run, flag))
+    return f'<w:r><w:rPr>{flags}</w:rPr><w:t xml:space="preserve">{html_escape(run.text)}</w:t></w:r>'
 
 
 def html_escape(text: str) -> str:
@@ -334,7 +342,7 @@ def html_escape(text: str) -> str:
 
 def add_notes(document, block: Notes) -> None:
     _, uri, content_type, relation = NOTE_PARTS[block.kind]
-    part = Part(PackURI(uri), content_type, note_xml(block.kind, block.notes), document.part.package)
+    part = Part(PackURI(uri), content_type, note_xml(block.kind, [block.runs_for(index) for index in range(len(block.notes))]), document.part.package)
     document.part.relate_to(part, relation)
     if block.columns > 1:
         set_columns(document.sections[-1], 1)

@@ -70,7 +70,8 @@ def figure_markup(block: Picture) -> str:
         return f"<figure>{image_markup(block)}</figure>"
     if block.caption_position == "beside":
         raise Unsupported("A caption beside its figure needs CSS, which Docling does not apply")
-    caption = f"<figcaption>{html.escape(block.caption)}</figcaption>"
+    caption_text = "".join(run_markup(run) for run in block.caption_runs) if block.caption_runs is not None else html.escape(block.caption)
+    caption = f"<figcaption>{caption_text}</figcaption>"
     inner = caption + image_markup(block) if block.caption_position == "above" else image_markup(block) + caption
     return f"<figure>{inner}</figure>"
 
