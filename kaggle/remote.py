@@ -101,11 +101,14 @@ def pull(gpu: bool) -> None:
     download.mkdir(parents=True)
     print(kaggle("kernels", "output", f"{username()}/{kernel_slug(gpu)}", "-p", str(download)).stdout)
     results = download / "results"
-    shutil.rmtree(ROOT / "output", ignore_errors=True)
-    shutil.copytree(results / "output", ROOT / "output")
-    shutil.copy(results / "environment.txt", ROOT / "output" / "environment.txt")
-    shutil.copy(results / "RESULTS.md", ROOT / "RESULTS.md")
-    print(f"pulled results into {ROOT / 'output'} and RESULTS.md")
+    target = ROOT / "output"
+    target.mkdir(exist_ok=True)
+    configs = [path for path in (results / "output").iterdir() if path.is_dir()]
+    for config in configs:
+        shutil.rmtree(target / config.name, ignore_errors=True)
+        shutil.copytree(config, target / config.name)
+    shutil.copy(results / "environment.txt", target / f"environment-{kernel_slug(gpu)}.txt")
+    print(f"pulled configs {sorted(path.name for path in configs)} into {target}; run check.py to rebuild RESULTS.md")
 
 
 def main() -> None:

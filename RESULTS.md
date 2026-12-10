@@ -14,16 +14,77 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | baseline | none | csv | passes up to 0 | holds up to 0 |
 | baseline | none | docx | passes up to 0 | holds up to 0 |
 | baseline | none | html | passes up to 0 | holds up to 0 |
-| baseline | none | image | level 0: `DEGRADED` [role] | holds up to 0 |
+| baseline | none | image | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
 | baseline | none | md | passes up to 0 | holds up to 0 |
 | baseline | none | pdf | level 0: `DEGRADED` [role] | holds up to 0 |
 | baseline | none | xlsx | passes up to 0 | holds up to 0 |
-| table | borders | image | passes up to none | holds up to none |
+| heading | cue | image | level numbered: `FAIL` [structure, role] | level numbered: `FAIL` [structure, role] |
+| heading | cue | pdf | passes up to numbered | holds up to numbered |
+| heading | depth | asciidoc | passes up to 5 | holds up to 5 |
+| heading | depth | docx | passes up to 6 | holds up to 6 |
+| heading | depth | html | passes up to 5 | holds up to 5 |
+| heading | depth | image | level 2: `DEGRADED` [structure] | level 2: `DEGRADED` [structure] |
+| heading | depth | md | passes up to 5 | holds up to 5 |
+| heading | depth | pdf | level 2: `DEGRADED` [structure] | level 2: `DEGRADED` [structure] |
+| list | item-body | asciidoc | level one-line: `DEGRADED` [role] | level multi-paragraph: `FAIL` [role, nesting, split, order] |
+| list | item-body | docx | level multi-paragraph: `DEGRADED` [nesting, split] | level multi-paragraph: `DEGRADED` [nesting, split] |
+| list | item-body | html | level one-line: `DEGRADED` [role] | level multi-paragraph: `FAIL` [role, missing] |
+| list | item-body | image | level one-line: `DEGRADED` [text, role] | level one-line: `DEGRADED` [text, role] |
+| list | item-body | md | level multi-paragraph: `DEGRADED` [nesting] | level multi-paragraph: `DEGRADED` [nesting] |
+| list | item-body | pdf | level multi-paragraph: `FAIL` [missing] | level multi-paragraph: `FAIL` [missing] |
+| list | item-body | pptx | level multi-paragraph: `DEGRADED` [role, nesting, split] | level multi-paragraph: `DEGRADED` [role, nesting, split] |
+| list | marker | asciidoc | level decimal: `DEGRADED` [role] | level mixed: `DEGRADED` [structure, role, split] |
+| list | marker | docx | passes up to custom | holds up to custom |
+| list | marker | html | level decimal: `DEGRADED` [role] | holds up to custom |
+| list | marker | image | level bullet: `DEGRADED` [text] | level bullet: `DEGRADED` [text] |
+| list | marker | md | passes up to decimal | holds up to decimal |
+| list | marker | pdf | level mixed: `DEGRADED` [structure] | level mixed: `DEGRADED` [structure] |
+| list | marker | pptx | passes up to custom | holds up to custom |
+| list | nesting | asciidoc | passes up to 4 | holds up to 4 |
+| list | nesting | docx | passes up to 4 | holds up to 4 |
+| list | nesting | html | passes up to 4 | holds up to 4 |
+| list | nesting | image | level 1: `DEGRADED` [text] | level 1: `DEGRADED` [text] |
+| list | nesting | md | passes up to 4 | holds up to 4 |
+| list | nesting | pdf | level 2: `DEGRADED` [structure] | level 2: `DEGRADED` [structure] |
+| list | nesting | pptx | passes up to 4 | holds up to 4 |
+| list | numbering | asciidoc | level continuous: `DEGRADED` [role] | holds up to continues |
+| list | numbering | docx | passes up to continues | holds up to continues |
+| list | numbering | html | level continuous: `DEGRADED` [role] | holds up to continues |
+| list | numbering | image | level continuous: `DEGRADED` [text, role] | level continuous: `DEGRADED` [text, role] |
+| list | numbering | md | passes up to continues | holds up to continues |
+| list | numbering | pdf | passes up to continues | holds up to continues |
+| list | numbering | pptx | passes up to continues | holds up to continues |
+| list | page-break | docx | passes up to crosses-1 | holds up to crosses-1 |
+| list | page-break | image | level none: `DEGRADED` [text, role] | level none: `DEGRADED` [text, role] |
+| list | page-break | pdf | passes up to crosses-1 | holds up to crosses-1 |
+| page | contrast | image | level black-on-white: `FAIL` [text, role] | level black-on-white: `FAIL` [text, role] |
+| page | contrast | pdf | level black-on-white: `DEGRADED` [role] | holds up to text-on-photo |
+| page | font-size | image | level 11: `FAIL` [text, role] | level 11: `FAIL` [text, role] |
+| page | font-size | pdf | level 11: `DEGRADED` [role] | level 4: `FAIL` [structure, role] |
+| page | font-style | image | level serif: `FAIL` [text, role] | level serif: `FAIL` [text, role] |
+| page | font-style | pdf | level serif: `DEGRADED` [role] | holds up to decorative |
+| page | noise | image | level none: `FAIL` [text, role] | level none: `FAIL` [text, role] |
+| page | noise | pdf | level none: `FAIL` [text, role] | level none: `FAIL` [text, role] |
+| page | page-rotation | image | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
+| page | page-rotation | pdf | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
+| page | script | asciidoc | level latin: `DEGRADED` [role] | holds up to devanagari |
+| page | script | csv | passes up to devanagari | holds up to devanagari |
+| page | script | docx | passes up to devanagari | holds up to devanagari |
+| page | script | html | passes up to devanagari | holds up to devanagari |
+| page | script | image | level latin: `FAIL` [text, role] | level latin: `FAIL` [text, role] |
+| page | script | md | passes up to devanagari | holds up to devanagari |
+| page | script | pdf | level latin: `DEGRADED` [role] | holds up to cjk |
+| page | script | xlsx | passes up to devanagari | holds up to devanagari |
+| page | skew | image | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
+| page | skew | pdf | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
+| page | source | image | level born-digital: `FAIL` [text, role] | level born-digital: `FAIL` [text, role] |
+| page | source | pdf | level born-digital: `DEGRADED` [role] | level scanned-300: `FAIL` [text, role] |
+| table | borders | image | level grid: `FAIL` [text] | level grid: `FAIL` [text] |
 | table | borders | pdf | passes up to none | holds up to none |
 | table | cell-text | asciidoc | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
 | table | cell-text | docx | passes up to multi-line | holds up to multi-line |
 | table | cell-text | html | passes up to multi-line | holds up to multi-line |
-| table | cell-text | image | level multi-line: `DEGRADED` [text] | level multi-line: `DEGRADED` [text] |
+| table | cell-text | image | level single: `FAIL` [text, structure] | level single: `FAIL` [text, structure] |
 | table | cell-text | md | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
 | table | cell-text | pdf | passes up to multi-line | holds up to multi-line |
 | table | cell-text | pptx | passes up to multi-line | holds up to multi-line |
@@ -31,7 +92,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | colspan | asciidoc | passes up to 4 | holds up to 4 |
 | table | colspan | docx | passes up to 4 | holds up to 4 |
 | table | colspan | html | passes up to 4 | holds up to 4 |
-| table | colspan | image | passes up to 4 | holds up to 4 |
+| table | colspan | image | level 1: `FAIL` [text] | level 1: `FAIL` [text] |
 | table | colspan | pdf | passes up to 4 | holds up to 4 |
 | table | colspan | pptx | passes up to 4 | holds up to 4 |
 | table | colspan | xlsx | passes up to 4 | holds up to 4 |
@@ -39,7 +100,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | empty-cells | csv | passes up to 40 | holds up to 40 |
 | table | empty-cells | docx | passes up to 40 | holds up to 40 |
 | table | empty-cells | html | passes up to 40 | holds up to 40 |
-| table | empty-cells | image | passes up to 40 | holds up to 40 |
+| table | empty-cells | image | level 0: `FAIL` [text] | level 0: `FAIL` [text] |
 | table | empty-cells | md | passes up to 40 | holds up to 40 |
 | table | empty-cells | pdf | passes up to 40 | holds up to 40 |
 | table | empty-cells | pptx | passes up to 40 | holds up to 40 |
@@ -47,7 +108,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | header-rows | asciidoc | level 0: `DEGRADED` [role] | holds up to 1 |
 | table | header-rows | docx | level 0: `DEGRADED` [role] | holds up to 3 |
 | table | header-rows | html | passes up to 3 | holds up to 3 |
-| table | header-rows | image | level 3: `DEGRADED` [structure] | level 3: `DEGRADED` [structure] |
+| table | header-rows | image | level 1: `DEGRADED` [text, structure] | level 1: `DEGRADED` [text, structure] |
 | table | header-rows | md | passes up to 1 | holds up to 1 |
 | table | header-rows | pdf | level 3: `DEGRADED` [structure] | level 3: `DEGRADED` [structure] |
 | table | header-rows | pptx | level 0: `DEGRADED` [role] | holds up to 1 |
@@ -55,32 +116,32 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | multiple-tables | asciidoc | passes up to stacked | holds up to stacked |
 | table | multiple-tables | docx | passes up to stacked | holds up to stacked |
 | table | multiple-tables | html | passes up to stacked | holds up to stacked |
-| table | multiple-tables | image | level side-by-side: `FAIL` [merged] | level side-by-side: `FAIL` [merged] |
+| table | multiple-tables | image | level one: `FAIL` [text] | level one: `FAIL` [text] |
 | table | multiple-tables | md | passes up to stacked | holds up to stacked |
 | table | multiple-tables | pdf | level side-by-side: `FAIL` [merged] | level side-by-side: `FAIL` [merged] |
 | table | multiple-tables | pptx | passes up to stacked | holds up to stacked |
 | table | multiple-tables | xlsx | level stacked: `FAIL` [merged] | level stacked: `FAIL` [merged] |
 | table | nesting | docx | level 1: `DEGRADED` [role] | holds up to 3 |
 | table | nesting | html | passes up to 3 | holds up to 3 |
-| table | nesting | image | level 1: `FAIL` [structure, missing] | level 1: `FAIL` [structure, missing] |
-| table | nesting | pdf | level 1: `FAIL` [structure, missing] | level 1: `FAIL` [structure, missing] |
+| table | nesting | image | level 0: `FAIL` [text] | level 0: `FAIL` [text] |
+| table | nesting | pdf | level 1: `FAIL` [nesting, merged] | level 1: `FAIL` [nesting, merged] |
 | table | page-break | docx | passes up to spans-3 | holds up to spans-3 |
-| table | page-break | image | level crosses-1: `FAIL` [split] | level crosses-1: `FAIL` [split] |
+| table | page-break | image | level fits: `FAIL` [text] | level fits: `FAIL` [text] |
 | table | page-break | pdf | level crosses-1: `FAIL` [split] | level crosses-1: `FAIL` [split] |
-| table | rotation | image | level 90: `FAIL` [missing] | level 90: `FAIL` [missing] |
+| table | rotation | image | level 0: `FAIL` [text, structure] | level 0: `FAIL` [text, structure] |
 | table | rotation | pdf | level 90: `FAIL` [missing] | level 90: `FAIL` [missing] |
 | table | row-headers | asciidoc | level column: `DEGRADED` [role] | holds up to column |
 | table | row-headers | docx | level column: `DEGRADED` [role] | holds up to hierarchical |
 | table | row-headers | html | level hierarchical: `DEGRADED` [role] | holds up to hierarchical |
-| table | row-headers | image | level column: `DEGRADED` [role] | level hierarchical: `FAIL` [text, structure, role] |
+| table | row-headers | image | level none: `DEGRADED` [text] | level none: `DEGRADED` [text] |
 | table | row-headers | md | passes up to none | holds up to none |
-| table | row-headers | pdf | level column: `DEGRADED` [role] | level hierarchical: `FAIL` [text, role] |
+| table | row-headers | pdf | level column: `FAIL` [missing] | level column: `FAIL` [missing] |
 | table | row-headers | pptx | level column: `DEGRADED` [role] | holds up to column |
 | table | row-headers | xlsx | level column: `DEGRADED` [role] | holds up to hierarchical |
 | table | rowspan | asciidoc | passes up to 4 | holds up to 4 |
 | table | rowspan | docx | passes up to 4 | holds up to 4 |
 | table | rowspan | html | passes up to 4 | holds up to 4 |
-| table | rowspan | image | level 2: `DEGRADED` [structure, role] | level 2: `DEGRADED` [structure, role] |
+| table | rowspan | image | level 1: `FAIL` [text] | level 1: `FAIL` [text] |
 | table | rowspan | pdf | level 2: `DEGRADED` [structure, role] | level 2: `DEGRADED` [structure, role] |
 | table | rowspan | pptx | passes up to 4 | holds up to 4 |
 | table | rowspan | xlsx | passes up to 4 | holds up to 4 |
@@ -88,11 +149,34 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | size | csv | passes up to 10x15 | holds up to 10x15 |
 | table | size | docx | passes up to 10x15 | holds up to 10x15 |
 | table | size | html | passes up to 10x15 | holds up to 10x15 |
-| table | size | image | level 100x8: `FAIL` [split] | level 100x8: `FAIL` [split] |
+| table | size | image | level 3x3: `FAIL` [text] | level 3x3: `FAIL` [text] |
 | table | size | md | passes up to 10x15 | holds up to 10x15 |
 | table | size | pdf | level 100x8: `FAIL` [split] | level 100x8: `FAIL` [split] |
 | table | size | pptx | passes up to 10x15 | holds up to 10x15 |
 | table | size | xlsx | passes up to 10x15 | holds up to 10x15 |
+| text | hyphenation | image | level none: `DEGRADED` [text] | level none: `DEGRADED` [text] |
+| text | hyphenation | pdf | passes up to every | holds up to every |
+| text | inline | asciidoc | level plain: `DEGRADED` [role] | level underline: `FAIL` [text, role, inline] |
+| text | inline | docx | level superscript: `DEGRADED` [inline] | level superscript: `DEGRADED` [inline] |
+| text | inline | html | passes up to nested-all | holds up to nested-all |
+| text | inline | image | level plain: `DEGRADED` [text] | level plain: `DEGRADED` [text] |
+| text | inline | md | level underline: `DEGRADED` [inline] | level underline: `DEGRADED` [inline] |
+| text | inline | pdf | level bold: `DEGRADED` [inline] | level bold: `DEGRADED` [inline] |
+| text | inline | pptx | level plain: `DEGRADED` [role] | level bold: `DEGRADED` [role, inline] |
+| text | length | asciidoc | level one-sentence: `DEGRADED` [role] | holds up to spans-3 |
+| text | length | docx | passes up to spans-3 | holds up to spans-3 |
+| text | length | html | passes up to spans-3 | holds up to spans-3 |
+| text | length | image | level one-sentence: `DEGRADED` [text] | level one-sentence: `DEGRADED` [text] |
+| text | length | md | passes up to spans-3 | holds up to spans-3 |
+| text | length | pdf | passes up to spans-3 | holds up to spans-3 |
+| text | length | pptx | level one-sentence: `DEGRADED` [role] | holds up to one-sentence |
+| text | special-chars | asciidoc | level none: `DEGRADED` [role] | holds up to emoji |
+| text | special-chars | docx | passes up to emoji | holds up to emoji |
+| text | special-chars | html | passes up to emoji | holds up to emoji |
+| text | special-chars | image | level symbols: `FAIL` [missing] | level symbols: `FAIL` [missing] |
+| text | special-chars | md | passes up to emoji | holds up to emoji |
+| text | special-chars | pdf | passes up to symbols | holds up to symbols |
+| text | special-chars | pptx | level none: `DEGRADED` [role] | holds up to emoji |
 
 ### Cases
 
@@ -102,20 +186,286 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | baseline-none-0-csv | `PASS` |  |
 | baseline-none-0-docx | `PASS` |  |
 | baseline-none-0-html | `PASS` |  |
-| baseline-none-0-image | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| baseline-none-0-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
 | baseline-none-0-md | `PASS` |  |
 | baseline-none-0-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
 | baseline-none-0-xlsx | `PASS` |  |
-| table-borders-grid-image | `PASS` |  |
+| heading-cue-bold-image | `PASS` |  |
+| heading-cue-bold-pdf | `PASS` |  |
+| heading-cue-numbered-bold-large-image | `PASS` |  |
+| heading-cue-numbered-bold-large-pdf | `PASS` |  |
+| heading-cue-numbered-image | `FAIL` [structure, role] | section_header[2]: label text, expected section_header; level None, expected 1 |
+| heading-cue-numbered-pdf | `PASS` |  |
+| heading-cue-size-image | `PASS` |  |
+| heading-cue-size-pdf | `PASS` |  |
+| heading-depth-1-asciidoc | `PASS` |  |
+| heading-depth-1-docx | `PASS` |  |
+| heading-depth-1-html | `PASS` |  |
+| heading-depth-1-image | `PASS` |  |
+| heading-depth-1-md | `PASS` |  |
+| heading-depth-1-pdf | `PASS` |  |
+| heading-depth-2-asciidoc | `PASS` |  |
+| heading-depth-2-docx | `PASS` |  |
+| heading-depth-2-html | `PASS` |  |
+| heading-depth-2-image | `DEGRADED` [structure] | section_header[3]: level 1, expected 2 |
+| heading-depth-2-md | `PASS` |  |
+| heading-depth-2-pdf | `DEGRADED` [structure] | section_header[3]: level 1, expected 2 |
+| heading-depth-3-asciidoc | `PASS` |  |
+| heading-depth-3-docx | `PASS` |  |
+| heading-depth-3-html | `PASS` |  |
+| heading-depth-3-image | `DEGRADED` [structure] | section_header[3]: level 1, expected 2<br>section_header[5]: level 1, expected 3 |
+| heading-depth-3-md | `PASS` |  |
+| heading-depth-3-pdf | `DEGRADED` [structure] | section_header[3]: level 1, expected 2<br>section_header[5]: level 1, expected 3 |
+| heading-depth-4-asciidoc | `PASS` |  |
+| heading-depth-4-docx | `PASS` |  |
+| heading-depth-4-html | `PASS` |  |
+| heading-depth-4-image | `FAIL` [text, structure] | section_header[3]: level 1, expected 2<br>section_header[5]: level 1, expected 3<br>section_header[7]: text similarity 0.92; level 1, expected 4 |
+| heading-depth-4-md | `PASS` |  |
+| heading-depth-4-pdf | `DEGRADED` [structure] | section_header[3]: level 1, expected 2<br>section_header[5]: level 1, expected 3<br>section_header[7]: level 1, expected 4 |
+| heading-depth-5-asciidoc | `PASS` |  |
+| heading-depth-5-docx | `PASS` |  |
+| heading-depth-5-html | `PASS` |  |
+| heading-depth-5-image | `FAIL` [text, structure] | section_header[3]: level 1, expected 2<br>section_header[5]: level 1, expected 3<br>section_header[7]: text similarity 0.92; level 1, expected 4<br>section_header[9]: level 1, expected 5 |
+| heading-depth-5-md | `PASS` |  |
+| heading-depth-5-pdf | `DEGRADED` [structure] | section_header[3]: level 1, expected 2<br>section_header[5]: level 1, expected 3<br>section_header[7]: level 1, expected 4<br>section_header[9]: level 1, expected 5 |
+| heading-depth-6-docx | `PASS` |  |
+| heading-depth-6-image | `FAIL` [text, structure, missing] | section_header[3]: level 1, expected 2<br>section_header[5]: level 1, expected 3<br>section_header[7]: text similarity 0.92; level 1, expected 4<br>section_header[9]: not found; closest section_header 'Level Teams' at similarity 0.59<br>section_header[11]: level 1, expected 6 |
+| heading-depth-6-pdf | `DEGRADED` [structure] | section_header[3]: level 1, expected 2<br>section_header[5]: level 1, expected 3<br>section_header[7]: level 1, expected 4<br>section_header[9]: level 1, expected 5<br>section_header[11]: level 1, expected 6 |
+| list-item-body-multi-line-asciidoc | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.'<br>list_item[4]: marker '', expected '3.' |
+| list-item-body-multi-line-docx | `PASS` |  |
+| list-item-body-multi-line-html | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.'<br>list_item[4]: marker '', expected '3.' |
+| list-item-body-multi-line-image | `DEGRADED` [text, role] | list_item[2]: text similarity 0.96<br>list_item[3]: text similarity 0.99; enumerated False, expected True; marker '', expected '2.'<br>list_item[4]: text similarity 0.98; enumerated False, expected True; marker '', expected '3.' |
+| list-item-body-multi-line-md | `PASS` |  |
+| list-item-body-multi-line-pdf | `PASS` |  |
+| list-item-body-multi-line-pptx | `PASS` |  |
+| list-item-body-multi-paragraph-asciidoc | `FAIL` [role, nesting, split, order] | list_item[2]: marker '', expected '1.'; list list-1 split into 2 list groups<br>list_item[3]: marker '', expected '2.'; list list-1 split into 2 list groups<br>text[4]: label paragraph, expected text; paragraph not attached to its list item<br>list_item[5]: marker '', expected '3.'; out of reading order; list list-1 split into 2 list groups<br>reading order: 5 of 6 matched elements in order |
+| list-item-body-multi-paragraph-docx | `DEGRADED` [nesting, split] | list_item[2]: list list-1 split into 2 list groups<br>list_item[3]: list list-1 split into 2 list groups<br>text[4]: paragraph not attached to its list item<br>list_item[5]: list list-1 split into 2 list groups |
+| list-item-body-multi-paragraph-html | `FAIL` [role, missing] | list_item[2]: marker '', expected '1.'<br>list_item[3]: not found; closest list_item 'Confirm the revised delivery schedule wi' at similarity 0.66<br>text[4]: not found; closest list_item 'Confirm the revised delivery schedule wi' at similarity 0.67<br>list_item[5]: marker '', expected '3.' |
+| list-item-body-multi-paragraph-image | `FAIL` [text, role, missing] | list_item[2]: text similarity 0.99<br>list_item[3]: not found; closest list_item '2_ Confirm the revised delivery schedule' at similarity 0.65<br>text[4]: not found; closest list_item '2_ Confirm the revised delivery schedule' at similarity 0.66<br>list_item[5]: text similarity 0.97; enumerated False, expected True; marker '', expected '3.' |
+| list-item-body-multi-paragraph-md | `DEGRADED` [nesting] | text[4]: paragraph not attached to its list item |
+| list-item-body-multi-paragraph-pdf | `FAIL` [missing] | list_item[3]: not found; closest list_item 'Confirm the revised delivery schedule wi' at similarity 0.66<br>text[4]: not found; closest list_item 'Confirm the revised delivery schedule wi' at similarity 0.67 |
+| list-item-body-multi-paragraph-pptx | `DEGRADED` [role, nesting, split] | list_item[2]: list list-1 split into 2 list groups<br>list_item[3]: list list-1 split into 2 list groups<br>text[4]: label paragraph, expected text; paragraph not attached to its list item<br>list_item[5]: marker '1.', expected '3.'; list list-1 split into 2 list groups |
+| list-item-body-one-line-asciidoc | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.'<br>list_item[4]: marker '', expected '3.' |
+| list-item-body-one-line-docx | `PASS` |  |
+| list-item-body-one-line-html | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.'<br>list_item[4]: marker '', expected '3.' |
+| list-item-body-one-line-image | `DEGRADED` [text, role] | list_item[3]: text similarity 0.97; enumerated False, expected True; marker '', expected '2.'<br>list_item[4]: text similarity 0.97; enumerated False, expected True; marker '', expected '3.' |
+| list-item-body-one-line-md | `PASS` |  |
+| list-item-body-one-line-pdf | `PASS` |  |
+| list-item-body-one-line-pptx | `PASS` |  |
+| list-marker-alpha-asciidoc | `DEGRADED` [role] | list_item[2]: marker '', expected 'a)'<br>list_item[3]: marker '', expected 'b)'<br>list_item[4]: marker '', expected 'c)' |
+| list-marker-alpha-docx | `PASS` |  |
+| list-marker-alpha-html | `DEGRADED` [role] | list_item[2]: marker '', expected 'a)'<br>list_item[3]: marker '', expected 'b)'<br>list_item[4]: marker '', expected 'c)' |
+| list-marker-alpha-image | `DEGRADED` [text, role] | list_item[3]: text similarity 0.99<br>list_item[4]: text similarity 0.99; enumerated False, expected True; marker '', expected 'c)' |
+| list-marker-alpha-pdf | `PASS` |  |
+| list-marker-alpha-pptx | `PASS` |  |
+| list-marker-bullet-asciidoc | `PASS` |  |
+| list-marker-bullet-docx | `PASS` |  |
+| list-marker-bullet-html | `PASS` |  |
+| list-marker-bullet-image | `DEGRADED` [text] | list_item[3]: text similarity 0.99<br>list_item[4]: text similarity 0.99 |
+| list-marker-bullet-md | `PASS` |  |
+| list-marker-bullet-pdf | `PASS` |  |
+| list-marker-bullet-pptx | `PASS` |  |
+| list-marker-custom-docx | `PASS` |  |
+| list-marker-custom-html | `PASS` |  |
+| list-marker-custom-image | `DEGRADED` [text] | list_item[2]: text similarity 0.99<br>list_item[3]: text similarity 0.98<br>list_item[4]: text similarity 0.98 |
+| list-marker-custom-pdf | `PASS` |  |
+| list-marker-custom-pptx | `PASS` |  |
+| list-marker-decimal-asciidoc | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.'<br>list_item[4]: marker '', expected '3.' |
+| list-marker-decimal-docx | `PASS` |  |
+| list-marker-decimal-html | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.'<br>list_item[4]: marker '', expected '3.' |
+| list-marker-decimal-image | `DEGRADED` [text, role] | list_item[3]: text similarity 0.97; enumerated False, expected True; marker '', expected '2.'<br>list_item[4]: text similarity 0.98; enumerated False, expected True; marker '', expected '3.' |
+| list-marker-decimal-md | `PASS` |  |
+| list-marker-decimal-pdf | `PASS` |  |
+| list-marker-decimal-pptx | `PASS` |  |
+| list-marker-mixed-asciidoc | `DEGRADED` [structure, role, split] | list_item[2]: marker '', expected '1.'; list list-1 split into 2 list groups<br>list_item[3]: list depth 1, expected 2; marker '', expected 'a)'<br>list_item[4]: list depth 1, expected 3; marker '', expected 'i.'<br>list_item[5]: list depth 1, expected 3; marker '', expected 'ii.'<br>list_item[6]: list depth 1, expected 2; marker '', expected 'b)'<br>list_item[7]: marker '', expected '2.'; list list-1 split into 2 list groups<br>list_item[8]: marker '', expected '3.'; list list-1 split into 2 list groups |
+| list-marker-mixed-docx | `PASS` |  |
+| list-marker-mixed-html | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected 'a)'<br>list_item[4]: marker '', expected 'i.'<br>list_item[5]: marker '', expected 'ii.'<br>list_item[6]: marker '', expected 'b)'<br>list_item[7]: marker '', expected '2.'<br>list_item[8]: marker '', expected '3.' |
+| list-marker-mixed-image | `FAIL` [text, structure, role, missing] | list_item[2]: not found; closest list_item 'Level 3 item 2: Collect the signed safet' at similarity 0.44<br>list_item[3]: text similarity 0.98; list depth 1, expected 2<br>list_item[4]: text similarity 0.98; list depth 1, expected 3; marker '1.', expected 'i.'<br>list_item[5]: text similarity 0.99; list depth 1, expected 3<br>list_item[6]: text similarity 0.99; list depth 1, expected 2<br>list_item[7]: text similarity 0.98; enumerated False, expected True; marker '', expected '2.'<br>list_item[8]: text similarity 0.97; enumerated False, expected True; marker '', expected '3.' |
+| list-marker-mixed-pdf | `DEGRADED` [structure] | list_item[3]: list depth 1, expected 2<br>list_item[4]: list depth 1, expected 3<br>list_item[5]: list depth 1, expected 3<br>list_item[6]: list depth 1, expected 2 |
+| list-marker-mixed-pptx | `PASS` |  |
+| list-marker-roman-asciidoc | `DEGRADED` [role] | list_item[2]: marker '', expected 'i.'<br>list_item[3]: marker '', expected 'ii.'<br>list_item[4]: marker '', expected 'iii.' |
+| list-marker-roman-docx | `PASS` |  |
+| list-marker-roman-html | `DEGRADED` [role] | list_item[2]: marker '', expected 'i.'<br>list_item[3]: marker '', expected 'ii.'<br>list_item[4]: marker '', expected 'iii.' |
+| list-marker-roman-image | `DEGRADED` [text, role] | list_item[2]: text similarity 0.98; enumerated False, expected True; marker '', expected 'i.'<br>list_item[3]: text similarity 0.99<br>list_item[4]: text similarity 0.99 |
+| list-marker-roman-pdf | `PASS` |  |
+| list-marker-roman-pptx | `PASS` |  |
+| list-nesting-1-asciidoc | `PASS` |  |
+| list-nesting-1-docx | `PASS` |  |
+| list-nesting-1-html | `PASS` |  |
+| list-nesting-1-image | `DEGRADED` [text] | list_item[3]: text similarity 0.99<br>list_item[4]: text similarity 0.99 |
+| list-nesting-1-md | `PASS` |  |
+| list-nesting-1-pdf | `PASS` |  |
+| list-nesting-1-pptx | `PASS` |  |
+| list-nesting-2-asciidoc | `PASS` |  |
+| list-nesting-2-docx | `PASS` |  |
+| list-nesting-2-html | `PASS` |  |
+| list-nesting-2-image | `DEGRADED` [text, structure] | list_item[3]: text similarity 0.98; list depth 1, expected 2<br>list_item[4]: text similarity 0.99; list depth 1, expected 2<br>list_item[5]: text similarity 0.99<br>list_item[6]: text similarity 0.99 |
+| list-nesting-2-md | `PASS` |  |
+| list-nesting-2-pdf | `DEGRADED` [structure] | list_item[3]: list depth 1, expected 2<br>list_item[4]: list depth 1, expected 2 |
+| list-nesting-2-pptx | `PASS` |  |
+| list-nesting-3-asciidoc | `PASS` |  |
+| list-nesting-3-docx | `PASS` |  |
+| list-nesting-3-html | `PASS` |  |
+| list-nesting-3-image | `DEGRADED` [text, structure] | list_item[2]: text similarity 0.99<br>list_item[3]: text similarity 0.98; list depth 1, expected 2<br>list_item[4]: text similarity 0.98; list depth 1, expected 3<br>list_item[5]: list depth 1, expected 3<br>list_item[6]: text similarity 0.99; list depth 1, expected 2<br>list_item[7]: text similarity 0.99<br>list_item[8]: text similarity 0.99 |
+| list-nesting-3-md | `PASS` |  |
+| list-nesting-3-pdf | `DEGRADED` [structure] | list_item[3]: list depth 1, expected 2<br>list_item[4]: list depth 1, expected 3<br>list_item[5]: list depth 1, expected 3<br>list_item[6]: list depth 1, expected 2 |
+| list-nesting-3-pptx | `PASS` |  |
+| list-nesting-4-asciidoc | `PASS` |  |
+| list-nesting-4-docx | `PASS` |  |
+| list-nesting-4-html | `PASS` |  |
+| list-nesting-4-image | `DEGRADED` [text, structure] | list_item[3]: text similarity 0.98; list depth 1, expected 2<br>list_item[4]: text similarity 0.98; list depth 1, expected 3<br>list_item[5]: text similarity 0.99; list depth 1, expected 4<br>list_item[6]: list depth 1, expected 4<br>list_item[7]: list depth 1, expected 3<br>list_item[8]: text similarity 0.99; list depth 1, expected 2<br>list_item[9]: text similarity 0.99<br>list_item[10]: text similarity 0.99 |
+| list-nesting-4-md | `PASS` |  |
+| list-nesting-4-pdf | `DEGRADED` [structure] | list_item[3]: list depth 1, expected 2<br>list_item[4]: list depth 1, expected 3<br>list_item[5]: list depth 1, expected 4<br>list_item[6]: list depth 1, expected 4<br>list_item[7]: list depth 1, expected 3<br>list_item[8]: list depth 1, expected 2 |
+| list-nesting-4-pptx | `PASS` |  |
+| list-numbering-continues-asciidoc | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.' |
+| list-numbering-continues-docx | `PASS` |  |
+| list-numbering-continues-html | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.' |
+| list-numbering-continues-image | `DEGRADED` [text, role] | list_item[2]: text similarity 0.99<br>list_item[3]: text similarity 0.97; enumerated False, expected True; marker '', expected '2.'<br>list_item[5]: text similarity 0.97; enumerated False, expected True; marker '', expected '3.'<br>list_item[6]: text similarity 0.97; enumerated False, expected True; marker '', expected '4.' |
+| list-numbering-continues-md | `PASS` |  |
+| list-numbering-continues-pdf | `PASS` |  |
+| list-numbering-continues-pptx | `PASS` |  |
+| list-numbering-continuous-asciidoc | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.'<br>list_item[4]: marker '', expected '3.'<br>list_item[5]: marker '', expected '4.' |
+| list-numbering-continuous-docx | `PASS` |  |
+| list-numbering-continuous-html | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.'<br>list_item[4]: marker '', expected '3.'<br>list_item[5]: marker '', expected '4.' |
+| list-numbering-continuous-image | `DEGRADED` [text, role] | list_item[3]: text similarity 0.97; enumerated False, expected True; marker '', expected '2.'<br>list_item[4]: text similarity 0.97; enumerated False, expected True; marker '', expected '3.'<br>list_item[5]: text similarity 0.97; enumerated False, expected True; marker '', expected '4.' |
+| list-numbering-continuous-md | `PASS` |  |
+| list-numbering-continuous-pdf | `PASS` |  |
+| list-numbering-continuous-pptx | `PASS` |  |
+| list-numbering-restarts-asciidoc | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.'<br>list_item[5]: marker '', expected '1.'<br>list_item[6]: marker '', expected '2.' |
+| list-numbering-restarts-docx | `PASS` |  |
+| list-numbering-restarts-html | `DEGRADED` [role] | list_item[2]: marker '', expected '1.'<br>list_item[3]: marker '', expected '2.'<br>list_item[5]: marker '', expected '1.'<br>list_item[6]: marker '', expected '2.' |
+| list-numbering-restarts-image | `DEGRADED` [text, role] | list_item[2]: text similarity 0.99<br>list_item[3]: text similarity 0.97; enumerated False, expected True; marker '', expected '2.'<br>list_item[5]: text similarity 0.99<br>list_item[6]: text similarity 0.97; enumerated False, expected True; marker '', expected '2.' |
+| list-numbering-restarts-md | `PASS` |  |
+| list-numbering-restarts-pdf | `PASS` |  |
+| list-numbering-restarts-pptx | `PASS` |  |
+| list-page-break-crosses-1-docx | `PASS` |  |
+| list-page-break-crosses-1-image | `FAIL` [text, role, order, missing] | list_item[3]: text similarity 0.99; marker '42.', expected '2.'; out of reading order<br>list_item[4]: text similarity 0.98; enumerated False, expected True; marker '', expected '3.'<br>list_item[5]: text similarity 0.98; marker '44.', expected '4.'; out of reading order<br>list_item[6]: text similarity 0.99; marker '45.', expected '5.'; out of reading order<br>list_item[7]: text similarity 0.98; enumerated False, expected True; marker '', expected '6.'<br>list_item[9]: text similarity 0.98; marker '32.', expected '8.'; out of reading order<br>list_item[10]: text similarity 0.97; enumerated False, expected True; marker '', expected '9.'<br>list_item[12]: text similarity 0.98; marker '19.', expected '11.'; out of reading order<br>list_item[13]: text similarity 0.99<br>list_item[14]: text similarity 0.99; marker '37.', expected '13.'; out of reading order<br>list_item[17]: text similarity 0.99<br>list_item[18]: text similarity 0.99<br>list_item[20]: text similarity 0.97; marker '35.', expected '19.'; out of reading order<br>list_item[21]: text similarity 0.99<br>list_item[22]: text similarity 0.99<br>list_item[24]: text similarity 0.99; marker '31.', expected '23.'; out of reading order<br>list_item[25]: text similarity 0.99<br>list_item[26]: text similarity 0.99<br>list_item[27]: text similarity 0.99; enumerated False, expected True; marker '', expected '26.'; out of reading order<br>list_item[28]: text similarity 0.97; marker '43.', expected '27.'; out of reading order<br>list_item[29]: text similarity 0.99<br>list_item[30]: text similarity 0.97<br>list_item[32]: text similarity 0.99; marker '39.', expected '31.'; out of reading order<br>list_item[33]: text similarity 0.98; marker '40.', expected '32.'; out of reading order<br>list_item[34]: text similarity 0.99<br>list_item[36]: text similarity 0.88; marker '11.', expected '35.'; out of reading order<br>list_item[37]: text similarity 0.99<br>list_item[38]: text similarity 0.98; marker '13.', expected '37.'; out of reading order<br>list_item[40]: text similarity 0.96; enumerated False, expected True; marker '', expected '39.'; out of reading order<br>list_item[41]: text similarity 0.96; enumerated False, expected True; marker '', expected '40.'; out of reading order<br>list_item[42]: text similarity 0.99<br>list_item[43]: text similarity 0.98; enumerated False, expected True; marker '', expected '42.'; out of reading order<br>list_item[44]: not found; closest list_item 'Checklist item 43: Update the risk regis' at similarity 0.99<br>list_item[45]: text similarity 0.97; enumerated False, expected True; marker '', expected '44.'; out of reading order<br>list_item[46]: text similarity 0.97; enumerated False, expected True; marker '', expected '45.'; out of reading order<br>reading order: 27 of 46 matched elements in order |
+| list-page-break-crosses-1-pdf | `PASS` |  |
+| list-page-break-none-docx | `PASS` |  |
+| list-page-break-none-image | `DEGRADED` [text, role] | list_item[2]: text similarity 0.99<br>list_item[3]: text similarity 0.98; enumerated False, expected True; marker '', expected '2.'<br>list_item[4]: text similarity 0.98; enumerated False, expected True; marker '', expected '3.'<br>list_item[5]: text similarity 0.98; enumerated False, expected True; marker '', expected '4.'<br>list_item[6]: text similarity 0.98; enumerated False, expected True; marker '', expected '5.'<br>list_item[7]: enumerated False, expected True; marker '', expected '6.' |
+| list-page-break-none-pdf | `PASS` |  |
+| page-contrast-black-on-white-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-contrast-black-on-white-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-contrast-grey-on-white-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 58% cells exact; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| page-contrast-grey-on-white-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title<br>table[4]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| page-contrast-text-on-photo-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 58% cells exact |
+| page-contrast-text-on-photo-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-contrast-white-on-dark-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 58% cells exact |
+| page-contrast-white-on-dark-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-font-size-11-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-font-size-11-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-font-size-4-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>text[1]: text similarity 0.95<br>text[3]: text similarity 0.98<br>table[4]: 0% cells exact; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| page-font-size-4-pdf | `FAIL` [structure, role] | title[0]: label section_header, expected title<br>section_header[2]: label text, expected section_header; level None, expected 1 |
+| page-font-size-6-image | `FAIL` [text, structure, role] | title[0]: label section_header, expected title<br>text[1]: text similarity 0.94<br>text[3]: text similarity 0.99<br>table[4]: 50% cells exact; no cell at (3, 0) |
+| page-font-size-6-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-font-size-8-image | `FAIL` [text, structure, role] | title[0]: label section_header, expected title<br>text[1]: text similarity 1.00<br>text[3]: text similarity 0.99<br>table[4]: 58% cells exact; no cell at (3, 0) |
+| page-font-size-8-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-font-style-decorative-image | `FAIL` [missing] | title[0]: not found; no text detected<br>text[1]: not found; no text detected<br>section_header[2]: not found; no text detected<br>text[3]: not found; no text detected<br>table[4]: not found; closest table 4x3 has 8% of expected cell texts |
+| page-font-style-decorative-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title<br>table[4]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| page-font-style-mono-image | `DEGRADED` [text, role] | title[0]: label section_header, expected title<br>text[1]: text similarity 0.99<br>text[3]: text similarity 1.00<br>table[4]: 92% cells exact |
+| page-font-style-mono-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-font-style-sans-image | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-font-style-sans-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-font-style-serif-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-font-style-serif-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-noise-heavy-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>text[3]: text similarity 1.00<br>table[4]: 42% cells exact |
+| page-noise-heavy-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>text[1]: text similarity 0.99<br>text[3]: text similarity 1.00<br>table[4]: 33% cells exact |
+| page-noise-jpeg-30-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-noise-jpeg-30-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-noise-light-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>text[3]: text similarity 0.95<br>table[4]: 58% cells exact |
+| page-noise-light-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-noise-none-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-noise-none-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-page-rotation-0-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-page-rotation-0-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-page-rotation-180-image | `FAIL` [missing] | title[0]: not found; no text detected<br>text[1]: not found; no text detected<br>section_header[2]: not found; no text detected<br>text[3]: not found; no text detected<br>table[4]: not found; no table holds its cell texts |
+| page-page-rotation-180-pdf | `FAIL` [missing] | title[0]: not found; closest text 'saunay' at similarity 0.18<br>text[1]: not found; closest text 'saunay' at similarity 0.07<br>section_header[2]: not found; closest text 'saunay' at similarity 0.27<br>text[3]: not found; closest text 'saunay' at similarity 0.07<br>table[4]: not found; no table holds its cell texts |
+| page-page-rotation-270-image | `FAIL` [missing] | title[0]: not found; closest section_header '0 1 1' at similarity 0.12<br>text[1]: not found; closest text 'L [ L 1 8' at similarity 0.07<br>section_header[2]: not found; closest section_header '0 1 1' at similarity 0.10<br>text[3]: not found; closest text 'L [ L 1 8' at similarity 0.07<br>table[4]: not found; no table holds its cell texts |
+| page-page-rotation-270-pdf | `FAIL` [missing] | title[0]: not found; closest text 'L L 1 8 1' at similarity 0.11<br>text[1]: not found; closest text '1 8 1 1 2 L' at similarity 0.08<br>section_header[2]: not found; closest section_header '0 1' at similarity 0.11<br>text[3]: not found; closest text '1 8 1 1 2 L' at similarity 0.09<br>table[4]: not found; no table holds its cell texts |
+| page-page-rotation-90-image | `FAIL` [missing] | title[0]: not found; closest text '1 2 0' at similarity 0.12<br>text[1]: not found; closest text 'L 4 ! 2 1' at similarity 0.07<br>section_header[2]: not found; closest text '1 2 0' at similarity 0.10<br>text[3]: not found; closest text 'L 4 ! 2 1' at similarity 0.07<br>table[4]: not found; no table holds its cell texts |
+| page-page-rotation-90-pdf | `FAIL` [missing] | title[0]: not found; closest text '1 4 2' at similarity 0.12<br>text[1]: not found; closest text '4 L 4 2 1' at similarity 0.07<br>section_header[2]: not found; closest section_header 'i 6' at similarity 0.21<br>text[3]: not found; closest text '4 L 4 2 1' at similarity 0.07<br>table[4]: not found; no table holds its cell texts |
+| page-script-arabic-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
+| page-script-arabic-csv | `PASS` |  |
+| page-script-arabic-docx | `PASS` |  |
+| page-script-arabic-html | `PASS` |  |
+| page-script-arabic-md | `PASS` |  |
+| page-script-arabic-xlsx | `PASS` |  |
+| page-script-cjk-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
+| page-script-cjk-csv | `PASS` |  |
+| page-script-cjk-docx | `PASS` |  |
+| page-script-cjk-html | `PASS` |  |
+| page-script-cjk-image | `FAIL` [text, role, missing] | title[0]: not found; no text detected<br>text[1]: not found; no text detected<br>section_header[2]: not found; no text detected<br>text[3]: not found; no text detected<br>table[4]: 92% cells exact; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| page-script-cjk-md | `PASS` |  |
+| page-script-cjk-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title<br>table[4]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| page-script-cjk-xlsx | `PASS` |  |
+| page-script-cyrillic-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
+| page-script-cyrillic-csv | `PASS` |  |
+| page-script-cyrillic-docx | `PASS` |  |
+| page-script-cyrillic-html | `PASS` |  |
+| page-script-cyrillic-image | `FAIL` [text, structure, missing] | title[0]: not found; closest text 'KBapTaJ.' at similarity 0.00<br>text[1]: not found; closest text 'KBapTaJ.' at similarity 0.02<br>section_header[2]: not found; closest text 'KBapTaJ.' at similarity 0.00<br>text[3]: not found; closest text 'KBapTaJ.' at similarity 0.02<br>table[4]: 50% cells exact; no cell at (1, 0) |
+| page-script-cyrillic-md | `PASS` |  |
+| page-script-cyrillic-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-script-cyrillic-xlsx | `PASS` |  |
+| page-script-devanagari-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
+| page-script-devanagari-csv | `PASS` |  |
+| page-script-devanagari-docx | `PASS` |  |
+| page-script-devanagari-html | `PASS` |  |
+| page-script-devanagari-md | `PASS` |  |
+| page-script-devanagari-xlsx | `PASS` |  |
+| page-script-greek-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
+| page-script-greek-csv | `PASS` |  |
+| page-script-greek-docx | `PASS` |  |
+| page-script-greek-html | `PASS` |  |
+| page-script-greek-image | `FAIL` [text, structure, missing] | title[0]: not found; closest text 'tu' at similarity 0.00<br>text[1]: not found; closest text 'tu' at similarity 0.00<br>section_header[2]: not found; closest text 'tu' at similarity 0.00<br>text[3]: not found; closest text 'tu' at similarity 0.00<br>table[4]: 50% cells exact; no cell at (1, 0) |
+| page-script-greek-md | `PASS` |  |
+| page-script-greek-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-script-greek-xlsx | `PASS` |  |
+| page-script-latin-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
+| page-script-latin-csv | `PASS` |  |
+| page-script-latin-diacritics-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
+| page-script-latin-diacritics-csv | `PASS` |  |
+| page-script-latin-diacritics-docx | `PASS` |  |
+| page-script-latin-diacritics-html | `PASS` |  |
+| page-script-latin-diacritics-image | `FAIL` [text, structure, role] | title[0]: text similarity 0.97; label section_header, expected title<br>text[1]: text similarity 0.93<br>section_header[2]: text similarity 0.89<br>text[3]: text similarity 0.93<br>table[4]: 50% cells exact; no cell at (1, 0) |
+| page-script-latin-diacritics-md | `PASS` |  |
+| page-script-latin-diacritics-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-script-latin-diacritics-xlsx | `PASS` |  |
+| page-script-latin-docx | `PASS` |  |
+| page-script-latin-html | `PASS` |  |
+| page-script-latin-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-script-latin-md | `PASS` |  |
+| page-script-latin-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-script-latin-xlsx | `PASS` |  |
+| page-skew-0-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-skew-0-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-skew-1-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-skew-1-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 42% cells exact |
+| page-skew-10-image | `FAIL` [missing] | title[0]: not found; closest picture '' at similarity 0.00<br>text[1]: not found; closest picture '' at similarity 0.00<br>section_header[2]: not found; closest picture '' at similarity 0.00<br>text[3]: not found; closest picture '' at similarity 0.00<br>table[4]: not found; no table holds its cell texts |
+| page-skew-10-pdf | `FAIL` [missing] | title[0]: not found; closest picture '' at similarity 0.00<br>text[1]: not found; closest picture '' at similarity 0.00<br>section_header[2]: not found; closest picture '' at similarity 0.00<br>text[3]: not found; closest picture '' at similarity 0.00<br>table[4]: not found; no table holds its cell texts |
+| page-skew-3-image | `FAIL` [text, structure, role, missing] | title[0]: label section_header, expected title<br>text[1]: not found; closest text 'submission process before the quarterly ' at similarity 0.44<br>text[3]: not found; closest text 'submission process before the quarterly ' at similarity 0.46<br>table[4]: 25% cells exact; no cell at (3, 2); column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| page-skew-3-pdf | `FAIL` [text, structure, role, missing] | title[0]: label section_header, expected title<br>text[1]: not found; closest text 'submission process before the quarterly ' at similarity 0.44<br>text[3]: not found; closest text 'submission process before the quarterly ' at similarity 0.46<br>table[4]: 25% cells exact; no cell at (3, 2); column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| page-skew-5-image | `FAIL` [text, role, missing] | title[0]: text similarity 0.96; label section_header, expected title<br>text[1]: not found; closest text 'Summary before the quarterly Regional th' at similarity 0.34<br>section_header[2]: not found; closest section_header 'across all regional' at similarity 0.40<br>text[3]: not found; closest text 'Summary before the quarterly Regional th' at similarity 0.54<br>table[4]: not found; no table holds its cell texts |
+| page-skew-5-pdf | `FAIL` [missing] | title[0]: not found; closest picture '' at similarity 0.00<br>text[1]: not found; closest picture '' at similarity 0.00<br>section_header[2]: not found; closest picture '' at similarity 0.00<br>text[3]: not found; closest picture '' at similarity 0.00<br>table[4]: not found; no table holds its cell texts |
+| page-source-born-digital-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-source-born-digital-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| page-source-scanned-100-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 33% cells exact |
+| page-source-scanned-100-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>text[3]: text similarity 0.92<br>table[4]: 25% cells exact |
+| page-source-scanned-150-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 58% cells exact |
+| page-source-scanned-150-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-source-scanned-200-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-source-scanned-200-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-source-scanned-300-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-source-scanned-300-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| table-borders-grid-image | `FAIL` [text] | table[2]: 50% cells exact |
 | table-borders-grid-pdf | `PASS` |  |
-| table-borders-horizontal-image | `PASS` |  |
+| table-borders-horizontal-image | `FAIL` [text] | table[2]: 50% cells exact |
 | table-borders-horizontal-pdf | `PASS` |  |
-| table-borders-none-image | `PASS` |  |
+| table-borders-none-image | `FAIL` [text, structure] | table[2]: 42% cells exact; no cell at (3, 0); no cell at (4, 3) |
 | table-borders-none-pdf | `PASS` |  |
 | table-cell-text-multi-line-asciidoc | `FAIL` [text] | table[2]: 20% cells exact |
 | table-cell-text-multi-line-docx | `PASS` |  |
 | table-cell-text-multi-line-html | `PASS` |  |
-| table-cell-text-multi-line-image | `DEGRADED` [text] | table[2]: 95% cells exact |
+| table-cell-text-multi-line-image | `FAIL` [text] | table[2]: 60% cells exact |
 | table-cell-text-multi-line-md | `FAIL` [text] | table[2]: 20% cells exact |
 | table-cell-text-multi-line-pdf | `PASS` |  |
 | table-cell-text-multi-line-pptx | `PASS` |  |
@@ -123,7 +473,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-cell-text-single-asciidoc | `PASS` |  |
 | table-cell-text-single-docx | `PASS` |  |
 | table-cell-text-single-html | `PASS` |  |
-| table-cell-text-single-image | `PASS` |  |
+| table-cell-text-single-image | `FAIL` [text, structure] | table[2]: 50% cells exact; no cell at (4, 3) |
 | table-cell-text-single-md | `PASS` |  |
 | table-cell-text-single-pdf | `PASS` |  |
 | table-cell-text-single-pptx | `PASS` |  |
@@ -131,28 +481,28 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-colspan-1-asciidoc | `PASS` |  |
 | table-colspan-1-docx | `PASS` |  |
 | table-colspan-1-html | `PASS` |  |
-| table-colspan-1-image | `PASS` |  |
+| table-colspan-1-image | `FAIL` [text] | table[2]: 43% cells exact |
 | table-colspan-1-pdf | `PASS` |  |
 | table-colspan-1-pptx | `PASS` |  |
 | table-colspan-1-xlsx | `PASS` |  |
 | table-colspan-2-asciidoc | `PASS` |  |
 | table-colspan-2-docx | `PASS` |  |
 | table-colspan-2-html | `PASS` |  |
-| table-colspan-2-image | `PASS` |  |
+| table-colspan-2-image | `FAIL` [text] | table[2]: 48% cells exact |
 | table-colspan-2-pdf | `PASS` |  |
 | table-colspan-2-pptx | `PASS` |  |
 | table-colspan-2-xlsx | `PASS` |  |
 | table-colspan-3-asciidoc | `PASS` |  |
 | table-colspan-3-docx | `PASS` |  |
 | table-colspan-3-html | `PASS` |  |
-| table-colspan-3-image | `PASS` |  |
+| table-colspan-3-image | `FAIL` [text] | table[2]: 46% cells exact |
 | table-colspan-3-pdf | `PASS` |  |
 | table-colspan-3-pptx | `PASS` |  |
 | table-colspan-3-xlsx | `PASS` |  |
 | table-colspan-4-asciidoc | `PASS` |  |
 | table-colspan-4-docx | `PASS` |  |
 | table-colspan-4-html | `PASS` |  |
-| table-colspan-4-image | `PASS` |  |
+| table-colspan-4-image | `FAIL` [text] | table[2]: 48% cells exact |
 | table-colspan-4-pdf | `PASS` |  |
 | table-colspan-4-pptx | `PASS` |  |
 | table-colspan-4-xlsx | `PASS` |  |
@@ -160,7 +510,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-empty-cells-0-csv | `PASS` |  |
 | table-empty-cells-0-docx | `PASS` |  |
 | table-empty-cells-0-html | `PASS` |  |
-| table-empty-cells-0-image | `PASS` |  |
+| table-empty-cells-0-image | `FAIL` [text] | table[2]: 42% cells exact |
 | table-empty-cells-0-md | `PASS` |  |
 | table-empty-cells-0-pdf | `PASS` |  |
 | table-empty-cells-0-pptx | `PASS` |  |
@@ -169,7 +519,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-empty-cells-10-csv | `PASS` |  |
 | table-empty-cells-10-docx | `PASS` |  |
 | table-empty-cells-10-html | `PASS` |  |
-| table-empty-cells-10-image | `PASS` |  |
+| table-empty-cells-10-image | `FAIL` [text] | table[2]: 42% cells exact |
 | table-empty-cells-10-md | `PASS` |  |
 | table-empty-cells-10-pdf | `PASS` |  |
 | table-empty-cells-10-pptx | `PASS` |  |
@@ -178,7 +528,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-empty-cells-40-csv | `PASS` |  |
 | table-empty-cells-40-docx | `PASS` |  |
 | table-empty-cells-40-html | `PASS` |  |
-| table-empty-cells-40-image | `PASS` |  |
+| table-empty-cells-40-image | `FAIL` [text] | table[2]: 46% cells exact |
 | table-empty-cells-40-md | `PASS` |  |
 | table-empty-cells-40-pdf | `PASS` |  |
 | table-empty-cells-40-pptx | `PASS` |  |
@@ -193,7 +543,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-header-rows-1-asciidoc | `PASS` |  |
 | table-header-rows-1-docx | `PASS` |  |
 | table-header-rows-1-html | `PASS` |  |
-| table-header-rows-1-image | `PASS` |  |
+| table-header-rows-1-image | `DEGRADED` [text, structure] | table[2]: 97% cells exact; no cell at (1, 4) |
 | table-header-rows-1-md | `PASS` |  |
 | table-header-rows-1-pdf | `PASS` |  |
 | table-header-rows-1-pptx | `PASS` |  |
@@ -211,60 +561,60 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-multiple-tables-one-asciidoc | `PASS` |  |
 | table-multiple-tables-one-docx | `PASS` |  |
 | table-multiple-tables-one-html | `PASS` |  |
-| table-multiple-tables-one-image | `PASS` |  |
+| table-multiple-tables-one-image | `FAIL` [text] | table[2]: 60% cells exact |
 | table-multiple-tables-one-md | `PASS` |  |
 | table-multiple-tables-one-pdf | `PASS` |  |
 | table-multiple-tables-one-pptx | `PASS` |  |
 | table-multiple-tables-one-xlsx | `PASS` |  |
-| table-multiple-tables-side-by-side-image | `FAIL` [merged] | table[2]: shape 5x6, expected 5x3<br>table[3]: cells absorbed into the output table matched to another expected table |
+| table-multiple-tables-side-by-side-image | `FAIL` [text, structure, missing] | table[2]: 60% cells exact; no cell at (4, 0)<br>table[3]: not found; no table holds its cell texts |
 | table-multiple-tables-side-by-side-pdf | `FAIL` [merged] | table[2]: shape 5x6, expected 5x3<br>table[3]: cells absorbed into the output table matched to another expected table |
 | table-multiple-tables-side-by-side-pptx | `PASS` |  |
 | table-multiple-tables-side-by-side-xlsx | `PASS` |  |
 | table-multiple-tables-stacked-asciidoc | `PASS` |  |
 | table-multiple-tables-stacked-docx | `PASS` |  |
 | table-multiple-tables-stacked-html | `PASS` |  |
-| table-multiple-tables-stacked-image | `FAIL` [merged] | table[2]: shape 10x3, expected 5x3<br>table[3]: cells absorbed into the output table matched to another expected table |
+| table-multiple-tables-stacked-image | `FAIL` [missing] | table[2]: not found; closest table 10x3 has 60% of expected cell texts<br>table[3]: not found; closest table 10x3 has 47% of expected cell texts |
 | table-multiple-tables-stacked-md | `PASS` |  |
 | table-multiple-tables-stacked-pdf | `FAIL` [merged] | table[2]: shape 10x3, expected 5x3<br>table[3]: cells absorbed into the output table matched to another expected table |
 | table-multiple-tables-stacked-pptx | `PASS` |  |
 | table-multiple-tables-stacked-xlsx | `FAIL` [merged] | table[0]: shape 10x3, expected 5x3<br>table[1]: cells absorbed into the output table matched to another expected table |
 | table-nesting-0-docx | `PASS` |  |
 | table-nesting-0-html | `PASS` |  |
-| table-nesting-0-image | `PASS` |  |
+| table-nesting-0-image | `FAIL` [text] | table[2]: 56% cells exact |
 | table-nesting-0-pdf | `PASS` |  |
 | table-nesting-1-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1) |
 | table-nesting-1-html | `PASS` |  |
-| table-nesting-1-image | `FAIL` [structure, missing] | table[2]: shape 3x4, expected 3x3<br>table[3]: not found; no table holds its cell texts |
-| table-nesting-1-pdf | `FAIL` [structure, missing] | table[2]: shape 3x4, expected 3x3<br>table[3]: not found; no table holds its cell texts |
+| table-nesting-1-image | `FAIL` [missing] | table[2]: not found; closest table 3x4 has 50% of expected cell texts<br>table[3]: not found; no table holds its cell texts |
+| table-nesting-1-pdf | `FAIL` [nesting, merged] | table[2]: shape 4x4, expected 3x3<br>table[3]: cells absorbed into the output table matched to another expected table |
 | table-nesting-2-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>table[4]: column_header True at (0, 0); column_header True at (0, 1) |
 | table-nesting-2-html | `PASS` |  |
-| table-nesting-2-image | `FAIL` [structure, missing] | table[2]: shape 3x4, expected 3x3<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts |
-| table-nesting-2-pdf | `FAIL` [structure, missing] | table[2]: shape 3x4, expected 3x3<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts |
+| table-nesting-2-image | `FAIL` [missing] | table[2]: not found; closest table 3x4 has 62% of expected cell texts<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts |
+| table-nesting-2-pdf | `FAIL` [nesting, merged, missing] | table[2]: shape 4x4, expected 3x3<br>table[3]: cells absorbed into the output table matched to another expected table<br>table[4]: not found; no table holds its cell texts |
 | table-nesting-3-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>table[4]: column_header True at (0, 0); column_header True at (0, 1)<br>table[5]: column_header True at (0, 0); column_header True at (0, 1) |
 | table-nesting-3-html | `PASS` |  |
-| table-nesting-3-image | `FAIL` [structure, missing] | table[2]: shape 4x4, expected 3x3<br>table[3]: not found; closest table 4x4 has 67% of expected cell texts<br>table[4]: not found; no table holds its cell texts<br>table[5]: not found; no table holds its cell texts |
-| table-nesting-3-pdf | `FAIL` [nesting, merged, missing] | table[2]: shape 7x4, expected 3x3<br>table[3]: cells absorbed into the output table matched to another expected table<br>table[4]: not found; no table holds its cell texts<br>table[5]: not found; no table holds its cell texts |
+| table-nesting-3-image | `FAIL` [missing] | table[2]: not found; closest table 4x4 has 50% of expected cell texts<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts<br>table[5]: not found; no table holds its cell texts |
+| table-nesting-3-pdf | `FAIL` [nesting, merged, missing] | table[2]: shape 6x5, expected 3x3<br>table[3]: cells absorbed into the output table matched to another expected table<br>table[4]: cells absorbed into the output table matched to another expected table<br>table[5]: not found; no table holds its cell texts |
 | table-page-break-crosses-1-docx | `PASS` |  |
-| table-page-break-crosses-1-image | `FAIL` [split] | table[2]: split into 2 tables (32x4, 28x4) |
+| table-page-break-crosses-1-image | `FAIL` [missing] | table[2]: not found; closest table 28x4 has 28% of expected cell texts |
 | table-page-break-crosses-1-pdf | `FAIL` [split] | table[2]: split into 2 tables (32x4, 28x4) |
 | table-page-break-fits-docx | `PASS` |  |
-| table-page-break-fits-image | `PASS` |  |
+| table-page-break-fits-image | `FAIL` [text] | table[2]: 55% cells exact |
 | table-page-break-fits-pdf | `PASS` |  |
 | table-page-break-repeated-header-docx | `PASS` |  |
-| table-page-break-repeated-header-image | `FAIL` [split] | table[2]: split into 2 tables (32x4, 29x4) |
+| table-page-break-repeated-header-image | `FAIL` [missing] | table[2]: not found; closest table 29x4 has 27% of expected cell texts |
 | table-page-break-repeated-header-pdf | `FAIL` [split] | table[2]: split into 2 tables (32x4, 29x4) |
 | table-page-break-spans-3-docx | `PASS` |  |
-| table-page-break-spans-3-image | `FAIL` [split] | table[2]: split into 3 tables (32x4, 36x4, 22x4) |
-| table-page-break-spans-3-pdf | `FAIL` [split] | table[2]: split into 3 tables (32x4, 36x4, 22x4) |
-| table-rotation-0-image | `PASS` |  |
+| table-page-break-spans-3-image | `FAIL` [missing] | table[2]: not found; closest table 35x4 has 22% of expected cell texts |
+| table-page-break-spans-3-pdf | `FAIL` [split] | table[2]: split into 3 tables (32x4, 35x4, 23x4) |
+| table-rotation-0-image | `FAIL` [text, structure] | table[2]: 50% cells exact; no cell at (2, 4) |
 | table-rotation-0-pdf | `PASS` |  |
-| table-rotation-90-image | `FAIL` [missing] | table[2]: not found; closest table 5x7 has 48% of expected cell texts |
-| table-rotation-90-pdf | `FAIL` [missing] | table[2]: not found; closest table 5x7 has 50% of expected cell texts |
+| table-rotation-90-image | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-rotation-90-pdf | `FAIL` [missing] | table[2]: not found; closest table 5x7 has 42% of expected cell texts |
 | table-row-headers-column-asciidoc | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
 | table-row-headers-column-docx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
 | table-row-headers-column-html | `PASS` |  |
-| table-row-headers-column-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
-| table-row-headers-column-pdf | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-image | `DEGRADED` [text, structure, role] | table[2]: 90% cells exact; no cell at (1, 0); column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-pdf | `FAIL` [missing] | table[2]: not found; closest table 5x4 has 70% of expected cell texts |
 | table-row-headers-column-pptx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
 | table-row-headers-column-xlsx | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
 | table-row-headers-hierarchical-docx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) |
@@ -275,7 +625,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-row-headers-none-asciidoc | `PASS` |  |
 | table-row-headers-none-docx | `PASS` |  |
 | table-row-headers-none-html | `PASS` |  |
-| table-row-headers-none-image | `PASS` |  |
+| table-row-headers-none-image | `DEGRADED` [text] | table[2]: 95% cells exact |
 | table-row-headers-none-md | `PASS` |  |
 | table-row-headers-none-pdf | `PASS` |  |
 | table-row-headers-none-pptx | `PASS` |  |
@@ -283,28 +633,28 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-rowspan-1-asciidoc | `PASS` |  |
 | table-rowspan-1-docx | `PASS` |  |
 | table-rowspan-1-html | `PASS` |  |
-| table-rowspan-1-image | `PASS` |  |
+| table-rowspan-1-image | `FAIL` [text] | table[2]: 43% cells exact |
 | table-rowspan-1-pdf | `PASS` |  |
 | table-rowspan-1-pptx | `PASS` |  |
 | table-rowspan-1-xlsx | `PASS` |  |
 | table-rowspan-2-asciidoc | `PASS` |  |
 | table-rowspan-2-docx | `PASS` |  |
 | table-rowspan-2-html | `PASS` |  |
-| table-rowspan-2-image | `DEGRADED` [structure, role] | table[2]: span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-2-image | `FAIL` [text, structure, role] | table[2]: 45% cells exact; span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0) |
 | table-rowspan-2-pdf | `DEGRADED` [structure, role] | table[2]: span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0) |
 | table-rowspan-2-pptx | `PASS` |  |
 | table-rowspan-2-xlsx | `PASS` |  |
 | table-rowspan-3-asciidoc | `PASS` |  |
 | table-rowspan-3-docx | `PASS` |  |
 | table-rowspan-3-html | `PASS` |  |
-| table-rowspan-3-image | `DEGRADED` [role] | table[2]: row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-3-image | `FAIL` [text, role] | table[2]: 46% cells exact; row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0) |
 | table-rowspan-3-pdf | `DEGRADED` [role] | table[2]: row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0) |
 | table-rowspan-3-pptx | `PASS` |  |
 | table-rowspan-3-xlsx | `PASS` |  |
 | table-rowspan-4-asciidoc | `PASS` |  |
 | table-rowspan-4-docx | `PASS` |  |
 | table-rowspan-4-html | `PASS` |  |
-| table-rowspan-4-image | `DEGRADED` [role] | table[2]: row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1) |
+| table-rowspan-4-image | `FAIL` [text, role] | table[2]: 52% cells exact; row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1) |
 | table-rowspan-4-pdf | `DEGRADED` [role] | table[2]: row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1) |
 | table-rowspan-4-pptx | `PASS` |  |
 | table-rowspan-4-xlsx | `PASS` |  |
@@ -312,15 +662,15 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-size-100x8-csv | `PASS` |  |
 | table-size-100x8-docx | `PASS` |  |
 | table-size-100x8-html | `PASS` |  |
-| table-size-100x8-image | `FAIL` [split] | table[2]: split into 5 tables (19x8, 21x8, 21x8, 21x8, 18x8) |
+| table-size-100x8-image | `FAIL` [missing] | table[2]: not found; closest table 18x8 has 14% of expected cell texts |
 | table-size-100x8-md | `PASS` |  |
-| table-size-100x8-pdf | `FAIL` [split] | table[2]: split into 5 tables (19x8, 21x8, 21x8, 21x8, 18x8) |
+| table-size-100x8-pdf | `FAIL` [split] | table[2]: split into 5 tables (19x8, 20x8, 21x8, 21x8, 18x8) |
 | table-size-100x8-xlsx | `PASS` |  |
 | table-size-10x15-asciidoc | `PASS` |  |
 | table-size-10x15-csv | `PASS` |  |
 | table-size-10x15-docx | `PASS` |  |
 | table-size-10x15-html | `PASS` |  |
-| table-size-10x15-image | `PASS` |  |
+| table-size-10x15-image | `DEGRADED` [text, structure] | table[2]: 97% cells exact; no cell at (1, 8) |
 | table-size-10x15-md | `PASS` |  |
 | table-size-10x15-pdf | `PASS` |  |
 | table-size-10x15-pptx | `PASS` |  |
@@ -329,7 +679,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-size-20x6-csv | `PASS` |  |
 | table-size-20x6-docx | `PASS` |  |
 | table-size-20x6-html | `PASS` |  |
-| table-size-20x6-image | `PASS` |  |
+| table-size-20x6-image | `FAIL` [text, structure] | table[2]: 31% cells exact; no cell at (2, 4); no cell at (11, 0); no cell at (11, 5); no cell at (13, 2); no cell at (16, 0); no cell at (19, 3) |
 | table-size-20x6-md | `PASS` |  |
 | table-size-20x6-pdf | `PASS` |  |
 | table-size-20x6-xlsx | `PASS` |  |
@@ -337,8 +687,639 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table-size-3x3-csv | `PASS` |  |
 | table-size-3x3-docx | `PASS` |  |
 | table-size-3x3-html | `PASS` |  |
-| table-size-3x3-image | `PASS` |  |
+| table-size-3x3-image | `FAIL` [text] | table[2]: 56% cells exact |
 | table-size-3x3-md | `PASS` |  |
 | table-size-3x3-pdf | `PASS` |  |
 | table-size-3x3-pptx | `PASS` |  |
 | table-size-3x3-xlsx | `PASS` |  |
+| text-hyphenation-every-image | `FAIL` [missing] | text[1]: not found; closest text 'Infrastructure maintenance was reschedul' at similarity 0.32 |
+| text-hyphenation-every-pdf | `PASS` |  |
+| text-hyphenation-none-image | `DEGRADED` [text] | text[1]: text similarity 1.00 |
+| text-hyphenation-none-pdf | `PASS` |  |
+| text-hyphenation-some-image | `FAIL` [missing] | text[1]: not found; closest text 'Infrastructure maintenance was reschedul' at similarity 0.77 |
+| text-hyphenation-some-pdf | `PASS` |  |
+| text-inline-bold-asciidoc | `PASS` |  |
+| text-inline-bold-docx | `PASS` |  |
+| text-inline-bold-html | `PASS` |  |
+| text-inline-bold-image | `DEGRADED` [text, inline] | text[1]: text similarity 0.99; run 'operating costs fell' not kept as its own formatted run |
+| text-inline-bold-md | `PASS` |  |
+| text-inline-bold-pdf | `DEGRADED` [inline] | text[1]: run 'operating costs fell' not kept as its own formatted run |
+| text-inline-bold-pptx | `DEGRADED` [role, inline] | text[1]: label paragraph, expected text; run 'operating costs fell' not kept as its own formatted run |
+| text-inline-hyperlink-asciidoc | `PASS` |  |
+| text-inline-hyperlink-docx | `PASS` |  |
+| text-inline-hyperlink-html | `PASS` |  |
+| text-inline-hyperlink-image | `FAIL` [text, inline] | text[1]: text similarity 0.89; run 'the operations portal' not kept as its own formatted run |
+| text-inline-hyperlink-md | `PASS` |  |
+| text-inline-hyperlink-pdf | `DEGRADED` [inline] | text[1]: run 'the operations portal' not kept as its own formatted run |
+| text-inline-hyperlink-pptx | `DEGRADED` [role, inline] | text[1]: label paragraph, expected text; run 'the operations portal' not kept as its own formatted run |
+| text-inline-italic-asciidoc | `PASS` |  |
+| text-inline-italic-docx | `PASS` |  |
+| text-inline-italic-html | `PASS` |  |
+| text-inline-italic-image | `DEGRADED` [text, inline] | text[1]: text similarity 0.99; run 'operating costs fell' not kept as its own formatted run |
+| text-inline-italic-md | `PASS` |  |
+| text-inline-italic-pdf | `DEGRADED` [inline] | text[1]: run 'operating costs fell' not kept as its own formatted run |
+| text-inline-italic-pptx | `DEGRADED` [role, inline] | text[1]: label paragraph, expected text; run 'operating costs fell' not kept as its own formatted run |
+| text-inline-nested-all-asciidoc | `FAIL` [text, inline] | text[1]: text similarity 0.83; run 'operating costs fell': underline False, strikethrough False |
+| text-inline-nested-all-docx | `PASS` |  |
+| text-inline-nested-all-html | `PASS` |  |
+| text-inline-nested-all-image | `FAIL` [missing] | text[1]: not found; closest section_header 'Quarterly Operations Report' at similarity 0.38 |
+| text-inline-nested-all-md | `DEGRADED` [inline] | text[1]: run 'operating costs fell': underline False |
+| text-inline-nested-all-pdf | `DEGRADED` [inline] | text[1]: run 'operating costs fell' not kept as its own formatted run |
+| text-inline-nested-all-pptx | `DEGRADED` [role, inline] | text[1]: label paragraph, expected text; run 'operating costs fell' not kept as its own formatted run |
+| text-inline-plain-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-inline-plain-docx | `PASS` |  |
+| text-inline-plain-html | `PASS` |  |
+| text-inline-plain-image | `DEGRADED` [text] | text[1]: text similarity 0.99 |
+| text-inline-plain-md | `PASS` |  |
+| text-inline-plain-pdf | `PASS` |  |
+| text-inline-plain-pptx | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-inline-strikethrough-asciidoc | `FAIL` [text, role, inline] | text[1]: text similarity 0.90; label paragraph, expected text; run 'operating costs fell' not kept as its own formatted run |
+| text-inline-strikethrough-docx | `PASS` |  |
+| text-inline-strikethrough-html | `PASS` |  |
+| text-inline-strikethrough-image | `FAIL` [text, inline] | text[1]: text similarity 0.94; run 'operating costs fell' not kept as its own formatted run |
+| text-inline-strikethrough-md | `PASS` |  |
+| text-inline-strikethrough-pdf | `DEGRADED` [inline] | text[1]: run 'operating costs fell' not kept as its own formatted run |
+| text-inline-strikethrough-pptx | `DEGRADED` [role, inline] | text[1]: label paragraph, expected text; run 'operating costs fell' not kept as its own formatted run |
+| text-inline-subscript-asciidoc | `DEGRADED` [text, role, inline] | text[1]: text similarity 0.98; label paragraph, expected text; run '2' not kept as its own formatted run |
+| text-inline-subscript-docx | `PASS` |  |
+| text-inline-subscript-html | `PASS` |  |
+| text-inline-subscript-image | `DEGRADED` [text, inline] | text[1]: text similarity 0.96; run '2' not kept as its own formatted run |
+| text-inline-subscript-md | `DEGRADED` [inline] | text[1]: run '2': script 'baseline' |
+| text-inline-subscript-pdf | `DEGRADED` [text, inline] | text[1]: text similarity 0.99; run '2' not kept as its own formatted run |
+| text-inline-subscript-pptx | `DEGRADED` [role, inline] | text[1]: label paragraph, expected text; run '2' not kept as its own formatted run |
+| text-inline-superscript-asciidoc | `DEGRADED` [text, role, inline] | text[1]: text similarity 0.98; label paragraph, expected text; run '2' not kept as its own formatted run |
+| text-inline-superscript-docx | `DEGRADED` [inline] | text[1]: run '2' not kept as its own formatted run |
+| text-inline-superscript-html | `PASS` |  |
+| text-inline-superscript-image | `DEGRADED` [text, inline] | text[1]: text similarity 0.98; run '2' not kept as its own formatted run |
+| text-inline-superscript-md | `DEGRADED` [inline] | text[1]: run '2': script 'baseline' |
+| text-inline-superscript-pdf | `DEGRADED` [text, inline] | text[1]: text similarity 0.99; run '2' not kept as its own formatted run |
+| text-inline-superscript-pptx | `DEGRADED` [role, inline] | text[1]: label paragraph, expected text; run '2' not kept as its own formatted run |
+| text-inline-underline-asciidoc | `FAIL` [text, role, inline] | text[1]: text similarity 0.91; label paragraph, expected text; run 'operating costs fell' not kept as its own formatted run |
+| text-inline-underline-docx | `PASS` |  |
+| text-inline-underline-html | `PASS` |  |
+| text-inline-underline-image | `DEGRADED` [text, inline] | text[1]: text similarity 0.99; run 'operating costs fell' not kept as its own formatted run |
+| text-inline-underline-md | `DEGRADED` [inline] | text[1]: run 'operating costs fell': underline False |
+| text-inline-underline-pdf | `DEGRADED` [inline] | text[1]: run 'operating costs fell' not kept as its own formatted run |
+| text-inline-underline-pptx | `DEGRADED` [role, inline] | text[1]: label paragraph, expected text; run 'operating costs fell' not kept as its own formatted run |
+| text-length-crosses-1-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-length-crosses-1-docx | `PASS` |  |
+| text-length-crosses-1-html | `PASS` |  |
+| text-length-crosses-1-image | `FAIL` [missing] | text[1]: not found; closest text 'Operational expenditure across the north' at similarity 0.29 |
+| text-length-crosses-1-md | `PASS` |  |
+| text-length-crosses-1-pdf | `PASS` |  |
+| text-length-one-page-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-length-one-page-docx | `PASS` |  |
+| text-length-one-page-html | `PASS` |  |
+| text-length-one-page-image | `FAIL` [missing] | text[1]: not found; closest text 'Operational expenditure across the north' at similarity 0.51 |
+| text-length-one-page-md | `PASS` |  |
+| text-length-one-page-pdf | `PASS` |  |
+| text-length-one-sentence-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-length-one-sentence-docx | `PASS` |  |
+| text-length-one-sentence-html | `PASS` |  |
+| text-length-one-sentence-image | `DEGRADED` [text] | text[1]: text similarity 1.00 |
+| text-length-one-sentence-md | `PASS` |  |
+| text-length-one-sentence-pdf | `PASS` |  |
+| text-length-one-sentence-pptx | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-length-spans-3-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-length-spans-3-docx | `PASS` |  |
+| text-length-spans-3-html | `PASS` |  |
+| text-length-spans-3-image | `FAIL` [missing] | text[1]: not found; closest text 'Operational expenditure across the north' at similarity 0.28 |
+| text-length-spans-3-md | `PASS` |  |
+| text-length-spans-3-pdf | `PASS` |  |
+| text-special-chars-emoji-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-special-chars-emoji-docx | `PASS` |  |
+| text-special-chars-emoji-html | `PASS` |  |
+| text-special-chars-emoji-md | `PASS` |  |
+| text-special-chars-emoji-pptx | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-special-chars-ligatures-image | `PASS` |  |
+| text-special-chars-ligatures-pdf | `PASS` |  |
+| text-special-chars-none-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-special-chars-none-docx | `PASS` |  |
+| text-special-chars-none-html | `PASS` |  |
+| text-special-chars-none-image | `PASS` |  |
+| text-special-chars-none-md | `PASS` |  |
+| text-special-chars-none-pdf | `PASS` |  |
+| text-special-chars-none-pptx | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-special-chars-symbols-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+| text-special-chars-symbols-docx | `PASS` |  |
+| text-special-chars-symbols-html | `PASS` |  |
+| text-special-chars-symbols-image | `FAIL` [missing] | text[1]: not found; closest text 'Revenue rose + 3% to €1.2m in 2026 Examp' at similarity 0.70 |
+| text-special-chars-symbols-md | `PASS` |  |
+| text-special-chars-symbols-pdf | `PASS` |  |
+| text-special-chars-symbols-pptx | `DEGRADED` [role] | text[1]: label paragraph, expected text |
+
+## Config: `enrich`
+
+### Lines
+
+The line is the first level that isn't `PASS`. The content line is the first level with any kind other than `role`.
+
+| Feature | Axis | Format | Line | Content line |
+|---|---|---|---|---|
+| baseline | none | asciidoc | level 0: `DEGRADED` [role] | holds up to 0 |
+| baseline | none | image | level 0: `FAIL` [text, structure, role] | level 0: `FAIL` [text, structure, role] |
+| baseline | none | pdf | level 0: `DEGRADED` [role] | holds up to 0 |
+| table | borders | image | level grid: `FAIL` [text] | level grid: `FAIL` [text] |
+| table | cell-text | asciidoc | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
+| table | cell-text | image | level single: `FAIL` [text] | level single: `FAIL` [text] |
+| table | cell-text | md | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
+| table | colspan | image | level 1: `FAIL` [text] | level 1: `FAIL` [text] |
+| table | empty-cells | image | level 0: `FAIL` [text] | level 0: `FAIL` [text] |
+| table | empty-cells | xlsx | level 40: `FAIL` [split] | level 40: `FAIL` [split] |
+| table | header-rows | asciidoc | level 0: `DEGRADED` [role] | holds up to 0 |
+| table | header-rows | docx | level 0: `DEGRADED` [role] | holds up to 3 |
+| table | header-rows | image | level 2: `DEGRADED` [text, structure] | level 2: `DEGRADED` [text, structure] |
+| table | header-rows | pdf | level 3: `DEGRADED` [structure] | level 3: `DEGRADED` [structure] |
+| table | header-rows | pptx | level 0: `DEGRADED` [role] | holds up to 0 |
+| table | header-rows | xlsx | level 0: `DEGRADED` [role] | holds up to 3 |
+| table | multiple-tables | image | level one: `FAIL` [text, structure] | level one: `FAIL` [text, structure] |
+| table | multiple-tables | pdf | level side-by-side: `FAIL` [merged] | level side-by-side: `FAIL` [merged] |
+| table | multiple-tables | xlsx | level stacked: `FAIL` [merged] | level stacked: `FAIL` [merged] |
+| table | nesting | docx | level 1: `DEGRADED` [role] | holds up to 3 |
+| table | nesting | image | level 0: `FAIL` [text] | level 0: `FAIL` [text] |
+| table | nesting | pdf | level 1: `FAIL` [structure, missing] | level 1: `FAIL` [structure, missing] |
+| table | page-break | image | level fits: `FAIL` [text] | level fits: `FAIL` [text] |
+| table | page-break | pdf | level crosses-1: `FAIL` [split] | level crosses-1: `FAIL` [split] |
+| table | rotation | image | level 0: `FAIL` [text] | level 0: `FAIL` [text] |
+| table | rotation | pdf | level 90: `FAIL` [missing] | level 90: `FAIL` [missing] |
+| table | row-headers | asciidoc | level column: `DEGRADED` [role] | holds up to column |
+| table | row-headers | docx | level column: `DEGRADED` [role] | holds up to hierarchical |
+| table | row-headers | html | level hierarchical: `DEGRADED` [role] | holds up to hierarchical |
+| table | row-headers | image | level column: `DEGRADED` [role] | level hierarchical: `FAIL` [text, structure, role] |
+| table | row-headers | pdf | level column: `DEGRADED` [role] | level hierarchical: `FAIL` [text, role] |
+| table | row-headers | pptx | level column: `DEGRADED` [role] | holds up to column |
+| table | row-headers | xlsx | level column: `DEGRADED` [role] | holds up to hierarchical |
+| table | rowspan | image | level 1: `FAIL` [text] | level 1: `FAIL` [text] |
+| table | rowspan | pdf | level 2: `DEGRADED` [structure, role] | level 2: `DEGRADED` [structure, role] |
+| table | size | image | level 3x3: `FAIL` [text] | level 3x3: `FAIL` [text] |
+| table | size | pdf | level 100x8: `FAIL` [split] | level 100x8: `FAIL` [split] |
+
+### Cases
+
+| Case | Verdict | Reasons |
+|---|---|---|
+| baseline-none-0-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
+| baseline-none-0-image | `FAIL` [text, structure, role] | title[0]: label section_header, expected title<br>table[4]: 42% cells exact; no cell at (1, 2); no cell at (2, 2) |
+| baseline-none-0-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| table-borders-grid-image | `FAIL` [text] | table[2]: 46% cells exact |
+| table-borders-horizontal-image | `FAIL` [text, structure] | table[2]: 46% cells exact; no cell at (3, 0) |
+| table-borders-none-image | `FAIL` [text] | table[2]: 46% cells exact |
+| table-cell-text-multi-line-asciidoc | `FAIL` [text] | table[2]: 20% cells exact |
+| table-cell-text-multi-line-image | `FAIL` [text] | table[2]: 60% cells exact |
+| table-cell-text-multi-line-md | `FAIL` [text] | table[2]: 20% cells exact |
+| table-cell-text-single-image | `FAIL` [text] | table[2]: 60% cells exact |
+| table-colspan-1-image | `FAIL` [text] | table[2]: 40% cells exact |
+| table-colspan-2-image | `FAIL` [text] | table[2]: 45% cells exact |
+| table-colspan-3-image | `FAIL` [text] | table[2]: 46% cells exact |
+| table-colspan-4-image | `FAIL` [text] | table[2]: 48% cells exact |
+| table-empty-cells-0-image | `FAIL` [text] | table[2]: 45% cells exact |
+| table-empty-cells-10-image | `FAIL` [text, structure] | table[2]: 44% cells exact; no cell at (10, 0) |
+| table-empty-cells-40-image | `FAIL` [text] | table[2]: 49% cells exact |
+| table-empty-cells-40-xlsx | `FAIL` [split] | table[0]: split into 4 tables (2x5, 3x5, 4x5, 3x5) |
+| table-header-rows-0-asciidoc | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-docx | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-pptx | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-xlsx | `DEGRADED` [role] | table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-2-docx | `DEGRADED` [role] | table[2]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6) |
+| table-header-rows-2-image | `DEGRADED` [text, structure] | table[2]: 97% cells exact; no cell at (3, 3) |
+| table-header-rows-2-xlsx | `DEGRADED` [role] | table[0]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6) |
+| table-header-rows-3-docx | `DEGRADED` [role] | table[2]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6) |
+| table-header-rows-3-image | `DEGRADED` [structure] | table[2]: span 1x1 at (0, 0), expected 3x1 |
+| table-header-rows-3-pdf | `DEGRADED` [structure] | table[2]: span 1x1 at (0, 0), expected 3x1 |
+| table-header-rows-3-xlsx | `DEGRADED` [role] | table[0]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6) |
+| table-multiple-tables-one-image | `FAIL` [text, structure] | table[2]: 60% cells exact; no cell at (4, 0) |
+| table-multiple-tables-side-by-side-image | `FAIL` [missing] | table[2]: not found; closest table 5x6 has 60% of expected cell texts<br>table[3]: not found; closest table 5x6 has 53% of expected cell texts |
+| table-multiple-tables-side-by-side-pdf | `FAIL` [merged] | table[2]: shape 5x6, expected 5x3<br>table[3]: cells absorbed into the output table matched to another expected table |
+| table-multiple-tables-stacked-image | `FAIL` [missing] | table[2]: not found; closest table 10x3 has 60% of expected cell texts<br>table[3]: not found; closest table 10x3 has 60% of expected cell texts |
+| table-multiple-tables-stacked-pdf | `FAIL` [merged] | table[2]: shape 10x3, expected 5x3<br>table[3]: cells absorbed into the output table matched to another expected table |
+| table-multiple-tables-stacked-xlsx | `FAIL` [merged] | table[0]: shape 10x3, expected 5x3<br>table[1]: cells absorbed into the output table matched to another expected table |
+| table-nesting-0-image | `FAIL` [text] | table[2]: 56% cells exact |
+| table-nesting-1-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-1-image | `FAIL` [missing] | table[2]: not found; closest table 3x4 has 50% of expected cell texts<br>table[3]: not found; no table holds its cell texts |
+| table-nesting-1-pdf | `FAIL` [structure, missing] | table[2]: shape 3x4, expected 3x3<br>table[3]: not found; no table holds its cell texts |
+| table-nesting-2-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>table[4]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-2-image | `FAIL` [missing] | table[2]: not found; closest table 3x4 has 50% of expected cell texts<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts |
+| table-nesting-2-pdf | `FAIL` [structure, missing] | table[2]: shape 3x4, expected 3x3<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts |
+| table-nesting-3-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>table[4]: column_header True at (0, 0); column_header True at (0, 1)<br>table[5]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-3-image | `FAIL` [missing] | table[2]: not found; closest table 4x4 has 50% of expected cell texts<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts<br>table[5]: not found; no table holds its cell texts |
+| table-nesting-3-pdf | `FAIL` [nesting, merged, missing] | table[2]: shape 7x4, expected 3x3<br>table[3]: cells absorbed into the output table matched to another expected table<br>table[4]: not found; no table holds its cell texts<br>table[5]: not found; no table holds its cell texts |
+| table-page-break-crosses-1-image | `FAIL` [missing] | table[2]: not found; closest table 28x4 has 30% of expected cell texts |
+| table-page-break-crosses-1-pdf | `FAIL` [split] | table[2]: split into 2 tables (32x4, 28x4) |
+| table-page-break-fits-image | `FAIL` [text] | table[2]: 57% cells exact |
+| table-page-break-repeated-header-image | `FAIL` [missing] | table[2]: not found; closest table 29x4 has 29% of expected cell texts |
+| table-page-break-repeated-header-pdf | `FAIL` [split] | table[2]: split into 2 tables (32x4, 29x4) |
+| table-page-break-spans-3-image | `FAIL` [missing] | table[2]: not found; closest table 36x4 has 24% of expected cell texts |
+| table-page-break-spans-3-pdf | `FAIL` [split] | table[2]: split into 3 tables (32x4, 36x4, 22x4) |
+| table-rotation-0-image | `FAIL` [text] | table[2]: 52% cells exact |
+| table-rotation-90-image | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-rotation-90-pdf | `FAIL` [missing] | table[2]: not found; closest table 5x7 has 50% of expected cell texts |
+| table-row-headers-column-asciidoc | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-docx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-pdf | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-pptx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-xlsx | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-hierarchical-docx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) |
+| table-row-headers-hierarchical-html | `DEGRADED` [role] | table[2]: row_section False at (1, 0); row_section False at (4, 0) |
+| table-row-headers-hierarchical-image | `FAIL` [text, structure, role] | table[2]: 17% cells exact; no cell at (1, 0); no cell at (4, 0); no cell at (6, 1); row_section True at (1, 3); row_header False at (2, 0); row_header False at (3, 0); row_section True at (4, 3); row_header False at (5, 0); row_header False at (6, 0) |
+| table-row-headers-hierarchical-pdf | `FAIL` [text, role] | table[2]: 27% cells exact; row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) |
+| table-row-headers-hierarchical-xlsx | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) |
+| table-rowspan-1-image | `FAIL` [text] | table[2]: 40% cells exact |
+| table-rowspan-2-image | `FAIL` [text, structure, role] | table[2]: 45% cells exact; span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-2-pdf | `DEGRADED` [structure, role] | table[2]: span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-3-image | `FAIL` [text, role] | table[2]: 50% cells exact; row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-3-pdf | `DEGRADED` [role] | table[2]: row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-4-image | `FAIL` [text, role] | table[2]: 52% cells exact; row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1) |
+| table-rowspan-4-pdf | `DEGRADED` [role] | table[2]: row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1) |
+| table-size-100x8-image | `FAIL` [missing] | table[2]: not found; closest table 18x8 has 13% of expected cell texts |
+| table-size-100x8-pdf | `FAIL` [split] | table[2]: split into 5 tables (19x8, 21x8, 21x8, 21x8, 18x8) |
+| table-size-10x15-image | `FAIL` [text, structure] | table[2]: 96% cells exact; no cell at (0, 4); no cell at (0, 9); no cell at (0, 14); no cell at (2, 7) |
+| table-size-20x6-image | `FAIL` [text, structure] | table[2]: 31% cells exact; no cell at (10, 0); no cell at (16, 4) |
+| table-size-3x3-image | `FAIL` [text] | table[2]: 56% cells exact |
+
+## Config: `ocr-full`
+
+### Lines
+
+The line is the first level that isn't `PASS`. The content line is the first level with any kind other than `role`.
+
+| Feature | Axis | Format | Line | Content line |
+|---|---|---|---|---|
+| baseline | none | asciidoc | level 0: `DEGRADED` [role] | holds up to 0 |
+| baseline | none | image | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
+| baseline | none | pdf | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
+| table | borders | image | level grid: `FAIL` [text] | level grid: `FAIL` [text] |
+| table | cell-text | asciidoc | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
+| table | cell-text | image | level single: `FAIL` [text] | level single: `FAIL` [text] |
+| table | cell-text | md | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
+| table | colspan | image | level 1: `FAIL` [text] | level 1: `FAIL` [text] |
+| table | empty-cells | image | level 0: `FAIL` [text, structure] | level 0: `FAIL` [text, structure] |
+| table | empty-cells | xlsx | level 40: `FAIL` [split] | level 40: `FAIL` [split] |
+| table | header-rows | asciidoc | level 0: `DEGRADED` [role] | holds up to 0 |
+| table | header-rows | docx | level 0: `DEGRADED` [role] | holds up to 3 |
+| table | header-rows | image | level 3: `DEGRADED` [structure] | level 3: `DEGRADED` [structure] |
+| table | header-rows | pdf | level 3: `DEGRADED` [structure] | level 3: `DEGRADED` [structure] |
+| table | header-rows | pptx | level 0: `DEGRADED` [role] | holds up to 0 |
+| table | header-rows | xlsx | level 0: `DEGRADED` [role] | holds up to 3 |
+| table | multiple-tables | image | level one: `FAIL` [text, structure] | level one: `FAIL` [text, structure] |
+| table | multiple-tables | pdf | level side-by-side: `FAIL` [missing] | level side-by-side: `FAIL` [missing] |
+| table | multiple-tables | xlsx | level stacked: `FAIL` [merged] | level stacked: `FAIL` [merged] |
+| table | nesting | docx | level 1: `DEGRADED` [role] | holds up to 3 |
+| table | nesting | image | level 0: `FAIL` [text] | level 0: `FAIL` [text] |
+| table | nesting | pdf | level 1: `FAIL` [missing] | level 1: `FAIL` [missing] |
+| table | page-break | image | level fits: `FAIL` [text, structure] | level fits: `FAIL` [text, structure] |
+| table | page-break | pdf | level crosses-1: `FAIL` [missing] | level crosses-1: `FAIL` [missing] |
+| table | rotation | image | level 0: `FAIL` [text] | level 0: `FAIL` [text] |
+| table | rotation | pdf | level 90: `FAIL` [missing] | level 90: `FAIL` [missing] |
+| table | row-headers | asciidoc | level column: `DEGRADED` [role] | holds up to column |
+| table | row-headers | docx | level column: `DEGRADED` [role] | holds up to hierarchical |
+| table | row-headers | html | level hierarchical: `DEGRADED` [role] | holds up to hierarchical |
+| table | row-headers | image | level column: `DEGRADED` [text, structure, role] | level column: `DEGRADED` [text, structure, role] |
+| table | row-headers | pdf | level column: `DEGRADED` [text, structure, role] | level column: `DEGRADED` [text, structure, role] |
+| table | row-headers | pptx | level column: `DEGRADED` [role] | holds up to column |
+| table | row-headers | xlsx | level column: `DEGRADED` [role] | holds up to hierarchical |
+| table | rowspan | image | level 1: `FAIL` [text] | level 1: `FAIL` [text] |
+| table | rowspan | pdf | level 2: `FAIL` [text, structure, role] | level 2: `FAIL` [text, structure, role] |
+| table | size | image | level 3x3: `FAIL` [text] | level 3x3: `FAIL` [text] |
+| table | size | pdf | level 100x8: `FAIL` [missing] | level 100x8: `FAIL` [missing] |
+
+### Cases
+
+| Case | Verdict | Reasons |
+|---|---|---|
+| baseline-none-0-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
+| baseline-none-0-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| baseline-none-0-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 58% cells exact |
+| table-borders-grid-image | `FAIL` [text] | table[2]: 50% cells exact |
+| table-borders-horizontal-image | `FAIL` [text] | table[2]: 46% cells exact |
+| table-borders-none-image | `FAIL` [text] | table[2]: 46% cells exact |
+| table-cell-text-multi-line-asciidoc | `FAIL` [text] | table[2]: 20% cells exact |
+| table-cell-text-multi-line-image | `FAIL` [text] | table[2]: 60% cells exact |
+| table-cell-text-multi-line-md | `FAIL` [text] | table[2]: 20% cells exact |
+| table-cell-text-single-image | `FAIL` [text] | table[2]: 60% cells exact |
+| table-colspan-1-image | `FAIL` [text] | table[2]: 47% cells exact |
+| table-colspan-2-image | `FAIL` [text] | table[2]: 52% cells exact |
+| table-colspan-3-image | `FAIL` [text] | table[2]: 54% cells exact |
+| table-colspan-4-image | `FAIL` [text] | table[2]: 56% cells exact |
+| table-empty-cells-0-image | `FAIL` [text, structure] | table[2]: 47% cells exact; no cell at (6, 4); no cell at (8, 0) |
+| table-empty-cells-10-image | `FAIL` [text, structure] | table[2]: 48% cells exact; no cell at (8, 0) |
+| table-empty-cells-40-image | `FAIL` [text, structure] | table[2]: 51% cells exact; no cell at (8, 0) |
+| table-empty-cells-40-xlsx | `FAIL` [split] | table[0]: split into 4 tables (2x5, 3x5, 4x5, 3x5) |
+| table-header-rows-0-asciidoc | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-docx | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-pptx | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-xlsx | `DEGRADED` [role] | table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-2-docx | `DEGRADED` [role] | table[2]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6) |
+| table-header-rows-2-image | `PASS` |  |
+| table-header-rows-2-xlsx | `DEGRADED` [role] | table[0]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6) |
+| table-header-rows-3-docx | `DEGRADED` [role] | table[2]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6) |
+| table-header-rows-3-image | `DEGRADED` [structure] | table[2]: span 1x1 at (0, 0), expected 3x1 |
+| table-header-rows-3-pdf | `DEGRADED` [structure] | table[2]: span 1x1 at (0, 0), expected 3x1 |
+| table-header-rows-3-xlsx | `DEGRADED` [role] | table[0]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6) |
+| table-multiple-tables-one-image | `FAIL` [text, structure] | table[2]: 60% cells exact; no cell at (4, 0) |
+| table-multiple-tables-side-by-side-image | `FAIL` [missing] | table[2]: not found; closest table 5x6 has 60% of expected cell texts<br>table[3]: not found; closest table 5x6 has 40% of expected cell texts |
+| table-multiple-tables-side-by-side-pdf | `FAIL` [missing] | table[2]: not found; closest table 5x6 has 53% of expected cell texts<br>table[3]: not found; closest table 5x6 has 47% of expected cell texts |
+| table-multiple-tables-stacked-image | `FAIL` [missing] | table[2]: not found; closest table 10x3 has 60% of expected cell texts<br>table[3]: not found; closest table 10x3 has 60% of expected cell texts |
+| table-multiple-tables-stacked-pdf | `FAIL` [missing] | table[2]: not found; closest table 10x3 has 60% of expected cell texts<br>table[3]: not found; closest table 10x3 has 53% of expected cell texts |
+| table-multiple-tables-stacked-xlsx | `FAIL` [merged] | table[0]: shape 10x3, expected 5x3<br>table[1]: cells absorbed into the output table matched to another expected table |
+| table-nesting-0-image | `FAIL` [text] | table[2]: 44% cells exact |
+| table-nesting-1-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-1-image | `FAIL` [missing] | table[2]: not found; closest table 3x4 has 62% of expected cell texts<br>table[3]: not found; no table holds its cell texts |
+| table-nesting-1-pdf | `FAIL` [missing] | table[2]: not found; closest table 3x4 has 62% of expected cell texts<br>table[3]: not found; no table holds its cell texts |
+| table-nesting-2-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>table[4]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-2-image | `FAIL` [missing] | table[2]: not found; closest table 3x4 has 62% of expected cell texts<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts |
+| table-nesting-2-pdf | `FAIL` [missing] | table[2]: not found; closest table 3x4 has 50% of expected cell texts<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts |
+| table-nesting-3-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>table[4]: column_header True at (0, 0); column_header True at (0, 1)<br>table[5]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-3-image | `FAIL` [missing] | table[2]: not found; closest table 4x4 has 50% of expected cell texts<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts<br>table[5]: not found; no table holds its cell texts |
+| table-nesting-3-pdf | `FAIL` [missing] | table[2]: not found; closest table 7x4 has 50% of expected cell texts<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts<br>table[5]: not found; no table holds its cell texts |
+| table-page-break-crosses-1-image | `FAIL` [missing] | table[2]: not found; closest table 28x4 has 27% of expected cell texts |
+| table-page-break-crosses-1-pdf | `FAIL` [missing] | table[2]: not found; closest table 28x4 has 29% of expected cell texts |
+| table-page-break-fits-image | `FAIL` [text, structure] | table[2]: 57% cells exact; no cell at (8, 0); no cell at (9, 1) |
+| table-page-break-repeated-header-image | `FAIL` [missing] | table[2]: not found; closest table 29x4 has 29% of expected cell texts |
+| table-page-break-repeated-header-pdf | `FAIL` [missing] | table[2]: not found; closest table 29x4 has 28% of expected cell texts |
+| table-page-break-spans-3-image | `FAIL` [missing] | table[2]: not found; closest table 36x4 has 24% of expected cell texts |
+| table-page-break-spans-3-pdf | `FAIL` [missing] | table[2]: not found; closest table 36x4 has 26% of expected cell texts |
+| table-rotation-0-image | `FAIL` [text] | table[2]: 50% cells exact |
+| table-rotation-90-image | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-rotation-90-pdf | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-row-headers-column-asciidoc | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-docx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-image | `DEGRADED` [text, structure, role] | table[2]: 90% cells exact; no cell at (2, 2); column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-pdf | `DEGRADED` [text, structure, role] | table[2]: 90% cells exact; no cell at (2, 2); column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-pptx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-xlsx | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-hierarchical-docx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) |
+| table-row-headers-hierarchical-html | `DEGRADED` [role] | table[2]: row_section False at (1, 0); row_section False at (4, 0) |
+| table-row-headers-hierarchical-image | `FAIL` [text, structure, role] | table[2]: 17% cells exact; no cell at (1, 0); no cell at (2, 1); no cell at (4, 0); no cell at (6, 1); row_section True at (1, 3); row_header False at (2, 0); row_header False at (3, 0); row_section True at (4, 3); row_header False at (5, 0); row_header False at (6, 0) |
+| table-row-headers-hierarchical-pdf | `FAIL` [text, structure, role] | table[2]: 17% cells exact; no cell at (1, 0); no cell at (2, 1); no cell at (4, 0); row_section True at (1, 3); row_header False at (2, 0); row_header False at (3, 0); row_section True at (4, 3); row_header False at (5, 0); row_header False at (6, 0) |
+| table-row-headers-hierarchical-xlsx | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) |
+| table-rowspan-1-image | `FAIL` [text] | table[2]: 47% cells exact |
+| table-rowspan-2-image | `FAIL` [text, structure, role] | table[2]: 52% cells exact; span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-2-pdf | `FAIL` [text, structure, role] | table[2]: 48% cells exact; span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-3-image | `FAIL` [text, role] | table[2]: 54% cells exact; row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-3-pdf | `FAIL` [text, role] | table[2]: 50% cells exact; row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-4-image | `FAIL` [text, role] | table[2]: 56% cells exact; row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1) |
+| table-rowspan-4-pdf | `FAIL` [text, role] | table[2]: 52% cells exact; row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1) |
+| table-size-100x8-image | `FAIL` [missing] | table[2]: not found; closest table 18x8 has 14% of expected cell texts |
+| table-size-100x8-pdf | `FAIL` [missing] | table[2]: not found; closest table 18x8 has 13% of expected cell texts |
+| table-size-10x15-image | `FAIL` [text, structure] | table[2]: 97% cells exact; no cell at (0, 0); no cell at (0, 4); no cell at (0, 9); no cell at (2, 4) |
+| table-size-20x6-image | `FAIL` [text, structure] | table[2]: 32% cells exact; no cell at (8, 0) |
+| table-size-3x3-image | `FAIL` [text] | table[2]: 44% cells exact |
+
+## Config: `table-accurate`
+
+### Lines
+
+The line is the first level that isn't `PASS`. The content line is the first level with any kind other than `role`.
+
+| Feature | Axis | Format | Line | Content line |
+|---|---|---|---|---|
+| baseline | none | asciidoc | level 0: `DEGRADED` [role] | holds up to 0 |
+| baseline | none | image | level 0: `FAIL` [text, structure, role] | level 0: `FAIL` [text, structure, role] |
+| baseline | none | pdf | level 0: `DEGRADED` [role] | holds up to 0 |
+| table | borders | image | level grid: `FAIL` [text] | level grid: `FAIL` [text] |
+| table | cell-text | asciidoc | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
+| table | cell-text | image | level single: `FAIL` [text] | level single: `FAIL` [text] |
+| table | cell-text | md | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
+| table | colspan | image | level 1: `FAIL` [text] | level 1: `FAIL` [text] |
+| table | empty-cells | image | level 0: `FAIL` [text] | level 0: `FAIL` [text] |
+| table | empty-cells | xlsx | level 40: `FAIL` [split] | level 40: `FAIL` [split] |
+| table | header-rows | asciidoc | level 0: `DEGRADED` [role] | holds up to 0 |
+| table | header-rows | docx | level 0: `DEGRADED` [role] | holds up to 3 |
+| table | header-rows | image | level 2: `DEGRADED` [text, structure] | level 2: `DEGRADED` [text, structure] |
+| table | header-rows | pdf | level 3: `DEGRADED` [structure] | level 3: `DEGRADED` [structure] |
+| table | header-rows | pptx | level 0: `DEGRADED` [role] | holds up to 0 |
+| table | header-rows | xlsx | level 0: `DEGRADED` [role] | holds up to 3 |
+| table | multiple-tables | image | level one: `FAIL` [text, structure] | level one: `FAIL` [text, structure] |
+| table | multiple-tables | pdf | level side-by-side: `FAIL` [merged] | level side-by-side: `FAIL` [merged] |
+| table | multiple-tables | xlsx | level stacked: `FAIL` [merged] | level stacked: `FAIL` [merged] |
+| table | nesting | docx | level 1: `DEGRADED` [role] | holds up to 3 |
+| table | nesting | image | level 0: `FAIL` [text] | level 0: `FAIL` [text] |
+| table | nesting | pdf | level 1: `FAIL` [structure, missing] | level 1: `FAIL` [structure, missing] |
+| table | page-break | image | level fits: `FAIL` [text] | level fits: `FAIL` [text] |
+| table | page-break | pdf | level crosses-1: `FAIL` [split] | level crosses-1: `FAIL` [split] |
+| table | rotation | image | level 0: `FAIL` [text] | level 0: `FAIL` [text] |
+| table | rotation | pdf | level 90: `FAIL` [missing] | level 90: `FAIL` [missing] |
+| table | row-headers | asciidoc | level column: `DEGRADED` [role] | holds up to column |
+| table | row-headers | docx | level column: `DEGRADED` [role] | holds up to hierarchical |
+| table | row-headers | html | level hierarchical: `DEGRADED` [role] | holds up to hierarchical |
+| table | row-headers | image | level column: `DEGRADED` [role] | level hierarchical: `FAIL` [text, structure, role] |
+| table | row-headers | pdf | level column: `DEGRADED` [role] | level hierarchical: `FAIL` [text, role] |
+| table | row-headers | pptx | level column: `DEGRADED` [role] | holds up to column |
+| table | row-headers | xlsx | level column: `DEGRADED` [role] | holds up to hierarchical |
+| table | rowspan | image | level 1: `FAIL` [text] | level 1: `FAIL` [text] |
+| table | rowspan | pdf | level 2: `DEGRADED` [structure, role] | level 2: `DEGRADED` [structure, role] |
+| table | size | image | level 3x3: `FAIL` [text] | level 3x3: `FAIL` [text] |
+| table | size | pdf | level 100x8: `FAIL` [split] | level 100x8: `FAIL` [split] |
+
+### Cases
+
+| Case | Verdict | Reasons |
+|---|---|---|
+| baseline-none-0-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
+| baseline-none-0-image | `FAIL` [text, structure, role] | title[0]: label section_header, expected title<br>table[4]: 42% cells exact; no cell at (1, 2); no cell at (2, 2) |
+| baseline-none-0-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
+| table-borders-grid-image | `FAIL` [text] | table[2]: 46% cells exact |
+| table-borders-horizontal-image | `FAIL` [text, structure] | table[2]: 46% cells exact; no cell at (3, 0) |
+| table-borders-none-image | `FAIL` [text] | table[2]: 46% cells exact |
+| table-cell-text-multi-line-asciidoc | `FAIL` [text] | table[2]: 20% cells exact |
+| table-cell-text-multi-line-image | `FAIL` [text] | table[2]: 60% cells exact |
+| table-cell-text-multi-line-md | `FAIL` [text] | table[2]: 20% cells exact |
+| table-cell-text-single-image | `FAIL` [text] | table[2]: 60% cells exact |
+| table-colspan-1-image | `FAIL` [text] | table[2]: 40% cells exact |
+| table-colspan-2-image | `FAIL` [text] | table[2]: 45% cells exact |
+| table-colspan-3-image | `FAIL` [text] | table[2]: 46% cells exact |
+| table-colspan-4-image | `FAIL` [text] | table[2]: 48% cells exact |
+| table-empty-cells-0-image | `FAIL` [text] | table[2]: 45% cells exact |
+| table-empty-cells-10-image | `FAIL` [text, structure] | table[2]: 44% cells exact; no cell at (10, 0) |
+| table-empty-cells-40-image | `FAIL` [text] | table[2]: 49% cells exact |
+| table-empty-cells-40-xlsx | `FAIL` [split] | table[0]: split into 4 tables (2x5, 3x5, 4x5, 3x5) |
+| table-header-rows-0-asciidoc | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-docx | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-pptx | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-xlsx | `DEGRADED` [role] | table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-2-docx | `DEGRADED` [role] | table[2]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6) |
+| table-header-rows-2-image | `DEGRADED` [text, structure] | table[2]: 97% cells exact; no cell at (3, 3) |
+| table-header-rows-2-xlsx | `DEGRADED` [role] | table[0]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6) |
+| table-header-rows-3-docx | `DEGRADED` [role] | table[2]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6) |
+| table-header-rows-3-image | `DEGRADED` [structure] | table[2]: span 1x1 at (0, 0), expected 3x1 |
+| table-header-rows-3-pdf | `DEGRADED` [structure] | table[2]: span 1x1 at (0, 0), expected 3x1 |
+| table-header-rows-3-xlsx | `DEGRADED` [role] | table[0]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6) |
+| table-multiple-tables-one-image | `FAIL` [text, structure] | table[2]: 60% cells exact; no cell at (4, 0) |
+| table-multiple-tables-side-by-side-image | `FAIL` [missing] | table[2]: not found; closest table 5x6 has 60% of expected cell texts<br>table[3]: not found; closest table 5x6 has 53% of expected cell texts |
+| table-multiple-tables-side-by-side-pdf | `FAIL` [merged] | table[2]: shape 5x6, expected 5x3<br>table[3]: cells absorbed into the output table matched to another expected table |
+| table-multiple-tables-stacked-image | `FAIL` [missing] | table[2]: not found; closest table 10x3 has 60% of expected cell texts<br>table[3]: not found; closest table 10x3 has 60% of expected cell texts |
+| table-multiple-tables-stacked-pdf | `FAIL` [merged] | table[2]: shape 10x3, expected 5x3<br>table[3]: cells absorbed into the output table matched to another expected table |
+| table-multiple-tables-stacked-xlsx | `FAIL` [merged] | table[0]: shape 10x3, expected 5x3<br>table[1]: cells absorbed into the output table matched to another expected table |
+| table-nesting-0-image | `FAIL` [text] | table[2]: 56% cells exact |
+| table-nesting-1-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-1-image | `FAIL` [missing] | table[2]: not found; closest table 3x4 has 50% of expected cell texts<br>table[3]: not found; no table holds its cell texts |
+| table-nesting-1-pdf | `FAIL` [structure, missing] | table[2]: shape 3x4, expected 3x3<br>table[3]: not found; no table holds its cell texts |
+| table-nesting-2-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>table[4]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-2-image | `FAIL` [missing] | table[2]: not found; closest table 3x4 has 50% of expected cell texts<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts |
+| table-nesting-2-pdf | `FAIL` [structure, missing] | table[2]: shape 3x4, expected 3x3<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts |
+| table-nesting-3-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>table[4]: column_header True at (0, 0); column_header True at (0, 1)<br>table[5]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-3-image | `FAIL` [missing] | table[2]: not found; closest table 4x4 has 50% of expected cell texts<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts<br>table[5]: not found; no table holds its cell texts |
+| table-nesting-3-pdf | `FAIL` [nesting, merged, missing] | table[2]: shape 7x4, expected 3x3<br>table[3]: cells absorbed into the output table matched to another expected table<br>table[4]: not found; no table holds its cell texts<br>table[5]: not found; no table holds its cell texts |
+| table-page-break-crosses-1-image | `FAIL` [missing] | table[2]: not found; closest table 28x4 has 30% of expected cell texts |
+| table-page-break-crosses-1-pdf | `FAIL` [split] | table[2]: split into 2 tables (32x4, 28x4) |
+| table-page-break-fits-image | `FAIL` [text] | table[2]: 57% cells exact |
+| table-page-break-repeated-header-image | `FAIL` [missing] | table[2]: not found; closest table 29x4 has 29% of expected cell texts |
+| table-page-break-repeated-header-pdf | `FAIL` [split] | table[2]: split into 2 tables (32x4, 29x4) |
+| table-page-break-spans-3-image | `FAIL` [missing] | table[2]: not found; closest table 36x4 has 24% of expected cell texts |
+| table-page-break-spans-3-pdf | `FAIL` [split] | table[2]: split into 3 tables (32x4, 36x4, 22x4) |
+| table-rotation-0-image | `FAIL` [text] | table[2]: 52% cells exact |
+| table-rotation-90-image | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-rotation-90-pdf | `FAIL` [missing] | table[2]: not found; closest table 5x7 has 50% of expected cell texts |
+| table-row-headers-column-asciidoc | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-docx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-pdf | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-pptx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-xlsx | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-hierarchical-docx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) |
+| table-row-headers-hierarchical-html | `DEGRADED` [role] | table[2]: row_section False at (1, 0); row_section False at (4, 0) |
+| table-row-headers-hierarchical-image | `FAIL` [text, structure, role] | table[2]: 17% cells exact; no cell at (1, 0); no cell at (4, 0); no cell at (6, 1); row_section True at (1, 3); row_header False at (2, 0); row_header False at (3, 0); row_section True at (4, 3); row_header False at (5, 0); row_header False at (6, 0) |
+| table-row-headers-hierarchical-pdf | `FAIL` [text, role] | table[2]: 27% cells exact; row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) |
+| table-row-headers-hierarchical-xlsx | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) |
+| table-rowspan-1-image | `FAIL` [text] | table[2]: 40% cells exact |
+| table-rowspan-2-image | `FAIL` [text, structure, role] | table[2]: 45% cells exact; span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-2-pdf | `DEGRADED` [structure, role] | table[2]: span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-3-image | `FAIL` [text, role] | table[2]: 50% cells exact; row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-3-pdf | `DEGRADED` [role] | table[2]: row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0) |
+| table-rowspan-4-image | `FAIL` [text, role] | table[2]: 52% cells exact; row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1) |
+| table-rowspan-4-pdf | `DEGRADED` [role] | table[2]: row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1) |
+| table-size-100x8-image | `FAIL` [missing] | table[2]: not found; closest table 18x8 has 13% of expected cell texts |
+| table-size-100x8-pdf | `FAIL` [split] | table[2]: split into 5 tables (19x8, 21x8, 21x8, 21x8, 18x8) |
+| table-size-10x15-image | `FAIL` [text, structure] | table[2]: 96% cells exact; no cell at (0, 4); no cell at (0, 9); no cell at (0, 14); no cell at (2, 7) |
+| table-size-20x6-image | `FAIL` [text, structure] | table[2]: 31% cells exact; no cell at (10, 0); no cell at (16, 4) |
+| table-size-3x3-image | `FAIL` [text] | table[2]: 56% cells exact |
+
+## Config: `vlm`
+
+### Lines
+
+The line is the first level that isn't `PASS`. The content line is the first level with any kind other than `role`.
+
+| Feature | Axis | Format | Line | Content line |
+|---|---|---|---|---|
+| baseline | none | asciidoc | level 0: `DEGRADED` [role] | holds up to 0 |
+| baseline | none | image | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
+| baseline | none | pdf | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
+| table | borders | image | level grid: `DEGRADED` [role] | holds up to none |
+| table | cell-text | asciidoc | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
+| table | cell-text | image | level single: `DEGRADED` [role] | holds up to multi-line |
+| table | cell-text | md | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
+| table | colspan | image | level 1: `DEGRADED` [role] | level 2: `FAIL` [text, structure, role] |
+| table | empty-cells | image | level 0: `DEGRADED` [role] | holds up to 40 |
+| table | empty-cells | xlsx | level 40: `FAIL` [split] | level 40: `FAIL` [split] |
+| table | header-rows | asciidoc | level 0: `DEGRADED` [role] | holds up to 0 |
+| table | header-rows | docx | level 0: `DEGRADED` [role] | holds up to 3 |
+| table | header-rows | image | level 2: `DEGRADED` [structure, role] | level 2: `DEGRADED` [structure, role] |
+| table | header-rows | pdf | level 3: `FAIL` [missing] | level 3: `FAIL` [missing] |
+| table | header-rows | pptx | level 0: `DEGRADED` [role] | holds up to 0 |
+| table | header-rows | xlsx | level 0: `DEGRADED` [role] | holds up to 3 |
+| table | multiple-tables | image | level one: `DEGRADED` [role] | level stacked: `FAIL` [merged] |
+| table | multiple-tables | pdf | level side-by-side: `DEGRADED` [role] | level stacked: `FAIL` [merged] |
+| table | multiple-tables | xlsx | level stacked: `FAIL` [merged] | level stacked: `FAIL` [merged] |
+| table | nesting | docx | level 1: `DEGRADED` [role] | holds up to 3 |
+| table | nesting | image | level 0: `DEGRADED` [role] | level 1: `FAIL` [text, role, missing] |
+| table | nesting | pdf | level 1: `FAIL` [nesting, merged] | level 1: `FAIL` [nesting, merged] |
+| table | page-break | image | level fits: `DEGRADED` [role] | level crosses-1: `FAIL` [missing] |
+| table | page-break | pdf | level crosses-1: `FAIL` [missing] | level crosses-1: `FAIL` [missing] |
+| table | rotation | image | level 0: `DEGRADED` [role] | level 90: `FAIL` [structure] |
+| table | rotation | pdf | level 90: `FAIL` [missing] | level 90: `FAIL` [missing] |
+| table | row-headers | asciidoc | level column: `DEGRADED` [role] | holds up to column |
+| table | row-headers | docx | level column: `DEGRADED` [role] | holds up to hierarchical |
+| table | row-headers | html | level hierarchical: `DEGRADED` [role] | holds up to hierarchical |
+| table | row-headers | image | level column: `FAIL` [text, role] | level column: `FAIL` [text, role] |
+| table | row-headers | pdf | level column: `FAIL` [text, role] | level column: `FAIL` [text, role] |
+| table | row-headers | pptx | level column: `DEGRADED` [role] | holds up to column |
+| table | row-headers | xlsx | level column: `DEGRADED` [role] | holds up to hierarchical |
+| table | rowspan | image | level 1: `DEGRADED` [role] | holds up to 4 |
+| table | rowspan | pdf | level 2: `DEGRADED` [role] | holds up to 4 |
+| table | size | image | level 3x3: `DEGRADED` [role] | level 20x6: `FAIL` [missing] |
+| table | size | pdf | level 100x8: `FAIL` [missing] | level 100x8: `FAIL` [missing] |
+
+### Cases
+
+| Case | Verdict | Reasons |
+|---|---|---|
+| baseline-none-0-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
+| baseline-none-0-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| baseline-none-0-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| table-borders-grid-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3) |
+| table-borders-horizontal-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3) |
+| table-borders-none-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3) |
+| table-cell-text-multi-line-asciidoc | `FAIL` [text] | table[2]: 20% cells exact |
+| table-cell-text-multi-line-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3) |
+| table-cell-text-multi-line-md | `FAIL` [text] | table[2]: 20% cells exact |
+| table-cell-text-single-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3) |
+| table-colspan-1-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-colspan-2-image | `FAIL` [text, structure, role] | table[2]: 90% cells exact; span 1x1 at (1, 0), expected 1x2; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-colspan-3-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-colspan-4-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-empty-cells-0-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-empty-cells-10-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-empty-cells-40-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-empty-cells-40-xlsx | `FAIL` [split] | table[0]: split into 4 tables (2x5, 3x5, 4x5, 3x5) |
+| table-header-rows-0-asciidoc | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-docx | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-pptx | `DEGRADED` [role] | table[2]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-0-xlsx | `DEGRADED` [role] | table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
+| table-header-rows-2-docx | `DEGRADED` [role] | table[2]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6) |
+| table-header-rows-2-image | `DEGRADED` [structure, role] | table[2]: span 1x1 at (0, 0), expected 2x1; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 4); column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6) |
+| table-header-rows-2-xlsx | `DEGRADED` [role] | table[0]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6) |
+| table-header-rows-3-docx | `DEGRADED` [role] | table[2]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6) |
+| table-header-rows-3-image | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-header-rows-3-pdf | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-header-rows-3-xlsx | `DEGRADED` [role] | table[0]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6) |
+| table-multiple-tables-one-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| table-multiple-tables-side-by-side-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2)<br>table[3]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| table-multiple-tables-side-by-side-pdf | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2)<br>table[3]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| table-multiple-tables-stacked-image | `FAIL` [merged] | table[2]: shape 10x3, expected 5x3<br>table[3]: cells absorbed into the output table matched to another expected table |
+| table-multiple-tables-stacked-pdf | `FAIL` [merged] | table[2]: shape 10x3, expected 5x3<br>table[3]: cells absorbed into the output table matched to another expected table |
+| table-multiple-tables-stacked-xlsx | `FAIL` [merged] | table[0]: shape 10x3, expected 5x3<br>table[1]: cells absorbed into the output table matched to another expected table |
+| table-nesting-0-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
+| table-nesting-1-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-1-image | `FAIL` [text, role, missing] | table[2]: 88% cells exact; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2)<br>table[3]: not found; no table holds its cell texts |
+| table-nesting-1-pdf | `FAIL` [nesting, merged] | table[2]: shape 4x4, expected 3x3<br>table[3]: cells absorbed into the output table matched to another expected table |
+| table-nesting-2-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>table[4]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-2-image | `FAIL` [structure, missing] | table[2]: shape 3x5, expected 3x3<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts |
+| table-nesting-2-pdf | `FAIL` [structure, missing] | table[2]: shape 3x5, expected 3x3<br>table[3]: not found; no table holds its cell texts<br>table[4]: not found; no table holds its cell texts |
+| table-nesting-3-docx | `DEGRADED` [role] | table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>table[4]: column_header True at (0, 0); column_header True at (0, 1)<br>table[5]: column_header True at (0, 0); column_header True at (0, 1) |
+| table-nesting-3-image | `FAIL` [nesting, merged, missing] | table[2]: shape 4x5, expected 3x3<br>table[3]: cells absorbed into the output table matched to another expected table<br>table[4]: not found; no table holds its cell texts<br>table[5]: not found; no table holds its cell texts |
+| table-nesting-3-pdf | `FAIL` [nesting, merged, missing] | table[2]: shape 4x5, expected 3x3<br>table[3]: cells absorbed into the output table matched to another expected table<br>table[4]: not found; closest table 4x5 has 67% of expected cell texts<br>table[5]: not found; no table holds its cell texts |
+| table-page-break-crosses-1-image | `FAIL` [missing] | table[2]: not found; closest table 28x4 has 47% of expected cell texts |
+| table-page-break-crosses-1-pdf | `FAIL` [missing] | table[2]: not found; closest table 28x4 has 47% of expected cell texts |
+| table-page-break-fits-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3) |
+| table-page-break-repeated-header-image | `FAIL` [missing] | table[2]: not found; closest table 29x4 has 48% of expected cell texts |
+| table-page-break-repeated-header-pdf | `FAIL` [missing] | table[2]: not found; closest table 29x4 has 48% of expected cell texts |
+| table-page-break-spans-3-image | `FAIL` [missing] | table[2]: not found; closest table 22x4 has 24% of expected cell texts |
+| table-page-break-spans-3-pdf | `FAIL` [missing] | table[2]: not found; closest table 22x4 has 24% of expected cell texts |
+| table-rotation-0-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4); column_header False at (0, 5) |
+| table-rotation-90-image | `FAIL` [structure] | table[2]: shape 6x7, expected 8x6 |
+| table-rotation-90-pdf | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-row-headers-column-asciidoc | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-docx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-image | `FAIL` [text, role] | table[2]: 20% cells exact; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-pdf | `FAIL` [text, role] | table[2]: 20% cells exact; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-pptx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-column-xlsx | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
+| table-row-headers-hierarchical-docx | `DEGRADED` [role] | table[2]: row_header False at (1, 0); row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) |
+| table-row-headers-hierarchical-html | `DEGRADED` [role] | table[2]: row_section False at (1, 0); row_section False at (4, 0) |
+| table-row-headers-hierarchical-image | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-row-headers-hierarchical-pdf | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-row-headers-hierarchical-xlsx | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) |
+| table-rowspan-1-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-rowspan-2-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-rowspan-2-pdf | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-rowspan-3-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-rowspan-3-pdf | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-rowspan-4-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-rowspan-4-pdf | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4) |
+| table-size-100x8-image | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-size-100x8-pdf | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-size-10x15-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); column_header False at (0, 4); column_header False at (0, 5); column_header False at (0, 6); column_header False at (0, 7); column_header False at (0, 8); column_header False at (0, 9); column_header False at (0, 10); column_header False at (0, 11); column_header False at (0, 12); column_header False at (0, 13); column_header False at (0, 14) |
+| table-size-20x6-image | `FAIL` [missing] | table[2]: not found; no table holds its cell texts |
+| table-size-3x3-image | `DEGRADED` [role] | table[2]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |

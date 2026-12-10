@@ -3,7 +3,6 @@ name = "docling-evaluation"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
-    "allpairspy>=2.5.1",
     "docling>=2.157.0",
     "latex2mathml>=3.81.1",
     "numpy<2",

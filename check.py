@@ -769,7 +769,7 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
     judge_list_grouping(expected_elements, matches, actual_items, results)
     judge_containment(expected_elements, matches, actual_items, document, results)
 
-    filler_failures = [r for r in results if not r.expected["under_test"] and r.severity == "FAIL"]
+    filler_failures = [r for r in results if not r.expected["under_test"] and "missing" in r.kinds]
     if filler_failures:
         return CaseResult("INVALID", [], [f"filler {describe(r)}" for r in filler_failures])
 
@@ -799,6 +799,7 @@ def check_config(config_dir: Path) -> list[dict]:
             continue
         rows.append({
             **{key: spec[key] for key in ["case", "feature", "axis", "level", "rank", "format"]},
+            "factors": spec.get("factors"),
             "severity": result.severity,
             "kinds": result.kinds,
             "reasons": result.reasons,
@@ -814,7 +815,7 @@ def verdict_text(row: dict) -> str:
 def axis_lines(rows: list[dict]) -> list[str]:
     groups: dict[tuple[str, str, str], list[dict]] = {}
     for row in rows:
-        if row["severity"] != "INVALID":
+        if row["severity"] != "INVALID" and row["factors"] is None:
             groups.setdefault((row["feature"], row["axis"], row["format"]), []).append(row)
     lines = []
     for (feature, axis, fmt), group in sorted(groups.items()):
@@ -824,6 +825,31 @@ def axis_lines(rows: list[dict]) -> list[str]:
         line = f"level {first_break['level']}: {verdict_text(first_break)}" if first_break else f"passes up to {group[-1]['level']}"
         content = f"level {content_break['level']}: {verdict_text(content_break)}" if content_break else f"holds up to {group[-1]['level']}"
         lines.append(f"| {feature} | {axis} | {fmt} | {line} | {content} |")
+    return lines
+
+
+SINGLE_AXIS_FEATURE = {"source": "page", "skew": "page", "noise": "page", "font-size": "page", "font-style": "page", "contrast": "page"}
+BASELINE_LEVELS = {
+    "size": "3x3", "colspan": "1", "rowspan": "1", "header-rows": "1", "borders": "grid", "empty-cells": "0", "cell-text": "single",
+    "rotation": "0", "source": "born-digital", "skew": "0", "noise": "none", "font-size": "11", "font-style": "serif", "contrast": "black-on-white",
+}
+
+
+def pairwise_lines(rows: list[dict]) -> list[str]:
+    verdicts = {row["case"]: row["severity"] for row in rows}
+    lines = []
+    for row in rows:
+        if row["factors"] is None or row["severity"] in {"PASS", "INVALID"}:
+            continue
+        fmt = row["factors"]["format"]
+        alone = []
+        for name, level in row["factors"].items():
+            if name == "format" or level == BASELINE_LEVELS.get(name):
+                continue
+            single = f"{SINGLE_AXIS_FEATURE.get(name, row['feature'])}-{name}-{level}-{fmt}"
+            alone.append(f"{name}={level}: {verdicts.get(single, 'not run')}")
+        candidate = all(entry.endswith(": PASS") for entry in alone)
+        lines.append(f"| {row['case']} | {verdict_text(row)} | {'yes' if candidate else 'no'} | {'<br>'.join(alone)} |")
     return lines
 
 
@@ -841,6 +867,18 @@ def render(results: dict[str, list[dict]]) -> str:
             "|---|---|---|---|---|",
         ]
         out += axis_lines(rows)
+        pairwise = pairwise_lines(rows)
+        if pairwise:
+            out += [
+                "",
+                "### Pairwise cases that did not pass",
+                "",
+                "A candidate interaction is a case whose non-baseline levels all pass on their own (SCENARIOS.md §4).",
+                "",
+                "| Case | Verdict | Candidate interaction | Levels alone |",
+                "|---|---|---|---|",
+            ]
+            out += pairwise
         out += ["", "### Cases", "", "| Case | Verdict | Reasons |", "|---|---|---|"]
         for row in rows:
             reasons = "<br>".join(row["reasons"]).replace("|", "\\|")

@@ -400,6 +400,7 @@ class Case:
     scan: ScanStyle | None = None
     expected_blocks: list[Block] | None = None
     furniture: Furniture = field(default_factory=Furniture)
+    factors: dict[str, str] | None = None
 
     @property
     def case_id(self) -> str:
@@ -507,6 +508,7 @@ def expected_spec(case: Case) -> dict:
         "rank": case.rank,
         "format": case.fmt,
         "elements": block_elements(case.expected_blocks if case.expected_blocks is not None else case.blocks) + furniture_elements(case),
+        **({"factors": case.factors} if case.factors is not None else {}),
     }
 
 
