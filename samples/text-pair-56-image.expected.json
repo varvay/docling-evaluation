@@ -1,0 +1,41 @@
+{
+  "case": "text-pair-56-image",
+  "feature": "text",
+  "axis": "pair",
+  "level": "56",
+  "rank": 0,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Detailed figures are published on the operations portal every quarter.",
+      "under_test": true,
+      "runs": [
+        {
+          "text": "the operations portal",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "strikethrough": false,
+          "script": "baseline",
+          "link": "https://example.com/operations"
+        }
+      ]
+    }
+  ],
+  "factors": {
+    "format": "image",
+    "inline": "hyperlink",
+    "source": "scanned-150",
+    "skew": "3",
+    "noise": "heavy",
+    "font-size": "8",
+    "font-style": "sans",
+    "contrast": "grey-on-white"
+  }
+}

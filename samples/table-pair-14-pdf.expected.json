@@ -137,7 +137,7 @@
     "source": "scanned-100",
     "skew": "3",
     "noise": "heavy",
-    "font-size": "6",
+    "font-size": "8",
     "font-style": "sans",
     "contrast": "white-on-dark"
   }

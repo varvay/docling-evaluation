@@ -1,0 +1,59 @@
+{
+  "case": "list-pair-08-pdf",
+  "feature": "list",
+  "axis": "pair",
+  "level": "08",
+  "rank": 0,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 1: Confirm the revised delivery schedule with each regional warehouse manager, including the temporary arrangements for public holidays and the fallback carriers for the northern territory.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "i."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 2: Update the risk register with every finding from the latest internal audit, assign an owner to each open item, and set a review date no later than the next quarterly committee meeting.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "ii."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 3: Review every supplier contract that expires before the end of the financial year, record the renewal terms that were agreed, and flag any agreement whose pricing changed by more than five percent.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "iii."
+    }
+  ],
+  "factors": {
+    "format": "pdf",
+    "nesting": "1",
+    "marker": "roman",
+    "item-body": "multi-line",
+    "source": "scanned-200",
+    "skew": "1",
+    "noise": "light",
+    "font-size": "4",
+    "font-style": "decorative",
+    "contrast": "white-on-dark"
+  }
+}

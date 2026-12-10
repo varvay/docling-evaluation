@@ -1,0 +1,41 @@
+{
+  "case": "text-pair-90-pdf",
+  "feature": "text",
+  "axis": "pair",
+  "level": "90",
+  "rank": 0,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "The quarterly figures show that operating costs fell across every region this year.",
+      "under_test": true,
+      "runs": [
+        {
+          "text": "operating costs fell",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "strikethrough": true,
+          "script": "baseline",
+          "link": null
+        }
+      ]
+    }
+  ],
+  "factors": {
+    "format": "pdf",
+    "inline": "strikethrough",
+    "source": "scanned-200",
+    "skew": "0",
+    "noise": "none",
+    "font-size": "6",
+    "font-style": "sans",
+    "contrast": "grey-on-white"
+  }
+}

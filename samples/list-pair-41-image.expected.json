@@ -1,0 +1,113 @@
+{
+  "case": "list-pair-41-image",
+  "feature": "list",
+  "axis": "pair",
+  "level": "41",
+  "rank": 0,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 1: Confirm the revised delivery schedule with every regional warehouse manager.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "1."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 2 item 1: Update the risk register with the findings from the latest internal audit.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 2,
+      "list": "list-1",
+      "marker": "1."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 3 item 1: Prepare the training plan for the new inventory management system rollout.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 3,
+      "list": "list-1",
+      "marker": "1."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 4 item 1: Collect the signed safety declarations from all contractors working on site.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 4,
+      "list": "list-1",
+      "marker": "1."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 4 item 2: Publish the quarterly maintenance calendar on the operations portal.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 4,
+      "list": "list-1",
+      "marker": "2."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 3 item 2: Collect the signed safety declarations from all contractors working on site.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 3,
+      "list": "list-1",
+      "marker": "2."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 2 item 2: Prepare the training plan for the new inventory management system rollout.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 2,
+      "list": "list-1",
+      "marker": "2."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 2: Update the risk register with the findings from the latest internal audit.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "2."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 3: Prepare the training plan for the new inventory management system rollout.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "3."
+    }
+  ],
+  "factors": {
+    "format": "image",
+    "nesting": "4",
+    "marker": "decimal",
+    "item-body": "one-line",
+    "source": "scanned-100",
+    "skew": "3",
+    "noise": "heavy",
+    "font-size": "8",
+    "font-style": "decorative",
+    "contrast": "white-on-dark"
+  }
+}

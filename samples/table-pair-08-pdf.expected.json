@@ -27,7 +27,18 @@
           "col": 0,
           "text": "H1.1",
           "row_span": 1,
-          "col_span": 2,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "text": "H1.2",
+          "row_span": 1,
+          "col_span": 1,
           "column_header": true,
           "row_header": false,
           "row_section": false,
@@ -47,10 +58,10 @@
         {
           "row": 1,
           "col": 0,
-          "text": "H2.1",
+          "text": "R1C1",
           "row_span": 1,
           "col_span": 1,
-          "column_header": true,
+          "column_header": false,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -58,10 +69,10 @@
         {
           "row": 1,
           "col": 1,
-          "text": "H2.2",
+          "text": "R1C2",
           "row_span": 1,
           "col_span": 1,
-          "column_header": true,
+          "column_header": false,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -69,10 +80,10 @@
         {
           "row": 1,
           "col": 2,
-          "text": "H2.3",
+          "text": "R1C3",
           "row_span": 1,
           "col_span": 1,
-          "column_header": true,
+          "column_header": false,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -118,16 +129,16 @@
     "size": "3x3",
     "colspan": "1",
     "rowspan": "1",
-    "header-rows": "2",
+    "header-rows": "1",
     "borders": "horizontal",
-    "empty-cells": "0",
+    "empty-cells": "10",
     "cell-text": "single",
     "rotation": "0",
     "source": "scanned-150",
     "skew": "1",
     "noise": "light",
     "font-size": "11",
-    "font-style": "sans",
-    "contrast": "grey-on-white"
+    "font-style": "decorative",
+    "contrast": "black-on-white"
   }
 }

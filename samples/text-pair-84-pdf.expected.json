@@ -1,0 +1,41 @@
+{
+  "case": "text-pair-84-pdf",
+  "feature": "text",
+  "axis": "pair",
+  "level": "84",
+  "rank": 0,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Detailed figures are published on the operations portal every quarter.",
+      "under_test": true,
+      "runs": [
+        {
+          "text": "the operations portal",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "strikethrough": false,
+          "script": "baseline",
+          "link": "https://example.com/operations"
+        }
+      ]
+    }
+  ],
+  "factors": {
+    "format": "pdf",
+    "inline": "hyperlink",
+    "source": "scanned-200",
+    "skew": "5",
+    "noise": "jpeg-30",
+    "font-size": "4",
+    "font-style": "serif",
+    "contrast": "black-on-white"
+  }
+}

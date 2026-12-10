@@ -139,6 +139,6 @@
     "noise": "none",
     "font-size": "4",
     "font-style": "mono",
-    "contrast": "grey-on-white"
+    "contrast": "black-on-white"
   }
 }

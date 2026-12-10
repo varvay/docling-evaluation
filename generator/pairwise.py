@@ -1,7 +1,9 @@
 from itertools import combinations
 
 from generator.common import ALL_FORMATS, REPORT_INTRO, REPORT_TITLE, TABLE_ONLY_FORMATS
-from generator.model import Case, Cell, PageStyle, ScanStyle, Table, TableLayout, Text, Title
+from generator.lists import EXTRA_PARAGRAPH, ITEMS, LONG_ITEMS
+from generator.model import Block, Case, Cell, Heading, ListBlock, ListEntry, PageStyle, ScanStyle, Table, TableLayout, Text, Title
+from generator.text import INLINE_LEVELS, SENTENCES
 
 LAYOUT_FORMATS = {"pdf", "image"}
 TABLE_FACTORS = {
@@ -31,16 +33,22 @@ def dimensions(size: str) -> tuple[int, int]:
     return int(rows), int(cols)
 
 
-def baseline(name: str) -> str:
-    return (TABLE_FACTORS | CROSSCUT_FACTORS)[name][0]
+def common_valid(levels: dict[str, str], layout_only: set[str] = frozenset()) -> bool:
+    fmt = levels.get("format")
+    if fmt and fmt not in LAYOUT_FORMATS:
+        if any(name in levels and levels[name] != CROSSCUT_FACTORS[name][0] for name in CROSSCUT_FACTORS):
+            return False
+        if any(name in levels and levels[name] != layout_only_baseline for name, layout_only_baseline in layout_only):
+            return False
+    if levels.get("source", "born-digital") == "born-digital" and any(levels.get(name, CROSSCUT_FACTORS[name][0]) != CROSSCUT_FACTORS[name][0] for name in SCAN_FACTORS):
+        return False
+    return True
 
 
 def valid(levels: dict[str, str]) -> bool:
     fmt = levels.get("format")
-    layout = fmt in LAYOUT_FORMATS if fmt else True
-    if fmt and not layout:
-        if any(name in levels and levels[name] != baseline(name) for name in list(CROSSCUT_FACTORS) + list(LAYOUT_ONLY)):
-            return False
+    if not common_valid(levels, {(name, TABLE_FACTORS[name][0]) for name in LAYOUT_ONLY}):
+        return False
     if "size" in levels:
         rows, cols = dimensions(levels["size"])
         headers = int(levels.get("header-rows", "1"))
@@ -63,8 +71,6 @@ def valid(levels: dict[str, str]) -> bool:
         return False
     if fmt in {"pptx", "asciidoc"} and int(levels.get("header-rows", "1")) > 1:
         return False
-    if levels.get("source", "born-digital") == "born-digital" and any(levels.get(name, baseline(name)) != baseline(name) for name in SCAN_FACTORS):
-        return False
     return True
 
 
@@ -75,7 +81,7 @@ def pairs_of(levels: dict[str, str]) -> set[Pair]:
     return {(a, levels[a], b, levels[b]) for a, b in combinations(levels, 2)}
 
 
-def complete(seed: Pair, factors: dict[str, list[str]], uncovered: set[Pair]) -> dict[str, str] | None:
+def complete(seed: Pair, factors: dict[str, list[str]], uncovered: set[Pair], valid) -> dict[str, str] | None:
     a, value_a, b, value_b = seed
     levels = {a: value_a, b: value_b}
     for name, values in factors.items():
@@ -89,7 +95,7 @@ def complete(seed: Pair, factors: dict[str, list[str]], uncovered: set[Pair]) ->
     return ordered if valid(ordered) else None
 
 
-def covering_rows(factors: dict[str, list[str]]) -> list[dict[str, str]]:
+def covering_rows(factors: dict[str, list[str]], valid) -> list[dict[str, str]]:
     uncovered = {
         (a, value_a, b, value_b)
         for a, b in combinations(factors, 2)
@@ -100,7 +106,7 @@ def covering_rows(factors: dict[str, list[str]]) -> list[dict[str, str]]:
     rows = []
     while uncovered:
         seed = min(uncovered)
-        row = complete(seed, factors, uncovered)
+        row = complete(seed, factors, uncovered, valid)
         if row is None:
             uncovered.discard(seed)
             continue
@@ -162,7 +168,7 @@ def page_and_scan(levels: dict[str, str]) -> tuple[PageStyle, ScanStyle | None]:
 def table_cases() -> list[Case]:
     factors = {"format": ALL_FORMATS} | TABLE_FACTORS | CROSSCUT_FACTORS
     result = []
-    for number, levels in enumerate(covering_rows(factors)):
+    for number, levels in enumerate(covering_rows(factors, valid)):
         fmt = levels["format"]
         page, scan = page_and_scan(levels)
         blocks = ([] if fmt in TABLE_ONLY_FORMATS else [Title(REPORT_TITLE), Text(REPORT_INTRO)]) + [build_table(levels)]
@@ -170,5 +176,82 @@ def table_cases() -> list[Case]:
     return result
 
 
+LIST_FACTORS = {
+    "nesting": ["1", "2", "3", "4"],
+    "marker": ["bullet", "decimal", "alpha", "roman", "mixed", "custom"],
+    "item-body": ["one-line", "multi-line", "multi-paragraph"],
+}
+LIST_FORMATS = ["pdf", "image", "docx", "pptx", "html", "md", "asciidoc"]
+MIXED_STYLES = ["decimal", "alpha", "roman", "decimal"]
+
+
+def list_valid(levels: dict[str, str]) -> bool:
+    if not common_valid(levels):
+        return False
+    fmt, marker = levels.get("format"), levels.get("marker")
+    if marker == "mixed" and levels.get("nesting", "2") == "1":
+        return False
+    if fmt == "md" and marker not in {None, "bullet", "decimal"}:
+        return False
+    if fmt == "asciidoc" and marker == "custom":
+        return False
+    return True
+
+
+def build_list(levels: dict[str, str]) -> ListBlock:
+    depth = int(levels["nesting"])
+    styles = MIXED_STYLES if levels["marker"] == "mixed" else [levels["marker"]] * 4
+    texts = LONG_ITEMS if levels["item-body"] == "multi-line" else ITEMS
+
+    def level(current: int) -> ListBlock:
+        entries = [ListEntry(f"Level {current} item {index + 1}: {texts[(current + index) % len(texts)]}") for index in range(3 if current == 1 else 2)]
+        if current < depth:
+            entries[0].children = level(current + 1)
+        if current == 1 and levels["item-body"] == "multi-paragraph":
+            entries[1].extra_paragraphs = [EXTRA_PARAGRAPH]
+        return ListBlock(entries, style=styles[current - 1])
+
+    return level(1)
+
+
+TEXT_FACTORS = {"inline": list(INLINE_LEVELS)}
+TEXT_FORMATS = ["pdf", "image", "docx", "pptx", "html", "md", "asciidoc"]
+HEADING_FACTORS = {"depth": ["1", "2", "3", "4", "5", "6"], "cue": ["numbered-bold-large", "bold", "size", "numbered"]}
+HEADING_FORMATS = ["pdf", "image", "docx", "html", "md", "asciidoc"]
+HEADING_NAMES = ["Overview", "Regions", "Offices", "Teams", "Projects", "Tasks"]
+
+
+def heading_valid(levels: dict[str, str]) -> bool:
+    if not common_valid(levels, {("cue", HEADING_FACTORS["cue"][0])}):
+        return False
+    if levels.get("format") in {"html", "md", "asciidoc"} and int(levels.get("depth", "1")) > 5:
+        return False
+    return True
+
+
+def build_headings(levels: dict[str, str]) -> list[Block]:
+    numbered = levels["cue"].startswith("numbered")
+    blocks: list[Block] = []
+    for level in range(1, int(levels["depth"]) + 1):
+        text = f"{level} Level {level} {HEADING_NAMES[level - 1]}" if numbered else f"Level {level} {HEADING_NAMES[level - 1]}"
+        blocks += [Heading(text, level=level, under_test=True, cue=levels["cue"]), Text(SENTENCES[level - 1])]
+    return blocks
+
+
+def feature_cases(feature: str, own: dict[str, list[str]], formats: list[str], valid, build) -> list[Case]:
+    factors = {"format": formats} | own | CROSSCUT_FACTORS
+    result = []
+    for number, levels in enumerate(covering_rows(factors, valid)):
+        page, scan = page_and_scan(levels)
+        blocks = [Title(REPORT_TITLE)] + build(levels)
+        result.append(Case(feature, "pair", f"{number + 1:02d}", 0, levels["format"], blocks, page=page, scan=scan, factors=levels))
+    return result
+
+
 def all_cases() -> list[Case]:
-    return table_cases()
+    return (
+        table_cases()
+        + feature_cases("list", LIST_FACTORS, LIST_FORMATS, list_valid, lambda levels: [Text(REPORT_INTRO), build_list(levels)])
+        + feature_cases("text", TEXT_FACTORS, TEXT_FORMATS, common_valid, lambda levels: [Text.from_runs(INLINE_LEVELS[levels["inline"]])])
+        + feature_cases("heading", HEADING_FACTORS, HEADING_FORMATS, heading_valid, build_headings)
+    )

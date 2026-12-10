@@ -134,11 +134,11 @@
     "empty-cells": "10",
     "cell-text": "single",
     "rotation": "90",
-    "source": "scanned-200",
-    "skew": "1",
-    "noise": "light",
-    "font-size": "11",
-    "font-style": "decorative",
+    "source": "born-digital",
+    "skew": "0",
+    "noise": "none",
+    "font-size": "8",
+    "font-style": "serif",
     "contrast": "text-on-photo"
   }
 }

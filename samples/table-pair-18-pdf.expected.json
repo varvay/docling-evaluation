@@ -27,40 +27,7 @@
           "col": 0,
           "text": "H1.1",
           "row_span": 1,
-          "col_span": 1,
-          "column_header": true,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 0,
-          "col": 1,
-          "text": "H1.2",
-          "row_span": 1,
-          "col_span": 1,
-          "column_header": true,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 0,
-          "col": 2,
-          "text": "H1.3",
-          "row_span": 1,
-          "col_span": 1,
-          "column_header": true,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 0,
-          "col": 3,
-          "text": "H1.4",
-          "row_span": 1,
-          "col_span": 1,
+          "col_span": 4,
           "column_header": true,
           "row_header": false,
           "row_section": false,
@@ -71,18 +38,7 @@
           "col": 4,
           "text": "H1.5",
           "row_span": 1,
-          "col_span": 1,
-          "column_header": true,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 0,
-          "col": 5,
-          "text": "H1.6",
-          "row_span": 1,
-          "col_span": 1,
+          "col_span": 2,
           "column_header": true,
           "row_header": false,
           "row_section": false,
@@ -91,21 +47,10 @@
         {
           "row": 1,
           "col": 0,
-          "text": "R1C1 more",
+          "text": "H2.1",
           "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 1,
-          "col": 1,
-          "text": "R1C2 more",
-          "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
+          "col_span": 2,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -113,21 +58,10 @@
         {
           "row": 1,
           "col": 2,
-          "text": "R1C3 more",
+          "text": "H2.3",
           "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 1,
-          "col": 3,
-          "text": "R1C4 more",
-          "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
+          "col_span": 2,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -135,21 +69,10 @@
         {
           "row": 1,
           "col": 4,
-          "text": "R1C5 more",
+          "text": "H2.5",
           "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 1,
-          "col": 5,
-          "text": "R1C6 more",
-          "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
+          "col_span": 2,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -157,10 +80,10 @@
         {
           "row": 2,
           "col": 0,
-          "text": "R2C1 more",
+          "text": "H3.1",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -168,10 +91,10 @@
         {
           "row": 2,
           "col": 1,
-          "text": "R2C2 more",
+          "text": "H3.2",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -179,10 +102,10 @@
         {
           "row": 2,
           "col": 2,
-          "text": "R2C3 more",
+          "text": "H3.3",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -190,10 +113,10 @@
         {
           "row": 2,
           "col": 3,
-          "text": "R2C4 more",
+          "text": "H3.4",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -201,10 +124,10 @@
         {
           "row": 2,
           "col": 4,
-          "text": "R2C5 more",
+          "text": "H3.5",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -212,10 +135,10 @@
         {
           "row": 2,
           "col": 5,
-          "text": "Merged 2 rows",
-          "row_span": 2,
+          "text": "H3.6",
+          "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -268,6 +191,17 @@
           "row": 3,
           "col": 4,
           "text": "R3C5 more",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "text": "R3C6 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -333,8 +267,8 @@
         {
           "row": 4,
           "col": 5,
-          "text": "R4C6 more",
-          "row_span": 1,
+          "text": "Merged 3 rows",
+          "row_span": 3,
           "col_span": 1,
           "column_header": false,
           "row_header": false,
@@ -397,17 +331,6 @@
           "nested": false
         },
         {
-          "row": 5,
-          "col": 5,
-          "text": "R5C6 more",
-          "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
           "row": 6,
           "col": 0,
           "text": "R6C1 more",
@@ -455,17 +378,6 @@
           "row": 6,
           "col": 4,
           "text": "R6C5 more",
-          "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 6,
-          "col": 5,
-          "text": "R6C6 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1338,8 +1250,8 @@
     "format": "pdf",
     "size": "20x6",
     "colspan": "1",
-    "rowspan": "2",
-    "header-rows": "1",
+    "rowspan": "3",
+    "header-rows": "3",
     "borders": "horizontal",
     "empty-cells": "0",
     "cell-text": "multi-line",
@@ -1347,8 +1259,8 @@
     "source": "born-digital",
     "skew": "0",
     "noise": "none",
-    "font-size": "4",
-    "font-style": "serif",
-    "contrast": "black-on-white"
+    "font-size": "11",
+    "font-style": "mono",
+    "contrast": "white-on-dark"
   }
 }

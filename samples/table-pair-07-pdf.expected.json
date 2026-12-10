@@ -27,7 +27,18 @@
           "col": 0,
           "text": "H1.1",
           "row_span": 1,
-          "col_span": 3,
+          "col_span": 2,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "text": "H1.3",
+          "row_span": 1,
+          "col_span": 1,
           "column_header": true,
           "row_header": false,
           "row_section": false,
@@ -38,7 +49,18 @@
           "col": 0,
           "text": "H2.1",
           "row_span": 1,
-          "col_span": 2,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "text": "H2.2",
+          "row_span": 1,
+          "col_span": 1,
           "column_header": true,
           "row_header": false,
           "row_section": false,
@@ -58,10 +80,10 @@
         {
           "row": 2,
           "col": 0,
-          "text": "H3.1",
+          "text": "R2C1",
           "row_span": 1,
           "col_span": 1,
-          "column_header": true,
+          "column_header": false,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -69,10 +91,10 @@
         {
           "row": 2,
           "col": 1,
-          "text": "H3.2",
+          "text": "R2C2",
           "row_span": 1,
           "col_span": 1,
-          "column_header": true,
+          "column_header": false,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -80,10 +102,10 @@
         {
           "row": 2,
           "col": 2,
-          "text": "H3.3",
+          "text": "R2C3",
           "row_span": 1,
           "col_span": 1,
-          "column_header": true,
+          "column_header": false,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -96,9 +118,9 @@
     "size": "3x3",
     "colspan": "1",
     "rowspan": "1",
-    "header-rows": "3",
+    "header-rows": "2",
     "borders": "horizontal",
-    "empty-cells": "10",
+    "empty-cells": "0",
     "cell-text": "single",
     "rotation": "0",
     "source": "scanned-300",
@@ -106,6 +128,6 @@
     "noise": "light",
     "font-size": "8",
     "font-style": "mono",
-    "contrast": "black-on-white"
+    "contrast": "grey-on-white"
   }
 }

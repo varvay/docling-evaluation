@@ -1,0 +1,59 @@
+{
+  "case": "list-pair-61-pdf",
+  "feature": "list",
+  "axis": "pair",
+  "level": "61",
+  "rank": 0,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 1: Confirm the revised delivery schedule with every regional warehouse manager.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "1."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 2: Update the risk register with the findings from the latest internal audit.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "2."
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 3: Prepare the training plan for the new inventory management system rollout.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "3."
+    }
+  ],
+  "factors": {
+    "format": "pdf",
+    "nesting": "1",
+    "marker": "decimal",
+    "item-body": "one-line",
+    "source": "scanned-200",
+    "skew": "10",
+    "noise": "none",
+    "font-size": "6",
+    "font-style": "serif",
+    "contrast": "text-on-photo"
+  }
+}
