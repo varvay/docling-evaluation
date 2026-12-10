@@ -1,0 +1,74 @@
+import argparse
+import json
+import time
+import traceback
+from pathlib import Path
+
+from docling.datamodel.base_models import InputFormat
+from docling.datamodel.pipeline_options import PdfPipelineOptions, TableFormerMode
+from docling.document_converter import DocumentConverter, ImageFormatOption, PdfFormatOption
+
+ROOT = Path(__file__).parent
+SAMPLES = ROOT / "samples"
+OUTPUT = ROOT / "output"
+
+
+def pipeline_options(config: str) -> PdfPipelineOptions:
+    options = PdfPipelineOptions()
+    if config == "ocr-full":
+        options.do_ocr = True
+        options.ocr_options.force_full_page_ocr = True
+    elif config == "table-accurate":
+        options.table_structure_options.mode = TableFormerMode.ACCURATE
+    elif config == "enrich":
+        options.do_formula_enrichment = True
+        options.do_code_enrichment = True
+        options.do_picture_classification = True
+        options.do_picture_description = True
+    elif config != "default":
+        raise ValueError(f"Unknown config: {config}")
+    return options
+
+
+def build_converter(config: str) -> DocumentConverter:
+    options = pipeline_options(config)
+    return DocumentConverter(format_options={
+        InputFormat.PDF: PdfFormatOption(pipeline_options=options),
+        InputFormat.IMAGE: ImageFormatOption(pipeline_options=options),
+    })
+
+
+def sample_files(case_ids: list[str]) -> list[Path]:
+    files = sorted(p for p in SAMPLES.iterdir() if not p.name.endswith(".expected.json") and not p.name.startswith("."))
+    if case_ids:
+        files = [p for p in files if p.name.split(".")[0] in case_ids]
+    return files
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Convert samples with Docling and save DoclingDocument JSON.")
+    parser.add_argument("--config", default="default", choices=["default", "ocr-full", "table-accurate", "enrich"])
+    parser.add_argument("cases", nargs="*", help="case ids to run; all when omitted")
+    args = parser.parse_args()
+
+    out_dir = OUTPUT / args.config
+    out_dir.mkdir(parents=True, exist_ok=True)
+    converter = build_converter(args.config)
+
+    for path in sample_files(args.cases):
+        case_id = path.name.split(".")[0]
+        started = time.perf_counter()
+        try:
+            document = converter.convert(path).document
+            (out_dir / f"{case_id}.json").write_text(json.dumps(document.export_to_dict()), encoding="utf-8")
+            (out_dir / f"{case_id}.error").unlink(missing_ok=True)
+            status = "ok"
+        except Exception:
+            (out_dir / f"{case_id}.error").write_text(traceback.format_exc(), encoding="utf-8")
+            (out_dir / f"{case_id}.json").unlink(missing_ok=True)
+            status = "error"
+        print(f"{status:5} {time.perf_counter() - started:6.1f}s  {case_id}")
+
+
+if __name__ == "__main__":
+    main()

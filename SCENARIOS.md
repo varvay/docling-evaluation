@@ -1,0 +1,319 @@
+# Scenarios
+
+This is the design for the test set. It defines what gets tested, how difficulty increases, and how each result is judged. Everything here is fixed before any result exists.
+
+Reference: docling-core 2.110.0 (`DocItemLabel`, `GroupLabel`, `ContentLayer`, `TableCell`).
+
+## 1. Conventions
+
+**Baseline document.** Every axis starts from this document and changes only itself:
+- A4 page, a single column, 11 pt serif font with the fonts embedded, black text on white
+- 1 page, English text in Latin script
+- for PDF: born-digital, with a text layer present
+
+**Formats**: PDF, image (PNG/JPEG/TIFF), DOCX, PPTX, XLSX, HTML, Markdown, AsciiDoc, CSV.
+
+Formats split into two families, and the split matters for the results:
+- **Layout formats** (PDF, image): Docling has to *infer* structure from the page using its layout and table models.
+- **Markup formats** (DOCX, PPTX, XLSX, HTML, MD, AsciiDoc, CSV): the structure is *declared* in the file, and Docling only has to map it to its schema.
+
+An axis is tested in a format only if that format can express it. The **Formats** column in each table lists them.
+
+**Case id**: `<feature>-<axis>-<level>-<format>`. Example: `table-nesting-2-docx`.
+
+**Configurations.** Every case runs once with Docling's default settings. A case that gets any verdict other than `PASS` runs again with the option relevant to its feature switched on:
+
+| Config | Options switched on | Re-run for |
+|---|---|---|
+| `default` | none (default settings) | all cases |
+| `ocr-full` | `force_full_page_ocr` | text and scan cases |
+| `table-accurate` | TableFormer `ACCURATE` mode | table cases |
+| `enrich` | `do_formula_enrichment`, `do_code_enrichment`, `do_picture_classification`, `do_picture_description` | formula, code, picture and chart cases |
+| `vlm` | the vision-model pipeline (granite-docling) | anything still failing |
+
+## 2. Feature inventory
+
+Each feature is checked against the schema location in the second column.
+
+| Feature | Checked against (schema) | Formats |
+|---|---|---|
+| Title | `title` | all except CSV |
+| Section heading | `section_header` + `level` | all except CSV, XLSX |
+| Paragraph text | `text` / `paragraph` | all except CSV, XLSX |
+| Inline formatting | `formatting` (bold, italic, underline, strikethrough, script) | PDF, DOCX, PPTX, HTML, MD, AsciiDoc |
+| Hyperlink | `hyperlink` | PDF, DOCX, PPTX, HTML, MD, AsciiDoc |
+| Reading order | order of items under `body` | all |
+| List | `list_item` + `enumerated`, `marker`, nesting via `list` / `ordered_list` groups | all except CSV, XLSX |
+| Table | `table` → `data.table_cells` (spans, `column_header`, `row_header`) | all |
+| Picture | `picture` | PDF, image, DOCX, PPTX, HTML, MD |
+| Chart | `chart` | PDF, image, DOCX, PPTX, XLSX |
+| Caption | `caption`, linked through the parent's `captions` field | PDF, image, DOCX, HTML, AsciiDoc |
+| Footnote | `footnote` | PDF, image, DOCX, MD, AsciiDoc |
+| Page header/footer | `page_header` / `page_footer` in the `furniture` layer | PDF, image, DOCX |
+| Formula | `formula` (text as LaTeX) | PDF, image, DOCX, HTML (MathML), MD |
+| Code block | `code` + `code_language` | PDF, image, DOCX, HTML, MD, AsciiDoc |
+| Checkbox | `checkbox_selected` / `checkbox_unselected` | PDF, image, DOCX, HTML, MD (task list) |
+| Form / key-value | `key_value_region`, `form`, `field_*`, `empty_value` | PDF, image |
+| Handwriting | `handwritten_text` | PDF, image |
+| Table of contents | `document_index` | PDF, image, DOCX |
+| Bibliography | `reference` | PDF, image, DOCX |
+| Comments | `comments` field / `comment_section` group | PDF, DOCX, XLSX, PPTX |
+| Speaker notes | `notes` content layer | PPTX |
+| Hidden content | `invisible` content layer | DOCX, XLSX, PPTX, HTML |
+| Sheets / slides | `sheet` / `slide` groups | XLSX / PPTX |
+
+**Out of scope**, with reasons:
+- `track` is WebVTT only, and audio/XML formats are excluded.
+- `grading_scale` is a niche label for academic transcripts.
+- `marker` is an internal label.
+
+### Can't by design
+
+These are constructs that an input format can hold but `DoclingDocument` has no slot for. They are still tested, and the expected spec states what a faithful flattening looks like. Example: for tracked changes the expected text is the final version with the deletions removed. The finding is whether Docling flattens the construct sensibly or garbles it.
+
+| Format | Constructs |
+|---|---|
+| DOCX | tracked changes, text boxes, SmartArt, fields (TOC/page number codes), section-level column breaks |
+| PPTX | grouped shapes, SmartArt, master/layout placeholder text, slide transitions/animations (ignored) |
+| XLSX | formula vs computed value, number formats (dates, currency), several tables in one sheet, frozen panes |
+| PDF | AcroForm fillable fields, annotations, outline/bookmarks, fonts with no ToUnicode map (glyphs extract as garbled text) |
+| HTML | CSS-hidden content, `<details>`, `<dl>` definition lists, iframes |
+| MD | inline HTML, footnote syntax `[^1]`, math `$$…$$` |
+| AsciiDoc | admonitions, `include::` directives |
+| CSV | delimiter detection, quoted newlines, encoding |
+
+## 3. Axes
+
+Levels are listed in increasing difficulty. The **Ceiling** column says why the levels stop where they do: the level above it doesn't occur in real-world documents often enough to matter.
+
+### Cross-cutting (applies to the text content of every layout-format case)
+
+| Axis | Levels | Ceiling rationale | Formats |
+|---|---|---|---|
+| Source | born-digital, scanned 300 dpi, 200, 150, 100 | 100 dpi ≈ a low fax; below that, people can't read it either | PDF, image |
+| Skew | 0°, 1°, 3°, 5°, 10° | a hand-fed scan rarely goes past 10° | PDF, image |
+| Noise | none, light speckle, heavy speckle, JPEG q=30 | q=30 is the worst compression seen in practice | PDF, image |
+| Page rotation | 0°, 90°, 180°, 270° | all four are possible | PDF, image |
+| Font size | 11, 8, 6, 4 pt | 4 pt is fine print on contracts | PDF, image |
+| Font style | serif, sans, monospace, decorative/script | a decorative font is the hardest realistic case | PDF, image |
+| Script | Latin, Latin + diacritics, Cyrillic, Greek, CJK, Arabic (RTL), Devanagari | covers the distinct mechanics: accents, non-Latin alphabets, ideographs, RTL, conjuncts | all |
+| Contrast | black on white, grey on white, white on dark, text on a photo background | text on a photo is the hardest realistic case | PDF, image |
+
+### Headings and text
+
+| Axis | Levels | Ceiling rationale | Formats |
+|---|---|---|---|
+| Heading depth | 1–6 | HTML and MD stop at h6; deeper DOCX levels are rare | all except CSV, XLSX |
+| Heading cue (layout formats) | numbered + bold + bigger font, bold only, size only, numbering only | numbering alone is the weakest visual cue | PDF, image |
+| Paragraph length | 1 sentence, 1 page, crossing a page break, crossing 3 pages | a paragraph rarely spans more than 3 pages | all text formats |
+| Line-end hyphenation | none, some, every line | every line is the worst case | PDF, image |
+| Inline formatting | each of bold, italic, underline, strikethrough, superscript, subscript; then all of them nested together | the nested combination is the ceiling | text formats |
+| Ligatures/special chars | none, fi/fl ligatures, symbols (©, €, ±, →), emoji | emoji is the furthest realistic case | all |
+
+### Reading order
+
+| Axis | Levels | Ceiling rationale | Formats |
+|---|---|---|---|
+| Columns | 1, 2, 3, 4 | 4 columns is newspaper layout | PDF, image, DOCX |
+| Column balance | even, uneven, a full-width element between column sections | the mixed case is the ceiling | PDF, image, DOCX |
+| Floats | none, sidebar box, pull quote, figure interrupting a paragraph | all common magazine elements | PDF, image, DOCX |
+| Text boxes (markup) | none, 1, 3 overlapping | overlapping boxes are the PPTX worst case | DOCX, PPTX |
+
+### Lists
+
+| Axis | Levels | Ceiling rationale | Formats |
+|---|---|---|---|
+| Nesting depth | 1, 2, 3, 4 | real documents rarely nest lists past 4 levels | all except CSV, XLSX |
+| Marker | bullet, `1.`, `a)`, `i.`, mixed between levels, custom glyph | mixed and custom markers are the worst case | all except CSV, XLSX |
+| Item body | 1 line, multi-line, multi-paragraph | non-text content inside an item is covered in §5 Composition | all except CSV, XLSX |
+| Page break | none, list crosses one break | one break is enough to test continuity | PDF, image, DOCX |
+| Numbering continuity | continuous, restarts, continues after an interrupting paragraph | the continued case is the hardest | all except CSV, XLSX |
+
+### Tables
+
+| Axis | Levels | Ceiling rationale | Formats |
+|---|---|---|---|
+| Size (rows × cols) | 3×3, 20×6, 100×8, 10×15 | 15 columns is a wide landscape report | all |
+| Column span | 1, 2, 3, 4 | merges wider than 4 columns are rare | all except CSV, MD |
+| Row span | 1, 2, 3, 4 | same as column span | all except CSV, MD |
+| Header rows | 0, 1, 2 (with spans), 3 (with spans) | 3-level headers are the worst case in financial reports | all except CSV |
+| Row headers | none, 1 column, a hierarchical (indented) column | the indented case is the hardest | all except CSV |
+| Nesting | 0, 1, 2, 3 | nesting past 3 is pathological | DOCX, HTML, PDF, image |
+| Borders | full grid, horizontal rules only, none (whitespace) | borderless is the hardest | PDF, image |
+| Empty cells | none, 10%, 40% | sparse matrices | all |
+| Cell text | single line, multi-line | anything richer than text inside a cell is covered in §5 Composition | all except CSV |
+| Page break | fits on the page, crosses 1 break, crosses with a repeated header, spans 3 pages | 3 pages proves continuation | PDF, image, DOCX |
+| Orientation | normal, rotated 90° on the page | landscape tables in portrait documents | PDF, image |
+| Multiple tables | 1, 2 side by side, 2 stacked without a gap | side-by-side is the hardest | all except CSV |
+
+### Pictures, charts, captions
+
+| Axis | Levels | Ceiling rationale | Formats |
+|---|---|---|---|
+| Picture kind | photo, diagram, logo, icon (< 32 px) | icons are the smallest that are still meaningful | PDF, image, DOCX, PPTX, HTML, MD |
+| Picture encoding (PDF) | raster, vector drawing, raster split into tiles | tiles are the worst case | PDF |
+| Chart type | bar, line, pie, stacked bar, scatter | covers the common chart families | PDF, image, DOCX, PPTX, XLSX |
+| Chart data recovery | detected only, title + axes, full data series | full data is the ceiling | same |
+| Caption position | below, above, beside | beside is the hardest | PDF, image, DOCX, HTML |
+| Caption linkage | 1 figure, 2 figures side by side with 2 captions | pairing is the test | PDF, image, DOCX, HTML |
+
+### Footnotes, furniture, references
+
+| Axis | Levels | Ceiling rationale | Formats |
+|---|---|---|---|
+| Footnote count/page | 1, 3, 3 in 2 columns | multi-column footnotes are the hardest | PDF, image, DOCX |
+| Footnote kind | footnote, endnote | the two kinds that exist | PDF, DOCX, MD |
+| Header/footer | page number only, text + number, different on odd/even pages, different on the first page | all are common DOCX settings | PDF, image, DOCX |
+| Table of contents | flat, 2 levels, 3 levels with dot leaders | 3 levels is typical | PDF, image, DOCX |
+| Bibliography | 5 entries, 50 entries (crossing a page), numbered, author-year | covers the common styles | PDF, image, DOCX |
+
+### Formulas and code
+
+| Axis | Levels | Ceiling rationale | Formats |
+|---|---|---|---|
+| Formula placement | inline, display | the two placements | PDF, image, DOCX, HTML, MD |
+| Formula complexity | `a+b`, fraction, sums/integrals with limits, matrix, multi-line aligned | multi-line aligned is the ceiling of typical papers | same |
+| Code length | 5 lines, 60 lines (crossing a page) | page crossing is the test | PDF, image, DOCX, HTML, MD, AsciiDoc |
+| Code indentation | flat, nested 4 levels, mixed tabs and spaces | mixed whitespace is the worst case | same |
+| Language | Python, Java, SQL, shell, no language | covers distinct syntaxes | same |
+
+### Forms, checkboxes, handwriting
+
+| Axis | Levels | Ceiling rationale | Formats |
+|---|---|---|---|
+| Key-value layout | `Key: value` inline, key above the value, boxed grid, table-shaped form | all common form layouts | PDF, image |
+| Empty fields | all filled, some empty, all empty | `empty_value` detection | PDF, image |
+| Checkbox | ☐/☑ glyphs, drawn boxes, ticked with ✓, ticked with ✗, radio buttons | the variety of marks | PDF, image, DOCX, HTML, MD |
+| Handwriting | handwriting-style font, the same font scanned, a real handwriting sample | **the synthetic levels only approximate handwriting; the last level needs a real sample from the user** | PDF, image |
+
+### Markup-only
+
+| Axis | Levels | Ceiling rationale | Formats |
+|---|---|---|---|
+| XLSX sheets | 1, 3, 3 with one hidden | the hidden sheet is the test | XLSX |
+| XLSX cells | values, formulas, number formats, hidden rows/cols | the formula/format semantics | XLSX |
+| PPTX structure | title + body, notes, grouped shapes, hidden slide, 30 slides | each is a distinct construct | PPTX |
+| Comments | 1 comment, a threaded reply | thread structure | DOCX, XLSX, PPTX, PDF |
+| Hidden content | none, hidden text/row/slide/CSS | `invisible` layer mapping | DOCX, XLSX, PPTX, HTML |
+| CSV dialect | comma, semicolon, tab, quoted newlines, UTF-8 BOM, Latin-1, ragged rows | ragged rows are the worst case | CSV |
+
+## 4. Combinations
+
+Combinations are not hand-picked. They are generated by **pairwise coverage**: for each feature, a tool generates a set of cases in which every pair of levels, across all of that feature's axes, appears together in at least one case. Combinatorial-testing studies (NIST) find that most interaction failures involve only two factors, so pairs catch most of them, at a size that grows roughly with the square of the levels per axis rather than with every combination multiplied out.
+
+### Generation
+- **Factors per feature**:
+  - the feature's own axes from §3
+  - the cross-cutting axes from §3 (source, skew, noise, rotation, font size, font style, script, contrast), which apply only to layout formats
+  - format itself, as one more factor
+- **Constraints**: a level is paired only with formats that can express it, i.e. the formats listed in its §3 row. For example, borders appear only with PDF/image, and RTL script doesn't appear with CSV. Impossible pairs are excluded by rule, not by hand.
+- **Tool**: `allpairspy` with a fixed seed. The generated case list is committed, so every run tests the same cases.
+- **Case id**: `<feature>-pair-<nn>`. The level of every factor is recorded in the case's expected spec.
+- **Composition (§5)** is not a factor here; those cases run at baseline.
+
+### Interpretation
+Pairwise cases run after the single-axis cases, because reading their results depends on the single-axis results:
+1. A pairwise case fails, but one of its levels already failed alone in §3. The failure is already explained by that level and is **not an interaction**.
+2. A pairwise case fails and every level in it passed alone. The case is a **candidate interaction**. Each pair of factors in it is re-run alone, with every other factor at baseline, to find which pair is responsible.
+3. A **confirmed interaction** is a pair that fails together while both of its axes pass alone. It gets a grid of both axes' levels up to their ceilings, and the combined line is drawn on that grid.
+
+### What this catches
+These are examples of the kind of interaction the generated set covers. They are not a list to test by hand:
+- a row span split by a page break
+- an outer merge that misaligns a nested table
+- a full-width table or figure that breaks the column flow
+- a scan's OCR noise destroying the alignment of a borderless table
+- skew distorting the column gutters
+- a list's indent level lost after a page break
+- footnotes absorbed into column text
+- an RTL script reversing a table's column order
+
+## 5. Composition
+
+This section covers one feature placed *inside* another. Docling may handle each feature alone and still lose it, or flatten it, once it's nested. The test checks whether the nested element keeps its own label and its attributes, and whether it stays a child of its container (`parent`/`children`).
+
+### Depth 1: container × content
+
+Legend:
+- ● = occurs in real documents, so it is tested
+- – = pathological or impossible, so it is skipped
+- § 3 = this is the same as a nesting axis that §3 already tests (a table inside a table cell is the Tables · Nesting axis; a list inside a list item is the Lists · Nesting depth axis), so it is not repeated here
+
+| Container ↓ / Content → | Formatted text | Hyperlink | List | Checkbox | Table | Picture | Formula | Code | Footnote ref |
+|---|---|---|---|---|---|---|---|---|---|
+| Table cell | ● | ● | ● | ● | § 3 | ● | ● | ● | ● |
+| List item | ● | ● | § 3 | ● | ● | ● | ● | ● | ● |
+| Sidebar / text box | ● | ● | ● | ● | ● | ● | ● | – | ● |
+| Footnote | ● | ● | – | – | – | – | ● | – | – |
+| Caption | ● | ● | – | – | – | – | ● | – | ● |
+| Form region | ● | – | ● | ● | ● | – | – | – | – |
+| Slide placeholder (PPTX) | ● | ● | ● | ● | ● | ● | ● | ● | – |
+| Heading | ● | ● | – | – | – | – | ● | – | ● |
+
+- Each ● is tested in every format that can express both the container and the content.
+- The content is at its baseline level: a 3-item list, a 3×3 table, a simple formula.
+
+### Depth 2: chains
+
+A chain is container → container → content. Chains are tested only if both of their depth-1 links pass, and only if the chain occurs in real documents:
+
+| Chain | Where it occurs |
+|---|---|
+| Table cell → list → checkbox | compliance checklists, acceptance criteria |
+| Table cell → list → hyperlink | requirement matrices |
+| Table cell → table → checkbox | nested assessment forms |
+| List item → table → formula | step-by-step calculations |
+| List item → list → code | tutorials and runbooks |
+| Form region → table → checkbox | application and KYC forms |
+| Sidebar → list → checkbox | magazine and brochure checklists |
+
+The ceiling is depth 2. Deeper chains are already covered by the nesting axes (tables nested 3 deep, lists nested 4 deep); mixing more than three element types is pathological.
+
+## 6. Rubric
+
+### Matching
+1. Flatten `body` in reading order into a list of `(label, text, attributes)`. Furniture goes into a separate list.
+2. Align expected elements to actual elements by sequence alignment, using normalised text similarity. A pair is a match only if the similarity is ≥ 0.80.
+3. The verdict covers only the elements **under test** in the case. Baseline filler is also checked; if the filler fails, the case is marked `INVALID` (a generator bug), not `FAIL`.
+
+### Normalisation
+Normalisation removes only what is *not* under test:
+- Unicode NFC, whitespace collapsed to one space, text trimmed.
+- Smart quotes → straight quotes, en/em dash → hyphen, except in cases where those characters are under test.
+- Case is preserved, and hyphenation is not joined, because both are tested on their own axes.
+
+### Verdicts
+Verdicts are enum values, listed from best to worst. A case's verdict is its worst element verdict.
+
+| Verdict | Meaning |
+|---|---|
+| `PASS` | extracted correctly |
+| `DEGRADED` | extracted, but with errors in its text, attributes or position |
+| `FLATTENED` | the content is correct, but its nesting is lost (composition cases only) |
+| `FAIL` | missing or unusable |
+| `INVALID` | the baseline filler failed, so the generator is at fault; excluded from results |
+
+### Verdicts per element
+| Verdict | Rule |
+|---|---|
+| `PASS` | matched, correct label, text exact after normalisation, all attributes under test correct (heading level, `enumerated`, nesting, spans, header flags, content layer, formatting, link target, parent container for composition cases) |
+| `DEGRADED` | matched, but any of: text similarity 0.95–<1.0; an attribute wrong; a label wrong but adjacent (title↔section_header, text↔paragraph, list_item↔text); order displaced by one position |
+| `FLATTENED` | the content was extracted correctly but **flattened**: it is pulled out of its container, or turned into plain text inside the container |
+| `FAIL` | no match, text similarity < 0.95, a wrong label that isn't adjacent, or the element is in the wrong content layer (body ↔ furniture) |
+
+### Table-specific
+| Verdict | Rule |
+|---|---|
+| `PASS` | grid shape exact, every cell's text exact, every span exact, every header flag exact |
+| `DEGRADED` | grid shape exact, ≥ 90% of cells exact, span/header errors ≤ 2 |
+| `FAIL` | grid shape wrong (row or column count), or < 90% of cells exact, or the table was not detected |
+
+### Reading order
+| Verdict | Rule |
+|---|---|
+| `PASS` | expected order fully preserved |
+| `DEGRADED` | the longest increasing subsequence covers ≥ 90% of the elements |
+| `FAIL` | it covers < 90% |
+
+### Case verdict
+The case verdict is the worst element verdict among the elements under test. For each axis, **the line** is the lowest level that is not `PASS` under `default`, together with the config (if any) that brings it back to `PASS`.
