@@ -10,6 +10,7 @@ ROOT = Path(__file__).parent.parent
 BUILD = ROOT / "build" / "kaggle"
 DATASET_SLUG = "docling-evaluation-input"
 KERNEL_SLUG = "docling-evaluation-run"
+CPU_KERNEL_SLUG = "docling-evaluation-run-cpu"
 
 
 def kaggle(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -41,19 +42,19 @@ def stage_dataset(user: str) -> Path:
     return target
 
 
-def stage_kernel(user: str) -> Path:
+def stage_kernel(user: str, gpu: bool) -> Path:
     target = BUILD / "kernel"
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
     shutil.copy(ROOT / "kaggle" / "job.py", target / "job.py")
     metadata = {
-        "id": f"{user}/{KERNEL_SLUG}",
-        "title": KERNEL_SLUG,
+        "id": f"{user}/{kernel_slug(gpu)}",
+        "title": kernel_slug(gpu),
         "code_file": "job.py",
         "language": "python",
         "kernel_type": "script",
         "is_private": True,
-        "enable_gpu": True,
+        "enable_gpu": gpu,
         "enable_internet": True,
         "dataset_sources": [f"{user}/{DATASET_SLUG}"],
         "competition_sources": [],
@@ -61,6 +62,10 @@ def stage_kernel(user: str) -> Path:
     }
     (target / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2))
     return target
+
+
+def kernel_slug(gpu: bool) -> str:
+    return KERNEL_SLUG if gpu else CPU_KERNEL_SLUG
 
 
 def wait_for_dataset(user: str) -> None:
@@ -73,7 +78,7 @@ def wait_for_dataset(user: str) -> None:
     raise TimeoutError("Dataset did not become ready within 10 minutes")
 
 
-def push() -> None:
+def push(gpu: bool) -> None:
     user = username()
     dataset = stage_dataset(user)
     exists = kaggle("datasets", "status", f"{user}/{DATASET_SLUG}", check=False).returncode == 0
@@ -82,18 +87,19 @@ def push() -> None:
     else:
         print(kaggle("datasets", "create", "-p", str(dataset), "--dir-mode", "zip").stdout)
     wait_for_dataset(user)
-    print(kaggle("kernels", "push", "-p", str(stage_kernel(user)), "--accelerator", "NvidiaTeslaT4").stdout)
+    accelerator = ["--accelerator", "NvidiaTeslaT4"] if gpu else []
+    print(kaggle("kernels", "push", "-p", str(stage_kernel(user, gpu)), *accelerator).stdout)
 
 
-def status() -> None:
-    print(kaggle("kernels", "status", f"{username()}/{KERNEL_SLUG}").stdout)
+def status(gpu: bool) -> None:
+    print(kaggle("kernels", "status", f"{username()}/{kernel_slug(gpu)}").stdout)
 
 
-def pull() -> None:
+def pull(gpu: bool) -> None:
     download = BUILD / "output"
     shutil.rmtree(download, ignore_errors=True)
     download.mkdir(parents=True)
-    print(kaggle("kernels", "output", f"{username()}/{KERNEL_SLUG}", "-p", str(download)).stdout)
+    print(kaggle("kernels", "output", f"{username()}/{kernel_slug(gpu)}", "-p", str(download)).stdout)
     results = download / "results"
     shutil.rmtree(ROOT / "output", ignore_errors=True)
     shutil.copytree(results / "output", ROOT / "output")
@@ -105,7 +111,9 @@ def pull() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook.")
     parser.add_argument("action", choices=["push", "status", "pull"])
-    {"push": push, "status": status, "pull": pull}[parser.parse_args().action]()
+    parser.add_argument("--cpu", action="store_true", help="use the CPU-only notebook (no GPU queue; skips vlm)")
+    args = parser.parse_args()
+    {"push": push, "status": status, "pull": pull}[args.action](not args.cpu)
 
 
 if __name__ == "__main__":

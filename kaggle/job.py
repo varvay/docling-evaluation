@@ -9,7 +9,8 @@ INPUT = Path("/kaggle/input")
 WORKING = Path("/kaggle/working")
 REPO = WORKING / "repo"
 RESULTS = WORKING / "results"
-RERUN_CONFIGS = ["table-accurate", "ocr-full", "enrich", "vlm"]
+RERUN_CONFIGS = ["table-accurate", "ocr-full", "enrich"]
+GPU_ONLY_CONFIGS = ["vlm"]
 
 
 def find_repo_input() -> Path:
@@ -40,6 +41,12 @@ def not_passing(config: str) -> list[str]:
     return [row["case"] for row in check.check_config(REPO / "output" / config) if row["verdict"] != "PASS"]
 
 
+def has_gpu() -> bool:
+    import torch
+
+    return torch.cuda.is_available()
+
+
 def record_environment() -> None:
     lines = []
     for command in [["nvidia-smi", "-L"], [sys.executable, "-m", "pip", "show", "docling", "docling-core", "torch", "transformers"]]:
@@ -59,7 +66,7 @@ def main() -> None:
     failing = not_passing("default")
     print(f"{len(failing)} cases not passing under default: {failing}")
     if failing:
-        for config in RERUN_CONFIGS:
+        for config in RERUN_CONFIGS + (GPU_ONLY_CONFIGS if has_gpu() else []):
             run_cases(config, failing)
 
     subprocess.run([sys.executable, "check.py"], cwd=REPO, check=True)
