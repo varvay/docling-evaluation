@@ -138,5 +138,25 @@
   {
     "case": "text-length-spans-3-pptx",
     "reason": "A slide text box with more than a short paragraph is not realistic"
+  },
+  {
+    "case": "list-marker-alpha-md",
+    "reason": "Markdown lists have only bullets and decimal numbers"
+  },
+  {
+    "case": "list-marker-roman-md",
+    "reason": "Markdown lists have only bullets and decimal numbers"
+  },
+  {
+    "case": "list-marker-mixed-md",
+    "reason": "Markdown lists have only bullets and decimal numbers"
+  },
+  {
+    "case": "list-marker-custom-md",
+    "reason": "Markdown lists have only bullets and decimal numbers"
+  },
+  {
+    "case": "list-marker-custom-asciidoc",
+    "reason": "AsciiDoc has no custom bullet glyphs"
   }
 ]

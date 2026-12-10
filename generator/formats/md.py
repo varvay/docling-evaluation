@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from generator.model import Case, Heading, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.model import Case, Heading, ListBlock, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -40,6 +40,21 @@ def run_markup(run: Run) -> str:
     return markup
 
 
+def list_lines(block: ListBlock, indent: int) -> list[str]:
+    if block.style not in {"bullet", "decimal"}:
+        raise Unsupported("Markdown lists have only bullets and decimal numbers")
+    lines = []
+    for index, entry in enumerate(block.entries):
+        marker = f"{block.number(index)}." if block.enumerated else "-"
+        lines.append(" " * indent + f"{marker} {entry.text}")
+        child_indent = indent + len(marker) + 1
+        for paragraph in entry.extra_paragraphs:
+            lines += ["", " " * child_indent + paragraph]
+        if entry.children is not None:
+            lines += list_lines(entry.children, child_indent)
+    return lines
+
+
 def render(case: Case, stem: Path) -> Path:
     lines: list[str] = []
     for block in case.blocks:
@@ -53,6 +68,8 @@ def render(case: Case, stem: Path) -> Path:
             lines += ["".join(run_markup(run) for run in block.parts()), ""]
         elif isinstance(block, Table):
             lines += table_lines(block)
+        elif isinstance(block, ListBlock):
+            lines += list_lines(block, 0) + [""]
         elif isinstance(block, SideBySide):
             raise Unsupported("Markdown has no side-by-side layout")
     path = stem.parent / f"{stem.name}.md"

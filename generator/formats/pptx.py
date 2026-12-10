@@ -1,9 +1,11 @@
 from pathlib import Path
 
 from pptx import Presentation
+from pptx.oxml.ns import qn
+from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Inches, Pt
 
-from generator.model import Case, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.model import BULLET_GLYPHS, Case, ListBlock, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
 
 SLIDE_WIDTH = Inches(10)
 MARGIN = Inches(0.5)
@@ -66,6 +68,45 @@ def add_runs(paragraph, runs: list[Run]) -> None:
             run.hyperlink.address = part.link
 
 
+AUTO_NUMBER = {"decimal": "arabicPeriod", "alpha": "alphaLcParenR", "roman": "romanLcPeriod"}
+LIST_INDENT_EMU = 342900
+MAX_LIST_ITEMS = 15
+
+
+def set_bullet(paragraph, block: ListBlock | None, depth: int) -> None:
+    properties = paragraph._p.get_or_add_pPr()
+    properties.set("marL", str(LIST_INDENT_EMU * (depth + 1)))
+    properties.set("indent", str(-LIST_INDENT_EMU))
+    if block is None:
+        properties.append(OxmlElement("a:buNone"))
+    elif block.enumerated:
+        number = OxmlElement("a:buAutoNum")
+        number.set("type", AUTO_NUMBER[block.style])
+        if block.start != 1:
+            number.set("startAt", str(block.start))
+        properties.append(number)
+    else:
+        bullet = OxmlElement("a:buChar")
+        bullet.set("char", BULLET_GLYPHS[block.style])
+        properties.append(bullet)
+
+
+def count_items(block: ListBlock) -> int:
+    return sum(1 + len(entry.extra_paragraphs) + (count_items(entry.children) if entry.children else 0) for entry in block.entries)
+
+
+def add_list_paragraphs(frame, block: ListBlock, depth: int, first: list[bool]) -> None:
+    for entry in block.entries:
+        for text, bullet in [(entry.text, block)] + [(extra, None) for extra in entry.extra_paragraphs]:
+            paragraph = frame.paragraphs[0] if first[0] else frame.add_paragraph()
+            first[0] = False
+            paragraph.level = depth
+            add_runs(paragraph, [Run(text)])
+            set_bullet(paragraph, bullet, depth)
+        if entry.children is not None:
+            add_list_paragraphs(frame, entry.children, depth + 1, first)
+
+
 def render(case: Case, stem: Path) -> Path:
     presentation = Presentation()
     slide = presentation.slides.add_slide(presentation.slide_layouts[TITLE_ONLY_LAYOUT])
@@ -85,6 +126,14 @@ def render(case: Case, stem: Path) -> Path:
             top = add_table(slide, block, MARGIN, top, content_width)
             if block.layout.gap_after:
                 top += Inches(0.2)
+        elif isinstance(block, ListBlock):
+            if count_items(block) > MAX_LIST_ITEMS:
+                raise Unsupported(f"A slide list with more than {MAX_LIST_ITEMS} paragraphs is not realistic")
+            height = Inches(0.35) * count_items(block)
+            box = slide.shapes.add_textbox(MARGIN, top, content_width, height)
+            box.text_frame.word_wrap = True
+            add_list_paragraphs(box.text_frame, block, 0, [True])
+            top += height + Inches(0.2)
         elif isinstance(block, SideBySide):
             half = (content_width - Inches(0.3)) // 2
             bottom_left = add_table(slide, block.left, MARGIN, top, half)

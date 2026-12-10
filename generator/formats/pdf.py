@@ -18,7 +18,7 @@ from reportlab.platypus import Table as PdfTable
 from reportlab.platypus import TableStyle
 
 from generator.formats import scan
-from generator.model import Case, Heading, PageStyle, Run, SideBySide, Table, Text, Title, Unsupported
+from generator.model import Case, Heading, ListBlock, PageStyle, Run, SideBySide, Table, Text, Title, Unsupported
 
 FONT_DIR = Path("/System/Library/Fonts/Supplemental")
 FAMILIES = {
@@ -195,6 +195,28 @@ def text_markup(block: Text, styles: Styles) -> str:
     return "".join(run_markup(run) for run in block.parts())
 
 
+LIST_INDENT = 18
+
+
+def list_flowables(block: ListBlock, depth: int, styles: Styles) -> list[Flowable]:
+    flowables: list[Flowable] = []
+    item_style = ParagraphStyle(
+        f"list-{depth}",
+        parent=styles.body,
+        leftIndent=LIST_INDENT * depth,
+        bulletIndent=LIST_INDENT * (depth - 1),
+        bulletFontName=styles.regular,
+        spaceAfter=styles.size * 0.3,
+    )
+    for index, entry in enumerate(block.entries):
+        flowables.append(PdfParagraph(html.escape(entry.text), item_style, bulletText=block.marker(index)))
+        for paragraph in entry.extra_paragraphs:
+            flowables.append(PdfParagraph(html.escape(paragraph), item_style))
+        if entry.children is not None:
+            flowables += list_flowables(entry.children, depth + 1, styles)
+    return flowables
+
+
 def table_flowable(table: Table, styles: Styles) -> Flowable:
     built = build_table(table, styles)
     return Rotated(built) if table.layout.rotated else built
@@ -233,6 +255,9 @@ def render_vector(case: Case, stem: Path) -> Path:
             story.append(table_flowable(block, styles))
             if block.layout.gap_after:
                 story.append(Spacer(0, 8))
+        elif isinstance(block, ListBlock):
+            story += list_flowables(block, 1, styles)
+            story.append(Spacer(0, 6))
         elif isinstance(block, SideBySide):
             pair = PdfTable([[build_table(block.left, styles), build_table(block.right, styles)]], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
             story.append(pair)

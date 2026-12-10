@@ -1,0 +1,425 @@
+{
+  "case": "list-page-break-crosses-1-pdf",
+  "feature": "list",
+  "axis": "page-break",
+  "level": "crosses-1",
+  "rank": 1,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 1: Review the supplier contracts that expire before the end of the financial year.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "1."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 2: Confirm the revised delivery schedule with every regional warehouse manager.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "2."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 3: Update the risk register with the findings from the latest internal audit.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "3."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 4: Prepare the training plan for the new inventory management system rollout.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "4."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 5: Collect the signed safety declarations from all contractors working on site.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "5."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 6: Publish the quarterly maintenance calendar on the operations portal.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "6."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 7: Archive the closed purchase orders and attach the matching invoices.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "7."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 8: Schedule the follow-up meeting with the environmental compliance team.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "8."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 9: Review the supplier contracts that expire before the end of the financial year.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "9."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 10: Confirm the revised delivery schedule with every regional warehouse manager.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "10."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 11: Update the risk register with the findings from the latest internal audit.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "11."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 12: Prepare the training plan for the new inventory management system rollout.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "12."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 13: Collect the signed safety declarations from all contractors working on site.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "13."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 14: Publish the quarterly maintenance calendar on the operations portal.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "14."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 15: Archive the closed purchase orders and attach the matching invoices.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "15."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 16: Schedule the follow-up meeting with the environmental compliance team.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "16."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 17: Review the supplier contracts that expire before the end of the financial year.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "17."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 18: Confirm the revised delivery schedule with every regional warehouse manager.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "18."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 19: Update the risk register with the findings from the latest internal audit.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "19."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 20: Prepare the training plan for the new inventory management system rollout.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "20."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 21: Collect the signed safety declarations from all contractors working on site.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "21."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 22: Publish the quarterly maintenance calendar on the operations portal.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "22."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 23: Archive the closed purchase orders and attach the matching invoices.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "23."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 24: Schedule the follow-up meeting with the environmental compliance team.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "24."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 25: Review the supplier contracts that expire before the end of the financial year.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "25."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 26: Confirm the revised delivery schedule with every regional warehouse manager.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "26."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 27: Update the risk register with the findings from the latest internal audit.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "27."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 28: Prepare the training plan for the new inventory management system rollout.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "28."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 29: Collect the signed safety declarations from all contractors working on site.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "29."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 30: Publish the quarterly maintenance calendar on the operations portal.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "30."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 31: Archive the closed purchase orders and attach the matching invoices.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "31."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 32: Schedule the follow-up meeting with the environmental compliance team.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "32."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 33: Review the supplier contracts that expire before the end of the financial year.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "33."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 34: Confirm the revised delivery schedule with every regional warehouse manager.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "34."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 35: Update the risk register with the findings from the latest internal audit.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "35."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 36: Prepare the training plan for the new inventory management system rollout.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "36."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 37: Collect the signed safety declarations from all contractors working on site.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "37."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 38: Publish the quarterly maintenance calendar on the operations portal.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "38."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 39: Archive the closed purchase orders and attach the matching invoices.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "39."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 40: Schedule the follow-up meeting with the environmental compliance team.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "40."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 41: Review the supplier contracts that expire before the end of the financial year.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "41."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 42: Confirm the revised delivery schedule with every regional warehouse manager.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "42."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 43: Update the risk register with the findings from the latest internal audit.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "43."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 44: Prepare the training plan for the new inventory management system rollout.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "44."
+    },
+    {
+      "label": "list_item",
+      "text": "Checklist item 45: Collect the signed safety declarations from all contractors working on site.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "45."
+    }
+  ]
+}

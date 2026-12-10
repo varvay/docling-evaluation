@@ -332,6 +332,18 @@ Each finding sets a severity and adds a kind. An element's severity is the worst
 | a formatted run or link not kept with its formatting or target | `DEGRADED` | `inline` |
 | a paragraph split into consecutive items whose joined text matches (similarity ≥ 0.95) | `DEGRADED` | `split` |
 
+**Lists**
+
+| Finding | Severity | Kind |
+|---|---|---|
+| `enumerated` wrong | `DEGRADED` | `role` |
+| numbered marker wrong or missing (compared by its number or letter, ignoring punctuation) | `DEGRADED` | `role` |
+| list depth wrong (depth = number of list groups above the item) | `DEGRADED` | `structure` |
+| a top-level list comes out as more than one list group | `DEGRADED` | `split` |
+| an item's second paragraph is not attached to its list item | `DEGRADED` | `nesting` |
+
+Bullet glyphs are not compared: for bullets, the test is whether the item is still recognised as a list item.
+
 **Tables**
 
 | Finding | Severity | Kind |

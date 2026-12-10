@@ -1,0 +1,53 @@
+{
+  "case": "list-item-body-multi-paragraph-html",
+  "feature": "list",
+  "axis": "item-body",
+  "level": "multi-paragraph",
+  "rank": 2,
+  "format": "html",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Review the supplier contracts that expire before the end of the financial year.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "1."
+    },
+    {
+      "label": "list_item",
+      "text": "Confirm the revised delivery schedule with every regional warehouse manager.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "2."
+    },
+    {
+      "label": "text",
+      "text": "This step also requires a short written summary for the leadership committee.",
+      "under_test": true,
+      "parent_item": 3
+    },
+    {
+      "label": "list_item",
+      "text": "Update the risk register with the findings from the latest internal audit.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "3."
+    }
+  ]
+}

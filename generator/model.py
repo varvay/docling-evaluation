@@ -104,13 +104,51 @@ class Table:
         return any(cell.row_header or cell.row_section for cell in self.cells)
 
 
+ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"]
+BULLET_GLYPHS = {"bullet": "•", "custom": "►"}
+
+
+@dataclass
+class ListEntry:
+    text: str
+    children: "ListBlock | None" = None
+    extra_paragraphs: list[str] = field(default_factory=list)
+
+
+@dataclass
+class ListBlock:
+    entries: list[ListEntry]
+    style: str = "bullet"
+    start: int = 1
+    list_id: str = "list-1"
+    under_test: bool = True
+    keep_numbering_of: str | None = None
+
+    @property
+    def enumerated(self) -> bool:
+        return self.style in {"decimal", "alpha", "roman"}
+
+    def number(self, index: int) -> int:
+        return self.start + index
+
+    def marker(self, index: int) -> str:
+        number = self.number(index)
+        if self.style == "decimal":
+            return f"{number}."
+        if self.style == "alpha":
+            return f"{chr(ord('a') + number - 1)})"
+        if self.style == "roman":
+            return f"{ROMAN[number - 1]}."
+        return BULLET_GLYPHS[self.style]
+
+
 @dataclass
 class SideBySide:
     left: Table
     right: Table
 
 
-Block = Title | Heading | Text | Table | SideBySide
+Block = Title | Heading | Text | Table | SideBySide | ListBlock
 
 
 @dataclass
@@ -176,6 +214,26 @@ def table_elements(table: Table, parent: dict | None, elements: list[dict]) -> N
             table_elements(cell.nested, {"element": index, "row": cell.row, "col": cell.col}, elements)
 
 
+def list_elements(block: ListBlock, depth: int, elements: list[dict]) -> None:
+    for index, entry in enumerate(block.entries):
+        item_index = len(elements)
+        element = {
+            "label": "list_item",
+            "text": entry.text,
+            "under_test": block.under_test,
+            "enumerated": block.enumerated,
+            "depth": depth,
+            "list": block.list_id,
+        }
+        if block.enumerated:
+            element["marker"] = block.marker(index)
+        elements.append(element)
+        for paragraph in entry.extra_paragraphs:
+            elements.append({"label": "text", "text": paragraph, "under_test": block.under_test, "parent_item": item_index})
+        if entry.children is not None:
+            list_elements(entry.children, depth + 1, elements)
+
+
 def expected_spec(case: Case) -> dict:
     elements: list[dict] = []
     for block in case.expected_blocks if case.expected_blocks is not None else case.blocks:
@@ -193,6 +251,8 @@ def expected_spec(case: Case) -> dict:
         elif isinstance(block, SideBySide):
             table_elements(block.left, None, elements)
             table_elements(block.right, None, elements)
+        elif isinstance(block, ListBlock):
+            list_elements(block, 1, elements)
     return {
         "case": case.case_id,
         "feature": case.feature,

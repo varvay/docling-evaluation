@@ -1,10 +1,11 @@
 import json
+import re
 import unicodedata
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from docling_core.types.doc import ContentLayer, DoclingDocument, GroupItem, GroupLabel, SectionHeaderItem, TableItem, TextItem
+from docling_core.types.doc import ContentLayer, DoclingDocument, GroupItem, GroupLabel, ListItem, SectionHeaderItem, TableItem, TextItem
 
 ROOT = Path(__file__).parent
 SAMPLES = ROOT / "samples"
@@ -20,7 +21,7 @@ MAX_SPLIT_PIECES = 12
 
 SEVERITY = ["PASS", "DEGRADED", "FAIL"]
 KINDS = ["text", "structure", "role", "inline", "nesting", "split", "merged", "order", "missing"]
-ADJACENT_LABELS = [{"title", "section_header"}, {"text", "paragraph"}, {"list_item", "text"}]
+ADJACENT_LABELS = [{"title", "section_header"}, {"text", "paragraph"}, {"list_item", "text"}, {"list_item", "paragraph"}]
 TEXT_SUBSTITUTIONS = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-"})
 
 
@@ -40,6 +41,12 @@ class ActualItem:
     level: int | None = None
     table: TableItem | None = None
     runs: list[dict] = field(default_factory=list)
+    enumerated: bool | None = None
+    marker: str = ""
+    depth: int = 0
+    list_group: str | None = None
+    parent: str | None = None
+    self_ref: str | None = None
 
 
 @dataclass
@@ -106,8 +113,30 @@ def flatten(document: DoclingDocument) -> list[ActualItem]:
             items.append(ActualItem(item.label.value, item.content_layer.value, table=item))
         elif isinstance(item, TextItem):
             level = item.level if isinstance(item, SectionHeaderItem) else None
-            items.append(ActualItem(item.label.value, item.content_layer.value, item.text, level, runs=[run_of(item)]))
+            actual = ActualItem(item.label.value, item.content_layer.value, item.text, level, runs=[run_of(item)])
+            actual.parent = item.parent.cref if item.parent else None
+            actual.self_ref = item.self_ref
+            if isinstance(item, ListItem):
+                actual.enumerated = item.enumerated
+                actual.marker = item.marker or ""
+                groups = list_ancestors(item, document)
+                actual.depth = len(groups)
+                actual.list_group = groups[0] if groups else None
+            items.append(actual)
     return items
+
+
+LIST_GROUPS = {GroupLabel.LIST, GroupLabel.ORDERED_LIST}
+
+
+def list_ancestors(item, document: DoclingDocument) -> list[str]:
+    groups = []
+    node = item
+    while node.parent is not None:
+        node = node.parent.resolve(document)
+        if isinstance(node, GroupItem) and node.label in LIST_GROUPS:
+            groups.append(node.self_ref)
+    return groups
 
 
 def text_cells(expected: dict) -> list[dict]:
@@ -193,6 +222,21 @@ def judge_text(expected: dict, actual: ActualItem, result: ElementResult, split:
         result.add("DEGRADED", "structure", f"level {actual.level}, expected {expected['level']}")
     if "runs" in expected:
         judge_runs(expected["runs"], actual.runs, result)
+    if expected["label"] == "list_item" and actual.label == "list_item":
+        judge_list_item(expected, actual, result)
+
+
+def marker_core(marker: str) -> str:
+    return re.sub(r"[^0-9a-z]", "", marker.lower())
+
+
+def judge_list_item(expected: dict, actual: ActualItem, result: ElementResult) -> None:
+    if actual.enumerated != expected["enumerated"]:
+        result.add("DEGRADED", "role", f"enumerated {actual.enumerated}, expected {expected['enumerated']}")
+    if actual.depth != expected["depth"]:
+        result.add("DEGRADED", "structure", f"list depth {actual.depth}, expected {expected['depth']}")
+    if "marker" in expected and marker_core(actual.marker) != marker_core(expected["marker"]):
+        result.add("DEGRADED", "role", f"marker {actual.marker!r}, expected {expected['marker']!r}")
 
 
 RUN_FLAGS = ["bold", "italic", "underline", "strikethrough", "script", "link"]
@@ -342,6 +386,25 @@ def judge_nesting(expected: dict, actual: ActualItem, matches: list[int | None],
         result.add("DEGRADED", "nesting", f"not nested in cell ({link['row']}, {link['col']}) of element {link['element']}")
 
 
+def judge_list_grouping(expected_elements: list[dict], matches: list[int | None], actual_items: list[ActualItem], results: list[ElementResult]) -> None:
+    top_level: dict[str, list[int]] = {}
+    for position, expected in enumerate(expected_elements):
+        if expected["label"] == "list_item" and expected["depth"] == 1:
+            top_level.setdefault(expected["list"], []).append(position)
+    for list_id, positions in top_level.items():
+        groups = {actual_items[matches[p]].list_group for p in positions if matches[p] is not None and actual_items[matches[p]].label == "list_item"}
+        if len(groups) > 1:
+            for position in positions:
+                results[position].add("DEGRADED", "split", f"list {list_id} split into {len(groups)} list groups")
+    for position, expected in enumerate(expected_elements):
+        if "parent_item" not in expected or matches[position] is None:
+            continue
+        item_match = matches[expected["parent_item"]]
+        attached_to = actual_items[matches[position]].parent
+        if item_match is None or attached_to != actual_items[item_match].self_ref:
+            results[position].add("DEGRADED", "nesting", "paragraph not attached to its list item")
+
+
 @dataclass
 class CaseResult:
     severity: str
@@ -384,6 +447,8 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
             if position not in ordered:
                 result.add("DEGRADED", "order", "out of reading order")
         results.append(result)
+
+    judge_list_grouping(expected_elements, matches, actual_items, results)
 
     filler_failures = [r for r in results if not r.expected["under_test"] and r.severity == "FAIL"]
     if filler_failures:

@@ -1,12 +1,13 @@
 from pathlib import Path
 
 from docx import Document
-from docx.oxml import OxmlElement
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls
 from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml.ns import qn
 from docx.shared import Pt
 
-from generator.model import Case, Cell, Heading, Run, SideBySide, Table, Text, Title, Unsupported
+from generator.model import BULLET_GLYPHS, Case, Cell, Heading, ListBlock, Run, SideBySide, Table, Text, Title, Unsupported
 
 INDENT_STEP = Pt(12)
 
@@ -79,10 +80,77 @@ def add_runs(paragraph, runs: list[Run]) -> None:
         run.font.subscript = part.script == "sub" or None
 
 
+NUMBER_FORMATS = {"decimal": ("decimal", "%{level}."), "alpha": ("lowerLetter", "%{level})"), "roman": ("lowerRoman", "%{level}.")}
+LIST_INDENT_TWIPS = 360
+
+
+def list_levels(block: ListBlock) -> list[ListBlock]:
+    levels = [block]
+    child = next((entry.children for entry in block.entries if entry.children is not None), None)
+    return levels + (list_levels(child) if child is not None else [])
+
+
+def level_xml(index: int, block: ListBlock) -> str:
+    if block.enumerated:
+        number_format, text = NUMBER_FORMATS[block.style]
+        text = text.format(level=index + 1)
+    else:
+        number_format, text = "bullet", BULLET_GLYPHS[block.style]
+    indent = LIST_INDENT_TWIPS * (index + 1)
+    return (
+        f'<w:lvl w:ilvl="{index}"><w:start w:val="1"/><w:numFmt w:val="{number_format}"/>'
+        f'<w:lvlText w:val="{text}"/><w:lvlJc w:val="left"/>'
+        f'<w:pPr><w:ind w:left="{indent}" w:hanging="{LIST_INDENT_TWIPS}"/></w:pPr></w:lvl>'
+    )
+
+
+class Numbering:
+    def __init__(self, document):
+        self.element = document.part.numbering_part.element
+        self.by_list: dict[str, int] = {}
+
+    def next_id(self, tag: str, attribute: str) -> int:
+        existing = [int(node.get(qn(attribute))) for node in self.element.findall(qn(tag))]
+        return max(existing, default=0) + 1
+
+    def number_id(self, block: ListBlock) -> int:
+        if block.keep_numbering_of in self.by_list:
+            self.by_list[block.list_id] = self.by_list[block.keep_numbering_of]
+            return self.by_list[block.list_id]
+        abstract_id = self.next_id("w:abstractNum", "w:abstractNumId")
+        levels = "".join(level_xml(index, level) for index, level in enumerate(list_levels(block)))
+        abstract = parse_xml(f'<w:abstractNum {nsdecls("w")} w:abstractNumId="{abstract_id}"><w:multiLevelType w:val="hybridMultilevel"/>{levels}</w:abstractNum>')
+        first_num = self.element.find(qn("w:num"))
+        if first_num is not None:
+            first_num.addprevious(abstract)
+        else:
+            self.element.append(abstract)
+        number_id = self.next_id("w:num", "w:numId")
+        override = f'<w:lvlOverride w:ilvl="0"><w:startOverride w:val="{block.start}"/></w:lvlOverride>'
+        self.element.append(parse_xml(f'<w:num {nsdecls("w")} w:numId="{number_id}"><w:abstractNumId w:val="{abstract_id}"/>{override}</w:num>'))
+        self.by_list[block.list_id] = number_id
+        return number_id
+
+
+def add_list(document, numbering: Numbering, block: ListBlock, number_id: int | None = None, depth: int = 0) -> None:
+    number_id = number_id if number_id is not None else numbering.number_id(block)
+    for entry in block.entries:
+        paragraph = document.add_paragraph(entry.text, style="List Paragraph")
+        properties = paragraph._p.get_or_add_pPr().get_or_add_numPr()
+        properties.get_or_add_ilvl().val = depth
+        properties.get_or_add_numId().val = number_id
+        for extra in entry.extra_paragraphs:
+            continuation = document.add_paragraph(extra, style="List Paragraph")
+            continuation.paragraph_format.left_indent = Pt(18 * (depth + 1))
+        if entry.children is not None:
+            add_list(document, numbering, entry.children, number_id, depth + 1)
+
+
 def render(case: Case, stem: Path) -> Path:
     document = Document()
     document.styles["Normal"].font.name = "Times New Roman"
     document.styles["Normal"].font.size = Pt(11)
+    numbering = Numbering(document)
     for block in case.blocks:
         if isinstance(block, Title):
             document.add_heading(block.text, level=0)
@@ -94,6 +162,8 @@ def render(case: Case, stem: Path) -> Path:
             add_table(document, block)
             if block.layout.gap_after:
                 document.add_paragraph()
+        elif isinstance(block, ListBlock):
+            add_list(document, numbering, block)
         elif isinstance(block, SideBySide):
             raise Unsupported("DOCX cannot place two tables side by side without a layout table")
     path = stem.parent / f"{stem.name}.docx"

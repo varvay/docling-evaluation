@@ -1,0 +1,47 @@
+{
+  "case": "list-marker-alpha-docx",
+  "feature": "list",
+  "axis": "marker",
+  "level": "alpha",
+  "rank": 2,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 1: Confirm the revised delivery schedule with every regional warehouse manager.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "a)"
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 2: Update the risk register with the findings from the latest internal audit.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "b)"
+    },
+    {
+      "label": "list_item",
+      "text": "Level 1 item 3: Prepare the training plan for the new inventory management system rollout.",
+      "under_test": true,
+      "enumerated": true,
+      "depth": 1,
+      "list": "list-1",
+      "marker": "c)"
+    }
+  ]
+}

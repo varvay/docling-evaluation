@@ -1,7 +1,7 @@
 import html
 from pathlib import Path
 
-from generator.model import Case, Cell, Heading, Run, SideBySide, Table, Text, Title, Unsupported
+from generator.model import Case, Cell, Heading, ListBlock, Run, SideBySide, Table, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -50,6 +50,27 @@ def run_markup(run: Run) -> str:
     return markup
 
 
+LIST_TYPES = {"decimal": "1", "alpha": "a", "roman": "i"}
+
+
+def list_markup(block: ListBlock) -> str:
+    if block.enumerated:
+        start = f' start="{block.start}"' if block.start != 1 else ""
+        opening, closing = f'<ol type="{LIST_TYPES[block.style]}"{start}>', "</ol>"
+    elif block.style == "custom":
+        opening, closing = "<ul style=\"list-style-type: '► '\">", "</ul>"
+    else:
+        opening, closing = "<ul>", "</ul>"
+    items = []
+    for entry in block.entries:
+        content = html.escape(entry.text)
+        content += "".join(f"<p>{html.escape(paragraph)}</p>" for paragraph in entry.extra_paragraphs)
+        if entry.children is not None:
+            content += list_markup(entry.children)
+        items.append(f"<li>{content}</li>")
+    return opening + "".join(items) + closing
+
+
 def render(case: Case, stem: Path) -> Path:
     parts = ["<!DOCTYPE html>", '<html><head><meta charset="utf-8"></head><body>']
     for block in case.blocks:
@@ -64,6 +85,8 @@ def render(case: Case, stem: Path) -> Path:
             parts.append("<p>" + "".join(run_markup(run) for run in block.parts()) + "</p>")
         elif isinstance(block, Table):
             parts.append(table_markup(block))
+        elif isinstance(block, ListBlock):
+            parts.append(list_markup(block))
         elif isinstance(block, SideBySide):
             raise Unsupported("HTML side-by-side layout depends on CSS, which Docling does not apply")
     parts.append("</body></html>")

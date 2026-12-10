@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from generator.model import Case, Cell, Heading, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.model import Case, Cell, Heading, ListBlock, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -55,6 +55,28 @@ def run_markup(run: Run) -> str:
     return markup
 
 
+LIST_STYLES = {"alpha": "loweralpha", "roman": "lowerroman"}
+
+
+def list_lines(block: ListBlock, depth: int) -> list[str]:
+    if block.style == "custom":
+        raise Unsupported("AsciiDoc has no custom bullet glyphs")
+    attributes = []
+    if block.style in LIST_STYLES:
+        attributes.append(LIST_STYLES[block.style])
+    if block.start != 1:
+        attributes.append(f"start={block.start}")
+    lines = [f"[{', '.join(attributes)}]"] if attributes else []
+    marker = ("." if block.enumerated else "*") * depth
+    for entry in block.entries:
+        lines.append(f"{marker} {entry.text}")
+        for paragraph in entry.extra_paragraphs:
+            lines += ["+", paragraph]
+        if entry.children is not None:
+            lines += list_lines(entry.children, depth + 1)
+    return lines
+
+
 def render(case: Case, stem: Path) -> Path:
     lines: list[str] = []
     for block in case.blocks:
@@ -68,6 +90,8 @@ def render(case: Case, stem: Path) -> Path:
             lines += ["".join(run_markup(run) for run in block.parts()), ""]
         elif isinstance(block, Table):
             lines += table_lines(block)
+        elif isinstance(block, ListBlock):
+            lines += list_lines(block, 1) + [""]
         elif isinstance(block, SideBySide):
             raise Unsupported("AsciiDoc has no side-by-side layout")
     path = stem.parent / f"{stem.name}.adoc"
