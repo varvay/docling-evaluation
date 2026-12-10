@@ -11,6 +11,7 @@ REPO = WORKING / "repo"
 RESULTS = WORKING / "results"
 RERUN_CONFIGS = ["table-accurate", "ocr-full", "enrich"]
 GPU_ONLY_CONFIGS = ["vlm"]
+LAYOUT_SUFFIXES = ("-pdf", "-image")
 
 
 def find_repo_input() -> Path:
@@ -66,8 +67,8 @@ def main() -> None:
     record_environment()
 
     run_cases("default", [])
-    failing = not_passing("default")
-    print(f"{len(failing)} cases not passing under default: {failing}")
+    failing = [case for case in not_passing("default") if case.endswith(LAYOUT_SUFFIXES)]
+    print(f"{len(failing)} PDF/image cases not passing under default: {failing}")
     if failing:
         for config in RERUN_CONFIGS + (GPU_ONLY_CONFIGS if has_gpu() else []):
             run_cases(config, failing)

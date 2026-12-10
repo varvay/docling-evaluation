@@ -27,7 +27,7 @@ uv run kaggle/remote.py status
 uv run kaggle/remote.py pull    # downloads output/ and RESULTS.md
 ```
 
-On Kaggle, the job runs `default` on every case. Then it re-runs every case that didn't pass under `table-accurate`, `ocr-full`, `enrich` and `vlm`. Generate samples locally first: the PDF generator needs a font that's only on macOS.
+On Kaggle, the job runs `default` on every case. Then it re-runs the PDF and image cases that didn't pass under `table-accurate`, `ocr-full`, `enrich` and, when a GPU is present, `vlm`. Those options only affect the PDF pipeline. Generate samples locally first: the PDF generator needs a font that's only on macOS.
 
 ## Files
 
