@@ -15,10 +15,12 @@ MATCH_THRESHOLD = 0.80
 TEXT_FAIL_THRESHOLD = 0.95
 TABLE_CELL_PASS_RATIO = 0.90
 TABLE_MAX_STRUCTURE_ERRORS = 2
+ORDER_PASS_RATIO = 0.90
 
-SEVERITY = ["PASS", "DEGRADED", "FLATTENED", "FAIL"]
+SEVERITY = ["PASS", "DEGRADED", "FAIL"]
+KINDS = ["text", "structure", "role", "nesting", "split", "merged", "order", "missing"]
 ADJACENT_LABELS = [{"title", "section_header"}, {"text", "paragraph"}, {"list_item", "text"}]
-TEXT_SUBSTITUTIONS = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-"})
+TEXT_SUBSTITUTIONS = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-"})
 
 
 def normalise(text: str) -> str:
@@ -39,15 +41,35 @@ class ActualItem:
 
 
 @dataclass
+class Finding:
+    severity: str
+    kind: str
+    reason: str
+
+
+@dataclass
 class ElementResult:
     expected: dict
-    verdict: str
-    reasons: list[str] = field(default_factory=list)
+    findings: list[Finding] = field(default_factory=list)
 
-    def degrade(self, verdict: str, reason: str) -> None:
-        if SEVERITY.index(verdict) > SEVERITY.index(self.verdict):
-            self.verdict = verdict
-        self.reasons.append(reason)
+    def add(self, severity: str, kind: str, reason: str) -> None:
+        self.findings.append(Finding(severity, kind, reason))
+
+    @property
+    def severity(self) -> str:
+        return worst(finding.severity for finding in self.findings)
+
+    @property
+    def kinds(self) -> set[str]:
+        return {finding.kind for finding in self.findings}
+
+
+def worst(severities) -> str:
+    return max(severities, key=SEVERITY.index, default="PASS")
+
+
+def ordered_kinds(kinds: set[str]) -> list[str]:
+    return [kind for kind in KINDS if kind in kinds]
 
 
 def flatten(document: DoclingDocument) -> list[ActualItem]:
@@ -73,6 +95,15 @@ def table_match_score(expected: dict, actual: ActualItem) -> float:
     return sum(text in actual_texts for text in expected_texts) / len(expected_texts)
 
 
+def positional_score(expected: dict, actual: TableItem) -> float:
+    if (actual.data.num_rows, actual.data.num_cols) != (expected["num_rows"], expected["num_cols"]):
+        return 0.0
+    anchored = {(cell.start_row_offset_idx, cell.start_col_offset_idx): cell.text for cell in actual.data.table_cells}
+    cells = text_cells(expected)
+    close = sum(similarity(cell["text"], anchored.get((cell["row"], cell["col"]), "")) >= MATCH_THRESHOLD for cell in cells)
+    return close / len(cells)
+
+
 def match_score(expected: dict, actual: ActualItem) -> float:
     if expected["label"] == "table":
         return table_match_score(expected, actual)
@@ -81,17 +112,24 @@ def match_score(expected: dict, actual: ActualItem) -> float:
     return similarity(expected["text"], actual.text)
 
 
+def fallback_score(expected: dict, actual: ActualItem) -> float:
+    if expected["label"] != "table" or actual.table is None:
+        return 0.0
+    return positional_score(expected, actual.table)
+
+
 def align(expected_elements: list[dict], actual_items: list[ActualItem]) -> list[int | None]:
+    matches: list[int | None] = [None] * len(expected_elements)
     consumed: set[int] = set()
-    matches: list[int | None] = []
-    for expected in expected_elements:
-        scored = [(match_score(expected, actual), index) for index, actual in enumerate(actual_items) if index not in consumed]
-        best_score, best_index = max(scored, default=(0.0, None))
-        if best_index is not None and best_score >= MATCH_THRESHOLD:
-            consumed.add(best_index)
-            matches.append(best_index)
-        else:
-            matches.append(None)
+    for score in [match_score, fallback_score]:
+        for position, expected in enumerate(expected_elements):
+            if matches[position] is not None:
+                continue
+            scored = [(score(expected, actual), index) for index, actual in enumerate(actual_items) if index not in consumed]
+            best_score, best_index = max(scored, default=(0.0, None))
+            if best_index is not None and best_score >= MATCH_THRESHOLD:
+                consumed.add(best_index)
+                matches[position] = best_index
     return matches
 
 
@@ -109,33 +147,33 @@ def in_order_positions(matches: list[int | None]) -> set[int]:
     return set(max(best.values(), key=len, default=[]))
 
 
-def judge_text(expected: dict, actual: ActualItem) -> ElementResult:
-    result = ElementResult(expected, "PASS")
+def judge_text(expected: dict, actual: ActualItem, result: ElementResult) -> None:
     score = similarity(expected["text"], actual.text)
     if score < TEXT_FAIL_THRESHOLD:
-        result.degrade("FAIL", f"text similarity {score:.2f}")
+        result.add("FAIL", "text", f"text similarity {score:.2f}")
     elif score < 1.0:
-        result.degrade("DEGRADED", f"text similarity {score:.2f}")
+        result.add("DEGRADED", "text", f"text similarity {score:.2f}")
     if actual.label != expected["label"]:
         adjacent = {actual.label, expected["label"]} in ADJACENT_LABELS
-        result.degrade("DEGRADED" if adjacent else "FAIL", f"label {actual.label}, expected {expected['label']}")
+        result.add("DEGRADED" if adjacent else "FAIL", "role", f"label {actual.label}, expected {expected['label']}")
     if actual.layer != "body":
-        result.degrade("FAIL", f"content layer {actual.layer}")
+        result.add("FAIL", "role", f"content layer {actual.layer}")
     if "level" in expected and actual.level != expected["level"]:
-        result.degrade("DEGRADED", f"level {actual.level}, expected {expected['level']}")
-    return result
+        result.add("DEGRADED", "structure", f"level {actual.level}, expected {expected['level']}")
 
 
-def judge_table(expected: dict, actual: ActualItem) -> ElementResult:
-    result = ElementResult(expected, "PASS")
+def judge_table(expected: dict, actual: ActualItem, others: list[dict], result: ElementResult) -> None:
     data = actual.table.data
     if (data.num_rows, data.num_cols) != (expected["num_rows"], expected["num_cols"]):
-        result.degrade("FAIL", f"shape {data.num_rows}x{data.num_cols}, expected {expected['num_rows']}x{expected['num_cols']}")
-        return result
+        absorbed = [other for other in others if table_match_score(other, actual) >= MATCH_THRESHOLD]
+        kind = "merged" if absorbed else "structure"
+        result.add("FAIL", kind, f"shape {data.num_rows}x{data.num_cols}, expected {expected['num_rows']}x{expected['num_cols']}")
+        return
     anchored = {(cell.start_row_offset_idx, cell.start_col_offset_idx): cell for cell in data.table_cells}
     countable = text_cells(expected)
     exact_text = 0
     structure_errors = []
+    role_errors = []
     for cell in expected["cells"]:
         position = (cell["row"], cell["col"])
         found = anchored.get(position)
@@ -147,23 +185,61 @@ def judge_table(expected: dict, actual: ActualItem) -> ElementResult:
         if cell in countable and normalise(found.text) == expected_text:
             exact_text += 1
         if not cell["nested"] and expected_text == "" and normalise(found.text):
-            structure_errors.append(f"text {found.text!r} at {position}, expected empty")
+            countable = countable + [cell]
         if (found.row_span, found.col_span) != (cell["row_span"], cell["col_span"]):
             structure_errors.append(f"span {found.row_span}x{found.col_span} at {position}, expected {cell['row_span']}x{cell['col_span']}")
         for flag in ["column_header", "row_header", "row_section"]:
             if getattr(found, flag) != cell[flag]:
-                structure_errors.append(f"{flag} {getattr(found, flag)} at {position}")
+                role_errors.append(f"{flag} {getattr(found, flag)} at {position}")
     ratio = exact_text / len(countable)
-    if ratio < 1.0:
-        result.reasons.append(f"{ratio:.0%} cells exact")
-    result.reasons += structure_errors
-    if ratio == 1.0 and not structure_errors:
-        return result
-    if ratio >= TABLE_CELL_PASS_RATIO and len(structure_errors) <= TABLE_MAX_STRUCTURE_ERRORS:
-        result.verdict = "DEGRADED"
+    if ratio < TABLE_CELL_PASS_RATIO:
+        result.add("FAIL", "text", f"{ratio:.0%} cells exact")
+    elif ratio < 1.0:
+        result.add("DEGRADED", "text", f"{ratio:.0%} cells exact")
+    if structure_errors:
+        severity = "DEGRADED" if len(structure_errors) <= TABLE_MAX_STRUCTURE_ERRORS else "FAIL"
+        result.add(severity, "structure", "; ".join(structure_errors))
+    if role_errors:
+        result.add("DEGRADED", "role", "; ".join(role_errors))
+
+
+def judge_missing_table(expected: dict, actual_items: list[ActualItem], claimed: set[int], expected_elements: list[dict], result: ElementResult) -> None:
+    partial = [(table_match_score(expected, item), index) for index, item in enumerate(actual_items) if item.table is not None]
+    partial = [(score, index) for score, index in partial if score > 0]
+    if len(partial) > 1 and sum(score for score, _ in partial) >= MATCH_THRESHOLD:
+        shapes = ", ".join(f"{actual_items[index].table.data.num_rows}x{actual_items[index].table.data.num_cols}" for _, index in partial)
+        result.add("FAIL", "split", f"split into {len(partial)} tables ({shapes})")
+        return
+    for score, index in partial:
+        if score >= MATCH_THRESHOLD and index in claimed:
+            ancestor = is_ancestor_match(expected, index, expected_elements)
+            result.add("FAIL", "nesting" if ancestor else "merged", "cells absorbed into the output table matched to another expected table")
+            return
+    if partial:
+        score, index = max(partial)
+        table = actual_items[index].table.data
+        result.add("FAIL", "missing", f"not found; closest table {table.num_rows}x{table.num_cols} has {score:.0%} of expected cell texts")
     else:
-        result.verdict = "FAIL"
-    return result
+        result.add("FAIL", "missing", "not found; no table holds its cell texts")
+
+
+def is_ancestor_match(expected: dict, actual_index: int, expected_elements: list[dict]) -> bool:
+    link = expected.get("parent")
+    while link is not None:
+        parent = expected_elements[link["element"]]
+        if parent.get("matched") == actual_index:
+            return True
+        link = parent.get("parent")
+    return False
+
+
+def judge_missing_text(expected: dict, actual_items: list[ActualItem], result: ElementResult) -> None:
+    scored = [(similarity(expected["text"], item.text), item) for item in actual_items if item.table is None]
+    if scored:
+        score, item = max(scored, key=lambda pair: pair[0])
+        result.add("FAIL", "missing", f"not found; closest {item.label} {item.text[:40]!r} at similarity {score:.2f}")
+    else:
+        result.add("FAIL", "missing", "not found; no text detected")
 
 
 def element_name(expected: dict) -> str:
@@ -184,39 +260,67 @@ def judge_nesting(expected: dict, actual: ActualItem, matches: list[int | None],
     link = expected["parent"]
     parent_index = matches[link["element"]]
     if parent_index is None:
-        result.degrade("FLATTENED", "parent table not found")
+        result.add("DEGRADED", "nesting", "parent table not found")
     elif not nested_in_cell(actual_items[parent_index].table, link["row"], link["col"], actual.table):
-        result.degrade("FLATTENED", f"not nested in cell ({link['row']}, {link['col']}) of element {link['element']}")
+        result.add("DEGRADED", "nesting", f"not nested in cell ({link['row']}, {link['col']}) of element {link['element']}")
 
 
-def judge_case(spec: dict, document: DoclingDocument) -> tuple[str, list[str]]:
+@dataclass
+class CaseResult:
+    severity: str
+    kinds: list[str]
+    reasons: list[str]
+
+
+def describe(result: ElementResult) -> str:
+    return f"{element_name(result.expected)}: {'; '.join(finding.reason for finding in result.findings)}"
+
+
+def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
     actual_items = flatten(document)
     expected_elements = spec["elements"]
     matches = align(expected_elements, actual_items)
     ordered = in_order_positions(matches)
+    claimed = {index for index in matches if index is not None}
+    for position, (expected, index) in enumerate(zip(expected_elements, matches)):
+        expected["position"] = position
+        expected["matched"] = index
 
     results = []
     for position, (expected, index) in enumerate(zip(expected_elements, matches)):
-        expected["position"] = position
+        result = ElementResult(expected)
         if index is None:
-            results.append(ElementResult(expected, "FAIL", ["not found"]))
-            continue
-        actual = actual_items[index]
-        result = judge_table(expected, actual) if expected["label"] == "table" else judge_text(expected, actual)
-        if "parent" in expected:
-            judge_nesting(expected, actual, matches, actual_items, result)
-        if position not in ordered:
-            result.degrade("DEGRADED", "out of reading order")
+            if expected["label"] == "table":
+                judge_missing_table(expected, actual_items, claimed, expected_elements, result)
+            else:
+                judge_missing_text(expected, actual_items, result)
+        else:
+            actual = actual_items[index]
+            if expected["label"] == "table":
+                others = [other for other in expected_elements if other is not expected and other["label"] == "table"]
+                judge_table(expected, actual, others, result)
+            else:
+                judge_text(expected, actual, result)
+            if "parent" in expected:
+                judge_nesting(expected, actual, matches, actual_items, result)
+            if position not in ordered:
+                result.add("DEGRADED", "order", "out of reading order")
         results.append(result)
 
-    filler_failures = [r for r in results if not r.expected["under_test"] and r.verdict == "FAIL"]
+    filler_failures = [r for r in results if not r.expected["under_test"] and r.severity == "FAIL"]
     if filler_failures:
-        return "INVALID", [f"filler {element_name(r.expected)}: {'; '.join(r.reasons)}" for r in filler_failures]
+        return CaseResult("INVALID", [], [f"filler {describe(r)}" for r in filler_failures])
 
     under_test = [r for r in results if r.expected["under_test"]]
-    verdict = max((r.verdict for r in under_test), key=SEVERITY.index)
-    reasons = [f"{element_name(r.expected)}: {'; '.join(r.reasons)}" for r in under_test if r.reasons]
-    return verdict, reasons
+    severity = worst(r.severity for r in under_test)
+    kinds = set().union(*(r.kinds for r in under_test))
+    reasons = [describe(r) for r in under_test if r.findings]
+    matched_count = sum(index is not None for index in matches)
+    if matched_count and len(ordered) / matched_count < ORDER_PASS_RATIO:
+        severity = "FAIL"
+        kinds.add("order")
+        reasons.append(f"reading order: {len(ordered)} of {matched_count} matched elements in order")
+    return CaseResult(severity, ordered_kinds(kinds), reasons)
 
 
 def check_config(config_dir: Path) -> list[dict]:
@@ -226,38 +330,59 @@ def check_config(config_dir: Path) -> list[dict]:
         output_path = config_dir / f"{spec['case']}.json"
         error_path = config_dir / f"{spec['case']}.error"
         if error_path.exists():
-            verdict, reasons = "FAIL", ["conversion error: " + error_path.read_text(encoding="utf-8").strip().splitlines()[-1]]
+            result = CaseResult("FAIL", ["missing"], ["conversion error: " + error_path.read_text(encoding="utf-8").strip().splitlines()[-1]])
         elif output_path.exists():
-            document = DoclingDocument.model_validate_json(output_path.read_text(encoding="utf-8"))
-            verdict, reasons = judge_case(spec, document)
+            result = judge_case(spec, DoclingDocument.model_validate_json(output_path.read_text(encoding="utf-8")))
         else:
             continue
-        rows.append({**{k: spec[k] for k in ["case", "feature", "axis", "level", "rank", "format"]}, "verdict": verdict, "reasons": reasons})
+        rows.append({
+            **{key: spec[key] for key in ["case", "feature", "axis", "level", "rank", "format"]},
+            "severity": result.severity,
+            "kinds": result.kinds,
+            "reasons": result.reasons,
+        })
     return rows
+
+
+def verdict_text(row: dict) -> str:
+    kinds = f" [{', '.join(row['kinds'])}]" if row["kinds"] else ""
+    return f"`{row['severity']}`{kinds}"
 
 
 def axis_lines(rows: list[dict]) -> list[str]:
     groups: dict[tuple[str, str, str], list[dict]] = {}
     for row in rows:
-        groups.setdefault((row["feature"], row["axis"], row["format"]), []).append(row)
+        if row["severity"] != "INVALID":
+            groups.setdefault((row["feature"], row["axis"], row["format"]), []).append(row)
     lines = []
     for (feature, axis, fmt), group in sorted(groups.items()):
         group.sort(key=lambda row: row["rank"])
-        first_break = next((row for row in group if row["verdict"] != "PASS"), None)
-        line = f"breaks at level {first_break['level']} ({first_break['verdict']})" if first_break else f"passes all levels up to {group[-1]['level']}"
-        lines.append(f"| {feature} | {axis} | {fmt} | {line} |")
+        first_break = next((row for row in group if row["severity"] != "PASS"), None)
+        content_break = next((row for row in group if set(row["kinds"]) - {"role"}), None)
+        line = f"level {first_break['level']}: {verdict_text(first_break)}" if first_break else f"passes up to {group[-1]['level']}"
+        content = f"level {content_break['level']}: {verdict_text(content_break)}" if content_break else f"holds up to {group[-1]['level']}"
+        lines.append(f"| {feature} | {axis} | {fmt} | {line} | {content} |")
     return lines
 
 
 def render(results: dict[str, list[dict]]) -> str:
-    out = ["# Results", "", "Generated by `check.py`. Do not edit by hand.", ""]
+    out = ["# Results", "", "Generated by `check.py`. Do not edit by hand. Rubric: SCENARIOS.md §6.", ""]
     for config, rows in results.items():
-        out += [f"## Config: `{config}`", "", "### Lines", "", "| Feature | Axis | Format | Line |", "|---|---|---|---|"]
+        out += [
+            f"## Config: `{config}`",
+            "",
+            "### Lines",
+            "",
+            "The line is the first level that isn't `PASS`. The content line is the first level with any kind other than `role`.",
+            "",
+            "| Feature | Axis | Format | Line | Content line |",
+            "|---|---|---|---|---|",
+        ]
         out += axis_lines(rows)
         out += ["", "### Cases", "", "| Case | Verdict | Reasons |", "|---|---|---|"]
         for row in rows:
             reasons = "<br>".join(row["reasons"]).replace("|", "\\|")
-            out.append(f"| {row['case']} | `{row['verdict']}` | {reasons} |")
+            out.append(f"| {row['case']} | {verdict_text(row)} | {reasons} |")
         out.append("")
     return "\n".join(out)
 
@@ -266,7 +391,7 @@ def main() -> None:
     results = {config_dir.name: check_config(config_dir) for config_dir in sorted(OUTPUT.iterdir()) if config_dir.is_dir()}
     RESULTS.write_text(render(results), encoding="utf-8")
     for config, rows in results.items():
-        counts = {verdict: sum(row["verdict"] == verdict for row in rows) for verdict in SEVERITY + ["INVALID"]}
+        counts = {severity: sum(row["severity"] == severity for row in rows) for severity in SEVERITY + ["INVALID"]}
         print(config, counts)
 
 

@@ -282,41 +282,77 @@ Normalisation removes only what is *not* under test:
 - Smart quotes → straight quotes, en/em dash → hyphen, except in cases where those characters are under test.
 - Case is preserved, and hyphenation is not joined, because both are tested on their own axes.
 
-### Verdicts
-Verdicts are enum values, listed from best to worst. A case's verdict is its worst element verdict.
+### Verdicts: severity plus kinds
+A verdict has two parts:
+- a **severity**: how bad the result is
+- a set of **kinds**: what went wrong
 
-| Verdict | Meaning |
+Severity:
+
+| Severity | Meaning |
 |---|---|
 | `PASS` | extracted correctly |
-| `DEGRADED` | extracted, but with errors in its text, attributes or position |
-| `FLATTENED` | the content is correct, but its nesting is lost (composition cases and the table nesting axis) |
-| `FAIL` | missing or unusable |
+| `DEGRADED` | the content is usable, but something is wrong with it |
+| `FAIL` | missing, or wrong enough to be unusable |
 | `INVALID` | the baseline filler failed, so the generator is at fault; excluded from results |
 
-### Verdicts per element
-| Verdict | Rule |
-|---|---|
-| `PASS` | matched, correct label, text exact after normalisation, all attributes under test correct (heading level, `enumerated`, nesting, spans, header flags, content layer, formatting, link target, parent container for composition cases) |
-| `DEGRADED` | matched, but any of: text similarity 0.95–<1.0; an attribute wrong; a label wrong but adjacent (title↔section_header, text↔paragraph, list_item↔text); order displaced by one position |
-| `FLATTENED` | the content was extracted correctly but **flattened**: it is pulled out of its container, or turned into plain text inside the container |
-| `FAIL` | no match, text similarity < 0.95, a wrong label that isn't adjacent, or the element is in the wrong content layer (body ↔ furniture) |
+Kinds:
 
-### Table-specific
-| Verdict | Rule |
+| Kind | Covers |
 |---|---|
-| `PASS` | grid shape exact, every cell's text exact, every span exact, every header flag exact (`column_header`, `row_header`, `row_section`) |
-| `DEGRADED` | grid shape exact, ≥ 90% of cells exact, span/header errors ≤ 2 |
-| `FAIL` | grid shape wrong (row or column count), or < 90% of cells exact, or the table was not detected |
+| `text` | wrong or garbled text |
+| `structure` | grid shape, spans, missing cells, heading level |
+| `role` | wrong label or header flag (title↔section_header, `column_header`, `row_header`, `row_section`, content layer) |
+| `nesting` | a nested element is no longer linked to its container |
+| `split` | one expected table comes out as several tables |
+| `merged` | several expected tables come out as one table |
+| `order` | reading order |
+| `missing` | not detected at all |
 
-- **Empty cells:** if the expected cell is empty, it is satisfied when the output has no cell at that position, or has a cell with empty text.
-- **Nested tables:** a cell that holds a nested table is not compared by text. The inner table is judged as its own table, and it must be linked from that cell (`RichTableCell.ref`). If the link is lost, the inner table gets `FLATTENED`.
+### Rules
+Each finding sets a severity and adds a kind. An element's severity is the worst severity among its findings, and its kinds are the union of their kinds.
 
-### Reading order
-| Verdict | Rule |
-|---|---|
-| `PASS` | expected order fully preserved |
-| `DEGRADED` | the longest increasing subsequence covers ≥ 90% of the elements |
-| `FAIL` | it covers < 90% |
+**All elements**
+
+| Finding | Severity | Kind |
+|---|---|---|
+| not detected | `FAIL` | `missing` |
+| text similarity < 0.95 | `FAIL` | `text` |
+| text similarity 0.95–<1.0 | `DEGRADED` | `text` |
+| label wrong but adjacent (title↔section_header, text↔paragraph, list_item↔text) | `DEGRADED` | `role` |
+| label wrong and not adjacent | `FAIL` | `role` |
+| wrong content layer (body ↔ furniture) | `FAIL` | `role` |
+| heading level wrong | `DEGRADED` | `structure` |
+| outside the longest in-order subsequence | `DEGRADED` | `order` |
+
+**Tables**
+
+| Finding | Severity | Kind |
+|---|---|---|
+| not detected; its cells are spread over 2 or more output tables | `FAIL` | `split` |
+| not detected; its cells are inside an output table matched to another expected table | `FAIL` | `merged` |
+| grid shape wrong; the output table also holds another expected table's cells | `FAIL` | `merged` |
+| grid shape wrong otherwise | `FAIL` | `structure` |
+| < 90% of the cells have exact text | `FAIL` | `text` |
+| 90–<100% of the cells have exact text | `DEGRADED` | `text` |
+| span or missing-cell errors: 1–2 | `DEGRADED` | `structure` |
+| span or missing-cell errors: > 2 | `FAIL` | `structure` |
+| any header flag wrong | `DEGRADED` | `role` |
+| nested table not linked from its parent cell | `DEGRADED` | `nesting` |
+
+- **Header flags:** a wrong header flag never makes a case `FAIL` by itself. The content stays usable; only its header semantics are wrong.
+- **Empty cells:** if the expected cell is empty, it is satisfied when the output has no cell at that position, or has a cell with empty text. A non-empty output cell there counts as a cell with inexact text.
+- **Nested tables:** a cell that holds a nested table is not compared by text. The inner table is judged as its own table, and it must be linked from that cell (`RichTableCell.ref`).
+
+**Reading order (whole case)**
+
+| Finding | Severity | Kind |
+|---|---|---|
+| the longest in-order subsequence covers < 90% of the matched elements | `FAIL` | `order` |
 
 ### Case verdict
-The case verdict is the worst element verdict among the elements under test. For each axis, **the line** is the lowest level that is not `PASS` under `default`, together with the config (if any) that brings it back to `PASS`.
+The case severity is the worst severity among the elements under test, and the case kinds are the union of their kinds.
+
+For each axis, two lines are reported:
+- **The line**: the lowest level that is not `PASS` under `default`, together with the config (if any) that brings it back to `PASS`.
+- **The content line**: the lowest level with any kind other than `role`. This is where the content itself stops being reliable, as opposed to only its header and label semantics.

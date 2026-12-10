@@ -5,7 +5,7 @@ Maps what Docling can and can't extract from a document, and where that line fal
 The method is in [SCENARIOS.md](SCENARIOS.md):
 - Synthetic documents are generated one feature per document, with difficulty axes raised level by level.
 - Each document has an expected spec written by the same code that built it.
-- A deterministic checker compares that spec with Docling's `DoclingDocument` JSON and gives a verdict: `PASS`, `DEGRADED`, `FLATTENED`, `FAIL` or `INVALID`.
+- A deterministic checker compares that spec with Docling's `DoclingDocument` JSON and gives a verdict. A verdict is a severity (`PASS`, `DEGRADED`, `FAIL` or `INVALID`) plus the kinds of error found (`text`, `structure`, `role`, `nesting`, `split`, `merged`, `order`, `missing`).
 
 ## Run
 
