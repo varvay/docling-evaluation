@@ -1,0 +1,35 @@
+{
+  "case": "markup-pptx-structure-grouped-shapes-pptx",
+  "feature": "markup",
+  "axis": "pptx-structure",
+  "level": "grouped-shapes",
+  "rank": 2,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly results",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-0"
+    },
+    {
+      "label": "text",
+      "text": "North: on target",
+      "under_test": true,
+      "order_free": true
+    },
+    {
+      "label": "text",
+      "text": "South: two weeks late",
+      "under_test": true,
+      "order_free": true
+    }
+  ]
+}

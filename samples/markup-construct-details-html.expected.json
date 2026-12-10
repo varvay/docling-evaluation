@@ -1,0 +1,25 @@
+{
+  "case": "markup-construct-details-html",
+  "feature": "markup",
+  "axis": "construct",
+  "level": "details",
+  "rank": 1,
+  "format": "html",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Delivery terms",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Goods ship within five working days of order confirmation.",
+      "under_test": true
+    }
+  ]
+}

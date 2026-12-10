@@ -1,0 +1,23 @@
+{
+  "case": "markup-pptx-structure-title-body-pptx",
+  "feature": "markup",
+  "axis": "pptx-structure",
+  "level": "title-body",
+  "rank": 0,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly results",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-0"
+    }
+  ]
+}

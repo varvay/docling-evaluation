@@ -202,5 +202,17 @@
   {
     "case": "form-checkbox-radio-md",
     "reason": "Markdown checklists are task lists only"
+  },
+  {
+    "case": "markup-comments-threaded-reply-docx",
+    "reason": "python-docx cannot write threaded comment replies"
+  },
+  {
+    "case": "markup-comments-threaded-reply-xlsx",
+    "reason": "XLSX notes have no threaded replies here"
+  },
+  {
+    "case": "markup-comments-threaded-reply-pdf",
+    "reason": "reportlab cannot write annotation replies"
   }
 ]

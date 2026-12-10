@@ -10,7 +10,7 @@ from pptx.util import Inches, Pt
 
 from generator import chartdata
 from generator.formats import pictures
-from generator.model import BULLET_GLYPHS, Case, ListBlock, Picture, Run, SideBySide, Table, TableLayout, Text, TextBox, Title, Unsupported
+from generator.model import BULLET_GLYPHS, Case, Deck, ListBlock, Picture, Run, SideBySide, Table, TableLayout, Text, TextBox, Title, Unsupported
 
 SLIDE_WIDTH = Inches(10)
 MARGIN = Inches(0.5)
@@ -164,7 +164,38 @@ def add_figure(slide, block: Picture, left, top, width) -> int:
     return top + height
 
 
+TITLE_AND_CONTENT_LAYOUT = 1
+
+
+def render_deck(deck: Deck, path: Path) -> Path:
+    presentation = Presentation()
+    for slide_block in deck.slides:
+        slide = presentation.slides.add_slide(presentation.slide_layouts[TITLE_AND_CONTENT_LAYOUT])
+        slide.shapes.title.text = slide_block.title
+        body = slide.placeholders[1]
+        if slide_block.body:
+            body.text_frame.text = slide_block.body
+        else:
+            body._element.getparent().remove(body._element)
+        if slide_block.grouped:
+            group = slide.shapes.add_group_shape()
+            for index, text in enumerate(slide_block.grouped):
+                box = group.shapes.add_textbox(Inches(1 + 4 * index), Inches(5.6), Inches(3.5), Inches(0.8))
+                box.text_frame.text = text
+        if slide_block.notes:
+            slide.notes_slide.notes_text_frame.text = slide_block.notes
+        if slide_block.hidden:
+            slide._element.set("show", "0")
+    presentation.save(path)
+    return path
+
+
 def render(case: Case, stem: Path) -> Path:
+    decks = [block for block in case.blocks if isinstance(block, Deck)]
+    if decks:
+        if len(case.blocks) != 1:
+            raise Unsupported("A deck case holds only the deck")
+        return render_deck(decks[0], stem.parent / f"{stem.name}.pptx")
     presentation = Presentation()
     slide = presentation.slides.add_slide(presentation.slide_layouts[TITLE_ONLY_LAYOUT])
     content_width = SLIDE_WIDTH - 2 * MARGIN

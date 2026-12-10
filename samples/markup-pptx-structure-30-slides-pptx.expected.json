@@ -1,0 +1,400 @@
+{
+  "case": "markup-pptx-structure-30-slides-pptx",
+  "feature": "markup",
+  "axis": "pptx-structure",
+  "level": "30-slides",
+  "rank": 4,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Slide 1: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-0"
+    },
+    {
+      "label": "title",
+      "text": "Slide 2: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-2"
+    },
+    {
+      "label": "title",
+      "text": "Slide 3: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Customer satisfaction measurements improved steadily, although response times varied considerably between offices.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-4"
+    },
+    {
+      "label": "title",
+      "text": "Slide 4: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Infrastructure maintenance was rescheduled to minimise disruption during the seasonal peak in transportation demand.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-6"
+    },
+    {
+      "label": "title",
+      "text": "Slide 5: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Regional managers reported that recruitment difficulties persisted in specialised engineering and laboratory positions.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-8"
+    },
+    {
+      "label": "title",
+      "text": "Slide 6: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Environmental compliance inspections confirmed that all manufacturing facilities met the applicable regulatory thresholds.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-10"
+    },
+    {
+      "label": "title",
+      "text": "Slide 7: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "The finance department reconciled intercompany transactions and documented the remaining classification differences.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-12"
+    },
+    {
+      "label": "title",
+      "text": "Slide 8: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Training participation increased substantially once the organisation introduced flexible scheduling for supervisors.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-14"
+    },
+    {
+      "label": "title",
+      "text": "Slide 9: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Inventory accuracy remained above the internal benchmark despite temporary warehouse relocations in the western territory.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-16"
+    },
+    {
+      "label": "title",
+      "text": "Slide 10: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Information technology investments focused on modernising authentication, monitoring and backup infrastructure.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-18"
+    },
+    {
+      "label": "title",
+      "text": "Slide 11: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Several contractual negotiations were postponed until the leadership committee approves the revised commercial strategy.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-20"
+    },
+    {
+      "label": "title",
+      "text": "Slide 12: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Quality assurance teams identified recurring documentation inconsistencies in the subcontractor certification process.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-22"
+    },
+    {
+      "label": "title",
+      "text": "Slide 13: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-24"
+    },
+    {
+      "label": "title",
+      "text": "Slide 14: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-26"
+    },
+    {
+      "label": "title",
+      "text": "Slide 15: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Customer satisfaction measurements improved steadily, although response times varied considerably between offices.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-28"
+    },
+    {
+      "label": "title",
+      "text": "Slide 16: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Infrastructure maintenance was rescheduled to minimise disruption during the seasonal peak in transportation demand.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-30"
+    },
+    {
+      "label": "title",
+      "text": "Slide 17: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Regional managers reported that recruitment difficulties persisted in specialised engineering and laboratory positions.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-32"
+    },
+    {
+      "label": "title",
+      "text": "Slide 18: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Environmental compliance inspections confirmed that all manufacturing facilities met the applicable regulatory thresholds.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-34"
+    },
+    {
+      "label": "title",
+      "text": "Slide 19: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "The finance department reconciled intercompany transactions and documented the remaining classification differences.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-36"
+    },
+    {
+      "label": "title",
+      "text": "Slide 20: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Training participation increased substantially once the organisation introduced flexible scheduling for supervisors.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-38"
+    },
+    {
+      "label": "title",
+      "text": "Slide 21: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Inventory accuracy remained above the internal benchmark despite temporary warehouse relocations in the western territory.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-40"
+    },
+    {
+      "label": "title",
+      "text": "Slide 22: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Information technology investments focused on modernising authentication, monitoring and backup infrastructure.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-42"
+    },
+    {
+      "label": "title",
+      "text": "Slide 23: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Several contractual negotiations were postponed until the leadership committee approves the revised commercial strategy.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-44"
+    },
+    {
+      "label": "title",
+      "text": "Slide 24: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Quality assurance teams identified recurring documentation inconsistencies in the subcontractor certification process.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-46"
+    },
+    {
+      "label": "title",
+      "text": "Slide 25: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-48"
+    },
+    {
+      "label": "title",
+      "text": "Slide 26: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-50"
+    },
+    {
+      "label": "title",
+      "text": "Slide 27: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Customer satisfaction measurements improved steadily, although response times varied considerably between offices.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-52"
+    },
+    {
+      "label": "title",
+      "text": "Slide 28: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Infrastructure maintenance was rescheduled to minimise disruption during the seasonal peak in transportation demand.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-54"
+    },
+    {
+      "label": "title",
+      "text": "Slide 29: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Regional managers reported that recruitment difficulties persisted in specialised engineering and laboratory positions.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-56"
+    },
+    {
+      "label": "title",
+      "text": "Slide 30: Regional update",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Environmental compliance inspections confirmed that all manufacturing facilities met the applicable regulatory thresholds.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-58"
+    }
+  ]
+}

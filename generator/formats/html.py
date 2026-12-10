@@ -3,7 +3,7 @@ import html
 from pathlib import Path
 
 from generator.formats import math, pictures
-from generator.model import Case, Cell, Checklist, CodeBlock, FigureRow, Formula, Heading, InlineFormula, ListBlock, Picture, Run, SideBySide, Table, Text, Title, Unsupported
+from generator.model import Case, Cell, Checklist, CodeBlock, DefinitionList, Details, HiddenText, FigureRow, Formula, Heading, InlineFormula, ListBlock, Picture, Run, SideBySide, Table, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -111,6 +111,12 @@ def render(case: Case, stem: Path) -> Path:
             parts.append(math.mathml(block.latex, display=True))
         elif isinstance(block, InlineFormula):
             parts.append(f"<p>{html.escape(block.before)} {math.mathml(block.latex, display=False)} {html.escape(block.after)}</p>")
+        elif isinstance(block, HiddenText):
+            parts.append(f'<p style="display:none">{html.escape(block.text)}</p>')
+        elif isinstance(block, Details):
+            parts.append(f"<details><summary>{html.escape(block.summary)}</summary><p>{html.escape(block.body)}</p></details>")
+        elif isinstance(block, DefinitionList):
+            parts.append("<dl>" + "".join(f"<dt>{html.escape(term)}</dt><dd>{html.escape(definition)}</dd>" for term, definition in block.pairs) + "</dl>")
         elif isinstance(block, Checklist):
             parts.append(f"<p>{html.escape(block.question)}</p>")
             for index, (text, checked) in enumerate(block.options):

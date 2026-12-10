@@ -25,7 +25,7 @@ from reportlab.platypus import TableStyle
 
 from generator.formats import scan
 from generator.formats import math, pictures
-from generator.model import Bibliography, Case, Checklist, CodeBlock, Form, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
+from generator.model import Bibliography, Case, Checklist, CodeBlock, Commented, Form, FormFields, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 rl_config.invariant = 1
 FONT_DIR = Path("/System/Library/Fonts/Supplemental")
@@ -117,6 +117,32 @@ class Styles:
             leading=self.size * 1.2,
             leftIndent=indent * INDENT_STEP,
             textColor=self.color,
+        )
+
+
+class CommentMarker(Flowable):
+    def __init__(self, comment: str):
+        super().__init__()
+        self.comment = comment
+
+    def wrap(self, available_width, available_height):
+        return 0, 0
+
+    def draw(self):
+        self.canv.textAnnotation(self.comment, Rect=(0, 0, 14, 14), relative=1)
+
+
+class TextField(Flowable):
+    def __init__(self, name: str, value: str, width: float, height: float):
+        super().__init__()
+        self.name, self.value, self.field_width, self.field_height = name, value, width, height
+
+    def wrap(self, available_width, available_height):
+        return self.field_width, self.field_height
+
+    def draw(self):
+        self.canv.acroForm.textfield(
+            name=self.name, value=self.value, x=0, y=0, width=self.field_width, height=self.field_height, relative=True, fontSize=10, borderWidth=0.6
         )
 
 
@@ -313,6 +339,13 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         return [Preformatted(block.code.expandtabs(4), styles.code), Spacer(0, 6)]
     if isinstance(block, Form):
         return [form_flowable(block, styles), Spacer(0, 8)]
+    if isinstance(block, Commented):
+        if block.reply is not None:
+            raise Unsupported("reportlab cannot write annotation replies")
+        return [PdfParagraph(html.escape(block.text), styles.body), CommentMarker(block.comment)]
+    if isinstance(block, FormFields):
+        rows = [[PdfParagraph(html.escape(f"{name}:"), styles.body), TextField(name.replace(" ", "_").lower(), value, 220, 16)] for name, value in block.fields]
+        return [PdfTable(rows, colWidths=[120, 240], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")])), Spacer(0, 8)]
     if isinstance(block, Checklist):
         return [PdfParagraph(html.escape(block.question), styles.body), checklist_table(block, styles), Spacer(0, 8)]
     if isinstance(block, Notes):

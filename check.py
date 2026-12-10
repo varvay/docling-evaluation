@@ -174,7 +174,7 @@ def positional_score(expected: dict, actual: TableItem) -> float:
 PICTURE_LABELS = {"picture", "chart"}
 
 
-DOCUMENT_LEVEL = {"form", "checkbox_group"}
+DOCUMENT_LEVEL = {"form", "checkbox_group", "comment"}
 
 
 def match_score(expected: dict, actual: ActualItem) -> float:
@@ -229,6 +229,39 @@ def in_order_positions(matches: list[int | None]) -> set[int]:
                 chain = best[previous] + [position]
         best[position] = chain
     return set(max(best.values(), key=len, default=[]))
+
+
+def judge_layer(expected: dict, actual: ActualItem, result: ElementResult) -> None:
+    if expected.get("hidden"):
+        if actual.layer == "body":
+            result.add("FAIL", "role", "hidden content exposed in the body layer")
+        elif actual.layer != "invisible":
+            result.add("DEGRADED", "role", f"hidden content in layer {actual.layer}, expected invisible")
+        return
+    expected_layer = expected.get("layer", "body")
+    if actual.layer != expected_layer:
+        result.add("FAIL", "role", f"content layer {actual.layer}, expected {expected_layer}")
+
+
+def comment_texts(document: DoclingDocument) -> list[str]:
+    texts = []
+    for item, _ in document.iterate_items(included_content_layers=set(ContentLayer), with_groups=True):
+        for reference in getattr(item, "comments", None) or []:
+            target = reference.resolve(document)
+            texts.append(getattr(target, "text", "") or "")
+        if isinstance(item, GroupItem) and item.label == GroupLabel.COMMENT_SECTION:
+            texts += [child.text for child, _ in document.iterate_items(root=item, included_content_layers=set(ContentLayer)) if isinstance(child, TextItem)]
+    return texts
+
+
+def judge_comment(expected: dict, document: DoclingDocument, actual_items: list[ActualItem], result: ElementResult) -> None:
+    target = normalise(expected["text"]).lower()
+    if any(target in normalise(text).lower() for text in comment_texts(document)):
+        return
+    if any(target in normalise(item.text).lower() for item in actual_items):
+        result.add("DEGRADED", "role", "comment extracted as plain text, not as a comment")
+    else:
+        result.add("FAIL", "missing", "comment not found")
 
 
 LATEX_NOISE = re.compile(r"\\(?:left|right|displaystyle|[,;!]|quad|qquad)|\s+")
@@ -290,9 +323,7 @@ def judge_text(expected: dict, actual: ActualItem, result: ElementResult, split:
     if actual.label != expected["label"]:
         adjacent = {actual.label, expected["label"]} in ADJACENT_LABELS
         result.add("DEGRADED" if adjacent else "FAIL", "role", f"label {actual.label}, expected {expected['label']}")
-    expected_layer = expected.get("layer", "body")
-    if actual.layer != expected_layer:
-        result.add("FAIL", "role", f"content layer {actual.layer}, expected {expected_layer}")
+    judge_layer(expected, actual, result)
     if "level" in expected and actual.level != expected["level"]:
         result.add("DEGRADED", "structure", f"level {actual.level}, expected {expected['level']}")
     if "runs" in expected:
@@ -651,6 +682,10 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
             judge_form(expected, document, actual_items, result)
         elif expected["label"] == "checkbox_group":
             judge_checkboxes(expected, actual_items, result)
+        elif expected["label"] == "comment":
+            judge_comment(expected, document, actual_items, result)
+        elif index is None and expected.get("hidden"):
+            result.add("DEGRADED", "role", "hidden content dropped instead of marked invisible")
         elif index is None:
             if expected["label"] == "document_index":
                 judge_missing_contents(expected, actual_items, result)
@@ -669,6 +704,8 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
             if expected["label"] == "table":
                 others = [other for other in expected_elements if other is not expected and other["label"] == "table"]
                 judge_table(expected, actual, others, result)
+                if expected.get("hidden"):
+                    judge_layer(expected, actual, result)
             else:
                 split = find_split(expected, actual_items) if similarity(expected["text"], actual.text) < TEXT_FAIL_THRESHOLD else None
                 judge_text(expected, actual, result, split)

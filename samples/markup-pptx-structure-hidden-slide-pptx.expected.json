@@ -1,0 +1,53 @@
+{
+  "case": "markup-pptx-structure-hidden-slide-pptx",
+  "feature": "markup",
+  "axis": "pptx-structure",
+  "level": "hidden-slide",
+  "rank": 3,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly results",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-0"
+    },
+    {
+      "label": "title",
+      "text": "Draft numbers",
+      "under_test": true,
+      "hidden": true,
+      "order_free": true
+    },
+    {
+      "label": "list_item",
+      "text": "The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-2",
+      "hidden": true,
+      "order_free": true
+    },
+    {
+      "label": "title",
+      "text": "Next steps",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Customer satisfaction measurements improved steadily, although response times varied considerably between offices.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-4"
+    }
+  ]
+}

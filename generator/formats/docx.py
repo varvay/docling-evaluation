@@ -13,7 +13,7 @@ from docx.enum.text import WD_BREAK
 from docx.shared import Inches, Pt
 
 from generator.formats import math, pictures
-from generator.model import BULLET_GLYPHS, Bibliography, Case, Cell, Checklist, CodeBlock, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
+from generator.model import BULLET_GLYPHS, Bibliography, Case, Cell, Checklist, CodeBlock, Commented, HiddenText, TrackedChange, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 INDENT_STEP = Pt(12)
 
@@ -254,6 +254,18 @@ def add_block(document, numbering: "Numbering", block) -> None:
         paragraph.add_run(" " + block.after)
     elif isinstance(block, CodeBlock):
         add_code(document, block)
+    elif isinstance(block, Commented):
+        if block.reply is not None:
+            raise Unsupported("python-docx cannot write threaded comment replies")
+        run = document.add_paragraph().add_run(block.text)
+        document.add_comment(run, text=block.comment, author="Reviewer", initials="RV")
+    elif isinstance(block, HiddenText):
+        document.add_paragraph().add_run(block.text).font.hidden = True
+    elif isinstance(block, TrackedChange):
+        paragraph = document.add_paragraph(block.before)
+        paragraph._p.append(revision("ins", block.inserted))
+        paragraph._p.append(revision("del", block.deleted))
+        paragraph.add_run(block.after)
     elif isinstance(block, Checklist):
         if block.style not in CHECK_GLYPHS:
             raise Unsupported("DOCX checklists are written with glyph characters here")
@@ -404,6 +416,14 @@ def math_element(latex: str, display: bool):
     if display:
         content = f"<m:oMathPara>{content}</m:oMathPara>"
     return parse_xml(content.replace("<m:oMath", f"<m:oMath {MATH_NAMESPACE}", 1) if not display else content.replace("<m:oMathPara>", f"<m:oMathPara {MATH_NAMESPACE}>", 1))
+
+
+def revision(kind: str, text: str):
+    element = "delText" if kind == "del" else "t"
+    return parse_xml(
+        f'<w:{kind} {nsdecls("w")} w:id="{1 if kind == "ins" else 2}" w:author="Reviewer" w:date="2026-03-14T09:00:00Z">'
+        f'<w:r><w:{element} xml:space="preserve">{html_escape(text)}</w:{element}></w:r></w:{kind}>'
+    )
 
 
 def add_code(document, block: CodeBlock) -> None:

@@ -1,0 +1,30 @@
+{
+  "case": "markup-pptx-structure-notes-pptx",
+  "feature": "markup",
+  "axis": "pptx-structure",
+  "level": "notes",
+  "rank": 1,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly results",
+      "under_test": true
+    },
+    {
+      "label": "list_item",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "slide-0"
+    },
+    {
+      "label": "text",
+      "text": "Mention the warehouse move before the cost figures.",
+      "under_test": true,
+      "layer": "notes",
+      "order_free": true
+    }
+  ]
+}

@@ -393,6 +393,17 @@ Formulas and code blocks also match by label, so a detected-but-undecoded formul
 
 An empty form value is satisfied when its key is present.
 
+**Hidden content and comments**
+
+| Finding | Severity | Kind |
+|---|---|---|
+| hidden content (hidden text, CSS `display:none`, hidden sheet or slide) in the `invisible` layer | `PASS` | |
+| hidden content dropped | `DEGRADED` | `role` |
+| hidden content exposed in the `body` layer | `FAIL` | `role` |
+| comment found as a comment (an item's `comments` or a `comment_section` group) | `PASS` | |
+| comment text present only as plain text | `DEGRADED` | `role` |
+| comment not found | `FAIL` | `missing` |
+
 **Tables**
 
 | Finding | Severity | Kind |

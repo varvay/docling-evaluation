@@ -1,0 +1,21 @@
+{
+  "case": "markup-comments-one-docx",
+  "feature": "markup",
+  "axis": "comments",
+  "level": "one",
+  "rank": 0,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "comment",
+      "text": "Please confirm this figure with finance.",
+      "under_test": true,
+      "order_free": true
+    }
+  ]
+}

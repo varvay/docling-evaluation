@@ -236,6 +236,85 @@ class Checklist:
     style: str = "glyphs"
 
 
+@dataclass
+class Sheet:
+    name: str
+    table: Table
+    hidden: bool = False
+    hidden_rows: list[int] = field(default_factory=list)
+    formulas: dict[tuple[int, int], tuple[str, str]] = field(default_factory=dict)
+    formats: dict[tuple[int, int], tuple[object, str]] = field(default_factory=dict)
+
+
+@dataclass
+class Workbook:
+    sheets: list[Sheet]
+
+
+@dataclass
+class Slide:
+    title: str
+    body: str = ""
+    notes: str = ""
+    hidden: bool = False
+    grouped: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Deck:
+    slides: list[Slide]
+
+
+@dataclass
+class Commented:
+    text: str
+    comment: str
+    reply: str | None = None
+
+
+@dataclass
+class HiddenText:
+    text: str
+
+
+@dataclass
+class CsvData:
+    table: Table
+    delimiter: str = ","
+    encoding: str = "utf-8"
+    ragged: bool = False
+
+
+@dataclass
+class TrackedChange:
+    before: str
+    inserted: str
+    deleted: str
+    after: str
+
+
+@dataclass
+class Details:
+    summary: str
+    body: str
+
+
+@dataclass
+class DefinitionList:
+    pairs: list[tuple[str, str]]
+
+
+@dataclass
+class Admonition:
+    kind: str
+    text: str
+
+
+@dataclass
+class FormFields:
+    fields: list[tuple[str, str]]
+
+
 ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"]
 BULLET_GLYPHS = {"bullet": "•", "custom": "►"}
 
@@ -280,7 +359,7 @@ class SideBySide:
     right: Table
 
 
-Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox | FigureRow | Notes | Contents | Bibliography | Formula | InlineFormula | CodeBlock | Form | Checklist
+Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox | FigureRow | Notes | Contents | Bibliography | Formula | InlineFormula | CodeBlock | Form | Checklist | Workbook | Deck | Commented | HiddenText | CsvData | TrackedChange | Details | DefinitionList | Admonition | FormFields
 
 
 @dataclass
@@ -443,6 +522,45 @@ def block_elements(blocks: list[Block]) -> list[dict]:
             elements += [text_element(text) for text in block.main + block.side]
         elif isinstance(block, TextBox):
             elements.append(text_element(block.text))
+        elif isinstance(block, Workbook):
+            for sheet in block.sheets:
+                start = len(elements)
+                table_elements(sheet.table, None, elements)
+                if sheet.hidden:
+                    elements[start]["hidden"] = True
+                    elements[start]["under_test"] = True
+        elif isinstance(block, Deck):
+            for slide in block.slides:
+                slide_elements = [{"label": "title", "text": slide.title, "under_test": True}]
+                if slide.body:
+                    slide_elements.append({"label": "list_item", "text": slide.body, "under_test": True, "enumerated": False, "depth": 1, "list": f"slide-{len(elements)}"})
+                slide_elements += [{"label": "text", "text": text, "under_test": True, "order_free": True} for text in slide.grouped]
+                if slide.notes:
+                    slide_elements.append({"label": "text", "text": slide.notes, "under_test": True, "layer": "notes", "order_free": True})
+                if slide.hidden:
+                    for element in slide_elements:
+                        element["hidden"] = True
+                        element["order_free"] = True
+                elements += slide_elements
+        elif isinstance(block, Commented):
+            elements.append({"label": "comment", "text": block.comment, "under_test": True, "order_free": True})
+            if block.reply is not None:
+                elements.append({"label": "comment", "text": block.reply, "under_test": True, "order_free": True})
+        elif isinstance(block, HiddenText):
+            elements.append({"label": "text", "text": block.text, "under_test": True, "hidden": True, "order_free": True})
+        elif isinstance(block, CsvData):
+            table_elements(block.table, None, elements)
+        elif isinstance(block, TrackedChange):
+            elements.append({"label": "text", "text": f"{block.before}{block.inserted}{block.after}", "under_test": True})
+        elif isinstance(block, Details):
+            elements += [{"label": "text", "text": block.summary, "under_test": True}, {"label": "text", "text": block.body, "under_test": True}]
+        elif isinstance(block, DefinitionList):
+            for term, definition in block.pairs:
+                elements += [{"label": "text", "text": term, "under_test": True}, {"label": "text", "text": definition, "under_test": True}]
+        elif isinstance(block, Admonition):
+            elements.append({"label": "text", "text": block.text, "under_test": True})
+        elif isinstance(block, FormFields):
+            elements.append({"label": "form", "pairs": [list(pair) for pair in block.fields], "under_test": True, "order_free": True})
         elif isinstance(block, Form):
             elements.append({"label": "form", "pairs": [list(pair) for pair in block.pairs], "under_test": True, "order_free": True})
         elif isinstance(block, Checklist):

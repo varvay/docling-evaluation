@@ -1,0 +1,34 @@
+{
+  "case": "markup-construct-form-fields-pdf",
+  "feature": "markup",
+  "axis": "construct",
+  "level": "form-fields",
+  "rank": 4,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "form",
+      "pairs": [
+        [
+          "Full name",
+          "Jane Doe"
+        ],
+        [
+          "Department",
+          "Logistics"
+        ],
+        [
+          "Start date",
+          "14 March 2026"
+        ]
+      ],
+      "under_test": true,
+      "order_free": true
+    }
+  ]
+}

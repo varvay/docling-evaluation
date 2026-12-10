@@ -1,0 +1,25 @@
+{
+  "case": "markup-hidden-content-none-html",
+  "feature": "markup",
+  "axis": "hidden-content",
+  "level": "none",
+  "rank": 0,
+  "format": "html",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "case": "markup-comments-one-xlsx",
+  "feature": "markup",
+  "axis": "comments",
+  "level": "one",
+  "rank": 0,
+  "format": "xlsx",
+  "elements": [
+    {
+      "label": "comment",
+      "text": "Please confirm this figure with finance.",
+      "under_test": true,
+      "order_free": true
+    }
+  ]
+}

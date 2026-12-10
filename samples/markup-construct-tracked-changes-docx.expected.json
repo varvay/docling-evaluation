@@ -1,0 +1,20 @@
+{
+  "case": "markup-construct-tracked-changes-docx",
+  "feature": "markup",
+  "axis": "construct",
+  "level": "tracked-changes",
+  "rank": 0,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "The budget was approved on 14 March by the committee.",
+      "under_test": true
+    }
+  ]
+}

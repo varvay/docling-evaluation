@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from generator.model import Case, Cell, CodeBlock, Heading, ListBlock, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.model import Admonition, Case, Cell, CodeBlock, Heading, ListBlock, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -92,6 +92,8 @@ def render(case: Case, stem: Path) -> Path:
             lines += table_lines(block)
         elif isinstance(block, ListBlock):
             lines += list_lines(block, 1) + [""]
+        elif isinstance(block, Admonition):
+            lines += [f"{block.kind.upper()}: {block.text}", ""]
         elif isinstance(block, CodeBlock):
             attributes = f"[source,{block.language}]" if block.language else "[source]"
             lines += [attributes, "----"] + block.code.split("\n") + ["----", ""]
