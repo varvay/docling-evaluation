@@ -13,7 +13,7 @@ from docx.enum.text import WD_BREAK
 from docx.shared import Inches, Pt
 
 from generator.formats import math, pictures
-from generator.model import BULLET_GLYPHS, Bibliography, Case, Cell, CodeBlock, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
+from generator.model import BULLET_GLYPHS, Bibliography, Case, Cell, Checklist, CodeBlock, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 INDENT_STEP = Pt(12)
 
@@ -254,6 +254,13 @@ def add_block(document, numbering: "Numbering", block) -> None:
         paragraph.add_run(" " + block.after)
     elif isinstance(block, CodeBlock):
         add_code(document, block)
+    elif isinstance(block, Checklist):
+        if block.style not in CHECK_GLYPHS:
+            raise Unsupported("DOCX checklists are written with glyph characters here")
+        document.add_paragraph(block.question)
+        checked_glyph, empty_glyph = CHECK_GLYPHS[block.style]
+        for text, checked in block.options:
+            document.add_paragraph(f"{checked_glyph if checked else empty_glyph} {text}")
     elif isinstance(block, Notes):
         add_notes(document, block)
     elif isinstance(block, Contents):
@@ -388,6 +395,7 @@ def add_contents(document, block: Contents) -> None:
     end._r.append(character)
 
 
+CHECK_GLYPHS = {"glyphs": ("☑", "☐"), "radio": ("◉", "○")}
 MATH_NAMESPACE = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"'
 
 

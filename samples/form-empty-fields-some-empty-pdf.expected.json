@@ -1,0 +1,51 @@
+{
+  "case": "form-empty-fields-some-empty-pdf",
+  "feature": "form",
+  "axis": "empty-fields",
+  "level": "some-empty",
+  "rank": 1,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Employee Onboarding Form",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Complete every field below and return the form to the regional office.",
+      "under_test": false
+    },
+    {
+      "label": "form",
+      "pairs": [
+        [
+          "Full name",
+          "Jane Doe"
+        ],
+        [
+          "Employee ID",
+          ""
+        ],
+        [
+          "Department",
+          "Logistics"
+        ],
+        [
+          "Start date",
+          ""
+        ],
+        [
+          "Office",
+          "Northern Hub"
+        ],
+        [
+          "Phone",
+          ""
+        ]
+      ],
+      "under_test": true,
+      "order_free": true
+    }
+  ]
+}

@@ -166,5 +166,41 @@
   {
     "case": "references-footnote-kind-endnote-md",
     "reason": "Markdown has single-column footnotes only"
+  },
+  {
+    "case": "form-checkbox-drawn-docx",
+    "reason": "DOCX checklists are written with glyph characters here"
+  },
+  {
+    "case": "form-checkbox-drawn-md",
+    "reason": "Markdown checklists are task lists only"
+  },
+  {
+    "case": "form-checkbox-tick-docx",
+    "reason": "DOCX checklists are written with glyph characters here"
+  },
+  {
+    "case": "form-checkbox-tick-html",
+    "reason": "HTML checkboxes are glyphs or input controls"
+  },
+  {
+    "case": "form-checkbox-tick-md",
+    "reason": "Markdown checklists are task lists only"
+  },
+  {
+    "case": "form-checkbox-cross-docx",
+    "reason": "DOCX checklists are written with glyph characters here"
+  },
+  {
+    "case": "form-checkbox-cross-html",
+    "reason": "HTML checkboxes are glyphs or input controls"
+  },
+  {
+    "case": "form-checkbox-cross-md",
+    "reason": "Markdown checklists are task lists only"
+  },
+  {
+    "case": "form-checkbox-radio-md",
+    "reason": "Markdown checklists are task lists only"
   }
 ]

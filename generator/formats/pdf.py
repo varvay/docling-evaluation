@@ -18,13 +18,14 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Flowable, Preformatted, SimpleDocTemplate, Spacer
 from reportlab.platypus import Image as PdfImage
 from reportlab.platypus.flowables import BalancedColumns
+from reportlab.graphics.shapes import Circle, Drawing, Line, Rect
 from reportlab.platypus import Paragraph as PdfParagraph
 from reportlab.platypus import Table as PdfTable
 from reportlab.platypus import TableStyle
 
 from generator.formats import scan
 from generator.formats import math, pictures
-from generator.model import Bibliography, Case, CodeBlock, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
+from generator.model import Bibliography, Case, Checklist, CodeBlock, Form, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 rl_config.invariant = 1
 FONT_DIR = Path("/System/Library/Fonts/Supplemental")
@@ -310,6 +311,10 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         return [PdfParagraph(markup, styles.body)]
     if isinstance(block, CodeBlock):
         return [Preformatted(block.code.expandtabs(4), styles.code), Spacer(0, 6)]
+    if isinstance(block, Form):
+        return [form_flowable(block, styles), Spacer(0, 8)]
+    if isinstance(block, Checklist):
+        return [PdfParagraph(html.escape(block.question), styles.body), checklist_table(block, styles), Spacer(0, 8)]
     if isinstance(block, Notes):
         return notes_flowables(block, styles)
     if isinstance(block, Contents):
@@ -359,6 +364,66 @@ def figure_flowables(block: Picture, styles: Styles) -> list[Flowable]:
         widths = [FRAME_WIDTH * block.width_ratio + 12, FRAME_WIDTH * (1 - block.width_ratio) - 12]
         return [PdfTable([[picture, caption]], colWidths=widths, style=TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))]
     return [picture, caption]
+
+
+GLYPHS = {"glyphs": ("☑", "☐")}
+BOX = 9
+
+
+def form_value(value: str, styles: Styles) -> Flowable:
+    if value:
+        return PdfParagraph(html.escape(value), styles.body)
+    return Drawing(160, styles.size, Line(0, 0, 160, 0, strokeColor=styles.color, strokeWidth=0.6))
+
+
+def form_flowable(block: Form, styles: Styles) -> Flowable:
+    label = ParagraphStyle("form-label", parent=styles.body, fontSize=styles.size * 0.75, leading=styles.size, textColor=colors.HexColor("#555555"))
+    if block.layout == "inline":
+        rows = [[PdfParagraph(html.escape(f"{key}:"), styles.body), form_value(value, styles)] for key, value in block.pairs]
+        return PdfTable(rows, colWidths=[120, FRAME_WIDTH - 120], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "BOTTOM")]))
+    if block.layout == "above":
+        rows = [[[PdfParagraph(html.escape(key), label), form_value(value, styles)]] for key, value in block.pairs]
+        return PdfTable(rows, colWidths=[FRAME_WIDTH], style=TableStyle([("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+    if block.layout == "boxed-grid":
+        cells = [[PdfParagraph(html.escape(key), label), form_value(value, styles)] for key, value in block.pairs]
+        rows = [cells[index:index + 2] for index in range(0, len(cells), 2)]
+        return PdfTable(rows, colWidths=[FRAME_WIDTH / 2] * 2, style=TableStyle([("GRID", (0, 0), (-1, -1), 0.6, styles.color), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+    rows = [[PdfParagraph(html.escape(key), styles.body), form_value(value, styles)] for key, value in block.pairs]
+    commands = [("GRID", (0, 0), (-1, -1), 0.6, styles.color), ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#eef2f7"))]
+    return PdfTable(rows, colWidths=[150, FRAME_WIDTH - 150], style=TableStyle(commands))
+
+
+def check_mark(style: str, checked: bool, color) -> Flowable:
+    drawing = Drawing(BOX + 2, BOX + 2)
+    if style == "radio":
+        drawing.add(Circle(BOX / 2 + 1, BOX / 2 + 1, BOX / 2, strokeColor=color, fillColor=None, strokeWidth=0.8))
+        if checked:
+            drawing.add(Circle(BOX / 2 + 1, BOX / 2 + 1, BOX / 4, strokeColor=None, fillColor=color))
+        return drawing
+    drawing.add(Rect(1, 1, BOX, BOX, strokeColor=color, fillColor=None, strokeWidth=0.8))
+    if not checked:
+        return drawing
+    if style == "drawn":
+        drawing.add(Rect(3, 3, BOX - 4, BOX - 4, strokeColor=None, fillColor=color))
+    elif style == "tick":
+        drawing.add(Line(3, 5.5, 5, 3, strokeColor=color, strokeWidth=1.4))
+        drawing.add(Line(5, 3, 9, 9, strokeColor=color, strokeWidth=1.4))
+    else:
+        drawing.add(Line(3, 3, 8, 8, strokeColor=color, strokeWidth=1.4))
+        drawing.add(Line(3, 8, 8, 3, strokeColor=color, strokeWidth=1.4))
+    return drawing
+
+
+def checklist_table(block: Checklist, styles: Styles) -> PdfTable:
+    rows = []
+    for text, checked in block.options:
+        if block.style == "glyphs":
+            unicode_font = register_family("unicode")[0]
+            mark = PdfParagraph(f'<font name="{unicode_font}">{GLYPHS["glyphs"][0 if checked else 1]}</font>', styles.body)
+        else:
+            mark = check_mark(block.style, checked, styles.color)
+        rows.append([mark, PdfParagraph(html.escape(text), styles.body)])
+    return PdfTable(rows, colWidths=[20, FRAME_WIDTH - 20], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
 
 
 def note_text(index: int, note: str) -> str:

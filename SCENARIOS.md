@@ -379,6 +379,20 @@ Footnotes and page furniture are `order_free`. In PDF and image every page's hea
 
 Formulas and code blocks also match by label, so a detected-but-undecoded formula is graded on its text, not as missing. LaTeX is compared after removing whitespace and spacing commands (`\,`, `\;`, `\quad`, `\left`, `\right`, `\displaystyle`); equivalent but differently written LaTeX counts as `DEGRADED`. Code is compared with tabs expanded to 4 spaces.
 
+**Forms and checkboxes** (judged against the whole document, not matched to one element)
+
+| Finding | Severity | Kind |
+|---|---|---|
+| every key-value pair recovered as structure (Docling key-value or form graphs, or field items) | `PASS` | |
+| every key and value present, but some only as plain text | `DEGRADED` | `role` |
+| some keys or values missing | `DEGRADED` | `text` |
+| no pair found | `FAIL` | `missing` |
+| checked state carried by `checkbox_selected`/`checkbox_unselected` | `PASS` | |
+| checked state only readable from a glyph in the text (☑, ☐, [x]) | `DEGRADED` | `role` |
+| checked state lost or wrong, or option text missing | `FAIL` | `missing` |
+
+An empty form value is satisfied when its key is present.
+
 **Tables**
 
 | Finding | Severity | Kind |

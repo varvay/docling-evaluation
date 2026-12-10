@@ -223,6 +223,19 @@ class CodeBlock:
     language: str | None = None
 
 
+@dataclass
+class Form:
+    pairs: list[tuple[str, str]]
+    layout: str = "inline"
+
+
+@dataclass
+class Checklist:
+    question: str
+    options: list[tuple[str, bool]]
+    style: str = "glyphs"
+
+
 ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"]
 BULLET_GLYPHS = {"bullet": "•", "custom": "►"}
 
@@ -267,7 +280,7 @@ class SideBySide:
     right: Table
 
 
-Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox | FigureRow | Notes | Contents | Bibliography | Formula | InlineFormula | CodeBlock
+Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox | FigureRow | Notes | Contents | Bibliography | Formula | InlineFormula | CodeBlock | Form | Checklist
 
 
 @dataclass
@@ -430,6 +443,11 @@ def block_elements(blocks: list[Block]) -> list[dict]:
             elements += [text_element(text) for text in block.main + block.side]
         elif isinstance(block, TextBox):
             elements.append(text_element(block.text))
+        elif isinstance(block, Form):
+            elements.append({"label": "form", "pairs": [list(pair) for pair in block.pairs], "under_test": True, "order_free": True})
+        elif isinstance(block, Checklist):
+            elements.append({"label": "text", "text": block.question, "under_test": False})
+            elements.append({"label": "checkbox_group", "options": [{"text": text, "checked": checked} for text, checked in block.options], "under_test": True, "order_free": True})
         elif isinstance(block, Formula):
             elements.append({"label": "formula", "text": block.latex, "under_test": block.under_test})
         elif isinstance(block, InlineFormula):

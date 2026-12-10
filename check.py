@@ -174,7 +174,12 @@ def positional_score(expected: dict, actual: TableItem) -> float:
 PICTURE_LABELS = {"picture", "chart"}
 
 
+DOCUMENT_LEVEL = {"form", "checkbox_group"}
+
+
 def match_score(expected: dict, actual: ActualItem) -> float:
+    if expected["label"] in DOCUMENT_LEVEL:
+        return 0.0
     if expected["label"] == "document_index":
         return 1.0 if actual.label == "document_index" else 0.0
     if expected["label"] in PICTURE_LABELS:
@@ -444,6 +449,82 @@ def judge_missing_contents(expected: dict, actual_items: list[ActualItem], resul
         result.add("FAIL", "missing", f"not found; {len(found)} of {len(expected['entries'])} contents entries anywhere")
 
 
+CHECKED_GLYPHS = ("☑", "☒", "✓", "✔", "✗", "◉", "●", "[x]", "[X]")
+UNCHECKED_GLYPHS = ("☐", "○", "[ ]")
+CHECKBOX_LABELS = {"checkbox_selected": True, "checkbox_unselected": False}
+
+
+def structured_pairs(document: DoclingDocument) -> list[str]:
+    pairs = []
+    for item in document.key_value_items + document.form_items:
+        cells = {cell.cell_id: cell.text for cell in item.graph.cells}
+        pairs += [normalise(f"{cells.get(link.source_cell_id, '')} {cells.get(link.target_cell_id, '')}").lower() for link in item.graph.links]
+    for field in document.field_items:
+        texts = [child.resolve(document).text for child in field.children if hasattr(child.resolve(document), "text")]
+        pairs.append(normalise(" ".join(texts)).lower())
+    return pairs
+
+
+def judge_form(expected: dict, document: DoclingDocument, actual_items: list[ActualItem], result: ElementResult) -> None:
+    structured = structured_pairs(document)
+    haystack = normalise(" ".join(item_texts(item) for item in actual_items)).lower()
+    linked = present = 0
+    for key, value in expected["pairs"]:
+        key_text, value_text = normalise(key).lower(), normalise(value).lower()
+        if any(key_text in pair and value_text in pair for pair in structured):
+            linked += 1
+        if key_text in haystack and value_text in haystack:
+            present += 1
+    total = len(expected["pairs"])
+    if linked == total:
+        return
+    if present == total:
+        result.add("DEGRADED", "role", f"{linked} of {total} key-value pairs recovered as structure; the rest only as text")
+    elif present:
+        result.add("DEGRADED", "text", f"{present} of {total} keys with their values present")
+    else:
+        result.add("FAIL", "missing", "no key-value pairs found")
+
+
+def glyph_state(text: str) -> bool | None:
+    stripped = text.strip()
+    if stripped.startswith(CHECKED_GLYPHS):
+        return True
+    if stripped.startswith(UNCHECKED_GLYPHS):
+        return False
+    return None
+
+
+def judge_checkboxes(expected: dict, actual_items: list[ActualItem], result: ElementResult) -> None:
+    boxes = [CHECKBOX_LABELS[item.label] for item in actual_items if item.label in CHECKBOX_LABELS]
+    options = expected["options"]
+    by_label = by_glyph = wrong = missing = 0
+    for index, option in enumerate(options):
+        holder = max(actual_items, key=lambda item: similarity(option["text"], item.text) if item.table is None else 0.0)
+        if holder.table is not None or normalise(option["text"]).lower() not in normalise(holder.text).lower():
+            missing += 1
+            continue
+        if holder.label in CHECKBOX_LABELS:
+            state, source = CHECKBOX_LABELS[holder.label], "label"
+        elif len(boxes) == len(options):
+            state, source = boxes[index], "label"
+        else:
+            state, source = glyph_state(holder.text), "glyph"
+        if state is None or state != option["checked"]:
+            wrong += 1
+        elif source == "label":
+            by_label += 1
+        else:
+            by_glyph += 1
+    total = len(options)
+    if missing:
+        result.add("FAIL", "missing", f"{missing} of {total} options not found")
+    if wrong:
+        result.add("FAIL", "missing", f"{wrong} of {total} checked states lost or wrong")
+    if by_glyph:
+        result.add("DEGRADED", "role", f"{by_glyph} of {total} states only readable from a glyph in the text")
+
+
 def judge_caption_link(expected: dict, matches: list[int | None], actual_items: list[ActualItem], result: ElementResult) -> None:
     picture_index = matches[expected["caption_of"]]
     if picture_index is None:
@@ -566,7 +647,11 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
     results = []
     for position, (expected, index) in enumerate(zip(expected_elements, matches)):
         result = ElementResult(expected)
-        if index is None:
+        if expected["label"] == "form":
+            judge_form(expected, document, actual_items, result)
+        elif expected["label"] == "checkbox_group":
+            judge_checkboxes(expected, actual_items, result)
+        elif index is None:
             if expected["label"] == "document_index":
                 judge_missing_contents(expected, actual_items, result)
             elif expected["label"] in PICTURE_LABELS:

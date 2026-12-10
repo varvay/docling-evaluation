@@ -1,0 +1,43 @@
+{
+  "case": "form-checkbox-glyphs-html",
+  "feature": "form",
+  "axis": "checkbox",
+  "level": "glyphs",
+  "rank": 0,
+  "format": "html",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Which documents did you attach?",
+      "under_test": false
+    },
+    {
+      "label": "checkbox_group",
+      "options": [
+        {
+          "text": "Signed contract",
+          "checked": true
+        },
+        {
+          "text": "Proof of address",
+          "checked": false
+        },
+        {
+          "text": "Bank details form",
+          "checked": true
+        },
+        {
+          "text": "Training certificate",
+          "checked": false
+        }
+      ],
+      "under_test": true,
+      "order_free": true
+    }
+  ]
+}

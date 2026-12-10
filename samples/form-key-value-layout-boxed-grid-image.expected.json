@@ -1,0 +1,51 @@
+{
+  "case": "form-key-value-layout-boxed-grid-image",
+  "feature": "form",
+  "axis": "key-value-layout",
+  "level": "boxed-grid",
+  "rank": 2,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Employee Onboarding Form",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Complete every field below and return the form to the regional office.",
+      "under_test": false
+    },
+    {
+      "label": "form",
+      "pairs": [
+        [
+          "Full name",
+          "Jane Doe"
+        ],
+        [
+          "Employee ID",
+          "48213"
+        ],
+        [
+          "Department",
+          "Logistics"
+        ],
+        [
+          "Start date",
+          "14 March 2026"
+        ],
+        [
+          "Office",
+          "Northern Hub"
+        ],
+        [
+          "Phone",
+          "+44 20 7946 0123"
+        ]
+      ],
+      "under_test": true,
+      "order_free": true
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "case": "form-checkbox-radio-docx",
+  "feature": "form",
+  "axis": "checkbox",
+  "level": "radio",
+  "rank": 4,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Which documents did you attach?",
+      "under_test": false
+    },
+    {
+      "label": "checkbox_group",
+      "options": [
+        {
+          "text": "Signed contract",
+          "checked": false
+        },
+        {
+          "text": "Proof of address",
+          "checked": true
+        },
+        {
+          "text": "Bank details form",
+          "checked": false
+        },
+        {
+          "text": "Training certificate",
+          "checked": false
+        }
+      ],
+      "under_test": true,
+      "order_free": true
+    }
+  ]
+}

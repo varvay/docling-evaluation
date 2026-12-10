@@ -2,7 +2,7 @@ import base64
 from pathlib import Path
 
 from generator.formats import pictures
-from generator.model import Case, CodeBlock, Formula, Heading, InlineFormula, ListBlock, Notes, Picture, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.model import Case, Checklist, CodeBlock, Formula, Heading, InlineFormula, ListBlock, Notes, Picture, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -76,6 +76,10 @@ def render(case: Case, stem: Path) -> Path:
             lines += ["$$", block.latex, "$$", ""]
         elif isinstance(block, InlineFormula):
             lines += [f"{block.before} ${block.latex}$ {block.after}", ""]
+        elif isinstance(block, Checklist):
+            if block.style != "glyphs":
+                raise Unsupported("Markdown checklists are task lists only")
+            lines += [block.question, ""] + [f"- [{'x' if checked else ' '}] {text}" for text, checked in block.options] + [""]
         elif isinstance(block, CodeBlock):
             lines += [f"```{block.language or ''}"] + block.code.split("\n") + ["```", ""]
         elif isinstance(block, Notes):

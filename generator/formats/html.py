@@ -3,7 +3,7 @@ import html
 from pathlib import Path
 
 from generator.formats import math, pictures
-from generator.model import Case, Cell, CodeBlock, FigureRow, Formula, Heading, InlineFormula, ListBlock, Picture, Run, SideBySide, Table, Text, Title, Unsupported
+from generator.model import Case, Cell, Checklist, CodeBlock, FigureRow, Formula, Heading, InlineFormula, ListBlock, Picture, Run, SideBySide, Table, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -111,6 +111,17 @@ def render(case: Case, stem: Path) -> Path:
             parts.append(math.mathml(block.latex, display=True))
         elif isinstance(block, InlineFormula):
             parts.append(f"<p>{html.escape(block.before)} {math.mathml(block.latex, display=False)} {html.escape(block.after)}</p>")
+        elif isinstance(block, Checklist):
+            parts.append(f"<p>{html.escape(block.question)}</p>")
+            for index, (text, checked) in enumerate(block.options):
+                if block.style == "glyphs":
+                    parts.append(f"<p>{'☑' if checked else '☐'} {html.escape(text)}</p>")
+                elif block.style in {"drawn", "radio"}:
+                    kind = "checkbox" if block.style == "drawn" else "radio"
+                    state = " checked" if checked else ""
+                    parts.append(f'<p><input type="{kind}" name="option" id="option-{index}"{state}><label for="option-{index}">{html.escape(text)}</label></p>')
+                else:
+                    raise Unsupported("HTML checkboxes are glyphs or input controls")
         elif isinstance(block, CodeBlock):
             language = f' class="language-{block.language}"' if block.language else ""
             parts.append(f"<pre><code{language}>{html.escape(block.code)}</code></pre>")
