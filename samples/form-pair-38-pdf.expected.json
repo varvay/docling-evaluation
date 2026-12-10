@@ -1,0 +1,62 @@
+{
+  "case": "form-pair-38-pdf",
+  "feature": "form",
+  "axis": "pair",
+  "level": "38",
+  "rank": 0,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Complete every field below and return the form to the regional office.",
+      "under_test": false
+    },
+    {
+      "label": "form",
+      "pairs": [
+        [
+          "Full name",
+          "Jane Doe"
+        ],
+        [
+          "Employee ID",
+          "48213"
+        ],
+        [
+          "Department",
+          "Logistics"
+        ],
+        [
+          "Start date",
+          "14 March 2026"
+        ],
+        [
+          "Office",
+          "Northern Hub"
+        ],
+        [
+          "Phone",
+          "+44 20 7946 0123"
+        ]
+      ],
+      "under_test": true,
+      "order_free": true
+    }
+  ],
+  "factors": {
+    "format": "pdf",
+    "key-value-layout": "table",
+    "empty-fields": "all-filled",
+    "source": "scanned-300",
+    "skew": "5",
+    "noise": "jpeg-30",
+    "font-size": "8",
+    "font-style": "sans",
+    "contrast": "grey-on-white"
+  }
+}

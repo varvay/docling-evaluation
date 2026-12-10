@@ -1,0 +1,64 @@
+{
+  "case": "references-pair-41-image",
+  "feature": "references",
+  "axis": "pair",
+  "level": "41",
+  "rank": 0,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Operating costs fell in every region during the quarter",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Two warehouses were consolidated into the new northern hub",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Customer satisfaction rose for the third quarter in a row",
+      "under_test": false
+    },
+    {
+      "label": "footnote",
+      "text": "1 Figures are unaudited and may change after the year-end review.",
+      "under_test": true,
+      "order_free": true
+    },
+    {
+      "label": "footnote",
+      "text": "2 The consolidation was completed on 14 March.",
+      "under_test": true,
+      "order_free": true
+    },
+    {
+      "label": "footnote",
+      "text": "3 Survey response rate was 41 percent across all offices.",
+      "under_test": true,
+      "order_free": true
+    }
+  ],
+  "factors": {
+    "format": "image",
+    "footnote-count": "3-in-2-columns",
+    "footnote-kind": "footnote",
+    "source": "scanned-200",
+    "skew": "10",
+    "noise": "none",
+    "font-size": "6",
+    "font-style": "sans",
+    "contrast": "text-on-photo"
+  }
+}

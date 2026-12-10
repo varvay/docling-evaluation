@@ -836,6 +836,8 @@ BASELINE_LEVELS = {
     "size": "3x3", "colspan": "1", "rowspan": "1", "header-rows": "1", "borders": "grid", "empty-cells": "0", "cell-text": "single",
     "rotation": "0", "source": "born-digital", "skew": "0", "noise": "none", "font-size": "11", "font-style": "serif", "contrast": "black-on-white",
     "nesting": "1", "marker": "bullet", "item-body": "one-line", "inline": "plain", "depth": "1", "cue": "numbered-bold-large",
+    "complexity": "a-plus-b", "placement": "display", "key-value-layout": "inline", "empty-fields": "all-filled", "checkbox": "glyphs",
+    "kind": "photo", "caption-position": "below", "footnote-count": "1", "footnote-kind": "footnote",
 }
 
 

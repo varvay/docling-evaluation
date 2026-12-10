@@ -1,0 +1,36 @@
+{
+  "case": "formula-pair-26-pdf",
+  "feature": "formula",
+  "axis": "pair",
+  "level": "26",
+  "rank": 0,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "formula",
+      "text": "a + b",
+      "under_test": true
+    }
+  ],
+  "factors": {
+    "format": "pdf",
+    "complexity": "a-plus-b",
+    "placement": "display",
+    "source": "born-digital",
+    "skew": "0",
+    "noise": "none",
+    "font-size": "4",
+    "font-style": "serif",
+    "contrast": "grey-on-white"
+  }
+}

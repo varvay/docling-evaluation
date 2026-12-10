@@ -1,0 +1,43 @@
+{
+  "case": "picture-pair-40-pdf",
+  "feature": "picture",
+  "axis": "pair",
+  "level": "40",
+  "rank": 0,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "picture",
+      "kind": "icon",
+      "check": "detected",
+      "under_test": true
+    },
+    {
+      "label": "caption",
+      "text": "Figure 1: Example icon for the quarterly report.",
+      "under_test": true,
+      "caption_of": 2
+    }
+  ],
+  "factors": {
+    "format": "pdf",
+    "kind": "icon",
+    "caption-position": "below",
+    "source": "scanned-300",
+    "skew": "5",
+    "noise": "jpeg-30",
+    "font-size": "6",
+    "font-style": "mono",
+    "contrast": "grey-on-white"
+  }
+}

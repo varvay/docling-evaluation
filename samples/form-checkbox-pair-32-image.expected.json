@@ -1,0 +1,53 @@
+{
+  "case": "form-checkbox-pair-32-image",
+  "feature": "form",
+  "axis": "checkbox-pair",
+  "level": "32",
+  "rank": 0,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Which documents did you attach?",
+      "under_test": false
+    },
+    {
+      "label": "checkbox_group",
+      "options": [
+        {
+          "text": "Signed contract",
+          "checked": true
+        },
+        {
+          "text": "Proof of address",
+          "checked": false
+        },
+        {
+          "text": "Bank details form",
+          "checked": true
+        },
+        {
+          "text": "Training certificate",
+          "checked": false
+        }
+      ],
+      "under_test": true,
+      "order_free": true
+    }
+  ],
+  "factors": {
+    "format": "image",
+    "checkbox": "drawn",
+    "source": "scanned-300",
+    "skew": "0",
+    "noise": "none",
+    "font-size": "8",
+    "font-style": "sans",
+    "contrast": "black-on-white"
+  }
+}

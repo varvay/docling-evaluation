@@ -1,0 +1,62 @@
+{
+  "case": "form-pair-03-pdf",
+  "feature": "form",
+  "axis": "pair",
+  "level": "03",
+  "rank": 0,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Complete every field below and return the form to the regional office.",
+      "under_test": false
+    },
+    {
+      "label": "form",
+      "pairs": [
+        [
+          "Full name",
+          ""
+        ],
+        [
+          "Employee ID",
+          ""
+        ],
+        [
+          "Department",
+          ""
+        ],
+        [
+          "Start date",
+          ""
+        ],
+        [
+          "Office",
+          ""
+        ],
+        [
+          "Phone",
+          ""
+        ]
+      ],
+      "under_test": true,
+      "order_free": true
+    }
+  ],
+  "factors": {
+    "format": "pdf",
+    "key-value-layout": "boxed-grid",
+    "empty-fields": "all-empty",
+    "source": "scanned-200",
+    "skew": "0",
+    "noise": "none",
+    "font-size": "6",
+    "font-style": "mono",
+    "contrast": "text-on-photo"
+  }
+}
