@@ -1,23 +1,20 @@
 from pathlib import Path
 
-import pypdfium2
+from generator.formats import pdf, scan
+from generator.model import Case, ScanStyle
 
-from generator.formats import pdf
-from generator.model import Case
-
-DPI = 300
+CLEAN_RENDER = ScanStyle(dpi=300, scanner=False)
 
 
 def render(case: Case, stem: Path) -> Path:
-    source = pdf.render(case, stem.parent / f"{stem.name}.source")
-    document = pypdfium2.PdfDocument(source)
-    pages = [document[index].render(scale=DPI / 72).to_pil().convert("RGB") for index in range(len(document))]
-    document.close()
-    source.unlink()
+    vector = pdf.render_vector(case, stem.parent / f"{stem.name}.vector")
+    style = case.scan or CLEAN_RENDER
+    pages = scan.scan_pages(vector, style)
+    vector.unlink()
     if len(pages) == 1:
         path = stem.parent / f"{stem.name}.png"
-        pages[0].save(path, dpi=(DPI, DPI))
+        pages[0].save(path, dpi=(style.dpi, style.dpi))
     else:
         path = stem.parent / f"{stem.name}.tiff"
-        pages[0].save(path, save_all=True, append_images=pages[1:], dpi=(DPI, DPI), compression="tiff_deflate")
+        pages[0].save(path, save_all=True, append_images=pages[1:], dpi=(style.dpi, style.dpi), compression="tiff_deflate")
     return path

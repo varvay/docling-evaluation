@@ -1,67 +1,20 @@
 from collections.abc import Callable
 
+from generator.common import (
+    ALL_FORMATS,
+    REPORT_INTRO,
+    REPORT_TITLE,
+    TABLE_ONLY_FORMATS,
+    axis_cases,
+    compact_header,
+    compact_text,
+    data_table,
+    default_header,
+    default_text,
+    intro,
+    single_table,
+)
 from generator.model import Block, Case, Cell, Heading, SideBySide, Table, TableLayout, Text, Title
-
-ALL_FORMATS = ["pdf", "image", "docx", "pptx", "xlsx", "html", "md", "asciidoc", "csv"]
-TABLE_ONLY_FORMATS = {"xlsx", "csv"}
-REPORT_TITLE = "Quarterly Operations Report"
-REPORT_INTRO = "This report summarises the operational figures collected during the last quarter across all regional offices."
-
-CellText = Callable[[int, int], str]
-
-
-def default_text(row: int, col: int) -> str:
-    return f"R{row}C{col + 1} value"
-
-
-def compact_text(row: int, col: int) -> str:
-    return f"{row}.{col + 1}"
-
-
-def default_header(col: int) -> str:
-    return f"Header {col + 1}"
-
-
-def compact_header(col: int) -> str:
-    return f"H{col + 1}"
-
-
-def intro(fmt: str) -> list[Block]:
-    if fmt in TABLE_ONLY_FORMATS:
-        return []
-    return [Title(REPORT_TITLE), Text(REPORT_INTRO)]
-
-
-def data_table(
-    num_rows: int,
-    num_cols: int,
-    merges: list[Cell] = (),
-    text: CellText = default_text,
-    header: Callable[[int], str] = default_header,
-    layout: TableLayout | None = None,
-) -> Table:
-    covered = {(r, c) for m in merges for r in range(m.row, m.row + m.row_span) for c in range(m.col, m.col + m.col_span)}
-    cells = list(merges)
-    for r in range(num_rows):
-        for c in range(num_cols):
-            if (r, c) in covered:
-                continue
-            cells.append(Cell(r, c, [header(c)], column_header=True) if r == 0 else Cell(r, c, [text(r, c)]))
-    cells.sort(key=lambda cell: (cell.row, cell.col))
-    return Table(num_rows, num_cols, cells, under_test=True, layout=layout or TableLayout())
-
-
-def axis_cases(axis: str, levels: list[tuple[str, Callable[[str], list[Block]]]], formats: list[str]) -> list[Case]:
-    return [
-        Case("table", axis, level, rank, fmt, build(fmt))
-        for rank, (level, build) in enumerate(levels)
-        for fmt in formats
-    ]
-
-
-def single_table(table_for: Callable[[], Table]) -> Callable[[str], list[Block]]:
-    return lambda fmt: intro(fmt) + [table_for()]
-
 
 def baseline_cases() -> list[Case]:
     def blocks(fmt: str) -> list[Block]:
@@ -85,7 +38,7 @@ def size_axis() -> list[Case]:
         return single_table(lambda: data_table(rows, cols, text=compact_text if wide else default_text, header=compact_header if wide else default_header))
 
     levels = [(f"{rows}x{cols}", sized(rows, cols)) for rows, cols in [(3, 3), (20, 6), (100, 8), (10, 15)]]
-    return axis_cases("size", levels, ALL_FORMATS)
+    return axis_cases("table", "size", levels, ALL_FORMATS)
 
 
 def span_axis(axis: str, direction: str) -> list[Case]:
@@ -99,7 +52,7 @@ def span_axis(axis: str, direction: str) -> list[Case]:
         return single_table(lambda: data_table(6, 5, [merge]))
 
     formats = [f for f in ALL_FORMATS if f not in {"csv", "md"}]
-    return axis_cases(axis, [(str(span), spanned(span)) for span in [1, 2, 3, 4]], formats)
+    return axis_cases("table", axis, [(str(span), spanned(span)) for span in [1, 2, 3, 4]], formats)
 
 
 QUARTERS = ["Q1", "Q2", "Q3"]
@@ -128,7 +81,7 @@ def header_rows_table(levels: int) -> Table:
 
 def header_rows_axis() -> list[Case]:
     levels = [(str(n), single_table(lambda n=n: header_rows_table(n))) for n in [0, 1, 2, 3]]
-    return axis_cases("header-rows", levels, [f for f in ALL_FORMATS if f != "csv"])
+    return axis_cases("table", "header-rows", levels, [f for f in ALL_FORMATS if f != "csv"])
 
 
 YEARS = ["2023", "2024", "2025"]
@@ -152,7 +105,7 @@ def row_headers_table(kind: str) -> Table:
 
 def row_headers_axis() -> list[Case]:
     levels = [(kind, single_table(lambda kind=kind: row_headers_table(kind))) for kind in ["none", "column", "hierarchical"]]
-    return axis_cases("row-headers", levels, [f for f in ALL_FORMATS if f != "csv"])
+    return axis_cases("table", "row-headers", levels, [f for f in ALL_FORMATS if f != "csv"])
 
 
 def nested_table(depth: int) -> Table:
@@ -175,12 +128,12 @@ def inner_table(depth: int, prefix: str) -> Table:
 
 def nesting_axis() -> list[Case]:
     levels = [(str(depth), single_table(lambda depth=depth: nested_table(depth))) for depth in [0, 1, 2, 3]]
-    return axis_cases("nesting", levels, ["pdf", "image", "docx", "html"])
+    return axis_cases("table", "nesting", levels, ["pdf", "image", "docx", "html"])
 
 
 def borders_axis() -> list[Case]:
     levels = [(style, single_table(lambda style=style: data_table(6, 4, layout=TableLayout(borders=style)))) for style in ["grid", "horizontal", "none"]]
-    return axis_cases("borders", levels, ["pdf", "image"])
+    return axis_cases("table", "borders", levels, ["pdf", "image"])
 
 
 def empty_cells_table(percent: int) -> Table:
@@ -194,7 +147,7 @@ def empty_cells_table(percent: int) -> Table:
 
 def empty_cells_axis() -> list[Case]:
     levels = [(str(percent), single_table(lambda percent=percent: empty_cells_table(percent))) for percent in [0, 10, 40]]
-    return axis_cases("empty-cells", levels, ALL_FORMATS)
+    return axis_cases("table", "empty-cells", levels, ALL_FORMATS)
 
 
 def multiline_table() -> Table:
@@ -207,7 +160,7 @@ def multiline_table() -> Table:
 
 def cell_text_axis() -> list[Case]:
     levels = [("single", single_table(lambda: data_table(5, 4))), ("multi-line", single_table(multiline_table))]
-    return axis_cases("cell-text", levels, [f for f in ALL_FORMATS if f != "csv"])
+    return axis_cases("table", "cell-text", levels, [f for f in ALL_FORMATS if f != "csv"])
 
 
 def page_break_axis() -> list[Case]:
@@ -217,12 +170,12 @@ def page_break_axis() -> list[Case]:
         ("repeated-header", single_table(lambda: data_table(60, 4, layout=TableLayout(repeat_header=True)))),
         ("spans-3", single_table(lambda: data_table(90, 4))),
     ]
-    return axis_cases("page-break", levels, ["pdf", "image", "docx"])
+    return axis_cases("table", "page-break", levels, ["pdf", "image", "docx"])
 
 
 def rotation_axis() -> list[Case]:
     levels = [(str(angle), single_table(lambda angle=angle: data_table(8, 6, layout=TableLayout(rotated=angle == 90)))) for angle in [0, 90]]
-    return axis_cases("rotation", levels, ["pdf", "image"])
+    return axis_cases("table", "rotation", levels, ["pdf", "image"])
 
 
 def labelled_table(label: str, gap_after: bool = True) -> Table:
@@ -235,7 +188,7 @@ def multiple_tables_axis() -> list[Case]:
         ("side-by-side", lambda fmt: intro(fmt) + [SideBySide(labelled_table("Alpha"), labelled_table("Beta"))]),
         ("stacked", lambda fmt: intro(fmt) + [labelled_table("Alpha", gap_after=False), labelled_table("Beta")]),
     ]
-    return axis_cases("multiple-tables", levels, [f for f in ALL_FORMATS if f != "csv"])
+    return axis_cases("table", "multiple-tables", levels, [f for f in ALL_FORMATS if f != "csv"])
 
 
 def all_cases() -> list[Case]:

@@ -19,6 +19,10 @@ Formats split into two families, and the split matters for the results:
 
 An axis is tested in a format only if that format can express it. The **Formats** column in each table lists them.
 
+**Deferred** (decided with the user, to revisit later):
+- Handwriting: all levels. Real handwriting needs a real sample.
+- Arabic and Devanagari in PDF and image. The PDF generator (reportlab) can't shape these scripts correctly. They stay in the markup formats.
+
 **Case id**: `<feature>-<axis>-<level>-<format>`. Example: `table-nesting-2-docx`.
 
 **Configurations.** Every case runs once with Docling's default settings. A case that gets any verdict other than `PASS` runs again with the option relevant to its feature switched on:

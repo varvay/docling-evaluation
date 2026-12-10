@@ -1,40 +1,92 @@
 import html
+import io
 from pathlib import Path
+
+import pyphen
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Flowable, SimpleDocTemplate, Spacer
 from reportlab.platypus import Paragraph as PdfParagraph
 from reportlab.platypus import Table as PdfTable
 from reportlab.platypus import TableStyle
 
-from generator.model import Case, Heading, SideBySide, Table, Text, Title
+from generator.formats import scan
+from generator.model import Case, Heading, PageStyle, Run, SideBySide, Table, Text, Title, Unsupported
 
-SERIF_FONT_DIR = Path("/System/Library/Fonts/Supplemental")
-FONT = "Serif"
-BOLD = "Serif-Bold"
+FONT_DIR = Path("/System/Library/Fonts/Supplemental")
+FAMILIES = {
+    "serif": ("Times New Roman.ttf", "Times New Roman Bold.ttf", "Times New Roman Italic.ttf", "Times New Roman Bold Italic.ttf"),
+    "sans": ("Arial.ttf", "Arial Bold.ttf", "Arial Italic.ttf", "Arial Bold Italic.ttf"),
+    "mono": ("Courier New.ttf", "Courier New Bold.ttf", "Courier New Italic.ttf", "Courier New Bold Italic.ttf"),
+    "decorative": ("Brush Script.ttf",) * 4,
+    "unicode": ("Arial Unicode.ttf",) * 4,
+}
+FRAME_WIDTH = A4[0] - 2 * 72
+HYPHENATE_EVERY = {"some": 3, "every": 1}
+UNSHAPED_SCRIPTS = {"arabic", "devanagari"}
 CELL_PADDING = 3
 INDENT_STEP = 12
+CONTRAST = {
+    "black-on-white": (colors.black, None),
+    "grey-on-white": (colors.HexColor("#8a8a8a"), None),
+    "white-on-dark": (colors.white, colors.HexColor("#1f2a37")),
+    "text-on-photo": (colors.black, "photo"),
+}
 
 
-def register_fonts() -> None:
-    for name, filename in [(FONT, "Times New Roman.ttf"), (BOLD, "Times New Roman Bold.ttf")]:
-        path = SERIF_FONT_DIR / filename
+def register_family(family: str) -> tuple[str, str]:
+    names = (f"{family}-regular", f"{family}-bold", f"{family}-italic", f"{family}-bold-italic")
+    for name, filename in zip(names, FAMILIES[family]):
+        path = FONT_DIR / filename
         if not path.exists():
-            raise FileNotFoundError(f"Baseline serif font not found: {path}")
-        pdfmetrics.registerFont(TTFont(name, str(path)))
+            raise FileNotFoundError(f"Font not found: {path}")
+        if name not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont(name, str(path)))
+    registerFontFamily(names[0], normal=names[0], bold=names[1], italic=names[2], boldItalic=names[3])
+    return names[0], names[1]
 
 
-TITLE = ParagraphStyle("title", fontName=BOLD, fontSize=20, leading=24, spaceAfter=12)
-HEADINGS = {level: ParagraphStyle(f"h{level}", fontName=BOLD, fontSize=16 - 2 * level, leading=20 - 2 * level, spaceBefore=10, spaceAfter=6) for level in range(1, 7)}
-BODY = ParagraphStyle("body", fontName=FONT, fontSize=11, leading=14, spaceAfter=8)
+class Styles:
+    def __init__(self, page: PageStyle):
+        if page.script in UNSHAPED_SCRIPTS:
+            raise Unsupported(f"{page.script} needs text shaping that the PDF generator can't do (deferred)")
+        family = "unicode" if page.script == "cjk" else page.font
+        self.regular, self.bold = register_family(family)
+        self.color, self.background = CONTRAST[page.contrast]
+        size = page.size
+        self.title = self.paragraph("title", self.bold, size * 1.8, space_after=size)
+        self.headings = {
+            (level, cue): self.paragraph(
+                f"h{level}-{cue}",
+                self.bold if cue in {"bold-large", "numbered-bold-large", "bold"} else self.regular,
+                size * (1.5 - 0.1 * level) if cue in {"bold-large", "numbered-bold-large", "size"} else size,
+                space_after=size * 0.5,
+            )
+            for level in range(1, 7)
+            for cue in ["bold-large", "numbered-bold-large", "bold", "size", "numbered"]
+        }
+        self.body = self.paragraph("body", self.regular, size, space_after=size * 0.7)
+        self.size = size
 
+    def paragraph(self, name: str, font: str, size: float, space_after: float) -> ParagraphStyle:
+        return ParagraphStyle(name, fontName=font, fontSize=size, leading=size * 1.25, spaceAfter=space_after, textColor=self.color)
 
-def cell_style(bold: bool, indent: int) -> ParagraphStyle:
-    return ParagraphStyle(f"cell-{bold}-{indent}", fontName=BOLD if bold else FONT, fontSize=11, leading=13, leftIndent=indent * INDENT_STEP)
+    def cell(self, bold: bool, indent: int) -> ParagraphStyle:
+        return ParagraphStyle(
+            f"cell-{bold}-{indent}",
+            fontName=self.bold if bold else self.regular,
+            fontSize=self.size,
+            leading=self.size * 1.2,
+            leftIndent=indent * INDENT_STEP,
+            textColor=self.color,
+        )
 
 
 class Rotated(Flowable):
@@ -53,64 +105,160 @@ class Rotated(Flowable):
         self.child.drawOn(self.canv, 0, -height)
 
 
-def border_commands(table: Table) -> list[tuple]:
+def border_commands(table: Table, color) -> list[tuple]:
     if table.layout.borders == "grid":
-        return [("GRID", (0, 0), (-1, -1), 0.5, colors.black)]
+        return [("GRID", (0, 0), (-1, -1), 0.5, color)]
     if table.layout.borders == "horizontal":
         header_rows = max(table.header_row_count(), 1)
         return [
-            ("LINEABOVE", (0, 0), (-1, 0), 1.0, colors.black),
-            ("LINEBELOW", (0, header_rows - 1), (-1, header_rows - 1), 0.5, colors.black),
-            ("LINEBELOW", (0, -1), (-1, -1), 1.0, colors.black),
+            ("LINEABOVE", (0, 0), (-1, 0), 1.0, color),
+            ("LINEBELOW", (0, header_rows - 1), (-1, header_rows - 1), 0.5, color),
+            ("LINEBELOW", (0, -1), (-1, -1), 1.0, color),
         ]
     return []
 
 
-def build_table(table: Table) -> PdfTable:
+def build_table(table: Table, styles: Styles) -> PdfTable:
     grid = [["" for _ in range(table.num_cols)] for _ in range(table.num_rows)]
-    commands = border_commands(table) + [
+    commands = border_commands(table, styles.color) + [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), CELL_PADDING),
         ("RIGHTPADDING", (0, 0), (-1, -1), CELL_PADDING),
     ]
     for cell in table.cells:
         if cell.nested is not None:
-            grid[cell.row][cell.col] = build_table(cell.nested)
+            grid[cell.row][cell.col] = build_table(cell.nested, styles)
         else:
             markup = "<br/>".join(html.escape(line) for line in cell.lines)
             bold = cell.column_header or cell.row_header or cell.row_section
-            grid[cell.row][cell.col] = PdfParagraph(markup, cell_style(bold, cell.indent))
+            grid[cell.row][cell.col] = PdfParagraph(markup, styles.cell(bold, cell.indent))
         if cell.row_span > 1 or cell.col_span > 1:
             commands.append(("SPAN", (cell.col, cell.row), (cell.col + cell.col_span - 1, cell.row + cell.row_span - 1)))
     repeat = table.header_row_count() if table.layout.repeat_header else 0
     return PdfTable(grid, style=TableStyle(commands), repeatRows=repeat)
 
 
-def table_flowable(table: Table) -> Flowable:
-    built = build_table(table)
+def run_markup(run: Run) -> str:
+    markup = html.escape(run.text)
+    for flag, tag in [("bold", "b"), ("italic", "i"), ("underline", "u"), ("strikethrough", "strike")]:
+        if getattr(run, flag):
+            markup = f"<{tag}>{markup}</{tag}>"
+    if run.script == "super":
+        markup = f"<super>{markup}</super>"
+    elif run.script == "sub":
+        markup = f"<sub>{markup}</sub>"
+    if run.link:
+        markup = f'<a href="{html.escape(run.link)}" color="blue">{markup}</a>'
+    return markup
+
+
+def hyphenated_lines(text: str, mode: str, styles: Styles) -> list[str]:
+    hyphenator = pyphen.Pyphen(lang="en_US")
+    width = lambda chunk: pdfmetrics.stringWidth(chunk, styles.regular, styles.size)
+    words = text.split()
+    lines: list[str] = []
+    current = ""
+    while words:
+        word = words[0]
+        candidate = f"{current} {word}".strip()
+        if width(candidate) <= FRAME_WIDTH or not current:
+            current = candidate
+            words.pop(0)
+            continue
+        wants_hyphen = (len(lines) + 1) % HYPHENATE_EVERY[mode] == 0
+        split = None
+        if wants_hyphen:
+            for head, tail in reversed(list(hyphenator.iterate(word))):
+                if width(f"{current} {head}-".strip()) <= FRAME_WIDTH:
+                    split = (head, tail)
+                    break
+        if split:
+            lines.append(f"{current} {split[0]}-".strip())
+            words[0] = split[1]
+        else:
+            lines.append(current)
+        current = ""
+    if current:
+        lines.append(current)
+    return lines
+
+
+def text_markup(block: Text, styles: Styles) -> str:
+    if block.hyphenate != "none":
+        return "<br/>".join(html.escape(line) for line in hyphenated_lines(block.text, block.hyphenate, styles))
+    return "".join(run_markup(run) for run in block.parts())
+
+
+def table_flowable(table: Table, styles: Styles) -> Flowable:
+    built = build_table(table, styles)
     return Rotated(built) if table.layout.rotated else built
 
 
-def render(case: Case, stem: Path) -> Path:
+def page_painter(styles: Styles, stem: Path):
+    if styles.background is None:
+        return lambda canvas, document: None
+    if styles.background == "photo":
+        photo = scan.synthetic_photo(stem.parent / f"{stem.name}.photo.png", A4)
+
+        def paint_photo(canvas, document):
+            canvas.drawImage(str(photo), 0, 0, width=A4[0], height=A4[1])
+
+        return paint_photo
+
+    def paint_fill(canvas, document):
+        canvas.setFillColor(styles.background)
+        canvas.rect(0, 0, A4[0], A4[1], stroke=0, fill=1)
+
+    return paint_fill
+
+
+def render_vector(case: Case, stem: Path) -> Path:
     path = stem.parent / f"{stem.name}.pdf"
-    register_fonts()
+    styles = Styles(case.page)
     story: list[Flowable] = []
     for block in case.blocks:
         if isinstance(block, Title):
-            story.append(PdfParagraph(html.escape(block.text), TITLE))
+            story.append(PdfParagraph(html.escape(block.text), styles.title))
         elif isinstance(block, Heading):
-            story.append(PdfParagraph(html.escape(block.text), HEADINGS[block.level]))
+            story.append(PdfParagraph(html.escape(block.text), styles.headings[(block.level, block.cue)]))
         elif isinstance(block, Text):
-            story.append(PdfParagraph(html.escape(block.text), BODY))
+            story.append(PdfParagraph(text_markup(block, styles), styles.body))
         elif isinstance(block, Table):
-            story.append(table_flowable(block))
+            story.append(table_flowable(block, styles))
             if block.layout.gap_after:
                 story.append(Spacer(0, 8))
         elif isinstance(block, SideBySide):
-            pair = PdfTable([[build_table(block.left), build_table(block.right)]], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
+            pair = PdfTable([[build_table(block.left, styles), build_table(block.right, styles)]], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
             story.append(pair)
             story.append(Spacer(0, 8))
     while story and isinstance(story[-1], Spacer):
         story.pop()
-    SimpleDocTemplate(str(path), pagesize=A4).build(story)
+    painter = page_painter(styles, stem)
+    SimpleDocTemplate(str(path), pagesize=A4).build(story, onFirstPage=painter, onLaterPages=painter)
+    for leftover in stem.parent.glob(f"{stem.name}.photo.png"):
+        leftover.unlink()
     return path
+
+
+def render(case: Case, stem: Path) -> Path:
+    if case.scan is None:
+        return render_vector(case, stem)
+    vector = render_vector(case, stem.parent / f"{stem.name}.vector")
+    pages = scan.scan_pages(vector, case.scan)
+    vector.unlink()
+    path = stem.parent / f"{stem.name}.pdf"
+    image_pdf(pages, case.scan.dpi, path)
+    return path
+
+
+def image_pdf(pages: list, dpi: int, path: Path) -> None:
+    canvas = Canvas(str(path))
+    for page in pages:
+        width, height = page.width / dpi * 72, page.height / dpi * 72
+        canvas.setPageSize((width, height))
+        buffer = io.BytesIO()
+        page.save(buffer, format="JPEG", quality=92)
+        buffer.seek(0)
+        canvas.drawImage(ImageReader(buffer), 0, 0, width=width, height=height)
+        canvas.showPage()
+    canvas.save()

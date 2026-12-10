@@ -1,6 +1,8 @@
 from pathlib import Path
 
-from generator.model import Case, Heading, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.model import Case, Heading, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
+
+MAX_HEADING_LEVEL = 5
 
 
 def escape(text: str) -> str:
@@ -20,15 +22,35 @@ def table_lines(table: Table) -> list[str]:
     return lines + [""]
 
 
+def run_markup(run: Run) -> str:
+    markup = run.text
+    if run.bold:
+        markup = f"**{markup}**"
+    if run.italic:
+        markup = f"*{markup}*"
+    if run.strikethrough:
+        markup = f"~~{markup}~~"
+    if run.underline:
+        markup = f"<u>{markup}</u>"
+    if run.script in {"super", "sub"}:
+        tag = "sup" if run.script == "super" else "sub"
+        markup = f"<{tag}>{markup}</{tag}>"
+    if run.link:
+        markup = f"[{markup}]({run.link})"
+    return markup
+
+
 def render(case: Case, stem: Path) -> Path:
     lines: list[str] = []
     for block in case.blocks:
         if isinstance(block, Title):
             lines += [f"# {block.text}", ""]
         elif isinstance(block, Heading):
+            if block.level > MAX_HEADING_LEVEL:
+                raise Unsupported("Markdown stops at ######, and # is the title")
             lines += [f"{'#' * (block.level + 1)} {block.text}", ""]
         elif isinstance(block, Text):
-            lines += [block.text, ""]
+            lines += ["".join(run_markup(run) for run in block.parts()), ""]
         elif isinstance(block, Table):
             lines += table_lines(block)
         elif isinstance(block, SideBySide):

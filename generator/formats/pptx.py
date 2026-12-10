@@ -3,7 +3,7 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.util import Inches, Pt
 
-from generator.model import Case, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.model import Case, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
 
 SLIDE_WIDTH = Inches(10)
 MARGIN = Inches(0.5)
@@ -45,6 +45,26 @@ def add_table(slide, table: Table, left: int, top: int, width: int) -> int:
     return top + height
 
 
+SCRIPT_BASELINE = {"super": "30000", "sub": "-25000"}
+
+
+def add_runs(paragraph, runs: list[Run]) -> None:
+    for part in runs:
+        run = paragraph.add_run()
+        run.text = part.text
+        run.font.size = Pt(11)
+        run.font.bold = part.bold or None
+        run.font.italic = part.italic or None
+        run.font.underline = part.underline or None
+        properties = run._r.get_or_add_rPr()
+        if part.strikethrough:
+            properties.set("strike", "sngStrike")
+        if part.script in SCRIPT_BASELINE:
+            properties.set("baseline", SCRIPT_BASELINE[part.script])
+        if part.link:
+            run.hyperlink.address = part.link
+
+
 def render(case: Case, stem: Path) -> Path:
     presentation = Presentation()
     slide = presentation.slides.add_slide(presentation.slide_layouts[TITLE_ONLY_LAYOUT])
@@ -56,8 +76,7 @@ def render(case: Case, stem: Path) -> Path:
         elif isinstance(block, Text):
             box = slide.shapes.add_textbox(MARGIN, top, content_width, Inches(0.6))
             box.text_frame.word_wrap = True
-            box.text_frame.text = block.text
-            box.text_frame.paragraphs[0].runs[0].font.size = Pt(11)
+            add_runs(box.text_frame.paragraphs[0], block.parts())
             top += Inches(0.7)
         elif isinstance(block, Table):
             top = add_table(slide, block, MARGIN, top, content_width)

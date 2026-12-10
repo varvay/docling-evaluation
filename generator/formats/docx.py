@@ -2,10 +2,11 @@ from pathlib import Path
 
 from docx import Document
 from docx.oxml import OxmlElement
+from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml.ns import qn
 from docx.shared import Pt
 
-from generator.model import Case, Cell, Heading, SideBySide, Table, Text, Title, Unsupported
+from generator.model import Case, Cell, Heading, Run, SideBySide, Table, Text, Title, Unsupported
 
 INDENT_STEP = Pt(12)
 
@@ -46,6 +47,38 @@ def add_table(container, table: Table) -> None:
         mark_header_row(built.rows[row])
 
 
+def add_hyperlink(paragraph, url: str, text: str) -> None:
+    relation = paragraph.part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True)
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), relation)
+    run = OxmlElement("w:r")
+    properties = OxmlElement("w:rPr")
+    style = OxmlElement("w:rStyle")
+    style.set(qn("w:val"), "Hyperlink")
+    properties.append(style)
+    run.append(properties)
+    content = OxmlElement("w:t")
+    content.text = text
+    content.set(qn("xml:space"), "preserve")
+    run.append(content)
+    hyperlink.append(run)
+    paragraph._p.append(hyperlink)
+
+
+def add_runs(paragraph, runs: list[Run]) -> None:
+    for part in runs:
+        if part.link:
+            add_hyperlink(paragraph, part.link, part.text)
+            continue
+        run = paragraph.add_run(part.text)
+        run.bold = part.bold or None
+        run.italic = part.italic or None
+        run.underline = part.underline or None
+        run.font.strike = part.strikethrough or None
+        run.font.superscript = part.script == "super" or None
+        run.font.subscript = part.script == "sub" or None
+
+
 def render(case: Case, stem: Path) -> Path:
     document = Document()
     document.styles["Normal"].font.name = "Times New Roman"
@@ -56,7 +89,7 @@ def render(case: Case, stem: Path) -> Path:
         elif isinstance(block, Heading):
             document.add_heading(block.text, level=block.level)
         elif isinstance(block, Text):
-            document.add_paragraph(block.text)
+            add_runs(document.add_paragraph(), block.parts())
         elif isinstance(block, Table):
             add_table(document, block)
             if block.layout.gap_after:

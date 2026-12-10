@@ -16,12 +16,36 @@ class Heading:
     text: str
     level: int
     under_test: bool = False
+    cue: str = "bold-large"
+
+
+@dataclass
+class Run:
+    text: str
+    bold: bool = False
+    italic: bool = False
+    underline: bool = False
+    strikethrough: bool = False
+    script: str = "baseline"
+    link: str | None = None
+
+    def is_plain(self) -> bool:
+        return self == Run(self.text)
 
 
 @dataclass
 class Text:
     text: str
     under_test: bool = False
+    runs: list[Run] | None = None
+    hyphenate: str = "none"
+
+    @classmethod
+    def from_runs(cls, runs: list[Run], under_test: bool = True) -> "Text":
+        return cls("".join(run.text for run in runs), under_test, runs)
+
+    def parts(self) -> list[Run]:
+        return self.runs if self.runs is not None else [Run(self.text)]
 
 
 @dataclass
@@ -90,6 +114,23 @@ Block = Title | Heading | Text | Table | SideBySide
 
 
 @dataclass
+class PageStyle:
+    font: str = "serif"
+    size: float = 11
+    contrast: str = "black-on-white"
+    script: str = "latin"
+
+
+@dataclass
+class ScanStyle:
+    dpi: int = 300
+    scanner: bool = True
+    skew: float = 0
+    noise: str = "none"
+    rotation: int = 0
+
+
+@dataclass
 class Case:
     feature: str
     axis: str
@@ -97,6 +138,8 @@ class Case:
     rank: int
     fmt: str
     blocks: list[Block]
+    page: PageStyle = field(default_factory=PageStyle)
+    scan: ScanStyle | None = None
 
     @property
     def case_id(self) -> str:
@@ -140,7 +183,10 @@ def expected_spec(case: Case) -> dict:
         elif isinstance(block, Heading):
             elements.append({"label": "section_header", "text": block.text, "level": block.level, "under_test": block.under_test})
         elif isinstance(block, Text):
-            elements.append({"label": "text", "text": block.text, "under_test": block.under_test})
+            element = {"label": "text", "text": block.text, "under_test": block.under_test}
+            if block.runs is not None:
+                element["runs"] = [vars(run) for run in block.runs if not run.is_plain()]
+            elements.append(element)
         elif isinstance(block, Table):
             table_elements(block, None, elements)
         elif isinstance(block, SideBySide):

@@ -1,6 +1,8 @@
 from pathlib import Path
 
-from generator.model import Case, Cell, Heading, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.model import Case, Cell, Heading, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
+
+MAX_HEADING_LEVEL = 5
 
 
 def cell_lines(cell: Cell) -> list[str]:
@@ -34,15 +36,36 @@ def table_lines(table: Table) -> list[str]:
     return lines
 
 
+def run_markup(run: Run) -> str:
+    markup = run.text
+    if run.bold:
+        markup = f"**{markup}**"
+    if run.italic:
+        markup = f"__{markup}__"
+    if run.underline:
+        markup = f"[.underline]##{markup}##"
+    if run.strikethrough:
+        markup = f"[.line-through]##{markup}##"
+    if run.script == "super":
+        markup = f"^{markup}^"
+    elif run.script == "sub":
+        markup = f"~{markup}~"
+    if run.link:
+        markup = f"link:{run.link}[{markup}]"
+    return markup
+
+
 def render(case: Case, stem: Path) -> Path:
     lines: list[str] = []
     for block in case.blocks:
         if isinstance(block, Title):
             lines += [f"= {block.text}", ""]
         elif isinstance(block, Heading):
+            if block.level > MAX_HEADING_LEVEL:
+                raise Unsupported("AsciiDoc sections stop at level 5")
             lines += [f"{'=' * (block.level + 1)} {block.text}", ""]
         elif isinstance(block, Text):
-            lines += [block.text, ""]
+            lines += ["".join(run_markup(run) for run in block.parts()), ""]
         elif isinstance(block, Table):
             lines += table_lines(block)
         elif isinstance(block, SideBySide):

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from generator.formats import asciidoc, csv, docx, html, image, md, pdf, pptx, xlsx
 from generator.model import Unsupported, expected_spec
-from generator.scenarios import all_cases
+from generator import catalog
 
 SAMPLES = Path(__file__).parent / "samples"
 RENDERERS = {
@@ -24,7 +24,7 @@ def main() -> None:
     shutil.rmtree(SAMPLES, ignore_errors=True)
     SAMPLES.mkdir()
     generated, skipped = [], []
-    for case in all_cases():
+    for case in catalog.all_cases():
         try:
             RENDERERS[case.fmt](case, SAMPLES / case.case_id)
         except Unsupported as reason:

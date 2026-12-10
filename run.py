@@ -1,5 +1,7 @@
 import argparse
 import json
+import subprocess
+import sys
 import time
 import traceback
 from pathlib import Path
@@ -13,6 +15,7 @@ from docling.pipeline.vlm_pipeline import VlmPipeline
 ROOT = Path(__file__).parent
 SAMPLES = ROOT / "samples"
 OUTPUT = ROOT / "output"
+CURRENT_MARKER = ".current"
 
 
 def pipeline_options(config: str) -> PdfPipelineOptions:
@@ -53,18 +56,12 @@ def sample_files(case_ids: list[str]) -> list[Path]:
     return [next(p for p in SAMPLES.glob(f"{case}.*") if not p.name.endswith(".expected.json")) for case in cases]
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Convert samples with Docling and save DoclingDocument JSON.")
-    parser.add_argument("--config", default="default", choices=["default", "ocr-full", "table-accurate", "enrich", "vlm"])
-    parser.add_argument("cases", nargs="*", help="case ids to run; all when omitted")
-    args = parser.parse_args()
-
-    out_dir = OUTPUT / args.config
-    out_dir.mkdir(parents=True, exist_ok=True)
-    converter = build_converter(args.config)
-
-    for path in sample_files(args.cases):
+def convert_all(config: str, paths: list[Path], out_dir: Path) -> None:
+    converter = build_converter(config)
+    current = out_dir / CURRENT_MARKER
+    for path in paths:
         case_id = path.name.split(".")[0]
+        current.write_text(case_id, encoding="utf-8")
         started = time.perf_counter()
         try:
             document = converter.convert(path).document
@@ -75,7 +72,40 @@ def main() -> None:
             (out_dir / f"{case_id}.error").write_text(traceback.format_exc(), encoding="utf-8")
             (out_dir / f"{case_id}.json").unlink(missing_ok=True)
             status = "error"
-        print(f"{status:5} {time.perf_counter() - started:6.1f}s  {case_id}")
+        print(f"{status:5} {time.perf_counter() - started:6.1f}s  {case_id}", flush=True)
+    current.unlink(missing_ok=True)
+
+
+def supervise(config: str, paths: list[Path], out_dir: Path) -> None:
+    pending = [path.name.split(".")[0] for path in paths]
+    current = out_dir / CURRENT_MARKER
+    while pending:
+        current.unlink(missing_ok=True)
+        worker = subprocess.run([sys.executable, __file__, "--worker", "--config", config, *pending])
+        if worker.returncode == 0:
+            return
+        crashed = current.read_text(encoding="utf-8").strip() if current.exists() else pending[0]
+        message = f"process crashed with exit code {worker.returncode} while converting {crashed}"
+        (out_dir / f"{crashed}.error").write_text(message, encoding="utf-8")
+        (out_dir / f"{crashed}.json").unlink(missing_ok=True)
+        print(f"crash          {crashed}", flush=True)
+        pending = pending[pending.index(crashed) + 1:]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Convert samples with Docling and save DoclingDocument JSON.")
+    parser.add_argument("--config", default="default", choices=["default", "ocr-full", "table-accurate", "enrich", "vlm"])
+    parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("cases", nargs="*", help="case ids to run; all when omitted")
+    args = parser.parse_args()
+
+    out_dir = OUTPUT / args.config
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths = sample_files(args.cases)
+    if args.worker:
+        convert_all(args.config, paths, out_dir)
+    else:
+        supervise(args.config, paths, out_dir)
 
 
 if __name__ == "__main__":

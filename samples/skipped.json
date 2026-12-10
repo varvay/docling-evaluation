@@ -70,5 +70,49 @@
   {
     "case": "table-multiple-tables-side-by-side-asciidoc",
     "reason": "AsciiDoc has no side-by-side layout"
+  },
+  {
+    "case": "page-script-latin-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "page-script-latin-diacritics-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "page-script-cyrillic-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "page-script-greek-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "page-script-cjk-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "page-script-arabic-pdf",
+    "reason": "arabic needs text shaping that the PDF generator can't do (deferred)"
+  },
+  {
+    "case": "page-script-arabic-image",
+    "reason": "arabic needs text shaping that the PDF generator can't do (deferred)"
+  },
+  {
+    "case": "page-script-arabic-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "page-script-devanagari-pdf",
+    "reason": "devanagari needs text shaping that the PDF generator can't do (deferred)"
+  },
+  {
+    "case": "page-script-devanagari-image",
+    "reason": "devanagari needs text shaping that the PDF generator can't do (deferred)"
+  },
+  {
+    "case": "page-script-devanagari-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
   }
 ]

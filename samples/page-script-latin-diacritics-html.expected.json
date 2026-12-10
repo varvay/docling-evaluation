@@ -1,0 +1,171 @@
+{
+  "case": "page-script-latin-diacritics-html",
+  "feature": "page",
+  "axis": "script",
+  "level": "latin-diacritics",
+  "rank": 1,
+  "format": "html",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Rapport trimestriel des op\u00e9rations",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Ce rapport r\u00e9sume les donn\u00e9es op\u00e9rationnelles re\u00e7ues \u00e0 Z\u00fcrich, S\u00e3o Paulo et Krak\u00f3w au cours du dernier trimestre.",
+      "under_test": true
+    },
+    {
+      "label": "section_header",
+      "text": "Synth\u00e8se r\u00e9gionale",
+      "level": 1,
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Chaque r\u00e9gion a transmis ses chiffres selon la proc\u00e9dure habituelle avant l'\u00e9ch\u00e9ance.",
+      "under_test": true
+    },
+    {
+      "label": "table",
+      "under_test": true,
+      "num_rows": 4,
+      "num_cols": 3,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "text": "Header 1",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "text": "Header 2",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "text": "Header 3",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "text": "R1C1 value",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "text": "R1C2 value",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "text": "R1C3 value",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "text": "R2C1 value",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "text": "R2C2 value",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "text": "R2C3 value",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "text": "R3C1 value",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "text": "R3C2 value",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "text": "R3C3 value",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        }
+      ]
+    }
+  ]
+}
