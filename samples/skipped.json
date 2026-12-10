@@ -1,0 +1,74 @@
+[
+  {
+    "case": "baseline-none-0-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "table-size-20x6-pptx",
+    "reason": "A slide table with more than 15 rows is not realistic"
+  },
+  {
+    "case": "table-size-100x8-pptx",
+    "reason": "A slide table with more than 15 rows is not realistic"
+  },
+  {
+    "case": "table-header-rows-0-md",
+    "reason": "Markdown tables have exactly one header row"
+  },
+  {
+    "case": "table-header-rows-2-pptx",
+    "reason": "PPTX tables style at most one header row"
+  },
+  {
+    "case": "table-header-rows-2-md",
+    "reason": "Markdown tables have no spans, nesting or row headers"
+  },
+  {
+    "case": "table-header-rows-2-asciidoc",
+    "reason": "AsciiDoc tables have at most one header row"
+  },
+  {
+    "case": "table-header-rows-3-pptx",
+    "reason": "PPTX tables style at most one header row"
+  },
+  {
+    "case": "table-header-rows-3-md",
+    "reason": "Markdown tables have no spans, nesting or row headers"
+  },
+  {
+    "case": "table-header-rows-3-asciidoc",
+    "reason": "AsciiDoc tables have at most one header row"
+  },
+  {
+    "case": "table-row-headers-column-md",
+    "reason": "Markdown tables have no spans, nesting or row headers"
+  },
+  {
+    "case": "table-row-headers-hierarchical-pptx",
+    "reason": "PPTX tables have no nesting or row sections"
+  },
+  {
+    "case": "table-row-headers-hierarchical-md",
+    "reason": "Markdown tables have no spans, nesting or row headers"
+  },
+  {
+    "case": "table-row-headers-hierarchical-asciidoc",
+    "reason": "AsciiDoc tables are not rendered with nesting or row sections"
+  },
+  {
+    "case": "table-multiple-tables-side-by-side-docx",
+    "reason": "DOCX cannot place two tables side by side without a layout table"
+  },
+  {
+    "case": "table-multiple-tables-side-by-side-html",
+    "reason": "HTML side-by-side layout depends on CSS, which Docling does not apply"
+  },
+  {
+    "case": "table-multiple-tables-side-by-side-md",
+    "reason": "Markdown has no side-by-side layout"
+  },
+  {
+    "case": "table-multiple-tables-side-by-side-asciidoc",
+    "reason": "AsciiDoc has no side-by-side layout"
+  }
+]

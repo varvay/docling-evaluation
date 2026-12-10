@@ -1,0 +1,248 @@
+{
+  "case": "table-row-headers-column-pptx",
+  "feature": "table",
+  "axis": "row-headers",
+  "level": "column",
+  "rank": 1,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "table",
+      "under_test": true,
+      "num_rows": 5,
+      "num_cols": 4,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "text": "Item",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "text": "2023",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "text": "2024",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "text": "2025",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "text": "Cash",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": true,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "text": "1001",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "text": "1002",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "text": "1003",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "text": "Receivables",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": true,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "text": "2001",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "text": "2002",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "text": "2003",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "text": "Loans",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": true,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "text": "3001",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "text": "3002",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "text": "3003",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "text": "Payables",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": true,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "text": "4001",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "text": "4002",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "text": "4003",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        }
+      ]
+    }
+  ]
+}

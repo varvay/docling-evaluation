@@ -47,10 +47,10 @@ def build_converter(config: str) -> DocumentConverter:
 
 
 def sample_files(case_ids: list[str]) -> list[Path]:
-    files = sorted(p for p in SAMPLES.iterdir() if not p.name.endswith(".expected.json") and not p.name.startswith("."))
+    cases = sorted(spec.name.removesuffix(".expected.json") for spec in SAMPLES.glob("*.expected.json"))
     if case_ids:
-        files = [p for p in files if p.name.split(".")[0] in case_ids]
-    return files
+        cases = [case for case in cases if case in case_ids]
+    return [next(p for p in SAMPLES.glob(f"{case}.*") if not p.name.endswith(".expected.json")) for case in cases]
 
 
 def main() -> None:

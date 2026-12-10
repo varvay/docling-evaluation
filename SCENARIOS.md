@@ -289,7 +289,7 @@ Verdicts are enum values, listed from best to worst. A case's verdict is its wor
 |---|---|
 | `PASS` | extracted correctly |
 | `DEGRADED` | extracted, but with errors in its text, attributes or position |
-| `FLATTENED` | the content is correct, but its nesting is lost (composition cases only) |
+| `FLATTENED` | the content is correct, but its nesting is lost (composition cases and the table nesting axis) |
 | `FAIL` | missing or unusable |
 | `INVALID` | the baseline filler failed, so the generator is at fault; excluded from results |
 
@@ -304,9 +304,12 @@ Verdicts are enum values, listed from best to worst. A case's verdict is its wor
 ### Table-specific
 | Verdict | Rule |
 |---|---|
-| `PASS` | grid shape exact, every cell's text exact, every span exact, every header flag exact |
+| `PASS` | grid shape exact, every cell's text exact, every span exact, every header flag exact (`column_header`, `row_header`, `row_section`) |
 | `DEGRADED` | grid shape exact, ≥ 90% of cells exact, span/header errors ≤ 2 |
 | `FAIL` | grid shape wrong (row or column count), or < 90% of cells exact, or the table was not detected |
+
+- **Empty cells:** if the expected cell is empty, it is satisfied when the output has no cell at that position, or has a cell with empty text.
+- **Nested tables:** a cell that holds a nested table is not compared by text. The inner table is judged as its own table, and it must be linked from that cell (`RichTableCell.ref`). If the link is lost, the inner table gets `FLATTENED`.
 
 ### Reading order
 | Verdict | Rule |

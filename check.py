@@ -61,11 +61,15 @@ def flatten(document: DoclingDocument) -> list[ActualItem]:
     return items
 
 
+def text_cells(expected: dict) -> list[dict]:
+    return [cell for cell in expected["cells"] if not cell["nested"] and normalise(cell["text"])]
+
+
 def table_match_score(expected: dict, actual: ActualItem) -> float:
     if actual.table is None:
         return 0.0
     actual_texts = {normalise(cell.text) for cell in actual.table.data.table_cells}
-    expected_texts = [normalise(cell["text"]) for cell in expected["cells"]]
+    expected_texts = [normalise(cell["text"]) for cell in text_cells(expected)]
     return sum(text in actual_texts for text in expected_texts) / len(expected_texts)
 
 
@@ -129,21 +133,27 @@ def judge_table(expected: dict, actual: ActualItem) -> ElementResult:
         result.degrade("FAIL", f"shape {data.num_rows}x{data.num_cols}, expected {expected['num_rows']}x{expected['num_cols']}")
         return result
     anchored = {(cell.start_row_offset_idx, cell.start_col_offset_idx): cell for cell in data.table_cells}
+    countable = text_cells(expected)
     exact_text = 0
     structure_errors = []
     for cell in expected["cells"]:
         position = (cell["row"], cell["col"])
         found = anchored.get(position)
+        expected_text = normalise(cell["text"])
         if found is None:
-            structure_errors.append(f"no cell at {position}")
+            if expected_text or cell["nested"]:
+                structure_errors.append(f"no cell at {position}")
             continue
-        if normalise(found.text) == normalise(cell["text"]):
+        if cell in countable and normalise(found.text) == expected_text:
             exact_text += 1
+        if not cell["nested"] and expected_text == "" and normalise(found.text):
+            structure_errors.append(f"text {found.text!r} at {position}, expected empty")
         if (found.row_span, found.col_span) != (cell["row_span"], cell["col_span"]):
             structure_errors.append(f"span {found.row_span}x{found.col_span} at {position}, expected {cell['row_span']}x{cell['col_span']}")
-        if found.column_header != cell["column_header"]:
-            structure_errors.append(f"column_header {found.column_header} at {position}")
-    ratio = exact_text / len(expected["cells"])
+        for flag in ["column_header", "row_header", "row_section"]:
+            if getattr(found, flag) != cell[flag]:
+                structure_errors.append(f"{flag} {getattr(found, flag)} at {position}")
+    ratio = exact_text / len(countable)
     if ratio < 1.0:
         result.reasons.append(f"{ratio:.0%} cells exact")
     result.reasons += structure_errors
@@ -156,6 +166,29 @@ def judge_table(expected: dict, actual: ActualItem) -> ElementResult:
     return result
 
 
+def element_name(expected: dict) -> str:
+    return f"{expected['label']}[{expected['position']}]"
+
+
+def nested_in_cell(parent: TableItem, row: int, col: int, child: TableItem) -> bool:
+    for cell in parent.data.table_cells:
+        if (cell.start_row_offset_idx, cell.start_col_offset_idx) == (row, col):
+            reference = getattr(cell, "ref", None)
+            if reference is None:
+                return False
+            return reference.cref in {child.self_ref, child.parent.cref if child.parent else None}
+    return False
+
+
+def judge_nesting(expected: dict, actual: ActualItem, matches: list[int | None], actual_items: list[ActualItem], result: ElementResult) -> None:
+    link = expected["parent"]
+    parent_index = matches[link["element"]]
+    if parent_index is None:
+        result.degrade("FLATTENED", "parent table not found")
+    elif not nested_in_cell(actual_items[parent_index].table, link["row"], link["col"], actual.table):
+        result.degrade("FLATTENED", f"not nested in cell ({link['row']}, {link['col']}) of element {link['element']}")
+
+
 def judge_case(spec: dict, document: DoclingDocument) -> tuple[str, list[str]]:
     actual_items = flatten(document)
     expected_elements = spec["elements"]
@@ -164,22 +197,25 @@ def judge_case(spec: dict, document: DoclingDocument) -> tuple[str, list[str]]:
 
     results = []
     for position, (expected, index) in enumerate(zip(expected_elements, matches)):
+        expected["position"] = position
         if index is None:
             results.append(ElementResult(expected, "FAIL", ["not found"]))
             continue
         actual = actual_items[index]
         result = judge_table(expected, actual) if expected["label"] == "table" else judge_text(expected, actual)
+        if "parent" in expected:
+            judge_nesting(expected, actual, matches, actual_items, result)
         if position not in ordered:
             result.degrade("DEGRADED", "out of reading order")
         results.append(result)
 
     filler_failures = [r for r in results if not r.expected["under_test"] and r.verdict == "FAIL"]
     if filler_failures:
-        return "INVALID", [f"filler {r.expected['label']}: {'; '.join(r.reasons)}" for r in filler_failures]
+        return "INVALID", [f"filler {element_name(r.expected)}: {'; '.join(r.reasons)}" for r in filler_failures]
 
     under_test = [r for r in results if r.expected["under_test"]]
     verdict = max((r.verdict for r in under_test), key=SEVERITY.index)
-    reasons = [f"{r.expected['label']}: {'; '.join(r.reasons)}" for r in under_test if r.reasons]
+    reasons = [f"{element_name(r.expected)}: {'; '.join(r.reasons)}" for r in under_test if r.reasons]
     return verdict, reasons
 
 
