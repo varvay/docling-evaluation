@@ -356,6 +356,17 @@ Bullet glyphs are not compared: for bullets, the test is whether the item is sti
 
 Pictures match in document order. Chart labels and values count as recovered when they appear in the chart data Docling attaches to the picture, or anywhere in the extracted text or tables. (In XLSX the chart's data cells are part of the sheet, so they are always present.)
 
+**Footnotes, furniture, references**
+
+| Finding | Severity | Kind |
+|---|---|---|
+| page header or footer not in the `furniture` layer | `FAIL` | `role` |
+| `text` where `footnote`, `reference`, `page_header` or `page_footer` is expected | `DEGRADED` | `role` |
+| contents entries extracted, but not as a `document_index` | `DEGRADED` | `role` |
+| some contents entries missing from the `document_index` | `DEGRADED` | `text` |
+
+Footnotes and page furniture are `order_free`. In PDF and image every page's header and footer is expected; in DOCX each distinct header and the footer are expected once, since the file stores them per section, not per page.
+
 **Tables**
 
 | Finding | Severity | Kind |

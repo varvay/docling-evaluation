@@ -151,6 +151,59 @@ class TextBox:
     height: float
 
 
+@dataclass
+class Notes:
+    body: list[str]
+    notes: list[str]
+    kind: str = "footnote"
+    columns: int = 1
+
+
+@dataclass
+class Furniture:
+    mode: str = "none"
+    pages: int = 3
+    header: str = "Operations Report (Internal)"
+    even_header: str = "Regional Operations Summary"
+
+    def page_texts(self) -> list[tuple[str | None, str | None]]:
+        result = []
+        for page in range(1, self.pages + 1):
+            if self.mode == "page-number":
+                result.append((None, str(page)))
+            elif self.mode == "text-and-number":
+                result.append((self.header, f"Page {page} of {self.pages}"))
+            elif self.mode == "odd-even":
+                result.append((self.header if page % 2 else self.even_header, str(page)))
+            elif self.mode == "first-page":
+                result.append((None if page == 1 else self.header, str(page)))
+            else:
+                result.append((None, None))
+        return result
+
+
+@dataclass
+class ContentsEntry:
+    level: int
+    title: str
+    page: int
+
+
+@dataclass
+class Contents:
+    entries: list[ContentsEntry]
+    leaders: bool = False
+
+
+@dataclass
+class Bibliography:
+    entries: list[str]
+    numbered: bool = False
+
+    def labelled(self) -> list[str]:
+        return [f"[{index + 1}] {entry}" if self.numbered else entry for index, entry in enumerate(self.entries)]
+
+
 ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"]
 BULLET_GLYPHS = {"bullet": "•", "custom": "►"}
 
@@ -195,7 +248,7 @@ class SideBySide:
     right: Table
 
 
-Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox | FigureRow
+Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox | FigureRow | Notes | Contents | Bibliography
 
 
 @dataclass
@@ -226,6 +279,7 @@ class Case:
     page: PageStyle = field(default_factory=PageStyle)
     scan: ScanStyle | None = None
     expected_blocks: list[Block] | None = None
+    furniture: Furniture = field(default_factory=Furniture)
 
     @property
     def case_id(self) -> str:
@@ -310,8 +364,29 @@ def expected_spec(case: Case) -> dict:
         "level": case.level,
         "rank": case.rank,
         "format": case.fmt,
-        "elements": block_elements(case.expected_blocks if case.expected_blocks is not None else case.blocks),
+        "elements": block_elements(case.expected_blocks if case.expected_blocks is not None else case.blocks) + furniture_elements(case),
     }
+
+
+def furniture_elements(case: Case) -> list[dict]:
+    if case.furniture.mode == "none":
+        return []
+    texts = case.furniture.page_texts() if case.fmt in {"pdf", "image"} else distinct_furniture(case.furniture)
+    elements = []
+    for header, footer in texts:
+        for label, text in [("page_header", header), ("page_footer", footer)]:
+            if text is not None:
+                elements.append({"label": label, "text": text, "under_test": True, "layer": "furniture", "order_free": True})
+    return elements
+
+
+def distinct_furniture(furniture: Furniture) -> list[tuple[str | None, str | None]]:
+    seen: list[tuple[str | None, str | None]] = []
+    for header, _ in furniture.page_texts():
+        pair = (header, None)
+        if header is not None and pair not in seen:
+            seen.append(pair)
+    return seen + [(None, furniture.page_texts()[0][1])]
 
 
 def block_elements(blocks: list[Block]) -> list[dict]:
@@ -336,6 +411,13 @@ def block_elements(blocks: list[Block]) -> list[dict]:
             elements += [text_element(text) for text in block.main + block.side]
         elif isinstance(block, TextBox):
             elements.append(text_element(block.text))
+        elif isinstance(block, Notes):
+            elements += [{"label": "text", "text": paragraph, "under_test": False} for paragraph in block.body]
+            elements += [{"label": "footnote", "text": f"{index + 1} {note}", "under_test": True, "order_free": True} for index, note in enumerate(block.notes)]
+        elif isinstance(block, Contents):
+            elements.append({"label": "document_index", "entries": [entry.title for entry in block.entries], "under_test": True})
+        elif isinstance(block, Bibliography):
+            elements += [{"label": "reference", "text": entry, "under_test": True} for entry in block.labelled()]
         elif isinstance(block, Picture):
             picture_elements(block, elements)
         elif isinstance(block, FigureRow):

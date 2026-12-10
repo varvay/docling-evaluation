@@ -162,5 +162,9 @@
   {
     "case": "picture-caption-position-beside-html",
     "reason": "A caption beside its figure needs CSS, which Docling does not apply"
+  },
+  {
+    "case": "references-footnote-kind-endnote-md",
+    "reason": "Markdown has single-column footnotes only"
   }
 ]

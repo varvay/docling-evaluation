@@ -22,7 +22,7 @@ from reportlab.platypus import TableStyle
 
 from generator.formats import scan
 from generator.formats import pictures
-from generator.model import Case, ColumnSection, FigureRow, Heading, ListBlock, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
+from generator.model import Bibliography, Case, ColumnSection, Contents, FigureRow, Furniture, Heading, ListBlock, Notes, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 rl_config.invariant = 1
 FONT_DIR = Path("/System/Library/Fonts/Supplemental")
@@ -81,6 +81,8 @@ class Styles:
         self.body = self.paragraph("body", self.regular, size, space_after=size * 0.7)
         self.side = self.paragraph("side", self.regular, size * 0.9, space_after=size * 0.5)
         self.caption = self.paragraph("caption", self.italic, size * 0.85, space_after=size * 0.5)
+        self.note = self.paragraph("note", self.regular, size * 0.8, space_after=size * 0.3)
+        self.reference = ParagraphStyle("reference", parent=self.body, leftIndent=18, firstLineIndent=-18, spaceAfter=size * 0.4)
         self.pull_quote = ParagraphStyle(
             "pull-quote",
             parent=self.paragraph("pull-quote-base", self.italic, size * 1.6, space_after=size),
@@ -283,6 +285,12 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         return [BalancedColumns(inner, nCols=block.columns, spaceBefore=4, spaceAfter=8)]
     if isinstance(block, Sidebar):
         return [sidebar_table(block, styles)]
+    if isinstance(block, Notes):
+        return notes_flowables(block, styles)
+    if isinstance(block, Contents):
+        return [contents_table(block, styles), Spacer(0, 8)]
+    if isinstance(block, Bibliography):
+        return [PdfParagraph(html.escape(entry), styles.reference) for entry in block.labelled()]
     if isinstance(block, TextBox):
         raise Unsupported("Positioned text boxes are a DOCX/PPTX construct")
     raise ValueError(f"Unknown block: {block!r}")
@@ -328,6 +336,79 @@ def figure_flowables(block: Picture, styles: Styles) -> list[Flowable]:
     return [picture, caption]
 
 
+def note_text(index: int, note: str) -> str:
+    return f"{index + 1} {note}"
+
+
+def notes_flowables(block: Notes, styles: Styles) -> list[Flowable]:
+    body = [PdfParagraph(f"{html.escape(paragraph)}<super>{index + 1}</super>", styles.body) for index, paragraph in enumerate(block.body)]
+    if block.columns > 1:
+        body = [BalancedColumns(body, nCols=block.columns, spaceAfter=8)]
+    if block.kind == "endnote":
+        notes = [PdfParagraph(html.escape(note_text(index, note)), styles.note) for index, note in enumerate(block.notes)]
+        return body + [PdfParagraph("Notes", styles.headings[(1, "bold-large")])] + notes
+    return body
+
+
+def footnote_painter(block: Notes, styles: Styles):
+    def paint(canvas, document):
+        if canvas.getPageNumber() != 1:
+            return
+        columns = block.columns
+        width = (FRAME_WIDTH - 12 * (columns - 1)) / columns
+        per_column = -(-len(block.notes) // columns)
+        bottom = 60
+        canvas.saveState()
+        canvas.setStrokeColor(styles.color)
+        canvas.line(72 + FRAME_PADDING, bottom + per_column * styles.size * 1.6 + 6, 72 + FRAME_PADDING + 120, bottom + per_column * styles.size * 1.6 + 6)
+        for index, note in enumerate(block.notes):
+            column, row = divmod(index, per_column)
+            paragraph = PdfParagraph(html.escape(note_text(index, note)), styles.note)
+            paragraph.wrapOn(canvas, width, 100)
+            x = 72 + FRAME_PADDING + column * (width + 12)
+            y = bottom + (per_column - row - 1) * styles.size * 1.6
+            paragraph.drawOn(canvas, x, y)
+        canvas.restoreState()
+
+    return paint
+
+
+def furniture_painter(furniture: Furniture, styles: Styles):
+    texts = furniture.page_texts()
+
+    def paint(canvas, document):
+        page = canvas.getPageNumber()
+        if page > len(texts):
+            return
+        header, footer = texts[page - 1]
+        canvas.saveState()
+        canvas.setFont(styles.regular, styles.size * 0.85)
+        canvas.setFillColor(styles.color)
+        if header is not None:
+            canvas.drawString(72 + FRAME_PADDING, A4[1] - 45, header)
+            canvas.line(72 + FRAME_PADDING, A4[1] - 50, A4[0] - 72 - FRAME_PADDING, A4[1] - 50)
+        if footer is not None:
+            canvas.drawCentredString(A4[0] / 2, 35, footer)
+        canvas.restoreState()
+
+    return paint
+
+
+def contents_table(block: Contents, styles: Styles) -> PdfTable:
+    title_width = FRAME_WIDTH - 40
+    rows = []
+    for entry in block.entries:
+        indent = 14 * (entry.level - 1)
+        text = entry.title
+        if block.leaders:
+            dot = pdfmetrics.stringWidth(" .", styles.regular, styles.size)
+            room = title_width - indent - pdfmetrics.stringWidth(text, styles.regular, styles.size) - 12
+            text = text + " ." * max(int(room / dot), 0)
+        style = ParagraphStyle(f"toc-{entry.level}", parent=styles.body, leftIndent=indent, spaceAfter=2)
+        rows.append([PdfParagraph(html.escape(text), style), PdfParagraph(str(entry.page), styles.body)])
+    return PdfTable(rows, colWidths=[title_width, 40], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "BOTTOM"), ("ALIGN", (1, 0), (1, -1), "RIGHT")]))
+
+
 def column_table(block: ColumnSection, styles: Styles) -> PdfTable:
     bounds = [0] + block.breaks + [len(block.blocks)]
     columns = [[flowable for child in block.blocks[a:b] for flowable in block_flowables(child, styles)] for a, b in zip(bounds, bounds[1:])]
@@ -354,8 +435,14 @@ def render_vector(case: Case, stem: Path) -> Path:
     story: list[Flowable] = [flowable for block in case.blocks for flowable in block_flowables(block, styles)]
     while story and isinstance(story[-1], Spacer):
         story.pop()
-    painter = page_painter(styles, stem)
-    SimpleDocTemplate(str(path), pagesize=A4).build(story, onFirstPage=painter, onLaterPages=painter)
+    painters = [page_painter(styles, stem), furniture_painter(case.furniture, styles)]
+    painters += [footnote_painter(block, styles) for block in case.blocks if isinstance(block, Notes) and block.kind == "footnote"]
+
+    def paint(canvas, document):
+        for painter in painters:
+            painter(canvas, document)
+
+    SimpleDocTemplate(str(path), pagesize=A4).build(story, onFirstPage=paint, onLaterPages=paint)
     for leftover in stem.parent.glob(f"{stem.name}.photo.png"):
         leftover.unlink()
     return path

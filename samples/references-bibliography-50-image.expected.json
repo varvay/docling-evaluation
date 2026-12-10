@@ -1,0 +1,276 @@
+{
+  "case": "references-bibliography-50-image",
+  "feature": "references",
+  "axis": "bibliography",
+  "level": "50",
+  "rank": 1,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "section_header",
+      "text": "References",
+      "level": 1,
+      "under_test": false
+    },
+    {
+      "label": "reference",
+      "text": "Andersen, A. and Dlamini, B. (2015). Regional logistics planning in practice, volume 1. Journal of Operations Studies, 10(2), 100-112.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Baptiste, A. and Eriksen, B. (2016). Measuring service quality in distributed offices, volume 2. Journal of Operations Studies, 11(2), 107-119.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Chen, A. and Fontaine, B. (2017). Warehouse consolidation and its operating effects, volume 3. Journal of Operations Studies, 12(2), 114-126.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Dlamini, A. and Gupta, B. (2018). Supplier risk in long-term procurement contracts, volume 4. Journal of Operations Studies, 13(2), 121-133.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Eriksen, A. and Haddad, B. (2019). Training programmes for operational supervisors, volume 5. Journal of Operations Studies, 14(2), 128-140.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Fontaine, A. and Ivanova, B. (2020). Regional logistics planning in practice, volume 6. Journal of Operations Studies, 15(2), 135-147.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Gupta, A. and Jansen, B. (2021). Measuring service quality in distributed offices, volume 7. Journal of Operations Studies, 16(2), 142-154.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Haddad, A. and Andersen, B. (2022). Warehouse consolidation and its operating effects, volume 8. Journal of Operations Studies, 17(2), 149-161.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Ivanova, A. and Baptiste, B. (2023). Supplier risk in long-term procurement contracts, volume 9. Journal of Operations Studies, 18(2), 156-168.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Jansen, A. and Chen, B. (2024). Training programmes for operational supervisors, volume 10. Journal of Operations Studies, 19(2), 163-175.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Andersen, A. and Dlamini, B. (2015). Regional logistics planning in practice, volume 11. Journal of Operations Studies, 20(2), 170-182.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Baptiste, A. and Eriksen, B. (2016). Measuring service quality in distributed offices, volume 12. Journal of Operations Studies, 21(2), 177-189.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Chen, A. and Fontaine, B. (2017). Warehouse consolidation and its operating effects, volume 13. Journal of Operations Studies, 22(2), 184-196.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Dlamini, A. and Gupta, B. (2018). Supplier risk in long-term procurement contracts, volume 14. Journal of Operations Studies, 23(2), 191-203.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Eriksen, A. and Haddad, B. (2019). Training programmes for operational supervisors, volume 15. Journal of Operations Studies, 24(2), 198-210.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Fontaine, A. and Ivanova, B. (2020). Regional logistics planning in practice, volume 16. Journal of Operations Studies, 25(2), 205-217.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Gupta, A. and Jansen, B. (2021). Measuring service quality in distributed offices, volume 17. Journal of Operations Studies, 26(2), 212-224.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Haddad, A. and Andersen, B. (2022). Warehouse consolidation and its operating effects, volume 18. Journal of Operations Studies, 27(2), 219-231.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Ivanova, A. and Baptiste, B. (2023). Supplier risk in long-term procurement contracts, volume 19. Journal of Operations Studies, 28(2), 226-238.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Jansen, A. and Chen, B. (2024). Training programmes for operational supervisors, volume 20. Journal of Operations Studies, 29(2), 233-245.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Andersen, A. and Dlamini, B. (2015). Regional logistics planning in practice, volume 21. Journal of Operations Studies, 30(2), 240-252.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Baptiste, A. and Eriksen, B. (2016). Measuring service quality in distributed offices, volume 22. Journal of Operations Studies, 31(2), 247-259.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Chen, A. and Fontaine, B. (2017). Warehouse consolidation and its operating effects, volume 23. Journal of Operations Studies, 32(2), 254-266.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Dlamini, A. and Gupta, B. (2018). Supplier risk in long-term procurement contracts, volume 24. Journal of Operations Studies, 33(2), 261-273.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Eriksen, A. and Haddad, B. (2019). Training programmes for operational supervisors, volume 25. Journal of Operations Studies, 34(2), 268-280.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Fontaine, A. and Ivanova, B. (2020). Regional logistics planning in practice, volume 26. Journal of Operations Studies, 35(2), 275-287.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Gupta, A. and Jansen, B. (2021). Measuring service quality in distributed offices, volume 27. Journal of Operations Studies, 36(2), 282-294.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Haddad, A. and Andersen, B. (2022). Warehouse consolidation and its operating effects, volume 28. Journal of Operations Studies, 37(2), 289-301.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Ivanova, A. and Baptiste, B. (2023). Supplier risk in long-term procurement contracts, volume 29. Journal of Operations Studies, 38(2), 296-308.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Jansen, A. and Chen, B. (2024). Training programmes for operational supervisors, volume 30. Journal of Operations Studies, 39(2), 303-315.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Andersen, A. and Dlamini, B. (2015). Regional logistics planning in practice, volume 31. Journal of Operations Studies, 40(2), 310-322.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Baptiste, A. and Eriksen, B. (2016). Measuring service quality in distributed offices, volume 32. Journal of Operations Studies, 41(2), 317-329.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Chen, A. and Fontaine, B. (2017). Warehouse consolidation and its operating effects, volume 33. Journal of Operations Studies, 42(2), 324-336.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Dlamini, A. and Gupta, B. (2018). Supplier risk in long-term procurement contracts, volume 34. Journal of Operations Studies, 43(2), 331-343.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Eriksen, A. and Haddad, B. (2019). Training programmes for operational supervisors, volume 35. Journal of Operations Studies, 44(2), 338-350.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Fontaine, A. and Ivanova, B. (2020). Regional logistics planning in practice, volume 36. Journal of Operations Studies, 45(2), 345-357.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Gupta, A. and Jansen, B. (2021). Measuring service quality in distributed offices, volume 37. Journal of Operations Studies, 46(2), 352-364.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Haddad, A. and Andersen, B. (2022). Warehouse consolidation and its operating effects, volume 38. Journal of Operations Studies, 47(2), 359-371.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Ivanova, A. and Baptiste, B. (2023). Supplier risk in long-term procurement contracts, volume 39. Journal of Operations Studies, 48(2), 366-378.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Jansen, A. and Chen, B. (2024). Training programmes for operational supervisors, volume 40. Journal of Operations Studies, 49(2), 373-385.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Andersen, A. and Dlamini, B. (2015). Regional logistics planning in practice, volume 41. Journal of Operations Studies, 50(2), 380-392.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Baptiste, A. and Eriksen, B. (2016). Measuring service quality in distributed offices, volume 42. Journal of Operations Studies, 51(2), 387-399.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Chen, A. and Fontaine, B. (2017). Warehouse consolidation and its operating effects, volume 43. Journal of Operations Studies, 52(2), 394-406.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Dlamini, A. and Gupta, B. (2018). Supplier risk in long-term procurement contracts, volume 44. Journal of Operations Studies, 53(2), 401-413.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Eriksen, A. and Haddad, B. (2019). Training programmes for operational supervisors, volume 45. Journal of Operations Studies, 54(2), 408-420.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Fontaine, A. and Ivanova, B. (2020). Regional logistics planning in practice, volume 46. Journal of Operations Studies, 55(2), 415-427.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Gupta, A. and Jansen, B. (2021). Measuring service quality in distributed offices, volume 47. Journal of Operations Studies, 56(2), 422-434.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Haddad, A. and Andersen, B. (2022). Warehouse consolidation and its operating effects, volume 48. Journal of Operations Studies, 57(2), 429-441.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Ivanova, A. and Baptiste, B. (2023). Supplier risk in long-term procurement contracts, volume 49. Journal of Operations Studies, 58(2), 436-448.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "Jansen, A. and Chen, B. (2024). Training programmes for operational supervisors, volume 50. Journal of Operations Studies, 59(2), 443-455.",
+      "under_test": true
+    }
+  ]
+}

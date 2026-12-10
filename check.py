@@ -21,7 +21,7 @@ MAX_SPLIT_PIECES = 12
 
 SEVERITY = ["PASS", "DEGRADED", "FAIL"]
 KINDS = ["text", "structure", "role", "inline", "nesting", "split", "merged", "order", "missing"]
-ADJACENT_LABELS = [{"title", "section_header"}, {"text", "paragraph"}, {"list_item", "text"}, {"list_item", "paragraph"}, {"picture", "chart"}, {"caption", "text"}]
+ADJACENT_LABELS = [{"title", "section_header"}, {"text", "paragraph"}, {"list_item", "text"}, {"list_item", "paragraph"}, {"picture", "chart"}, {"caption", "text"}, {"reference", "text"}, {"reference", "list_item"}, {"footnote", "text"}, {"page_header", "text"}, {"page_footer", "text"}]
 TEXT_SUBSTITUTIONS = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-"})
 
 
@@ -171,6 +171,8 @@ PICTURE_LABELS = {"picture", "chart"}
 
 
 def match_score(expected: dict, actual: ActualItem) -> float:
+    if expected["label"] == "document_index":
+        return 1.0 if actual.label == "document_index" else 0.0
     if expected["label"] in PICTURE_LABELS:
         return 1.0 if actual.picture is not None else 0.0
     if expected["label"] == "table":
@@ -194,7 +196,7 @@ def align(expected_elements: list[dict], actual_items: list[ActualItem]) -> list
             if matches[position] is not None:
                 continue
             scored = [(score(expected, actual), index) for index, actual in enumerate(actual_items) if index not in consumed]
-            best_score, best_index = max(scored, key=lambda pair: (pair[0], -pair[1]), default=(0.0, None))
+            best_score, best_index = max(scored, key=lambda pair: (pair[0], actual_items[pair[1]].label == expected["label"], -pair[1]), default=(0.0, None))
             if best_index is not None and best_score >= MATCH_THRESHOLD:
                 consumed.add(best_index)
                 matches[position] = best_index
@@ -228,8 +230,9 @@ def judge_text(expected: dict, actual: ActualItem, result: ElementResult, split:
     if actual.label != expected["label"]:
         adjacent = {actual.label, expected["label"]} in ADJACENT_LABELS
         result.add("DEGRADED" if adjacent else "FAIL", "role", f"label {actual.label}, expected {expected['label']}")
-    if actual.layer != "body":
-        result.add("FAIL", "role", f"content layer {actual.layer}")
+    expected_layer = expected.get("layer", "body")
+    if actual.layer != expected_layer:
+        result.add("FAIL", "role", f"content layer {actual.layer}, expected {expected_layer}")
     if "level" in expected and actual.level != expected["level"]:
         result.add("DEGRADED", "structure", f"level {actual.level}, expected {expected['level']}")
     if "runs" in expected:
@@ -361,6 +364,31 @@ def judge_picture(expected: dict, actual: ActualItem, actual_items: list[ActualI
         result.add("DEGRADED", "text", f"chart {expected['check']}: {len(found)} of {len(wanted)} recovered")
 
 
+def item_texts(item: ActualItem) -> str:
+    if item.table is not None:
+        return " ".join(cell.text for cell in item.table.data.table_cells)
+    return item.text
+
+
+def entries_found(entries: list[str], text: str) -> list[str]:
+    haystack = normalise(text).lower()
+    return [entry for entry in entries if normalise(entry).lower() in haystack]
+
+
+def judge_contents(expected: dict, actual: ActualItem, result: ElementResult) -> None:
+    found = entries_found(expected["entries"], item_texts(actual))
+    if len(found) < len(expected["entries"]):
+        result.add("DEGRADED", "text", f"{len(found)} of {len(expected['entries'])} contents entries inside the document index")
+
+
+def judge_missing_contents(expected: dict, actual_items: list[ActualItem], result: ElementResult) -> None:
+    found = entries_found(expected["entries"], " ".join(item_texts(item) for item in actual_items))
+    if len(found) >= len(expected["entries"]) * MATCH_THRESHOLD:
+        result.add("DEGRADED", "role", "contents entries extracted, but not as a document index")
+    else:
+        result.add("FAIL", "missing", f"not found; {len(found)} of {len(expected['entries'])} contents entries anywhere")
+
+
 def judge_caption_link(expected: dict, matches: list[int | None], actual_items: list[ActualItem], result: ElementResult) -> None:
     picture_index = matches[expected["caption_of"]]
     if picture_index is None:
@@ -484,12 +512,16 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
     for position, (expected, index) in enumerate(zip(expected_elements, matches)):
         result = ElementResult(expected)
         if index is None:
-            if expected["label"] in PICTURE_LABELS:
+            if expected["label"] == "document_index":
+                judge_missing_contents(expected, actual_items, result)
+            elif expected["label"] in PICTURE_LABELS:
                 result.add("FAIL", "missing", "not found; no picture detected")
             elif expected["label"] == "table":
                 judge_missing_table(expected, actual_items, claimed, expected_elements, result)
             else:
                 judge_missing_text(expected, actual_items, result)
+        elif expected["label"] == "document_index":
+            judge_contents(expected, actual_items[index], result)
         elif expected["label"] in PICTURE_LABELS:
             judge_picture(expected, actual_items[index], actual_items, result)
         else:

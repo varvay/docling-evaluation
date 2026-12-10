@@ -1,0 +1,51 @@
+{
+  "case": "references-bibliography-numbered-pdf",
+  "feature": "references",
+  "axis": "bibliography",
+  "level": "numbered",
+  "rank": 2,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "section_header",
+      "text": "References",
+      "level": 1,
+      "under_test": false
+    },
+    {
+      "label": "reference",
+      "text": "[1] Andersen, A. and Dlamini, B. (2015). Regional logistics planning in practice, volume 1. Journal of Operations Studies, 10(2), 100-112.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "[2] Baptiste, A. and Eriksen, B. (2016). Measuring service quality in distributed offices, volume 2. Journal of Operations Studies, 11(2), 107-119.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "[3] Chen, A. and Fontaine, B. (2017). Warehouse consolidation and its operating effects, volume 3. Journal of Operations Studies, 12(2), 114-126.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "[4] Dlamini, A. and Gupta, B. (2018). Supplier risk in long-term procurement contracts, volume 4. Journal of Operations Studies, 13(2), 121-133.",
+      "under_test": true
+    },
+    {
+      "label": "reference",
+      "text": "[5] Eriksen, A. and Haddad, B. (2019). Training programmes for operational supervisors, volume 5. Journal of Operations Studies, 14(2), 128-140.",
+      "under_test": true
+    }
+  ]
+}

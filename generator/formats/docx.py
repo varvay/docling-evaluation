@@ -4,13 +4,16 @@ from docx import Document
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls
 from docx.opc.constants import RELATIONSHIP_TYPE
+from docx.opc.packuri import PackURI
+from docx.opc.part import Part
+from docx.enum.text import WD_TAB_LEADER
 from docx.oxml.ns import qn
 from docx.enum.section import WD_SECTION
 from docx.enum.text import WD_BREAK
 from docx.shared import Inches, Pt
 
 from generator.formats import pictures
-from generator.model import BULLET_GLYPHS, Case, Cell, ColumnSection, FigureRow, Heading, ListBlock, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
+from generator.model import BULLET_GLYPHS, Bibliography, Case, Cell, ColumnSection, Contents, FigureRow, Furniture, Heading, ListBlock, Notes, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 INDENT_STEP = Pt(12)
 
@@ -243,8 +246,138 @@ def add_block(document, numbering: "Numbering", block) -> None:
             add_text(document, text)
     elif isinstance(block, TextBox):
         add_frame(add_text(document, block.text), block.left, block.top, block.width, block.height)
+    elif isinstance(block, Notes):
+        add_notes(document, block)
+    elif isinstance(block, Contents):
+        add_contents(document, block)
+    elif isinstance(block, Bibliography):
+        for entry in block.labelled():
+            paragraph = document.add_paragraph(entry)
+            paragraph.paragraph_format.left_indent = Pt(18)
+            paragraph.paragraph_format.first_line_indent = Pt(-18)
     elif isinstance(block, SideBySide):
         raise Unsupported("DOCX cannot place two tables side by side without a layout table")
+
+
+NOTE_PARTS = {
+    "footnote": ("footnotes", "/word/footnotes.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml", RELATIONSHIP_TYPE.FOOTNOTES),
+    "endnote": ("endnotes", "/word/endnotes.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.endnotes+xml", RELATIONSHIP_TYPE.ENDNOTES),
+}
+W_NAMESPACE = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+
+
+def note_xml(kind: str, notes: list[str]) -> bytes:
+    root, _, _, _ = NOTE_PARTS[kind]
+    separators = (
+        f'<w:{kind} w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:{kind}>'
+        f'<w:{kind} w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:{kind}>'
+    )
+    reference = "footnoteRef" if kind == "footnote" else "endnoteRef"
+    bodies = "".join(
+        f'<w:{kind} w:id="{index + 1}"><w:p><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:{reference}/></w:r>'
+        f'<w:r><w:t xml:space="preserve"> {html_escape(note)}</w:t></w:r></w:p></w:{kind}>'
+        for index, note in enumerate(notes)
+    )
+    return f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:{root} {W_NAMESPACE}>{separators}{bodies}</w:{root}>'.encode("utf-8")
+
+
+def html_escape(text: str) -> str:
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def add_notes(document, block: Notes) -> None:
+    _, uri, content_type, relation = NOTE_PARTS[block.kind]
+    part = Part(PackURI(uri), content_type, note_xml(block.kind, block.notes), document.part.package)
+    document.part.relate_to(part, relation)
+    if block.columns > 1:
+        set_columns(document.sections[-1], 1)
+        set_columns(document.add_section(WD_SECTION.CONTINUOUS), block.columns)
+    reference = "footnoteReference" if block.kind == "footnote" else "endnoteReference"
+    for index, paragraph_text in enumerate(block.body):
+        paragraph = document.add_paragraph(paragraph_text)
+        marker = paragraph.add_run()
+        marker.font.superscript = True
+        note = OxmlElement(f"w:{reference}")
+        note.set(qn("w:id"), str(index + 1))
+        marker._r.append(note)
+
+
+def add_field(paragraph, instruction: str, cached: str) -> None:
+    for kind in ["begin", None, "separate", "cached", "end"]:
+        run = paragraph.add_run()
+        if kind is None:
+            code = OxmlElement("w:instrText")
+            code.set(qn("xml:space"), "preserve")
+            code.text = f" {instruction} "
+            run._r.append(code)
+        elif kind == "cached":
+            run.text = cached
+        else:
+            character = OxmlElement("w:fldChar")
+            character.set(qn("w:fldCharType"), kind)
+            run._r.append(character)
+
+
+def apply_furniture(document, furniture: Furniture) -> None:
+    if furniture.mode == "none":
+        return
+    section = document.sections[0]
+    texts = furniture.page_texts()
+    footer = section.footer.paragraphs[0]
+    if furniture.mode == "text-and-number":
+        footer.add_run("Page ")
+        add_field(footer, "PAGE", "1")
+        footer.add_run(" of ")
+        add_field(footer, "NUMPAGES", str(furniture.pages))
+    else:
+        add_field(footer, "PAGE", "1")
+    if furniture.mode == "text-and-number":
+        section.header.paragraphs[0].text = furniture.header
+    elif furniture.mode == "odd-even":
+        document.settings.odd_and_even_pages_header_footer = True
+        section.header.paragraphs[0].text = furniture.header
+        section.even_page_header.paragraphs[0].text = furniture.even_header
+        add_field(section.even_page_footer.paragraphs[0], "PAGE", "2")
+    elif furniture.mode == "first-page":
+        section.different_first_page_header_footer = True
+        section.header.paragraphs[0].text = furniture.header
+        add_field(section.first_page_footer.paragraphs[0], "PAGE", "1")
+
+
+def toc_style(document, level: int) -> str:
+    name = f"TOC {level}"
+    if name not in [style.name for style in document.styles]:
+        style = document.styles.add_style(name, 1)
+        style.base_style = document.styles["Normal"]
+        style.paragraph_format.left_indent = Pt(14 * (level - 1))
+    return name
+
+
+def add_contents(document, block: Contents) -> None:
+    first = True
+    for entry in block.entries:
+        paragraph = document.add_paragraph(style=toc_style(document, entry.level))
+        paragraph.paragraph_format.tab_stops.add_tab_stop(Inches(CONTENT_WIDTH_INCHES), alignment=2, leader=WD_TAB_LEADER.DOTS if block.leaders else WD_TAB_LEADER.SPACES)
+        if first:
+            begin = paragraph.add_run()
+            character = OxmlElement("w:fldChar")
+            character.set(qn("w:fldCharType"), "begin")
+            begin._r.append(character)
+            code = paragraph.add_run()
+            instruction = OxmlElement("w:instrText")
+            instruction.set(qn("xml:space"), "preserve")
+            instruction.text = ' TOC \\o "1-3" \\h \\z \\u '
+            code._r.append(instruction)
+            separate = paragraph.add_run()
+            character = OxmlElement("w:fldChar")
+            character.set(qn("w:fldCharType"), "separate")
+            separate._r.append(character)
+            first = False
+        paragraph.add_run(f"{entry.title}\t{entry.page}")
+    end = document.paragraphs[-1].add_run()
+    character = OxmlElement("w:fldChar")
+    character.set(qn("w:fldCharType"), "end")
+    end._r.append(character)
 
 
 def render(case: Case, stem: Path) -> Path:
@@ -254,6 +387,7 @@ def render(case: Case, stem: Path) -> Path:
     numbering = Numbering(document)
     for block in case.blocks:
         add_block(document, numbering, block)
+    apply_furniture(document, case.furniture)
     path = stem.parent / f"{stem.name}.docx"
     document.save(path)
     return path

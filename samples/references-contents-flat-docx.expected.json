@@ -1,0 +1,41 @@
+{
+  "case": "references-contents-flat-docx",
+  "feature": "references",
+  "axis": "contents",
+  "level": "flat",
+  "rank": 0,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "section_header",
+      "text": "Contents",
+      "level": 1,
+      "under_test": false
+    },
+    {
+      "label": "document_index",
+      "entries": [
+        "Introduction",
+        "Regional Results",
+        "Outlook"
+      ],
+      "under_test": true
+    },
+    {
+      "label": "section_header",
+      "text": "Introduction",
+      "level": 1,
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": false
+    }
+  ]
+}
