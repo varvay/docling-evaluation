@@ -1,4 +1,4 @@
-from generator.common import ALL_FORMATS, REPORT_INTRO, REPORT_TITLE, TABLE_ONLY_FORMATS, data_table
+from generator.common import ALL_FORMATS, REPORT_INTRO, REPORT_TITLE, TABLE_ONLY_FORMATS
 from generator.model import Block, Case, Cell, Heading, PageStyle, ScanStyle, Table, Text, Title
 
 LAYOUT_FORMATS = ["pdf", "image"]
@@ -63,8 +63,16 @@ def page_blocks(fmt: str, script: str = "latin") -> list[Block]:
         Text(intro, under_test=True),
         Heading(heading, level=1, under_test=True),
         Text(detail, under_test=True),
-        data_table(4, 3),
+        region_table(),
     ]
+
+
+REGION_ROWS = [["Region", "Revenue", "Staff"], ["North", "1,240", "41"], ["South", "980", "58"], ["East", "1,105", "33"]]
+
+
+def region_table() -> Table:
+    cells = [Cell(r, c, [value], column_header=r == 0) for r, row in enumerate(REGION_ROWS) for c, value in enumerate(row)]
+    return Table(len(REGION_ROWS), 3, cells, under_test=True)
 
 
 def styled_cases(axis: str, levels: list[tuple[str, PageStyle, ScanStyle | None]], formats: list[str]) -> list[Case]:

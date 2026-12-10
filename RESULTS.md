@@ -18,6 +18,8 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | baseline | none | md | passes up to 0 | holds up to 0 |
 | baseline | none | pdf | level 0: `DEGRADED` [role] | holds up to 0 |
 | baseline | none | xlsx | passes up to 0 | holds up to 0 |
+| composition | caption | html | level hyperlink: `DEGRADED` [inline] | level hyperlink: `DEGRADED` [inline] |
+| composition | footnote | md | level formatted-text: `FAIL` [text, role] | level formatted-text: `FAIL` [text, role] |
 | heading | cue | image | level numbered: `FAIL` [structure, role] | level numbered: `FAIL` [structure, role] |
 | heading | cue | pdf | passes up to numbered | holds up to numbered |
 | heading | depth | asciidoc | passes up to 5 | holds up to 5 |
@@ -57,28 +59,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | list | page-break | docx | passes up to crosses-1 | holds up to crosses-1 |
 | list | page-break | image | level none: `DEGRADED` [text, role] | level none: `DEGRADED` [text, role] |
 | list | page-break | pdf | passes up to crosses-1 | holds up to crosses-1 |
-| page | contrast | image | level black-on-white: `FAIL` [text, role] | level black-on-white: `FAIL` [text, role] |
-| page | contrast | pdf | level black-on-white: `DEGRADED` [role] | holds up to text-on-photo |
-| page | font-size | image | level 11: `FAIL` [text, role] | level 11: `FAIL` [text, role] |
-| page | font-size | pdf | level 11: `DEGRADED` [role] | level 4: `FAIL` [structure, role] |
-| page | font-style | image | level serif: `FAIL` [text, role] | level serif: `FAIL` [text, role] |
-| page | font-style | pdf | level serif: `DEGRADED` [role] | holds up to decorative |
-| page | noise | image | level none: `FAIL` [text, role] | level none: `FAIL` [text, role] |
-| page | noise | pdf | level none: `FAIL` [text, role] | level none: `FAIL` [text, role] |
-| page | page-rotation | image | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
-| page | page-rotation | pdf | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
-| page | script | asciidoc | level latin: `DEGRADED` [role] | holds up to devanagari |
-| page | script | csv | passes up to devanagari | holds up to devanagari |
-| page | script | docx | passes up to devanagari | holds up to devanagari |
-| page | script | html | passes up to devanagari | holds up to devanagari |
-| page | script | image | level latin: `FAIL` [text, role] | level latin: `FAIL` [text, role] |
-| page | script | md | passes up to devanagari | holds up to devanagari |
-| page | script | pdf | level latin: `DEGRADED` [role] | holds up to cjk |
-| page | script | xlsx | passes up to devanagari | holds up to devanagari |
-| page | skew | image | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
-| page | skew | pdf | level 0: `FAIL` [text, role] | level 0: `FAIL` [text, role] |
-| page | source | image | level born-digital: `FAIL` [text, role] | level born-digital: `FAIL` [text, role] |
-| page | source | pdf | level born-digital: `DEGRADED` [role] | level scanned-300: `FAIL` [text, role] |
+| page | contrast | image | level black-on-white: `DEGRADED` [role] | holds up to black-on-white |
 | table | borders | image | level grid: `FAIL` [text] | level grid: `FAIL` [text] |
 | table | borders | pdf | passes up to none | holds up to none |
 | table | cell-text | asciidoc | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
@@ -190,6 +171,8 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | baseline-none-0-md | `PASS` |  |
 | baseline-none-0-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
 | baseline-none-0-xlsx | `PASS` |  |
+| composition-caption-hyperlink-html | `DEGRADED` [inline] | caption[3]: run 'the operations portal' not kept as its own formatted run |
+| composition-footnote-formatted-text-md | `FAIL` [text, role] | footnote[3]: text similarity 0.94; label text, expected footnote |
 | heading-cue-bold-image | `PASS` |  |
 | heading-cue-bold-pdf | `PASS` |  |
 | heading-cue-numbered-bold-large-image | `PASS` |  |
@@ -344,118 +327,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | list-page-break-none-docx | `PASS` |  |
 | list-page-break-none-image | `DEGRADED` [text, role] | list_item[2]: text similarity 0.99<br>list_item[3]: text similarity 0.98; enumerated False, expected True; marker '', expected '2.'<br>list_item[4]: text similarity 0.98; enumerated False, expected True; marker '', expected '3.'<br>list_item[5]: text similarity 0.98; enumerated False, expected True; marker '', expected '4.'<br>list_item[6]: text similarity 0.98; enumerated False, expected True; marker '', expected '5.'<br>list_item[7]: enumerated False, expected True; marker '', expected '6.' |
 | list-page-break-none-pdf | `PASS` |  |
-| page-contrast-black-on-white-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-contrast-black-on-white-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-contrast-grey-on-white-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 58% cells exact; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
-| page-contrast-grey-on-white-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title<br>table[4]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
-| page-contrast-text-on-photo-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 58% cells exact |
-| page-contrast-text-on-photo-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-contrast-white-on-dark-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 58% cells exact |
-| page-contrast-white-on-dark-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-font-size-11-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-font-size-11-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-font-size-4-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>text[1]: text similarity 0.95<br>text[3]: text similarity 0.98<br>table[4]: 0% cells exact; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
-| page-font-size-4-pdf | `FAIL` [structure, role] | title[0]: label section_header, expected title<br>section_header[2]: label text, expected section_header; level None, expected 1 |
-| page-font-size-6-image | `FAIL` [text, structure, role] | title[0]: label section_header, expected title<br>text[1]: text similarity 0.94<br>text[3]: text similarity 0.99<br>table[4]: 50% cells exact; no cell at (3, 0) |
-| page-font-size-6-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-font-size-8-image | `FAIL` [text, structure, role] | title[0]: label section_header, expected title<br>text[1]: text similarity 1.00<br>text[3]: text similarity 0.99<br>table[4]: 58% cells exact; no cell at (3, 0) |
-| page-font-size-8-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-font-style-decorative-image | `FAIL` [missing] | title[0]: not found; no text detected<br>text[1]: not found; no text detected<br>section_header[2]: not found; no text detected<br>text[3]: not found; no text detected<br>table[4]: not found; closest table 4x3 has 8% of expected cell texts |
-| page-font-style-decorative-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title<br>table[4]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
-| page-font-style-mono-image | `DEGRADED` [text, role] | title[0]: label section_header, expected title<br>text[1]: text similarity 0.99<br>text[3]: text similarity 1.00<br>table[4]: 92% cells exact |
-| page-font-style-mono-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-font-style-sans-image | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-font-style-sans-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-font-style-serif-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-font-style-serif-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-noise-heavy-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>text[3]: text similarity 1.00<br>table[4]: 42% cells exact |
-| page-noise-heavy-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>text[1]: text similarity 0.99<br>text[3]: text similarity 1.00<br>table[4]: 33% cells exact |
-| page-noise-jpeg-30-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-noise-jpeg-30-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-noise-light-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>text[3]: text similarity 0.95<br>table[4]: 58% cells exact |
-| page-noise-light-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-noise-none-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-noise-none-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-page-rotation-0-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-page-rotation-0-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-page-rotation-180-image | `FAIL` [missing] | title[0]: not found; no text detected<br>text[1]: not found; no text detected<br>section_header[2]: not found; no text detected<br>text[3]: not found; no text detected<br>table[4]: not found; no table holds its cell texts |
-| page-page-rotation-180-pdf | `FAIL` [missing] | title[0]: not found; closest text 'saunay' at similarity 0.18<br>text[1]: not found; closest text 'saunay' at similarity 0.07<br>section_header[2]: not found; closest text 'saunay' at similarity 0.27<br>text[3]: not found; closest text 'saunay' at similarity 0.07<br>table[4]: not found; no table holds its cell texts |
-| page-page-rotation-270-image | `FAIL` [missing] | title[0]: not found; closest section_header '0 1 1' at similarity 0.12<br>text[1]: not found; closest text 'L [ L 1 8' at similarity 0.07<br>section_header[2]: not found; closest section_header '0 1 1' at similarity 0.10<br>text[3]: not found; closest text 'L [ L 1 8' at similarity 0.07<br>table[4]: not found; no table holds its cell texts |
-| page-page-rotation-270-pdf | `FAIL` [missing] | title[0]: not found; closest text 'L L 1 8 1' at similarity 0.11<br>text[1]: not found; closest text '1 8 1 1 2 L' at similarity 0.08<br>section_header[2]: not found; closest section_header '0 1' at similarity 0.11<br>text[3]: not found; closest text '1 8 1 1 2 L' at similarity 0.09<br>table[4]: not found; no table holds its cell texts |
-| page-page-rotation-90-image | `FAIL` [missing] | title[0]: not found; closest text '1 2 0' at similarity 0.12<br>text[1]: not found; closest text 'L 4 ! 2 1' at similarity 0.07<br>section_header[2]: not found; closest text '1 2 0' at similarity 0.10<br>text[3]: not found; closest text 'L 4 ! 2 1' at similarity 0.07<br>table[4]: not found; no table holds its cell texts |
-| page-page-rotation-90-pdf | `FAIL` [missing] | title[0]: not found; closest text '1 4 2' at similarity 0.12<br>text[1]: not found; closest text '4 L 4 2 1' at similarity 0.07<br>section_header[2]: not found; closest section_header 'i 6' at similarity 0.21<br>text[3]: not found; closest text '4 L 4 2 1' at similarity 0.07<br>table[4]: not found; no table holds its cell texts |
-| page-script-arabic-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
-| page-script-arabic-csv | `PASS` |  |
-| page-script-arabic-docx | `PASS` |  |
-| page-script-arabic-html | `PASS` |  |
-| page-script-arabic-md | `PASS` |  |
-| page-script-arabic-xlsx | `PASS` |  |
-| page-script-cjk-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
-| page-script-cjk-csv | `PASS` |  |
-| page-script-cjk-docx | `PASS` |  |
-| page-script-cjk-html | `PASS` |  |
-| page-script-cjk-image | `FAIL` [text, role, missing] | title[0]: not found; no text detected<br>text[1]: not found; no text detected<br>section_header[2]: not found; no text detected<br>text[3]: not found; no text detected<br>table[4]: 92% cells exact; column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
-| page-script-cjk-md | `PASS` |  |
-| page-script-cjk-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title<br>table[4]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
-| page-script-cjk-xlsx | `PASS` |  |
-| page-script-cyrillic-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
-| page-script-cyrillic-csv | `PASS` |  |
-| page-script-cyrillic-docx | `PASS` |  |
-| page-script-cyrillic-html | `PASS` |  |
-| page-script-cyrillic-image | `FAIL` [text, structure, missing] | title[0]: not found; closest text 'KBapTaJ.' at similarity 0.00<br>text[1]: not found; closest text 'KBapTaJ.' at similarity 0.02<br>section_header[2]: not found; closest text 'KBapTaJ.' at similarity 0.00<br>text[3]: not found; closest text 'KBapTaJ.' at similarity 0.02<br>table[4]: 50% cells exact; no cell at (1, 0) |
-| page-script-cyrillic-md | `PASS` |  |
-| page-script-cyrillic-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-script-cyrillic-xlsx | `PASS` |  |
-| page-script-devanagari-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
-| page-script-devanagari-csv | `PASS` |  |
-| page-script-devanagari-docx | `PASS` |  |
-| page-script-devanagari-html | `PASS` |  |
-| page-script-devanagari-md | `PASS` |  |
-| page-script-devanagari-xlsx | `PASS` |  |
-| page-script-greek-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
-| page-script-greek-csv | `PASS` |  |
-| page-script-greek-docx | `PASS` |  |
-| page-script-greek-html | `PASS` |  |
-| page-script-greek-image | `FAIL` [text, structure, missing] | title[0]: not found; closest text 'tu' at similarity 0.00<br>text[1]: not found; closest text 'tu' at similarity 0.00<br>section_header[2]: not found; closest text 'tu' at similarity 0.00<br>text[3]: not found; closest text 'tu' at similarity 0.00<br>table[4]: 50% cells exact; no cell at (1, 0) |
-| page-script-greek-md | `PASS` |  |
-| page-script-greek-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-script-greek-xlsx | `PASS` |  |
-| page-script-latin-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
-| page-script-latin-csv | `PASS` |  |
-| page-script-latin-diacritics-asciidoc | `DEGRADED` [role] | text[1]: label paragraph, expected text<br>text[3]: label paragraph, expected text |
-| page-script-latin-diacritics-csv | `PASS` |  |
-| page-script-latin-diacritics-docx | `PASS` |  |
-| page-script-latin-diacritics-html | `PASS` |  |
-| page-script-latin-diacritics-image | `FAIL` [text, structure, role] | title[0]: text similarity 0.97; label section_header, expected title<br>text[1]: text similarity 0.93<br>section_header[2]: text similarity 0.89<br>text[3]: text similarity 0.93<br>table[4]: 50% cells exact; no cell at (1, 0) |
-| page-script-latin-diacritics-md | `PASS` |  |
-| page-script-latin-diacritics-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-script-latin-diacritics-xlsx | `PASS` |  |
-| page-script-latin-docx | `PASS` |  |
-| page-script-latin-html | `PASS` |  |
-| page-script-latin-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-script-latin-md | `PASS` |  |
-| page-script-latin-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-script-latin-xlsx | `PASS` |  |
-| page-skew-0-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-skew-0-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-skew-1-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-skew-1-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 42% cells exact |
-| page-skew-10-image | `FAIL` [missing] | title[0]: not found; closest picture '' at similarity 0.00<br>text[1]: not found; closest picture '' at similarity 0.00<br>section_header[2]: not found; closest picture '' at similarity 0.00<br>text[3]: not found; closest picture '' at similarity 0.00<br>table[4]: not found; no table holds its cell texts |
-| page-skew-10-pdf | `FAIL` [missing] | title[0]: not found; closest picture '' at similarity 0.00<br>text[1]: not found; closest picture '' at similarity 0.00<br>section_header[2]: not found; closest picture '' at similarity 0.00<br>text[3]: not found; closest picture '' at similarity 0.00<br>table[4]: not found; no table holds its cell texts |
-| page-skew-3-image | `FAIL` [text, structure, role, missing] | title[0]: label section_header, expected title<br>text[1]: not found; closest text 'submission process before the quarterly ' at similarity 0.44<br>text[3]: not found; closest text 'submission process before the quarterly ' at similarity 0.46<br>table[4]: 25% cells exact; no cell at (3, 2); column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
-| page-skew-3-pdf | `FAIL` [text, structure, role, missing] | title[0]: label section_header, expected title<br>text[1]: not found; closest text 'submission process before the quarterly ' at similarity 0.44<br>text[3]: not found; closest text 'submission process before the quarterly ' at similarity 0.46<br>table[4]: 25% cells exact; no cell at (3, 2); column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
-| page-skew-5-image | `FAIL` [text, role, missing] | title[0]: text similarity 0.96; label section_header, expected title<br>text[1]: not found; closest text 'Summary before the quarterly Regional th' at similarity 0.34<br>section_header[2]: not found; closest section_header 'across all regional' at similarity 0.40<br>text[3]: not found; closest text 'Summary before the quarterly Regional th' at similarity 0.54<br>table[4]: not found; no table holds its cell texts |
-| page-skew-5-pdf | `FAIL` [missing] | title[0]: not found; closest picture '' at similarity 0.00<br>text[1]: not found; closest picture '' at similarity 0.00<br>section_header[2]: not found; closest picture '' at similarity 0.00<br>text[3]: not found; closest picture '' at similarity 0.00<br>table[4]: not found; no table holds its cell texts |
-| page-source-born-digital-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-source-born-digital-pdf | `DEGRADED` [role] | title[0]: label section_header, expected title |
-| page-source-scanned-100-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 33% cells exact |
-| page-source-scanned-100-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>text[3]: text similarity 0.92<br>table[4]: 25% cells exact |
-| page-source-scanned-150-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 58% cells exact |
-| page-source-scanned-150-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-source-scanned-200-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-source-scanned-200-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-source-scanned-300-image | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
-| page-source-scanned-300-pdf | `FAIL` [text, role] | title[0]: label section_header, expected title<br>table[4]: 50% cells exact |
+| page-contrast-black-on-white-image | `DEGRADED` [role] | title[0]: label section_header, expected title |
 | table-borders-grid-image | `FAIL` [text] | table[2]: 50% cells exact |
 | table-borders-grid-pdf | `PASS` |  |
 | table-borders-horizontal-image | `FAIL` [text] | table[2]: 50% cells exact |
