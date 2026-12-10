@@ -794,7 +794,10 @@ def check_config(config_dir: Path) -> list[dict]:
         if error_path.exists():
             result = CaseResult("FAIL", ["missing"], ["conversion error: " + error_path.read_text(encoding="utf-8").strip().splitlines()[-1]])
         elif output_path.exists():
-            result = judge_case(spec, DoclingDocument.model_validate_json(output_path.read_text(encoding="utf-8")))
+            try:
+                result = judge_case(spec, DoclingDocument.model_validate_json(output_path.read_text(encoding="utf-8")))
+            except Exception as error:
+                result = CaseResult("INVALID", [], [f"checker error: {type(error).__name__}: {error}"])
         else:
             continue
         rows.append({
