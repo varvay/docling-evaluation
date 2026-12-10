@@ -1,0 +1,31 @@
+{
+  "case": "code-indentation-mixed-tabs-html",
+  "feature": "code",
+  "axis": "indentation",
+  "level": "mixed-tabs",
+  "rank": 2,
+  "format": "html",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "code",
+      "text": "def audit(regions):\n\tfor region in regions:\n\t    if region.active:\n\t\treport(region)\n    return len(regions)",
+      "language": "python",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The result is reported in the quarterly summary table.",
+      "under_test": false
+    }
+  ]
+}

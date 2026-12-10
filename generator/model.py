@@ -204,6 +204,25 @@ class Bibliography:
         return [f"[{index + 1}] {entry}" if self.numbered else entry for index, entry in enumerate(self.entries)]
 
 
+@dataclass
+class Formula:
+    latex: str
+    under_test: bool = True
+
+
+@dataclass
+class InlineFormula:
+    before: str
+    latex: str
+    after: str
+
+
+@dataclass
+class CodeBlock:
+    code: str
+    language: str | None = None
+
+
 ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"]
 BULLET_GLYPHS = {"bullet": "•", "custom": "►"}
 
@@ -248,7 +267,7 @@ class SideBySide:
     right: Table
 
 
-Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox | FigureRow | Notes | Contents | Bibliography
+Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox | FigureRow | Notes | Contents | Bibliography | Formula | InlineFormula | CodeBlock
 
 
 @dataclass
@@ -411,6 +430,12 @@ def block_elements(blocks: list[Block]) -> list[dict]:
             elements += [text_element(text) for text in block.main + block.side]
         elif isinstance(block, TextBox):
             elements.append(text_element(block.text))
+        elif isinstance(block, Formula):
+            elements.append({"label": "formula", "text": block.latex, "under_test": block.under_test})
+        elif isinstance(block, InlineFormula):
+            elements.append({"label": "formula", "text": block.latex, "under_test": True, "order_free": True})
+        elif isinstance(block, CodeBlock):
+            elements.append({"label": "code", "text": block.code, "language": block.language, "under_test": True})
         elif isinstance(block, Notes):
             elements += [{"label": "text", "text": paragraph, "under_test": False} for paragraph in block.body]
             elements += [{"label": "footnote", "text": f"{index + 1} {note}", "under_test": True, "order_free": True} for index, note in enumerate(block.notes)]

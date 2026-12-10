@@ -1,0 +1,30 @@
+{
+  "case": "formula-complexity-fraction-md",
+  "feature": "formula",
+  "axis": "complexity",
+  "level": "fraction",
+  "rank": 1,
+  "format": "md",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "The calculation below is applied to every regional office.",
+      "under_test": false
+    },
+    {
+      "label": "formula",
+      "text": "\\frac{a + b}{c}",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The result is reported in the quarterly summary table.",
+      "under_test": false
+    }
+  ]
+}

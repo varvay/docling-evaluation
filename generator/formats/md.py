@@ -2,7 +2,7 @@ import base64
 from pathlib import Path
 
 from generator.formats import pictures
-from generator.model import Case, Heading, ListBlock, Notes, Picture, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.model import Case, CodeBlock, Formula, Heading, InlineFormula, ListBlock, Notes, Picture, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -72,6 +72,12 @@ def render(case: Case, stem: Path) -> Path:
             lines += table_lines(block)
         elif isinstance(block, ListBlock):
             lines += list_lines(block, 0) + [""]
+        elif isinstance(block, Formula):
+            lines += ["$$", block.latex, "$$", ""]
+        elif isinstance(block, InlineFormula):
+            lines += [f"{block.before} ${block.latex}$ {block.after}", ""]
+        elif isinstance(block, CodeBlock):
+            lines += [f"```{block.language or ''}"] + block.code.split("\n") + ["```", ""]
         elif isinstance(block, Notes):
             if block.kind != "footnote" or block.columns > 1:
                 raise Unsupported("Markdown has single-column footnotes only")

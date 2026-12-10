@@ -1,8 +1,10 @@
 import html
 import io
+import tempfile
 from pathlib import Path
 
 import pyphen
+from PIL import Image as PilImage
 from reportlab import rl_config
 
 from reportlab.lib import colors
@@ -13,7 +15,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Flowable, SimpleDocTemplate, Spacer
+from reportlab.platypus import Flowable, Preformatted, SimpleDocTemplate, Spacer
 from reportlab.platypus import Image as PdfImage
 from reportlab.platypus.flowables import BalancedColumns
 from reportlab.platypus import Paragraph as PdfParagraph
@@ -21,8 +23,8 @@ from reportlab.platypus import Table as PdfTable
 from reportlab.platypus import TableStyle
 
 from generator.formats import scan
-from generator.formats import pictures
-from generator.model import Bibliography, Case, ColumnSection, Contents, FigureRow, Furniture, Heading, ListBlock, Notes, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
+from generator.formats import math, pictures
+from generator.model import Bibliography, Case, CodeBlock, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 rl_config.invariant = 1
 FONT_DIR = Path("/System/Library/Fonts/Supplemental")
@@ -82,6 +84,8 @@ class Styles:
         self.side = self.paragraph("side", self.regular, size * 0.9, space_after=size * 0.5)
         self.caption = self.paragraph("caption", self.italic, size * 0.85, space_after=size * 0.5)
         self.note = self.paragraph("note", self.regular, size * 0.8, space_after=size * 0.3)
+        mono = register_family("mono")[0]
+        self.code = ParagraphStyle("code", fontName=mono, fontSize=size * 0.85, leading=size * 1.1, backColor=colors.HexColor("#f2f2f2"), borderPadding=4, spaceBefore=4, spaceAfter=6, textColor=self.color)
         self.reference = ParagraphStyle("reference", parent=self.body, leftIndent=18, firstLineIndent=-18, spaceAfter=size * 0.4)
         self.pull_quote = ParagraphStyle(
             "pull-quote",
@@ -91,6 +95,15 @@ class Styles:
             spaceBefore=size,
         )
         self.size = size
+        self.temporary_files: list[Path] = []
+
+    def temporary_png(self, buffer) -> tuple[str, float]:
+        handle = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
+        handle.write(buffer.getvalue())
+        handle.close()
+        self.temporary_files.append(Path(handle.name))
+        with PilImage.open(handle.name) as image:
+            return handle.name, image.width / image.height
 
     def paragraph(self, name: str, font: str, size: float, space_after: float) -> ParagraphStyle:
         return ParagraphStyle(name, fontName=font, fontSize=size, leading=size * 1.25, spaceAfter=space_after, textColor=self.color)
@@ -285,6 +298,18 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         return [BalancedColumns(inner, nCols=block.columns, spaceBefore=4, spaceAfter=8)]
     if isinstance(block, Sidebar):
         return [sidebar_table(block, styles)]
+    if isinstance(block, Formula):
+        formula = math.drawing(block.latex)
+        formula.hAlign = "CENTER"
+        return [Spacer(0, 4), formula, Spacer(0, 8)]
+    if isinstance(block, InlineFormula):
+        image = styles.temporary_png(math.png(block.latex, size=styles.size))
+        height = styles.size * 1.1
+        width = height * image[1]
+        markup = f'{html.escape(block.before)} <img src="{image[0]}" width="{width:.1f}" height="{height:.1f}" valign="middle"/> {html.escape(block.after)}'
+        return [PdfParagraph(markup, styles.body)]
+    if isinstance(block, CodeBlock):
+        return [Preformatted(block.code.expandtabs(4), styles.code), Spacer(0, 6)]
     if isinstance(block, Notes):
         return notes_flowables(block, styles)
     if isinstance(block, Contents):
@@ -443,6 +468,8 @@ def render_vector(case: Case, stem: Path) -> Path:
             painter(canvas, document)
 
     SimpleDocTemplate(str(path), pagesize=A4).build(story, onFirstPage=paint, onLaterPages=paint)
+    for temporary in styles.temporary_files:
+        temporary.unlink(missing_ok=True)
     for leftover in stem.parent.glob(f"{stem.name}.photo.png"):
         leftover.unlink()
     return path

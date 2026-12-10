@@ -12,8 +12,8 @@ from docx.enum.section import WD_SECTION
 from docx.enum.text import WD_BREAK
 from docx.shared import Inches, Pt
 
-from generator.formats import pictures
-from generator.model import BULLET_GLYPHS, Bibliography, Case, Cell, ColumnSection, Contents, FigureRow, Furniture, Heading, ListBlock, Notes, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
+from generator.formats import math, pictures
+from generator.model import BULLET_GLYPHS, Bibliography, Case, Cell, CodeBlock, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 INDENT_STEP = Pt(12)
 
@@ -246,6 +246,14 @@ def add_block(document, numbering: "Numbering", block) -> None:
             add_text(document, text)
     elif isinstance(block, TextBox):
         add_frame(add_text(document, block.text), block.left, block.top, block.width, block.height)
+    elif isinstance(block, Formula):
+        document.add_paragraph()._p.append(math_element(block.latex, display=True))
+    elif isinstance(block, InlineFormula):
+        paragraph = document.add_paragraph(block.before + " ")
+        paragraph._p.append(math_element(block.latex, display=False))
+        paragraph.add_run(" " + block.after)
+    elif isinstance(block, CodeBlock):
+        add_code(document, block)
     elif isinstance(block, Notes):
         add_notes(document, block)
     elif isinstance(block, Contents):
@@ -378,6 +386,27 @@ def add_contents(document, block: Contents) -> None:
     character = OxmlElement("w:fldChar")
     character.set(qn("w:fldCharType"), "end")
     end._r.append(character)
+
+
+MATH_NAMESPACE = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"'
+
+
+def math_element(latex: str, display: bool):
+    content = math.omml(latex)
+    if display:
+        content = f"<m:oMathPara>{content}</m:oMathPara>"
+    return parse_xml(content.replace("<m:oMath", f"<m:oMath {MATH_NAMESPACE}", 1) if not display else content.replace("<m:oMathPara>", f"<m:oMathPara {MATH_NAMESPACE}>", 1))
+
+
+def add_code(document, block: CodeBlock) -> None:
+    paragraph = document.add_paragraph()
+    run = paragraph.add_run()
+    run.font.name = "Courier New"
+    run.font.size = Pt(9.5)
+    for index, line in enumerate(block.code.split("\n")):
+        if index:
+            run.add_break()
+        run.add_text(line)
 
 
 def render(case: Case, stem: Path) -> Path:

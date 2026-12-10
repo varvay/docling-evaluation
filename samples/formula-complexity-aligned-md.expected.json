@@ -1,0 +1,30 @@
+{
+  "case": "formula-complexity-aligned-md",
+  "feature": "formula",
+  "axis": "complexity",
+  "level": "aligned",
+  "rank": 4,
+  "format": "md",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "The calculation below is applied to every regional office.",
+      "under_test": false
+    },
+    {
+      "label": "formula",
+      "text": "\\begin{aligned} x &= a + b \\\\ y &= c - d \\end{aligned}",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The result is reported in the quarterly summary table.",
+      "under_test": false
+    }
+  ]
+}

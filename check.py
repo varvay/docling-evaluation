@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from docling_core.types.doc import ContentLayer, DoclingDocument, GroupItem, GroupLabel, ListItem, PictureItem, SectionHeaderItem, TableItem, TextItem
+from docling_core.types.doc import CodeItem, ContentLayer, DoclingDocument, GroupItem, GroupLabel, ListItem, PictureItem, SectionHeaderItem, TableItem, TextItem
 
 ROOT = Path(__file__).parent
 SAMPLES = ROOT / "samples"
@@ -21,7 +21,7 @@ MAX_SPLIT_PIECES = 12
 
 SEVERITY = ["PASS", "DEGRADED", "FAIL"]
 KINDS = ["text", "structure", "role", "inline", "nesting", "split", "merged", "order", "missing"]
-ADJACENT_LABELS = [{"title", "section_header"}, {"text", "paragraph"}, {"list_item", "text"}, {"list_item", "paragraph"}, {"picture", "chart"}, {"caption", "text"}, {"reference", "text"}, {"reference", "list_item"}, {"footnote", "text"}, {"page_header", "text"}, {"page_footer", "text"}]
+ADJACENT_LABELS = [{"title", "section_header"}, {"text", "paragraph"}, {"list_item", "text"}, {"list_item", "paragraph"}, {"picture", "chart"}, {"caption", "text"}, {"reference", "text"}, {"reference", "list_item"}, {"footnote", "text"}, {"page_header", "text"}, {"page_footer", "text"}, {"formula", "text"}, {"code", "text"}]
 TEXT_SUBSTITUTIONS = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-"})
 
 
@@ -50,6 +50,7 @@ class ActualItem:
     picture: PictureItem | None = None
     captions: list[str] = field(default_factory=list)
     picture_data: str = ""
+    code_language: str | None = None
 
 
 @dataclass
@@ -111,6 +112,7 @@ def flatten(document: DoclingDocument) -> list[ActualItem]:
                 if children:
                     text = "".join(child.text for child in children)
                     items.append(ActualItem(children[0].label.value, children[0].content_layer.value, text, runs=[run_of(child) for child in children]))
+                    items += [ActualItem("formula", child.content_layer.value, child.text) for child in children if child.label.value == "formula"]
             continue
         if isinstance(item, PictureItem):
             captions = [reference.resolve(document).text for reference in item.captions]
@@ -123,6 +125,8 @@ def flatten(document: DoclingDocument) -> list[ActualItem]:
             actual = ActualItem(item.label.value, item.content_layer.value, item.text, level, runs=[run_of(item)])
             actual.parent = item.parent.cref if item.parent else None
             actual.self_ref = item.self_ref
+            if isinstance(item, CodeItem):
+                actual.code_language = item.code_language.value if item.code_language else None
             if isinstance(item, ListItem):
                 actual.enumerated = item.enumerated
                 actual.marker = item.marker or ""
@@ -182,7 +186,12 @@ def match_score(expected: dict, actual: ActualItem) -> float:
     return similarity(expected["text"], actual.text)
 
 
+LABEL_MATCHED = {"formula", "code"}
+
+
 def fallback_score(expected: dict, actual: ActualItem) -> float:
+    if expected["label"] in LABEL_MATCHED and actual.label == expected["label"]:
+        return 1.0
     if expected["label"] != "table" or actual.table is None:
         return 0.0
     return positional_score(expected, actual.table)
@@ -217,7 +226,53 @@ def in_order_positions(matches: list[int | None]) -> set[int]:
     return set(max(best.values(), key=len, default=[]))
 
 
+LATEX_NOISE = re.compile(r"\\(?:left|right|displaystyle|[,;!]|quad|qquad)|\s+")
+LANGUAGE_ALIASES = {"shell": {"bash", "shell", "sh"}}
+
+
+def latex_key(text: str) -> str:
+    return LATEX_NOISE.sub("", text)
+
+
+def judge_formula(expected: dict, actual: ActualItem, result: ElementResult) -> None:
+    if actual.label != "formula":
+        result.add("DEGRADED", "role", f"label {actual.label}, expected formula")
+    score = SequenceMatcher(None, latex_key(expected["text"]), latex_key(actual.text)).ratio()
+    if score < MATCH_THRESHOLD:
+        result.add("FAIL", "text", f"formula text {actual.text[:40]!r}, similarity {score:.2f}")
+    elif score < 1.0:
+        result.add("DEGRADED", "text", f"formula LaTeX differs, similarity {score:.2f}")
+
+
+def code_lines(text: str) -> list[str]:
+    return [line.rstrip() for line in text.expandtabs(4).split("\n") if line.strip()]
+
+
+def judge_code(expected: dict, actual: ActualItem, result: ElementResult) -> None:
+    if actual.label != "code":
+        result.add("DEGRADED", "role", f"label {actual.label}, expected code")
+    wanted, got = code_lines(expected["text"]), code_lines(actual.text)
+    score = similarity(expected["text"], actual.text)
+    if score < TEXT_FAIL_THRESHOLD:
+        result.add("FAIL", "text", f"code text similarity {score:.2f}")
+    elif score < 1.0:
+        result.add("DEGRADED", "text", f"code text similarity {score:.2f}")
+    elif wanted != got:
+        result.add("DEGRADED", "structure", "code line breaks or indentation lost")
+    language = expected.get("language")
+    if language is not None:
+        accepted = LANGUAGE_ALIASES.get(language, {language})
+        if (actual.code_language or "").lower() not in accepted:
+            result.add("DEGRADED", "role", f"code language {actual.code_language!r}, expected {language!r}")
+
+
 def judge_text(expected: dict, actual: ActualItem, result: ElementResult, split: tuple[int, float] | None = None) -> None:
+    if expected["label"] == "formula":
+        judge_formula(expected, actual, result)
+        return
+    if expected["label"] == "code":
+        judge_code(expected, actual, result)
+        return
     if split is not None:
         pieces, score = split
         result.add("DEGRADED", "split", f"split into {pieces} consecutive items")

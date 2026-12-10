@@ -1,0 +1,31 @@
+{
+  "case": "code-length-5-lines-docx",
+  "feature": "code",
+  "axis": "length",
+  "level": "5-lines",
+  "rank": 0,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "code",
+      "text": "def audit(regions):\n    for region in regions:\n        for office in region.offices:\n            if office.active:\n                report(office)",
+      "language": "python",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The result is reported in the quarterly summary table.",
+      "under_test": false
+    }
+  ]
+}

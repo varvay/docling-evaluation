@@ -1,0 +1,30 @@
+{
+  "case": "formula-complexity-sum-integral-pdf",
+  "feature": "formula",
+  "axis": "complexity",
+  "level": "sum-integral",
+  "rank": 2,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "The calculation below is applied to every regional office.",
+      "under_test": false
+    },
+    {
+      "label": "formula",
+      "text": "\\sum_{i=1}^{n} x_i = \\int_0^1 f(t)\\,dt",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The result is reported in the quarterly summary table.",
+      "under_test": false
+    }
+  ]
+}

@@ -367,6 +367,18 @@ Pictures match in document order. Chart labels and values count as recovered whe
 
 Footnotes and page furniture are `order_free`. In PDF and image every page's header and footer is expected; in DOCX each distinct header and the footer are expected once, since the file stores them per section, not per page.
 
+**Formulas and code**
+
+| Finding | Severity | Kind |
+|---|---|---|
+| formula detected, but its LaTeX similarity < 0.80 (including empty, i.e. not decoded) | `FAIL` | `text` |
+| formula LaTeX similarity 0.80–<1.0 | `DEGRADED` | `text` |
+| code text intact, but line breaks or indentation lost | `DEGRADED` | `structure` |
+| code language missing or wrong | `DEGRADED` | `role` |
+| `text` where `formula` or `code` is expected | `DEGRADED` | `role` |
+
+Formulas and code blocks also match by label, so a detected-but-undecoded formula is graded on its text, not as missing. LaTeX is compared after removing whitespace and spacing commands (`\,`, `\;`, `\quad`, `\left`, `\right`, `\displaystyle`); equivalent but differently written LaTeX counts as `DEGRADED`. Code is compared with tabs expanded to 4 spaces.
+
 **Tables**
 
 | Finding | Severity | Kind |

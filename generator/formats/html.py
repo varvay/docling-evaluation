@@ -2,8 +2,8 @@ import base64
 import html
 from pathlib import Path
 
-from generator.formats import pictures
-from generator.model import Case, Cell, FigureRow, Heading, ListBlock, Picture, Run, SideBySide, Table, Text, Title, Unsupported
+from generator.formats import math, pictures
+from generator.model import Case, Cell, CodeBlock, FigureRow, Formula, Heading, InlineFormula, ListBlock, Picture, Run, SideBySide, Table, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -107,6 +107,13 @@ def render(case: Case, stem: Path) -> Path:
             parts.append(table_markup(block))
         elif isinstance(block, ListBlock):
             parts.append(list_markup(block))
+        elif isinstance(block, Formula):
+            parts.append(math.mathml(block.latex, display=True))
+        elif isinstance(block, InlineFormula):
+            parts.append(f"<p>{html.escape(block.before)} {math.mathml(block.latex, display=False)} {html.escape(block.after)}</p>")
+        elif isinstance(block, CodeBlock):
+            language = f' class="language-{block.language}"' if block.language else ""
+            parts.append(f"<pre><code{language}>{html.escape(block.code)}</code></pre>")
         elif isinstance(block, Picture):
             parts.append(figure_markup(block))
         elif isinstance(block, FigureRow):

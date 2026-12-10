@@ -1,0 +1,31 @@
+{
+  "case": "code-language-none-asciidoc",
+  "feature": "code",
+  "axis": "language",
+  "level": "none",
+  "rank": 4,
+  "format": "asciidoc",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "code",
+      "text": "region = \"north\"\nbudget = 120000\nspent = 87500\nremaining = budget - spent\nprint(region, remaining)",
+      "language": null,
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The result is reported in the quarterly summary table.",
+      "under_test": false
+    }
+  ]
+}

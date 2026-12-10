@@ -1,0 +1,71 @@
+{
+  "case": "code-length-60-lines-docx",
+  "feature": "code",
+  "axis": "length",
+  "level": "60-lines",
+  "rank": 1,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Customer satisfaction measurements improved steadily, although response times varied considerably between offices.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Infrastructure maintenance was rescheduled to minimise disruption during the seasonal peak in transportation demand.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Regional managers reported that recruitment difficulties persisted in specialised engineering and laboratory positions.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Environmental compliance inspections confirmed that all manufacturing facilities met the applicable regulatory thresholds.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "The finance department reconciled intercompany transactions and documented the remaining classification differences.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Training participation increased substantially once the organisation introduced flexible scheduling for supervisors.",
+      "under_test": false
+    },
+    {
+      "label": "code",
+      "text": "def step_1(records):\n    total = sum(record.cost for record in records)\n    log(\"step 1\", total)\n    return total\ndef step_2(records):\n    total = sum(record.cost for record in records)\n    log(\"step 2\", total)\n    return total\ndef step_3(records):\n    total = sum(record.cost for record in records)\n    log(\"step 3\", total)\n    return total\ndef step_4(records):\n    total = sum(record.cost for record in records)\n    log(\"step 4\", total)\n    return total\ndef step_5(records):\n    total = sum(record.cost for record in records)\n    log(\"step 5\", total)\n    return total\ndef step_6(records):\n    total = sum(record.cost for record in records)\n    log(\"step 6\", total)\n    return total\ndef step_7(records):\n    total = sum(record.cost for record in records)\n    log(\"step 7\", total)\n    return total\ndef step_8(records):\n    total = sum(record.cost for record in records)\n    log(\"step 8\", total)\n    return total\ndef step_9(records):\n    total = sum(record.cost for record in records)\n    log(\"step 9\", total)\n    return total\ndef step_10(records):\n    total = sum(record.cost for record in records)\n    log(\"step 10\", total)\n    return total\ndef step_11(records):\n    total = sum(record.cost for record in records)\n    log(\"step 11\", total)\n    return total\ndef step_12(records):\n    total = sum(record.cost for record in records)\n    log(\"step 12\", total)\n    return total\ndef step_13(records):\n    total = sum(record.cost for record in records)\n    log(\"step 13\", total)\n    return total\ndef step_14(records):\n    total = sum(record.cost for record in records)\n    log(\"step 14\", total)\n    return total\ndef step_15(records):\n    total = sum(record.cost for record in records)\n    log(\"step 15\", total)\n    return total",
+      "language": "python",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The result is reported in the quarterly summary table.",
+      "under_test": false
+    }
+  ]
+}
