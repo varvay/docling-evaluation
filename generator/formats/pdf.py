@@ -3,6 +3,7 @@ import io
 from pathlib import Path
 
 import pyphen
+from reportlab import rl_config
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -13,13 +14,17 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Flowable, SimpleDocTemplate, Spacer
+from reportlab.platypus import Image as PdfImage
+from reportlab.platypus.flowables import BalancedColumns
 from reportlab.platypus import Paragraph as PdfParagraph
 from reportlab.platypus import Table as PdfTable
 from reportlab.platypus import TableStyle
 
 from generator.formats import scan
-from generator.model import Case, Heading, ListBlock, PageStyle, Run, SideBySide, Table, Text, Title, Unsupported
+from generator.formats import pictures
+from generator.model import Case, ColumnSection, Heading, ListBlock, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
+rl_config.invariant = 1
 FONT_DIR = Path("/System/Library/Fonts/Supplemental")
 FAMILIES = {
     "serif": ("Times New Roman.ttf", "Times New Roman Bold.ttf", "Times New Roman Italic.ttf", "Times New Roman Bold Italic.ttf"),
@@ -42,7 +47,7 @@ CONTRAST = {
 }
 
 
-def register_family(family: str) -> tuple[str, str]:
+def register_family(family: str) -> tuple[str, str, str]:
     names = (f"{family}-regular", f"{family}-bold", f"{family}-italic", f"{family}-bold-italic")
     for name, filename in zip(names, FAMILIES[family]):
         path = FONT_DIR / filename
@@ -51,7 +56,7 @@ def register_family(family: str) -> tuple[str, str]:
         if name not in pdfmetrics.getRegisteredFontNames():
             pdfmetrics.registerFont(TTFont(name, str(path)))
     registerFontFamily(names[0], normal=names[0], bold=names[1], italic=names[2], boldItalic=names[3])
-    return names[0], names[1]
+    return names[0], names[1], names[2]
 
 
 class Styles:
@@ -59,7 +64,7 @@ class Styles:
         if page.script in UNSHAPED_SCRIPTS:
             raise Unsupported(f"{page.script} needs text shaping that the PDF generator can't do (deferred)")
         family = "unicode" if page.script == "cjk" else page.font
-        self.regular, self.bold = register_family(family)
+        self.regular, self.bold, self.italic = register_family(family)
         self.color, self.background = CONTRAST[page.contrast]
         size = page.size
         self.title = self.paragraph("title", self.bold, size * 1.8, space_after=size)
@@ -74,6 +79,14 @@ class Styles:
             for cue in ["bold-large", "numbered-bold-large", "bold", "size", "numbered"]
         }
         self.body = self.paragraph("body", self.regular, size, space_after=size * 0.7)
+        self.side = self.paragraph("side", self.regular, size * 0.9, space_after=size * 0.5)
+        self.pull_quote = ParagraphStyle(
+            "pull-quote",
+            parent=self.paragraph("pull-quote-base", self.italic, size * 1.6, space_after=size),
+            leftIndent=FRAME_WIDTH * 0.12,
+            rightIndent=FRAME_WIDTH * 0.12,
+            spaceBefore=size,
+        )
         self.size = size
 
     def paragraph(self, name: str, font: str, size: float, space_after: float) -> ParagraphStyle:
@@ -240,28 +253,61 @@ def page_painter(styles: Styles, stem: Path):
     return paint_fill
 
 
+def block_flowables(block, styles: Styles) -> list[Flowable]:
+    if isinstance(block, Title):
+        return [PdfParagraph(html.escape(block.text), styles.title)]
+    if isinstance(block, Heading):
+        return [PdfParagraph(html.escape(block.text), styles.headings[(block.level, block.cue)])]
+    if isinstance(block, Text):
+        style = styles.pull_quote if block.role == "pull-quote" else styles.body
+        return [PdfParagraph(text_markup(block, styles), style)]
+    if isinstance(block, Table):
+        return [table_flowable(block, styles)] + ([Spacer(0, 8)] if block.layout.gap_after else [])
+    if isinstance(block, ListBlock):
+        return list_flowables(block, 1, styles) + [Spacer(0, 6)]
+    if isinstance(block, SideBySide):
+        pair = PdfTable([[build_table(block.left, styles), build_table(block.right, styles)]], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
+        return [pair, Spacer(0, 8)]
+    if isinstance(block, Picture):
+        width = FRAME_WIDTH * block.width_ratio
+        image = PdfImage(pictures.png_bytes(block.kind), width=width, height=width * pictures.SIZE[1] / pictures.SIZE[0])
+        return [image, Spacer(0, 8)]
+    if isinstance(block, ColumnSection):
+        inner = [flowable for child in block.blocks for flowable in block_flowables(child, styles)]
+        if block.breaks:
+            return [column_table(block, styles)]
+        return [BalancedColumns(inner, nCols=block.columns, spaceBefore=4, spaceAfter=8)]
+    if isinstance(block, Sidebar):
+        return [sidebar_table(block, styles)]
+    if isinstance(block, TextBox):
+        raise Unsupported("Positioned text boxes are a DOCX/PPTX construct")
+    raise ValueError(f"Unknown block: {block!r}")
+
+
+def column_table(block: ColumnSection, styles: Styles) -> PdfTable:
+    bounds = [0] + block.breaks + [len(block.blocks)]
+    columns = [[flowable for child in block.blocks[a:b] for flowable in block_flowables(child, styles)] for a, b in zip(bounds, bounds[1:])]
+    width = FRAME_WIDTH / block.columns
+    return PdfTable([columns], colWidths=[width] * block.columns, style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
+
+
+def sidebar_table(block: Sidebar, styles: Styles) -> PdfTable:
+    main = [PdfParagraph(text_markup(text, styles), styles.body) for text in block.main]
+    side = [PdfParagraph(text_markup(text, styles), styles.side) for text in block.side]
+    commands = [
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("BOX", (1, 0), (1, 0), 0.75, styles.color),
+        ("BACKGROUND", (1, 0), (1, 0), colors.HexColor("#eef2f7")),
+        ("LEFTPADDING", (1, 0), (1, 0), 8),
+        ("RIGHTPADDING", (1, 0), (1, 0), 8),
+    ]
+    return PdfTable([[main, side]], colWidths=[FRAME_WIDTH * 0.64, FRAME_WIDTH * 0.36], style=TableStyle(commands))
+
+
 def render_vector(case: Case, stem: Path) -> Path:
     path = stem.parent / f"{stem.name}.pdf"
     styles = Styles(case.page)
-    story: list[Flowable] = []
-    for block in case.blocks:
-        if isinstance(block, Title):
-            story.append(PdfParagraph(html.escape(block.text), styles.title))
-        elif isinstance(block, Heading):
-            story.append(PdfParagraph(html.escape(block.text), styles.headings[(block.level, block.cue)]))
-        elif isinstance(block, Text):
-            story.append(PdfParagraph(text_markup(block, styles), styles.body))
-        elif isinstance(block, Table):
-            story.append(table_flowable(block, styles))
-            if block.layout.gap_after:
-                story.append(Spacer(0, 8))
-        elif isinstance(block, ListBlock):
-            story += list_flowables(block, 1, styles)
-            story.append(Spacer(0, 6))
-        elif isinstance(block, SideBySide):
-            pair = PdfTable([[build_table(block.left, styles), build_table(block.right, styles)]], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
-            story.append(pair)
-            story.append(Spacer(0, 8))
+    story: list[Flowable] = [flowable for block in case.blocks for flowable in block_flowables(block, styles)]
     while story and isinstance(story[-1], Spacer):
         story.pop()
     painter = page_painter(styles, stem)

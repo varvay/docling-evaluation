@@ -39,6 +39,8 @@ class Text:
     under_test: bool = False
     runs: list[Run] | None = None
     hyphenate: str = "none"
+    role: str = "body"
+    order_free: bool = False
 
     @classmethod
     def from_runs(cls, runs: list[Run], under_test: bool = True) -> "Text":
@@ -104,6 +106,34 @@ class Table:
         return any(cell.row_header or cell.row_section for cell in self.cells)
 
 
+@dataclass
+class Picture:
+    kind: str = "chart"
+    width_ratio: float = 0.6
+
+
+@dataclass
+class ColumnSection:
+    blocks: list["Block"]
+    columns: int = 2
+    breaks: list[int] = field(default_factory=list)
+
+
+@dataclass
+class Sidebar:
+    main: list[Text]
+    side: list[Text]
+
+
+@dataclass
+class TextBox:
+    text: Text
+    left: float
+    top: float
+    width: float
+    height: float
+
+
 ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"]
 BULLET_GLYPHS = {"bullet": "•", "custom": "►"}
 
@@ -148,7 +178,7 @@ class SideBySide:
     right: Table
 
 
-Block = Title | Heading | Text | Table | SideBySide | ListBlock
+Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox
 
 
 @dataclass
@@ -234,25 +264,16 @@ def list_elements(block: ListBlock, depth: int, elements: list[dict]) -> None:
             list_elements(entry.children, depth + 1, elements)
 
 
+def text_element(block: Text) -> dict:
+    element = {"label": "text", "text": block.text, "under_test": block.under_test}
+    if block.runs is not None:
+        element["runs"] = [vars(run) for run in block.runs if not run.is_plain()]
+    if block.order_free:
+        element["order_free"] = True
+    return element
+
+
 def expected_spec(case: Case) -> dict:
-    elements: list[dict] = []
-    for block in case.expected_blocks if case.expected_blocks is not None else case.blocks:
-        if isinstance(block, Title):
-            elements.append({"label": "title", "text": block.text, "under_test": block.under_test})
-        elif isinstance(block, Heading):
-            elements.append({"label": "section_header", "text": block.text, "level": block.level, "under_test": block.under_test})
-        elif isinstance(block, Text):
-            element = {"label": "text", "text": block.text, "under_test": block.under_test}
-            if block.runs is not None:
-                element["runs"] = [vars(run) for run in block.runs if not run.is_plain()]
-            elements.append(element)
-        elif isinstance(block, Table):
-            table_elements(block, None, elements)
-        elif isinstance(block, SideBySide):
-            table_elements(block.left, None, elements)
-            table_elements(block.right, None, elements)
-        elif isinstance(block, ListBlock):
-            list_elements(block, 1, elements)
     return {
         "case": case.case_id,
         "feature": case.feature,
@@ -260,5 +281,30 @@ def expected_spec(case: Case) -> dict:
         "level": case.level,
         "rank": case.rank,
         "format": case.fmt,
-        "elements": elements,
+        "elements": block_elements(case.expected_blocks if case.expected_blocks is not None else case.blocks),
     }
+
+
+def block_elements(blocks: list[Block]) -> list[dict]:
+    elements: list[dict] = []
+    for block in blocks:
+        if isinstance(block, Title):
+            elements.append({"label": "title", "text": block.text, "under_test": block.under_test})
+        elif isinstance(block, Heading):
+            elements.append({"label": "section_header", "text": block.text, "level": block.level, "under_test": block.under_test})
+        elif isinstance(block, Text):
+            elements.append(text_element(block))
+        elif isinstance(block, Table):
+            table_elements(block, None, elements)
+        elif isinstance(block, SideBySide):
+            table_elements(block.left, None, elements)
+            table_elements(block.right, None, elements)
+        elif isinstance(block, ListBlock):
+            list_elements(block, 1, elements)
+        elif isinstance(block, ColumnSection):
+            elements += block_elements(block.blocks)
+        elif isinstance(block, Sidebar):
+            elements += [text_element(text) for text in block.main + block.side]
+        elif isinstance(block, TextBox):
+            elements.append(text_element(block.text))
+    return elements

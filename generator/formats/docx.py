@@ -5,9 +5,12 @@ from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls
 from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml.ns import qn
-from docx.shared import Pt
+from docx.enum.section import WD_SECTION
+from docx.enum.text import WD_BREAK
+from docx.shared import Inches, Pt
 
-from generator.model import BULLET_GLYPHS, Case, Cell, Heading, ListBlock, Run, SideBySide, Table, Text, Title, Unsupported
+from generator.formats import pictures
+from generator.model import BULLET_GLYPHS, Case, Cell, ColumnSection, Heading, ListBlock, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 INDENT_STEP = Pt(12)
 
@@ -146,26 +149,83 @@ def add_list(document, numbering: Numbering, block: ListBlock, number_id: int | 
             add_list(document, numbering, entry.children, number_id, depth + 1)
 
 
+TWIPS_PER_INCH = 1440
+CONTENT_WIDTH_INCHES = 6.0
+
+
+def set_columns(section, count: int) -> None:
+    columns = section._sectPr.find(qn("w:cols"))
+    if columns is None:
+        columns = OxmlElement("w:cols")
+        section._sectPr.append(columns)
+    columns.set(qn("w:num"), str(count))
+    columns.set(qn("w:space"), "425")
+
+
+def add_frame(paragraph, left: float, top: float, width: float, height: float) -> None:
+    frame = OxmlElement("w:framePr")
+    frame.set(qn("w:w"), str(int(width * TWIPS_PER_INCH)))
+    frame.set(qn("w:h"), str(int(height * TWIPS_PER_INCH)))
+    frame.set(qn("w:hRule"), "atLeast")
+    frame.set(qn("w:x"), str(int(left * TWIPS_PER_INCH)))
+    frame.set(qn("w:y"), str(int(top * TWIPS_PER_INCH)))
+    frame.set(qn("w:hAnchor"), "margin")
+    frame.set(qn("w:vAnchor"), "margin")
+    frame.set(qn("w:wrap"), "around")
+    properties = paragraph._p.get_or_add_pPr()
+    properties.insert(0, frame)
+    border = parse_xml(f'<w:pBdr {nsdecls("w")}><w:top w:val="single" w:sz="6" w:space="4" w:color="000000"/><w:left w:val="single" w:sz="6" w:space="4" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:space="4" w:color="000000"/><w:right w:val="single" w:sz="6" w:space="4" w:color="000000"/></w:pBdr>')
+    properties.append(border)
+
+
+def add_text(document, block: Text):
+    style = "Intense Quote" if block.role == "pull-quote" else None
+    paragraph = document.add_paragraph(style=style)
+    add_runs(paragraph, block.parts())
+    return paragraph
+
+
+def add_block(document, numbering: "Numbering", block) -> None:
+    if isinstance(block, Title):
+        document.add_heading(block.text, level=0)
+    elif isinstance(block, Heading):
+        document.add_heading(block.text, level=block.level)
+    elif isinstance(block, Text):
+        add_text(document, block)
+    elif isinstance(block, Table):
+        add_table(document, block)
+        if block.layout.gap_after:
+            document.add_paragraph()
+    elif isinstance(block, ListBlock):
+        add_list(document, numbering, block)
+    elif isinstance(block, Picture):
+        document.add_picture(pictures.png_bytes(block.kind), width=Inches(CONTENT_WIDTH_INCHES * block.width_ratio))
+    elif isinstance(block, ColumnSection):
+        set_columns(document.sections[-1], 1)
+        set_columns(document.add_section(WD_SECTION.CONTINUOUS), block.columns)
+        for index, child in enumerate(block.blocks):
+            if index in block.breaks:
+                document.paragraphs[-1].add_run().add_break(WD_BREAK.COLUMN)
+            add_block(document, numbering, child)
+        set_columns(document.add_section(WD_SECTION.CONTINUOUS), 1)
+    elif isinstance(block, Sidebar):
+        for text in block.side:
+            add_frame(add_text(document, text), CONTENT_WIDTH_INCHES * 0.66, 1.2, CONTENT_WIDTH_INCHES * 0.34, 1.0)
+        for text in block.main:
+            add_text(document, text)
+    elif isinstance(block, TextBox):
+        add_frame(add_text(document, block.text), block.left, block.top, block.width, block.height)
+    elif isinstance(block, SideBySide):
+        raise Unsupported("DOCX cannot place two tables side by side without a layout table")
+
+
 def render(case: Case, stem: Path) -> Path:
     document = Document()
     document.styles["Normal"].font.name = "Times New Roman"
     document.styles["Normal"].font.size = Pt(11)
     numbering = Numbering(document)
     for block in case.blocks:
-        if isinstance(block, Title):
-            document.add_heading(block.text, level=0)
-        elif isinstance(block, Heading):
-            document.add_heading(block.text, level=block.level)
-        elif isinstance(block, Text):
-            add_runs(document.add_paragraph(), block.parts())
-        elif isinstance(block, Table):
-            add_table(document, block)
-            if block.layout.gap_after:
-                document.add_paragraph()
-        elif isinstance(block, ListBlock):
-            add_list(document, numbering, block)
-        elif isinstance(block, SideBySide):
-            raise Unsupported("DOCX cannot place two tables side by side without a layout table")
+        add_block(document, numbering, block)
     path = stem.parent / f"{stem.name}.docx"
     document.save(path)
     return path

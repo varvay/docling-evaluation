@@ -420,7 +420,8 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
     actual_items = flatten(document)
     expected_elements = spec["elements"]
     matches = align(expected_elements, actual_items)
-    ordered = in_order_positions(matches)
+    ordered_matches = [None if expected.get("order_free") else index for expected, index in zip(expected_elements, matches)]
+    ordered = in_order_positions(ordered_matches)
     claimed = {index for index in matches if index is not None}
     for position, (expected, index) in enumerate(zip(expected_elements, matches)):
         expected["position"] = position
@@ -444,7 +445,7 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
                 judge_text(expected, actual, result, split)
             if "parent" in expected:
                 judge_nesting(expected, actual, matches, actual_items, result)
-            if position not in ordered:
+            if position not in ordered and not expected.get("order_free"):
                 result.add("DEGRADED", "order", "out of reading order")
         results.append(result)
 
@@ -458,7 +459,7 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
     severity = worst(r.severity for r in under_test)
     kinds = set().union(*(r.kinds for r in under_test))
     reasons = [describe(r) for r in under_test if r.findings]
-    matched_count = sum(index is not None for index in matches)
+    matched_count = sum(index is not None for index in ordered_matches)
     if matched_count and len(ordered) / matched_count < ORDER_PASS_RATIO:
         severity = "FAIL"
         kinds.add("order")

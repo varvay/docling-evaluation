@@ -50,6 +50,9 @@ def has_gpu() -> bool:
 def record_environment() -> None:
     lines = []
     for command in [["nvidia-smi", "-L"], [sys.executable, "-m", "pip", "show", "docling", "docling-core", "torch", "transformers"]]:
+        if shutil.which(command[0]) is None:
+            lines.append(f"$ {command[0]}: not available")
+            continue
         completed = subprocess.run(command, capture_output=True, text=True)
         lines.append("$ " + " ".join(command) + "\n" + completed.stdout + completed.stderr)
     (RESULTS / "environment.txt").write_text("\n".join(lines), encoding="utf-8")

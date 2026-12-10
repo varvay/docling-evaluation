@@ -1,0 +1,25 @@
+{
+  "case": "reading-order-text-boxes-1-pptx",
+  "feature": "reading-order",
+  "axis": "text-boxes",
+  "level": "1",
+  "rank": 1,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Paragraph 1. Operational expenditure across the northern region declined after the consolidation of two distribution centres. The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Text box 1: Regional managers reported that recruitment difficulties persisted in specialised engineering and laboratory positions.",
+      "under_test": true
+    }
+  ]
+}

@@ -365,6 +365,9 @@ Bullet glyphs are not compared: for bullets, the test is whether the item is sti
 
 **Reading order (whole case)**
 
+Elements with no single correct position (a sidebar, a pull quote) are marked `order_free` in the expected spec: they are checked for content but left out of the order check.
+
+
 | Finding | Severity | Kind |
 |---|---|---|
 | the longest in-order subsequence covers < 90% of the matched elements | `FAIL` | `order` |

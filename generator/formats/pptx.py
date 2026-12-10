@@ -3,9 +3,10 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.oxml.ns import qn
 from pptx.oxml.xmlchemy import OxmlElement
+from pptx.dml.color import RGBColor
 from pptx.util import Inches, Pt
 
-from generator.model import BULLET_GLYPHS, Case, ListBlock, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.model import BULLET_GLYPHS, Case, ListBlock, Run, SideBySide, Table, TableLayout, Text, TextBox, Title, Unsupported
 
 SLIDE_WIDTH = Inches(10)
 MARGIN = Inches(0.5)
@@ -126,6 +127,11 @@ def render(case: Case, stem: Path) -> Path:
             top = add_table(slide, block, MARGIN, top, content_width)
             if block.layout.gap_after:
                 top += Inches(0.2)
+        elif isinstance(block, TextBox):
+            box = slide.shapes.add_textbox(Inches(block.left), Inches(block.top), Inches(block.width), Inches(block.height))
+            box.text_frame.word_wrap = True
+            add_runs(box.text_frame.paragraphs[0], block.text.parts())
+            box.line.color.rgb = RGBColor(0x40, 0x40, 0x40)
         elif isinstance(block, ListBlock):
             if count_items(block) > MAX_LIST_ITEMS:
                 raise Unsupported(f"A slide list with more than {MAX_LIST_ITEMS} paragraphs is not realistic")
