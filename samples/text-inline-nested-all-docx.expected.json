@@ -1,0 +1,31 @@
+{
+  "case": "text-inline-nested-all-docx",
+  "feature": "text",
+  "axis": "inline",
+  "level": "nested-all",
+  "rank": 8,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "The quarterly figures show that operating costs fell across every region this year.",
+      "under_test": true,
+      "runs": [
+        {
+          "text": "operating costs fell",
+          "bold": true,
+          "italic": true,
+          "underline": true,
+          "strikethrough": true,
+          "script": "baseline",
+          "link": null
+        }
+      ]
+    }
+  ]
+}

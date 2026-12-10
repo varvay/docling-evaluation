@@ -1,0 +1,31 @@
+{
+  "case": "heading-cue-numbered-bold-large-image",
+  "feature": "heading",
+  "axis": "cue",
+  "level": "numbered-bold-large",
+  "rank": 0,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "section_header",
+      "text": "2 Regional Summary",
+      "level": 1,
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": false
+    }
+  ]
+}

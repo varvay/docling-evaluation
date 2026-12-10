@@ -1,0 +1,20 @@
+{
+  "case": "text-length-one-sentence-asciidoc",
+  "feature": "text",
+  "axis": "length",
+  "level": "one-sentence",
+  "rank": 0,
+  "format": "asciidoc",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true
+    }
+  ]
+}

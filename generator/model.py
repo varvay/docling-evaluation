@@ -140,6 +140,7 @@ class Case:
     blocks: list[Block]
     page: PageStyle = field(default_factory=PageStyle)
     scan: ScanStyle | None = None
+    expected_blocks: list[Block] | None = None
 
     @property
     def case_id(self) -> str:
@@ -177,7 +178,7 @@ def table_elements(table: Table, parent: dict | None, elements: list[dict]) -> N
 
 def expected_spec(case: Case) -> dict:
     elements: list[dict] = []
-    for block in case.blocks:
+    for block in case.expected_blocks if case.expected_blocks is not None else case.blocks:
         if isinstance(block, Title):
             elements.append({"label": "title", "text": block.text, "under_test": block.under_test})
         elif isinstance(block, Heading):

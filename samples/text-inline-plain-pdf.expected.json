@@ -1,0 +1,21 @@
+{
+  "case": "text-inline-plain-pdf",
+  "feature": "text",
+  "axis": "inline",
+  "level": "plain",
+  "rank": 0,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "The quarterly figures show that operating costs fell across every region this year.",
+      "under_test": true,
+      "runs": []
+    }
+  ]
+}

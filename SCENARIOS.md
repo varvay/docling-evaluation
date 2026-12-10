@@ -307,6 +307,7 @@ Kinds:
 | `text` | wrong or garbled text |
 | `structure` | grid shape, spans, missing cells, heading level |
 | `role` | wrong label or header flag (title↔section_header, `column_header`, `row_header`, `row_section`, content layer) |
+| `inline` | formatting (bold, italic, underline, strikethrough, super/subscript) or a link target lost, with the text intact |
 | `nesting` | a nested element is no longer linked to its container |
 | `split` | one expected table comes out as several tables |
 | `merged` | several expected tables come out as one table |
@@ -328,6 +329,8 @@ Each finding sets a severity and adds a kind. An element's severity is the worst
 | wrong content layer (body ↔ furniture) | `FAIL` | `role` |
 | heading level wrong | `DEGRADED` | `structure` |
 | outside the longest in-order subsequence | `DEGRADED` | `order` |
+| a formatted run or link not kept with its formatting or target | `DEGRADED` | `inline` |
+| a paragraph split into consecutive items whose joined text matches (similarity ≥ 0.95) | `DEGRADED` | `split` |
 
 **Tables**
 

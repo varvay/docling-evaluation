@@ -1,0 +1,20 @@
+{
+  "case": "text-special-chars-emoji-html",
+  "feature": "text",
+  "axis": "special-chars",
+  "level": "emoji",
+  "rank": 3,
+  "format": "html",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "The team marked the milestone \ud83c\udf89 and flagged two risks \u26a0\ufe0f for review \ud83d\udccc.",
+      "under_test": true
+    }
+  ]
+}

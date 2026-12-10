@@ -1,0 +1,20 @@
+{
+  "case": "text-special-chars-ligatures-pdf",
+  "feature": "text",
+  "axis": "special-chars",
+  "level": "ligatures",
+  "rank": 1,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "The office staff filed every financial report and flagged flaws before the deadline.",
+      "under_test": true
+    }
+  ]
+}

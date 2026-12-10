@@ -28,7 +28,8 @@ FAMILIES = {
     "decorative": ("Brush Script.ttf",) * 4,
     "unicode": ("Arial Unicode.ttf",) * 4,
 }
-FRAME_WIDTH = A4[0] - 2 * 72
+FRAME_PADDING = 6
+FRAME_WIDTH = A4[0] - 2 * 72 - 2 * FRAME_PADDING
 HYPHENATE_EVERY = {"some": 3, "every": 1}
 UNSHAPED_SCRIPTS = {"arabic", "devanagari"}
 CELL_PADDING = 3
@@ -167,11 +168,16 @@ def hyphenated_lines(text: str, mode: str, styles: Styles) -> list[str]:
             continue
         wants_hyphen = (len(lines) + 1) % HYPHENATE_EVERY[mode] == 0
         split = None
-        if wants_hyphen:
-            for head, tail in reversed(list(hyphenator.iterate(word))):
+        while wants_hyphen and split is None:
+            for head, tail in reversed(list(hyphenator.iterate(words[0]))):
                 if width(f"{current} {head}-".strip()) <= FRAME_WIDTH:
                     split = (head, tail)
                     break
+            if split is None:
+                if " " not in current:
+                    break
+                current, _, last = current.rpartition(" ")
+                words.insert(0, last)
         if split:
             lines.append(f"{current} {split[0]}-".strip())
             words[0] = split[1]

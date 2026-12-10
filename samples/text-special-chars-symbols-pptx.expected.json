@@ -1,0 +1,20 @@
+{
+  "case": "text-special-chars-symbols-pptx",
+  "feature": "text",
+  "axis": "special-chars",
+  "level": "symbols",
+  "rank": 2,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Revenue rose \u00b1 3% to \u20ac1.2m in 2026 \u00a9 Example Ltd \u2192 see appendix \u2265 target \u00bd done at 20 \u00b0C \u2122.",
+      "under_test": true
+    }
+  ]
+}

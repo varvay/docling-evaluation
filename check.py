@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from docling_core.types.doc import ContentLayer, DoclingDocument, SectionHeaderItem, TableItem, TextItem
+from docling_core.types.doc import ContentLayer, DoclingDocument, GroupItem, GroupLabel, SectionHeaderItem, TableItem, TextItem
 
 ROOT = Path(__file__).parent
 SAMPLES = ROOT / "samples"
@@ -16,9 +16,10 @@ TEXT_FAIL_THRESHOLD = 0.95
 TABLE_CELL_PASS_RATIO = 0.90
 TABLE_MAX_STRUCTURE_ERRORS = 2
 ORDER_PASS_RATIO = 0.90
+MAX_SPLIT_PIECES = 12
 
 SEVERITY = ["PASS", "DEGRADED", "FAIL"]
-KINDS = ["text", "structure", "role", "nesting", "split", "merged", "order", "missing"]
+KINDS = ["text", "structure", "role", "inline", "nesting", "split", "merged", "order", "missing"]
 ADJACENT_LABELS = [{"title", "section_header"}, {"text", "paragraph"}, {"list_item", "text"}]
 TEXT_SUBSTITUTIONS = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-"})
 
@@ -38,6 +39,7 @@ class ActualItem:
     text: str = ""
     level: int | None = None
     table: TableItem | None = None
+    runs: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -72,14 +74,39 @@ def ordered_kinds(kinds: set[str]) -> list[str]:
     return [kind for kind in KINDS if kind in kinds]
 
 
+def run_of(item: TextItem) -> dict:
+    formatting = item.formatting
+    return {
+        "text": item.text,
+        "bold": bool(formatting and formatting.bold),
+        "italic": bool(formatting and formatting.italic),
+        "underline": bool(formatting and formatting.underline),
+        "strikethrough": bool(formatting and formatting.strikethrough),
+        "script": formatting.script.value if formatting else "baseline",
+        "link": str(item.hyperlink) if item.hyperlink else None,
+    }
+
+
 def flatten(document: DoclingDocument) -> list[ActualItem]:
     items = []
-    for item, _ in document.iterate_items(included_content_layers=set(ContentLayer)):
+    absorbed: set[str] = set()
+    layers = set(ContentLayer)
+    for item, _ in document.iterate_items(included_content_layers=layers, with_groups=True):
+        if item.self_ref in absorbed:
+            continue
+        if isinstance(item, GroupItem):
+            if item.label == GroupLabel.INLINE:
+                children = [child for child, _ in document.iterate_items(root=item, included_content_layers=layers) if isinstance(child, TextItem)]
+                absorbed.update(child.self_ref for child in children)
+                if children:
+                    text = "".join(child.text for child in children)
+                    items.append(ActualItem(children[0].label.value, children[0].content_layer.value, text, runs=[run_of(child) for child in children]))
+            continue
         if isinstance(item, TableItem):
             items.append(ActualItem(item.label.value, item.content_layer.value, table=item))
         elif isinstance(item, TextItem):
             level = item.level if isinstance(item, SectionHeaderItem) else None
-            items.append(ActualItem(item.label.value, item.content_layer.value, item.text, level))
+            items.append(ActualItem(item.label.value, item.content_layer.value, item.text, level, runs=[run_of(item)]))
     return items
 
 
@@ -147,8 +174,12 @@ def in_order_positions(matches: list[int | None]) -> set[int]:
     return set(max(best.values(), key=len, default=[]))
 
 
-def judge_text(expected: dict, actual: ActualItem, result: ElementResult) -> None:
-    score = similarity(expected["text"], actual.text)
+def judge_text(expected: dict, actual: ActualItem, result: ElementResult, split: tuple[int, float] | None = None) -> None:
+    if split is not None:
+        pieces, score = split
+        result.add("DEGRADED", "split", f"split into {pieces} consecutive items")
+    else:
+        score = similarity(expected["text"], actual.text)
     if score < TEXT_FAIL_THRESHOLD:
         result.add("FAIL", "text", f"text similarity {score:.2f}")
     elif score < 1.0:
@@ -160,6 +191,45 @@ def judge_text(expected: dict, actual: ActualItem, result: ElementResult) -> Non
         result.add("FAIL", "role", f"content layer {actual.layer}")
     if "level" in expected and actual.level != expected["level"]:
         result.add("DEGRADED", "structure", f"level {actual.level}, expected {expected['level']}")
+    if "runs" in expected:
+        judge_runs(expected["runs"], actual.runs, result)
+
+
+RUN_FLAGS = ["bold", "italic", "underline", "strikethrough", "script", "link"]
+
+
+def same_link(expected: str | None, actual: str | None) -> bool:
+    return (expected or "").rstrip("/") == (actual or "").rstrip("/")
+
+
+def judge_runs(expected_runs: list[dict], actual_runs: list[dict], result: ElementResult) -> None:
+    for run in expected_runs:
+        candidates = [(similarity(run["text"], actual["text"]), actual) for actual in actual_runs]
+        score, actual = max(candidates, key=lambda pair: pair[0], default=(0.0, None))
+        if actual is None or score < MATCH_THRESHOLD:
+            result.add("DEGRADED", "inline", f"run {run['text']!r} not kept as its own formatted run")
+            continue
+        wrong = [flag for flag in RUN_FLAGS if not (same_link(run[flag], actual[flag]) if flag == "link" else run[flag] == actual[flag])]
+        if wrong:
+            result.add("DEGRADED", "inline", f"run {run['text']!r}: {', '.join(f'{flag} {actual[flag]!r}' for flag in wrong)}")
+
+
+def find_split(expected: dict, actual_items: list[ActualItem]) -> tuple[int, float] | None:
+    target = normalise(expected["text"])
+    texts = [(index, normalise(item.text)) for index, item in enumerate(actual_items) if item.table is None]
+    best: tuple[int, float] | None = None
+    for position in range(len(texts)):
+        joined = ""
+        for count, (_, piece) in enumerate(texts[position:position + MAX_SPLIT_PIECES], start=1):
+            joined = f"{joined} {piece}".strip()
+            if len(joined) > len(target) * 1.2:
+                break
+            if count < 2 or not target.startswith(joined[:20]):
+                continue
+            score = SequenceMatcher(None, target, joined).ratio()
+            if score >= TEXT_FAIL_THRESHOLD and (best is None or score > best[1]):
+                best = (count, score)
+    return best
 
 
 def judge_table(expected: dict, actual: ActualItem, others: list[dict], result: ElementResult) -> None:
@@ -234,6 +304,13 @@ def is_ancestor_match(expected: dict, actual_index: int, expected_elements: list
 
 
 def judge_missing_text(expected: dict, actual_items: list[ActualItem], result: ElementResult) -> None:
+    split = find_split(expected, actual_items)
+    if split is not None:
+        pieces, score = split
+        result.add("DEGRADED", "split", f"split into {pieces} consecutive items")
+        if score < 1.0:
+            result.add("DEGRADED", "text", f"text similarity {score:.2f} after joining")
+        return
     scored = [(similarity(expected["text"], item.text), item) for item in actual_items if item.table is None]
     if scored:
         score, item = max(scored, key=lambda pair: pair[0])
@@ -300,7 +377,8 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
                 others = [other for other in expected_elements if other is not expected and other["label"] == "table"]
                 judge_table(expected, actual, others, result)
             else:
-                judge_text(expected, actual, result)
+                split = find_split(expected, actual_items) if similarity(expected["text"], actual.text) < TEXT_FAIL_THRESHOLD else None
+                judge_text(expected, actual, result, split)
             if "parent" in expected:
                 judge_nesting(expected, actual, matches, actual_items, result)
             if position not in ordered:

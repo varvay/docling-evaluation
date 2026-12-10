@@ -1,0 +1,20 @@
+{
+  "case": "text-hyphenation-some-pdf",
+  "feature": "text",
+  "axis": "hyphenation",
+  "level": "some",
+  "rank": 1,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Infrastructure maintenance was rescheduled to minimise disruption during the seasonal peak in transportation demand. Regional managers reported that recruitment difficulties persisted in specialised engineering and laboratory positions. Environmental compliance inspections confirmed that all manufacturing facilities met the applicable regulatory thresholds. The finance department reconciled intercompany transactions and documented the remaining classification differences. Training participation increased substantially once the organisation introduced flexible scheduling for supervisors. Inventory accuracy remained above the internal benchmark despite temporary warehouse relocations in the western territory. Information technology investments focused on modernising authentication, monitoring and backup infrastructure. Several contractual negotiations were postponed until the leadership committee approves the revised commercial strategy. Quality assurance teams identified recurring documentation inconsistencies in the subcontractor certification process. Operational expenditure across the northern region declined after the consolidation of two distribution centres. The administration team completed the documentation of every outstanding procurement responsibility before the audit. Customer satisfaction measurements improved steadily, although response times varied considerably between offices. Infrastructure maintenance was rescheduled to minimise disruption during the seasonal peak in transportation demand.",
+      "under_test": true
+    }
+  ]
+}

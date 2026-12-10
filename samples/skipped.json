@@ -114,5 +114,29 @@
   {
     "case": "page-script-devanagari-pptx",
     "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "heading-depth-6-html",
+    "reason": "HTML stops at h6, and h1 is the title"
+  },
+  {
+    "case": "heading-depth-6-md",
+    "reason": "Markdown stops at ######, and # is the title"
+  },
+  {
+    "case": "heading-depth-6-asciidoc",
+    "reason": "AsciiDoc sections stop at level 5"
+  },
+  {
+    "case": "text-length-one-page-pptx",
+    "reason": "A slide text box with more than a short paragraph is not realistic"
+  },
+  {
+    "case": "text-length-crosses-1-pptx",
+    "reason": "A slide text box with more than a short paragraph is not realistic"
+  },
+  {
+    "case": "text-length-spans-3-pptx",
+    "reason": "A slide text box with more than a short paragraph is not realistic"
   }
 ]

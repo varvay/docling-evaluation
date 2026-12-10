@@ -1,0 +1,37 @@
+{
+  "case": "heading-depth-2-pdf",
+  "feature": "heading",
+  "axis": "depth",
+  "level": "2",
+  "rank": 1,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "section_header",
+      "text": "Level 1 Overview",
+      "level": 1,
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": false
+    },
+    {
+      "label": "section_header",
+      "text": "Level 2 Regions",
+      "level": 2,
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
+      "under_test": false
+    }
+  ]
+}

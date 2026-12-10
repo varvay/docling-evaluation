@@ -9,6 +9,7 @@ SLIDE_WIDTH = Inches(10)
 MARGIN = Inches(0.5)
 ROW_HEIGHT = Inches(0.3)
 MAX_ROWS = 15
+MAX_TEXT_LENGTH = 600
 TITLE_ONLY_LAYOUT = 5
 
 
@@ -74,6 +75,8 @@ def render(case: Case, stem: Path) -> Path:
         if isinstance(block, Title):
             slide.shapes.title.text = block.text
         elif isinstance(block, Text):
+            if len(block.text) > MAX_TEXT_LENGTH:
+                raise Unsupported("A slide text box with more than a short paragraph is not realistic")
             box = slide.shapes.add_textbox(MARGIN, top, content_width, Inches(0.6))
             box.text_frame.word_wrap = True
             add_runs(box.text_frame.paragraphs[0], block.parts())
