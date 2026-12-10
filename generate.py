@@ -1,5 +1,7 @@
 import json
+import re
 import shutil
+import zipfile
 from pathlib import Path
 
 from generator.formats import asciidoc, csv, docx, html, image, md, pdf, pptx, xlsx
@@ -20,13 +22,31 @@ RENDERERS = {
 }
 
 
+OFFICE_SUFFIXES = {".docx", ".pptx", ".xlsx"}
+FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
+FIXED_TIMESTAMP = "2026-01-01T00:00:00Z"
+TIMESTAMP_ELEMENT = re.compile(r"(<dcterms:(?:created|modified)[^>]*>)[^<]*(</dcterms:(?:created|modified)>)")
+
+
+def make_deterministic(path: Path) -> None:
+    if path.suffix not in OFFICE_SUFFIXES:
+        return
+    with zipfile.ZipFile(path) as source:
+        entries = [(info.filename, source.read(info.filename)) for info in source.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as target:
+        for name, data in entries:
+            if name == "docProps/core.xml":
+                data = TIMESTAMP_ELEMENT.sub(rf"\g<1>{FIXED_TIMESTAMP}\g<2>", data.decode("utf-8")).encode("utf-8")
+            target.writestr(zipfile.ZipInfo(name, date_time=FIXED_ZIP_TIME), data, compress_type=zipfile.ZIP_DEFLATED)
+
+
 def main() -> None:
     shutil.rmtree(SAMPLES, ignore_errors=True)
     SAMPLES.mkdir()
     generated, skipped = [], []
     for case in catalog.all_cases():
         try:
-            RENDERERS[case.fmt](case, SAMPLES / case.case_id)
+            make_deterministic(RENDERERS[case.fmt](case, SAMPLES / case.case_id))
         except Unsupported as reason:
             skipped.append({"case": case.case_id, "reason": str(reason)})
             continue

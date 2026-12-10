@@ -15,7 +15,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Flowable, Preformatted, SimpleDocTemplate, Spacer
+from reportlab.platypus import Flowable, Indenter, Preformatted, SimpleDocTemplate, Spacer
 from reportlab.platypus import Image as PdfImage
 from reportlab.platypus.flowables import BalancedColumns
 from reportlab.graphics.shapes import Circle, Drawing, Line, Rect
@@ -185,6 +185,11 @@ def build_table(table: Table, styles: Styles) -> PdfTable:
     for cell in table.cells:
         if cell.nested is not None:
             grid[cell.row][cell.col] = build_table(cell.nested, styles)
+        elif cell.blocks is not None:
+            content = [flowable for child in cell.blocks for flowable in block_flowables(child, styles)]
+            while content and isinstance(content[-1], Spacer):
+                content.pop()
+            grid[cell.row][cell.col] = content
         else:
             markup = "<br/>".join(html.escape(line) for line in cell.lines)
             bold = cell.column_header or cell.row_header or cell.row_section
@@ -268,6 +273,10 @@ def list_flowables(block: ListBlock, depth: int, styles: Styles) -> list[Flowabl
         flowables.append(PdfParagraph(html.escape(entry.text), item_style, bulletText=block.marker(index)))
         for paragraph in entry.extra_paragraphs:
             flowables.append(PdfParagraph(html.escape(paragraph), item_style))
+        if entry.blocks:
+            flowables.append(Indenter(left=LIST_INDENT * depth))
+            flowables += [flowable for child in entry.blocks for flowable in block_flowables(child, styles)]
+            flowables.append(Indenter(left=-LIST_INDENT * depth))
         if entry.children is not None:
             flowables += list_flowables(entry.children, depth + 1, styles)
     return flowables

@@ -65,6 +65,7 @@ class Cell:
     row_section: bool = False
     indent: int = 0
     nested: "Table | None" = None
+    blocks: list["Block"] | None = None
 
     @property
     def text(self) -> str:
@@ -324,6 +325,7 @@ class ListEntry:
     text: str
     children: "ListBlock | None" = None
     extra_paragraphs: list[str] = field(default_factory=list)
+    blocks: list["Block"] = field(default_factory=list)
 
 
 @dataclass
@@ -419,11 +421,29 @@ def table_elements(table: Table, parent: dict | None, elements: list[dict]) -> N
             "column_header": cell.column_header,
             "row_header": cell.row_header,
             "row_section": cell.row_section,
-            "nested": cell.nested is not None,
+            "nested": cell.nested is not None or cell.blocks is not None,
         })
     for cell in table.cells:
         if cell.nested is not None:
             table_elements(cell.nested, {"element": index, "row": cell.row, "col": cell.col}, elements)
+        if cell.blocks is not None:
+            contained(block_elements(cell.blocks), {"element": index, "kind": "cell", "row": cell.row, "col": cell.col}, elements)
+
+
+def contained(content: list[dict], container: dict, elements: list[dict]) -> None:
+    offset = len(elements)
+    for element in content:
+        for key in ["parent", "parent_item", "caption_of"]:
+            if key == "parent" and key in element:
+                element[key] = {**element[key], "element": element[key]["element"] + offset}
+            elif key in element and isinstance(element[key], int):
+                element[key] += offset
+        if "container" in element:
+            element["container"] = {**element["container"], "element": element["container"]["element"] + offset}
+        else:
+            element["container"] = container
+        element["order_free"] = True
+        elements.append(element)
 
 
 def list_elements(block: ListBlock, depth: int, elements: list[dict]) -> None:
@@ -442,6 +462,8 @@ def list_elements(block: ListBlock, depth: int, elements: list[dict]) -> None:
         elements.append(element)
         for paragraph in entry.extra_paragraphs:
             elements.append({"label": "text", "text": paragraph, "under_test": block.under_test, "parent_item": item_index})
+        if entry.blocks:
+            contained(block_elements(entry.blocks), {"element": item_index, "kind": "list_item"}, elements)
         if entry.children is not None:
             list_elements(entry.children, depth + 1, elements)
 

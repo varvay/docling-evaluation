@@ -24,7 +24,12 @@ def cell_markup(cell: Cell) -> str:
         attributes += f' colspan="{cell.col_span}"'
     if cell.indent:
         attributes += f' style="padding-left:{cell.indent * 1.5}em"'
-    content = table_markup(cell.nested) if cell.nested is not None else "<br>".join(html.escape(line) for line in cell.lines)
+    if cell.nested is not None:
+        content = table_markup(cell.nested)
+    elif cell.blocks is not None:
+        content = "".join(block_markup(child) for child in cell.blocks)
+    else:
+        content = "<br>".join(html.escape(line) for line in cell.lines)
     return f"<{tag}{attributes}>{content}</{tag}>"
 
 
@@ -85,58 +90,66 @@ def list_markup(block: ListBlock) -> str:
     for entry in block.entries:
         content = html.escape(entry.text)
         content += "".join(f"<p>{html.escape(paragraph)}</p>" for paragraph in entry.extra_paragraphs)
+        content += "".join(block_markup(child) for child in entry.blocks)
         if entry.children is not None:
             content += list_markup(entry.children)
         items.append(f"<li>{content}</li>")
     return opening + "".join(items) + closing
 
 
+def block_markup(block) -> str:
+    parts: list[str] = []
+    if isinstance(block, Title):
+        parts.append(f"<h1>{html.escape(block.text)}</h1>")
+    elif isinstance(block, Heading):
+        if block.level > MAX_HEADING_LEVEL:
+            raise Unsupported("HTML stops at h6, and h1 is the title")
+        tag = f"h{block.level + 1}"
+        parts.append(f"<{tag}>{html.escape(block.text)}</{tag}>")
+    elif isinstance(block, Text):
+        parts.append("<p>" + "".join(run_markup(run) for run in block.parts()) + "</p>")
+    elif isinstance(block, Table):
+        parts.append(table_markup(block))
+    elif isinstance(block, ListBlock):
+        parts.append(list_markup(block))
+    elif isinstance(block, Formula):
+        parts.append(math.mathml(block.latex, display=True))
+    elif isinstance(block, InlineFormula):
+        parts.append(f"<p>{html.escape(block.before)} {math.mathml(block.latex, display=False)} {html.escape(block.after)}</p>")
+    elif isinstance(block, HiddenText):
+        parts.append(f'<p style="display:none">{html.escape(block.text)}</p>')
+    elif isinstance(block, Details):
+        parts.append(f"<details><summary>{html.escape(block.summary)}</summary><p>{html.escape(block.body)}</p></details>")
+    elif isinstance(block, DefinitionList):
+        parts.append("<dl>" + "".join(f"<dt>{html.escape(term)}</dt><dd>{html.escape(definition)}</dd>" for term, definition in block.pairs) + "</dl>")
+    elif isinstance(block, Checklist):
+        parts.append(f"<p>{html.escape(block.question)}</p>")
+        for index, (text, checked) in enumerate(block.options):
+            if block.style == "glyphs":
+                parts.append(f"<p>{'☑' if checked else '☐'} {html.escape(text)}</p>")
+            elif block.style in {"drawn", "radio"}:
+                kind = "checkbox" if block.style == "drawn" else "radio"
+                state = " checked" if checked else ""
+                parts.append(f'<p><input type="{kind}" name="option" id="option-{index}"{state}><label for="option-{index}">{html.escape(text)}</label></p>')
+            else:
+                raise Unsupported("HTML checkboxes are glyphs or input controls")
+    elif isinstance(block, CodeBlock):
+        language = f' class="language-{block.language}"' if block.language else ""
+        parts.append(f"<pre><code{language}>{html.escape(block.code)}</code></pre>")
+    elif isinstance(block, Picture):
+        parts.append(figure_markup(block))
+    elif isinstance(block, FigureRow):
+        parts.append("<div>" + "".join(figure_markup(picture) for picture in block.pictures) + "</div>")
+    elif isinstance(block, SideBySide):
+        raise Unsupported("HTML side-by-side layout depends on CSS, which Docling does not apply")
+    else:
+        raise Unsupported(f"HTML has no rendering for {type(block).__name__}")
+    return "\n".join(parts)
+
+
 def render(case: Case, stem: Path) -> Path:
     parts = ["<!DOCTYPE html>", '<html><head><meta charset="utf-8"></head><body>']
-    for block in case.blocks:
-        if isinstance(block, Title):
-            parts.append(f"<h1>{html.escape(block.text)}</h1>")
-        elif isinstance(block, Heading):
-            if block.level > MAX_HEADING_LEVEL:
-                raise Unsupported("HTML stops at h6, and h1 is the title")
-            tag = f"h{block.level + 1}"
-            parts.append(f"<{tag}>{html.escape(block.text)}</{tag}>")
-        elif isinstance(block, Text):
-            parts.append("<p>" + "".join(run_markup(run) for run in block.parts()) + "</p>")
-        elif isinstance(block, Table):
-            parts.append(table_markup(block))
-        elif isinstance(block, ListBlock):
-            parts.append(list_markup(block))
-        elif isinstance(block, Formula):
-            parts.append(math.mathml(block.latex, display=True))
-        elif isinstance(block, InlineFormula):
-            parts.append(f"<p>{html.escape(block.before)} {math.mathml(block.latex, display=False)} {html.escape(block.after)}</p>")
-        elif isinstance(block, HiddenText):
-            parts.append(f'<p style="display:none">{html.escape(block.text)}</p>')
-        elif isinstance(block, Details):
-            parts.append(f"<details><summary>{html.escape(block.summary)}</summary><p>{html.escape(block.body)}</p></details>")
-        elif isinstance(block, DefinitionList):
-            parts.append("<dl>" + "".join(f"<dt>{html.escape(term)}</dt><dd>{html.escape(definition)}</dd>" for term, definition in block.pairs) + "</dl>")
-        elif isinstance(block, Checklist):
-            parts.append(f"<p>{html.escape(block.question)}</p>")
-            for index, (text, checked) in enumerate(block.options):
-                if block.style == "glyphs":
-                    parts.append(f"<p>{'☑' if checked else '☐'} {html.escape(text)}</p>")
-                elif block.style in {"drawn", "radio"}:
-                    kind = "checkbox" if block.style == "drawn" else "radio"
-                    state = " checked" if checked else ""
-                    parts.append(f'<p><input type="{kind}" name="option" id="option-{index}"{state}><label for="option-{index}">{html.escape(text)}</label></p>')
-                else:
-                    raise Unsupported("HTML checkboxes are glyphs or input controls")
-        elif isinstance(block, CodeBlock):
-            language = f' class="language-{block.language}"' if block.language else ""
-            parts.append(f"<pre><code{language}>{html.escape(block.code)}</code></pre>")
-        elif isinstance(block, Picture):
-            parts.append(figure_markup(block))
-        elif isinstance(block, FigureRow):
-            parts.append("<div>" + "".join(figure_markup(picture) for picture in block.pictures) + "</div>")
-        elif isinstance(block, SideBySide):
-            raise Unsupported("HTML side-by-side layout depends on CSS, which Docling does not apply")
+    parts += [block_markup(block) for block in case.blocks]
     parts.append("</body></html>")
     path = stem.parent / f"{stem.name}.html"
     path.write_text("\n".join(parts), encoding="utf-8")
