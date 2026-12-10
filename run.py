@@ -4,9 +4,11 @@ import time
 import traceback
 from pathlib import Path
 
+from docling.datamodel import vlm_model_specs
 from docling.datamodel.base_models import InputFormat
-from docling.datamodel.pipeline_options import PdfPipelineOptions, TableFormerMode
+from docling.datamodel.pipeline_options import PdfPipelineOptions, TableFormerMode, VlmPipelineOptions
 from docling.document_converter import DocumentConverter, ImageFormatOption, PdfFormatOption
+from docling.pipeline.vlm_pipeline import VlmPipeline
 
 ROOT = Path(__file__).parent
 SAMPLES = ROOT / "samples"
@@ -31,6 +33,12 @@ def pipeline_options(config: str) -> PdfPipelineOptions:
 
 
 def build_converter(config: str) -> DocumentConverter:
+    if config == "vlm":
+        options = VlmPipelineOptions(vlm_options=vlm_model_specs.GRANITEDOCLING_TRANSFORMERS)
+        return DocumentConverter(format_options={
+            InputFormat.PDF: PdfFormatOption(pipeline_cls=VlmPipeline, pipeline_options=options),
+            InputFormat.IMAGE: ImageFormatOption(pipeline_cls=VlmPipeline, pipeline_options=options),
+        })
     options = pipeline_options(config)
     return DocumentConverter(format_options={
         InputFormat.PDF: PdfFormatOption(pipeline_options=options),
@@ -47,7 +55,7 @@ def sample_files(case_ids: list[str]) -> list[Path]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Convert samples with Docling and save DoclingDocument JSON.")
-    parser.add_argument("--config", default="default", choices=["default", "ocr-full", "table-accurate", "enrich"])
+    parser.add_argument("--config", default="default", choices=["default", "ocr-full", "table-accurate", "enrich", "vlm"])
     parser.add_argument("cases", nargs="*", help="case ids to run; all when omitted")
     args = parser.parse_args()
 

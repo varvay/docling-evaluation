@@ -1,0 +1,72 @@
+import shutil
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+DOCLING_VERSION = "2.157.0"
+INPUT = Path("/kaggle/input")
+WORKING = Path("/kaggle/working")
+REPO = WORKING / "repo"
+RESULTS = WORKING / "results"
+RERUN_CONFIGS = ["table-accurate", "ocr-full", "enrich", "vlm"]
+
+
+def find_repo_input() -> Path:
+    markers = sorted(INPUT.rglob("pyproject.toml"))
+    if not markers:
+        raise FileNotFoundError(f"No pyproject.toml under {INPUT}; attach the input dataset to this notebook")
+    return markers[0].parent
+
+
+def unpack_uploaded_folders() -> None:
+    for archive in list(REPO.glob("*.zip")):
+        folder = REPO / archive.stem
+        if not folder.exists():
+            with zipfile.ZipFile(archive) as bundle:
+                nested = all(name.startswith(f"{archive.stem}/") for name in bundle.namelist())
+                bundle.extractall(REPO if nested else folder)
+        archive.unlink()
+
+
+def run_cases(config: str, case_ids: list[str]) -> None:
+    subprocess.run([sys.executable, "run.py", "--config", config, *case_ids], cwd=REPO, check=True)
+
+
+def not_passing(config: str) -> list[str]:
+    sys.path.insert(0, str(REPO))
+    import check
+
+    return [row["case"] for row in check.check_config(REPO / "output" / config) if row["verdict"] != "PASS"]
+
+
+def record_environment() -> None:
+    lines = []
+    for command in [["nvidia-smi", "-L"], [sys.executable, "-m", "pip", "show", "docling", "docling-core", "torch", "transformers"]]:
+        completed = subprocess.run(command, capture_output=True, text=True)
+        lines.append("$ " + " ".join(command) + "\n" + completed.stdout + completed.stderr)
+    (RESULTS / "environment.txt").write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> None:
+    shutil.copytree(find_repo_input(), REPO, dirs_exist_ok=True)
+    unpack_uploaded_folders()
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", f"docling=={DOCLING_VERSION}"], check=True)
+    RESULTS.mkdir(exist_ok=True)
+    record_environment()
+
+    run_cases("default", [])
+    failing = not_passing("default")
+    print(f"{len(failing)} cases not passing under default: {failing}")
+    if failing:
+        for config in RERUN_CONFIGS:
+            run_cases(config, failing)
+
+    subprocess.run([sys.executable, "check.py"], cwd=REPO, check=True)
+    shutil.copy(REPO / "RESULTS.md", RESULTS / "RESULTS.md")
+    shutil.copytree(REPO / "output", RESULTS / "output", dirs_exist_ok=True)
+    shutil.rmtree(REPO)
+
+
+if __name__ == "__main__":
+    main()

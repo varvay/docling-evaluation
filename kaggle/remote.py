@@ -1,0 +1,112 @@
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent
+BUILD = ROOT / "build" / "kaggle"
+DATASET_SLUG = "docling-evaluation-input"
+KERNEL_SLUG = "docling-evaluation-run"
+
+
+def kaggle(*args: str, check: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(["kaggle", *args], capture_output=True, text=True, check=check)
+
+
+def username() -> str:
+    if os.environ.get("KAGGLE_USERNAME"):
+        return os.environ["KAGGLE_USERNAME"]
+    for line in kaggle("config", "view").stdout.splitlines():
+        key, _, value = line.strip(" -").partition(":")
+        if key.strip() == "username" and value.strip():
+            return value.strip()
+    raise RuntimeError("Kaggle username unknown: run `uv run kaggle auth login` or set KAGGLE_USERNAME")
+
+
+def stage_dataset(user: str) -> Path:
+    target = BUILD / "dataset"
+    shutil.rmtree(target, ignore_errors=True)
+    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    for relative in tracked:
+        if relative.startswith("kaggle/"):
+            continue
+        destination = target / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / relative, destination)
+    metadata = {"title": DATASET_SLUG, "id": f"{user}/{DATASET_SLUG}", "licenses": [{"name": "other"}]}
+    (target / "dataset-metadata.json").write_text(json.dumps(metadata, indent=2))
+    return target
+
+
+def stage_kernel(user: str) -> Path:
+    target = BUILD / "kernel"
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    shutil.copy(ROOT / "kaggle" / "job.py", target / "job.py")
+    metadata = {
+        "id": f"{user}/{KERNEL_SLUG}",
+        "title": KERNEL_SLUG,
+        "code_file": "job.py",
+        "language": "python",
+        "kernel_type": "script",
+        "is_private": True,
+        "enable_gpu": True,
+        "enable_internet": True,
+        "dataset_sources": [f"{user}/{DATASET_SLUG}"],
+        "competition_sources": [],
+        "kernel_sources": [],
+    }
+    (target / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2))
+    return target
+
+
+def wait_for_dataset(user: str) -> None:
+    for _ in range(60):
+        status = kaggle("datasets", "status", f"{user}/{DATASET_SLUG}", check=False).stdout.strip()
+        if status == "ready":
+            return
+        print(f"dataset status: {status or 'unknown'}; waiting")
+        time.sleep(10)
+    raise TimeoutError("Dataset did not become ready within 10 minutes")
+
+
+def push() -> None:
+    user = username()
+    dataset = stage_dataset(user)
+    exists = kaggle("datasets", "status", f"{user}/{DATASET_SLUG}", check=False).returncode == 0
+    if exists:
+        print(kaggle("datasets", "version", "-p", str(dataset), "-m", "update", "--dir-mode", "zip").stdout)
+    else:
+        print(kaggle("datasets", "create", "-p", str(dataset), "--dir-mode", "zip").stdout)
+    wait_for_dataset(user)
+    print(kaggle("kernels", "push", "-p", str(stage_kernel(user)), "--accelerator", "NvidiaTeslaT4").stdout)
+
+
+def status() -> None:
+    print(kaggle("kernels", "status", f"{username()}/{KERNEL_SLUG}").stdout)
+
+
+def pull() -> None:
+    download = BUILD / "output"
+    shutil.rmtree(download, ignore_errors=True)
+    download.mkdir(parents=True)
+    print(kaggle("kernels", "output", f"{username()}/{KERNEL_SLUG}", "-p", str(download)).stdout)
+    results = download / "results"
+    shutil.rmtree(ROOT / "output", ignore_errors=True)
+    shutil.copytree(results / "output", ROOT / "output")
+    shutil.copy(results / "environment.txt", ROOT / "output" / "environment.txt")
+    shutil.copy(results / "RESULTS.md", ROOT / "RESULTS.md")
+    print(f"pulled results into {ROOT / 'output'} and RESULTS.md")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook.")
+    parser.add_argument("action", choices=["push", "status", "pull"])
+    {"push": push, "status": status, "pull": pull}[parser.parse_args().action]()
+
+
+if __name__ == "__main__":
+    main()
