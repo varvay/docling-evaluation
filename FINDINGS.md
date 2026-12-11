@@ -120,8 +120,13 @@ Born-digital PDF is robust because Docling reads its text layer. Everything that
 
 ## Pairwise combinations
 
-- **Pairwise failures are explained by page degradation.** About 94% of the pairwise cases that lose content combine at least one of: a decorative font, 4–6 pt text, a photo or dark background, or grey text. The page-level axes above explain them; the pairwise set does not show a strong extra interaction between feature axes.
-- RESULTS.md lists each failing pairwise case with its levels' single-axis verdicts, so a specific interaction can still be checked.
+- **Most pairwise failures are explained by page degradation.** About 94% of the pairwise cases that lose content combine at least one of: a decorative font, 4–6 pt text, a photo or dark background, or grey text.
+- **55 are candidate interactions:** cases that vary at least two levels and fail worse than every one of their levels does alone. All are PDF. They fall into two patterns:
+  - **Degradations compound.** A 300 dpi scan alone, or grey or white-on-dark text alone, only degrades the page (`DEGRADED`). Combined, content is lost (`FAIL`). This holds for checkboxes, headings, lists, pictures, footnotes, text and tables. (For example `form-checkbox-pair-44-pdf`: a 300 dpi scan plus white on dark; `references-pair-56-pdf`.)
+  - **Table structure interacts on born-digital PDFs**, with no scan involved:
+    - `table-pair-31-pdf`: a 20×6 table with a 4-column merge, horizontal-only rules, 10% empty cells and multi-line cells fails on structure, though each of those passes alone.
+    - `table-pair-22-pdf`: a borderless table with a 2-column merge and 40% empty cells is not detected at all.
+- RESULTS.md lists every pairwise case that did not pass, with each level's single-axis verdict and whether it is a candidate. Per SCENARIOS.md §4, the next step is to re-run each candidate's pairs on their own and pin down which pair is responsible.
 
 ## Configurations
 
