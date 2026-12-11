@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -16,6 +17,8 @@ def test_stage_kernel_pins_commit_and_test_set():
 
 def test_stage_dataset_holds_only_the_test_set():
     dataset = remote.stage_dataset()
-    top_level = {path.name for path in dataset.iterdir()}
-    assert top_level == {"samples", "dataset-metadata.json"}
-    assert (dataset / "samples" / "manifest.json").exists()
+    names = {path.name for path in dataset.iterdir()}
+    assert {"dataset-metadata.json", "manifest.json", "skipped.json"} <= names
+    assert not any(path.is_dir() for path in dataset.iterdir())
+    manifest = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
+    assert names - {"dataset-metadata.json", "manifest.json"} <= set(manifest)

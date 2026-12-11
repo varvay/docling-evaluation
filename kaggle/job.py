@@ -5,8 +5,9 @@ import re
 import shutil
 import subprocess
 import sys
-import threading
+import queue
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO_URL = os.environ.get("JOB_REPO_URL", "https://github.com/varvay/docling-evaluation.git")
@@ -21,7 +22,9 @@ RESULTS = WORKING / "results"
 PIPELINE_CONFIGS = ["table-accurate", "ocr-full", "enrich"]
 GPU_ONLY_CONFIGS = ["vlm"]
 LAYOUT_SUFFIXES = ("-pdf", "-image")
-MAX_WORKERS = 2
+WORKER_MEMORY = 6 * 1024**3
+DEFAULT_CHUNK = 100
+RERUN_CHUNK = 40
 
 
 def clone_repository() -> None:
@@ -34,8 +37,7 @@ def clone_repository() -> None:
 
 def dataset_samples() -> Path:
     for manifest in sorted(INPUT.rglob("manifest.json")):
-        if manifest.parent.name == "samples":
-            return manifest.parent
+        return manifest.parent
     for archive in sorted(INPUT.rglob("samples.zip")):
         target = WORKING / "dataset-samples"
         with zipfile.ZipFile(archive) as bundle:
@@ -76,35 +78,48 @@ def locked_docling_version() -> str:
     return match.group(1)
 
 
+def worker_count(gpus: int) -> int:
+    if os.environ.get("JOB_WORKERS"):
+        return int(os.environ["JOB_WORKERS"])
+    memory = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    by_memory = max(1, int(memory // WORKER_MEMORY))
+    return max(1, min(gpus, by_memory)) if gpus else 1
+
+
+def case_ids() -> list[str]:
+    return sorted(path.name.removesuffix(".expected.json") for path in (REPO / "samples").glob("*.expected.json"))
+
+
 def gpu_count() -> int:
     import torch
 
     return torch.cuda.device_count()
 
 
-def run_config(config: str, case_ids: list[str], shard: str, device: int | None) -> None:
-    environment = dict(os.environ)
-    if device is not None:
-        environment["CUDA_VISIBLE_DEVICES"] = str(device)
-    subprocess.run([sys.executable, "run.py", "--config", config, "--shard", shard, *case_ids], cwd=REPO, env=environment, check=True)
+def run_chunk(config: str, case_ids: list[str], label: str, devices: queue.Queue) -> None:
+    device = devices.get()
+    try:
+        environment = dict(os.environ)
+        if device is not None:
+            environment["CUDA_VISIBLE_DEVICES"] = str(device)
+        subprocess.run([sys.executable, "run.py", "--config", config, "--label", label, *case_ids], cwd=REPO, env=environment, check=True)
+    finally:
+        devices.put(device)
 
 
-def in_parallel(tasks: list) -> None:
-    failures: list[BaseException] = []
+def chunks(config: str, case_ids: list[str], size: int) -> list[tuple[str, list[str], str]]:
+    pieces = [case_ids[start:start + size] for start in range(0, len(case_ids), size)]
+    return [(config, piece, f"chunk {index + 1}/{len(pieces)}") for index, piece in enumerate(pieces)]
 
-    def guarded(task):
-        try:
-            task()
-        except BaseException as error:
-            failures.append(error)
 
-    threads = [threading.Thread(target=guarded, args=(task,)) for task in tasks]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join()
-    if failures:
-        raise failures[0]
+def run_chunks(work: list[tuple[str, list[str], str]], slots: list[int | None]) -> None:
+    devices: queue.Queue = queue.Queue()
+    for slot in slots:
+        devices.put(slot)
+    with ThreadPoolExecutor(max_workers=len(slots)) as pool:
+        futures = [pool.submit(run_chunk, config, case_ids, label, devices) for config, case_ids, label in work]
+        for future in futures:
+            future.result()
 
 
 def not_passing(config: str) -> list[str]:
@@ -112,30 +127,6 @@ def not_passing(config: str) -> list[str]:
     import check
 
     return [row["case"] for row in check.check_config(REPO / "output" / config) if row["severity"] != "PASS"]
-
-
-def run_default(workers: int, gpus: int) -> None:
-    in_parallel([
-        lambda index=index: run_config("default", ONLY_CASES, f"{index}/{workers}", index if gpus else None)
-        for index in range(workers)
-    ])
-
-
-def run_reruns(failing: list[str], gpus: int) -> None:
-    def pipeline_configs(device: int | None) -> None:
-        for config in PIPELINE_CONFIGS:
-            run_config(config, failing, "0/1", device)
-
-    def gpu_configs(device: int | None) -> None:
-        for config in GPU_ONLY_CONFIGS:
-            run_config(config, failing, "0/1", device)
-
-    if gpus >= 2:
-        in_parallel([lambda: pipeline_configs(0), lambda: gpu_configs(1)])
-    else:
-        pipeline_configs(0 if gpus else None)
-        if gpus:
-            gpu_configs(0)
 
 
 def record_environment(workers: int, gpus: int) -> None:
@@ -155,15 +146,18 @@ def main() -> None:
     if not SKIP_INSTALL:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", f"docling=={locked_docling_version()}"], check=True)
     gpus = gpu_count()
-    workers = int(os.environ.get("JOB_WORKERS", max(1, min(MAX_WORKERS, gpus))))
+    workers = worker_count(gpus)
+    slots = [index % gpus if gpus else None for index in range(workers)]
     RESULTS.mkdir(exist_ok=True)
     record_environment(workers, gpus)
 
-    run_default(workers, gpus)
+    all_cases = ONLY_CASES or case_ids()
+    run_chunks(chunks("default", all_cases, DEFAULT_CHUNK), slots)
     failing = [case for case in not_passing("default") if case.endswith(LAYOUT_SUFFIXES)]
     print(f"{len(failing)} PDF/image cases not passing under default")
     if failing:
-        run_reruns(failing, gpus)
+        configs = (GPU_ONLY_CONFIGS if gpus else []) + PIPELINE_CONFIGS
+        run_chunks([piece for config in configs for piece in chunks(config, failing, RERUN_CHUNK)], slots)
 
     subprocess.run([sys.executable, "check.py"], cwd=REPO, check=True)
     shutil.copy(REPO / "RESULTS.md", RESULTS / "RESULTS.md")

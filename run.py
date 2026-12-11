@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -69,7 +70,7 @@ def fake_document(case_id: str) -> DoclingDocument:
 
 
 def marker(out_dir: Path, shard: str) -> Path:
-    return out_dir / f"{CURRENT_MARKER}-{shard.replace('/', '-of-')}"
+    return out_dir / f"{CURRENT_MARKER}-{re.sub(r'[^A-Za-z0-9]+', '-', shard)}"
 
 
 def convert_all(config: str, paths: list[Path], out_dir: Path, shard: str) -> None:
@@ -97,7 +98,7 @@ def supervise(config: str, paths: list[Path], out_dir: Path, shard: str) -> None
     current = marker(out_dir, shard)
     while pending:
         current.unlink(missing_ok=True)
-        worker = subprocess.run([sys.executable, __file__, "--worker", "--config", config, "--shard", shard, *pending])
+        worker = subprocess.run([sys.executable, __file__, "--worker", "--config", config, "--label", shard, *pending])
         if worker.returncode == 0:
             return
         crashed = current.read_text(encoding="utf-8").strip() if current.exists() else pending[0]
@@ -119,6 +120,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Convert samples with Docling and save DoclingDocument JSON.")
     parser.add_argument("--config", default="default", choices=["default", "ocr-full", "table-accurate", "enrich", "vlm"])
     parser.add_argument("--shard", default="0/1", help="i/n: convert every n-th case starting at i (for parallel workers)")
+    parser.add_argument("--label", help="name for this process in logs and its crash marker (defaults to the shard)")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("cases", nargs="*", help="case ids to run; all when omitted")
     args = parser.parse_args()
@@ -126,11 +128,12 @@ def main() -> None:
     out_dir = OUTPUT / args.config
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = sample_files(args.cases)
+    label = args.label or args.shard
     if args.worker:
-        convert_all(args.config, paths, out_dir, args.shard)
+        convert_all(args.config, paths, out_dir, label)
     else:
         index, count = shard_of(args.shard)
-        supervise(args.config, paths[index::count], out_dir, args.shard)
+        supervise(args.config, paths[index::count], out_dir, label)
 
 
 if __name__ == "__main__":

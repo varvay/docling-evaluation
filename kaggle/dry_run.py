@@ -33,10 +33,10 @@ def snapshot_working_tree() -> str:
 
 
 def stage_input(cases: list[str]) -> None:
-    (INPUT / "samples").mkdir(parents=True)
+    INPUT.mkdir(parents=True)
     for path in (ROOT / "samples").iterdir():
         if path.name in {"manifest.json", "skipped.json"} or any(path.name.startswith(f"{case}.") for case in cases):
-            shutil.copy(path, INPUT / "samples" / path.name)
+            shutil.copy(path, INPUT / path.name)
 
 
 def current_fingerprint() -> str:

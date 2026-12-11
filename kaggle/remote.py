@@ -51,10 +51,10 @@ def require_published_commit() -> str:
 def stage_dataset() -> Path:
     target = BUILD / "dataset"
     shutil.rmtree(target, ignore_errors=True)
-    (target / "samples").mkdir(parents=True)
+    target.mkdir(parents=True)
     for path in (ROOT / "samples").iterdir():
         if path.is_file():
-            shutil.copy(path, target / "samples" / path.name)
+            shutil.copy(path, target / path.name)
     metadata = {"title": DATASET_SLUG, "id": f"{OWNER}/{DATASET_SLUG}", "licenses": [{"name": "other"}]}
     (target / "dataset-metadata.json").write_text(json.dumps(metadata, indent=2))
     return target
@@ -88,9 +88,9 @@ def publish_test_set(fingerprint: str, commit: str) -> None:
     note = f"test set {fingerprint}, commit {commit[:7]}"
     started = datetime.now(timezone.utc).replace(tzinfo=None)
     if test_sets:
-        print(kaggle("datasets", "version", "-p", str(dataset), "-m", note, "--dir-mode", "zip").stdout)
+        print(kaggle("datasets", "version", "-p", str(dataset), "-m", note).stdout)
     else:
-        print(kaggle("datasets", "create", "-p", str(dataset), "--dir-mode", "zip").stdout)
+        print(kaggle("datasets", "create", "-p", str(dataset)).stdout)
     wait_for_new_version(started)
     version = max((entry["version"] for entry in test_sets.values()), default=0) + 1
     test_sets[fingerprint] = {"version": version, "commit": commit}
@@ -171,9 +171,9 @@ def fetch(version: int | None, fingerprint: str | None) -> None:
     target.mkdir(parents=True)
     reference = f"{OWNER}/{DATASET_SLUG}" + (f"/versions/{version}" if version else "")
     kaggle("datasets", "download", reference, "-p", str(target), "--unzip")
-    downloaded = next((path.parent for path in target.rglob("manifest.json") if path.parent.name == "samples"), None)
+    downloaded = next((path.parent for path in target.rglob("manifest.json")), None)
     if downloaded is None:
-        raise SystemExit(f"No samples/manifest.json in {reference}")
+        raise SystemExit(f"No manifest.json in {reference}")
     manifest = json.loads((ROOT / "samples" / "manifest.json").read_text(encoding="utf-8"))
     documents = {name: entry for name, entry in manifest.items() if not name.endswith(".json")}
     matching = [name for name, entry in documents.items() if (downloaded / name).exists() and hashlib.sha256((downloaded / name).read_bytes()).hexdigest() == entry["sha256"]]
