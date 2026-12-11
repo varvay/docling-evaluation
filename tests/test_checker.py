@@ -212,3 +212,12 @@ def test_checkboxes_on_an_empty_document_fail_missing():
     group = {"label": "checkbox_group", "options": [{"text": "Signed contract", "checked": True}], "under_test": True, "order_free": True}
     result = judge(spec(group), DoclingDocument(name="unit"))
     assert (result.severity, result.kinds) == ("FAIL", ["missing"])
+
+
+def test_footnote_in_furniture_layer_passes():
+    note = "1 Figures are unaudited and may change after the year-end review."
+    document = document_with(INTRO)
+    document.add_text(label=DocItemLabel.FOOTNOTE, text=note, content_layer=ContentLayer.FURNITURE)
+    footnote = {"label": "footnote", "text": note, "under_test": True, "order_free": True}
+    result = judge(spec(title(), text(INTRO, under_test=False), footnote), document)
+    assert (result.severity, result.kinds) == ("PASS", [])

@@ -393,7 +393,7 @@ Pictures match in document order. Chart labels and values count as recovered whe
 | contents entries extracted, but not as a `document_index` | `DEGRADED` | `role` |
 | some contents entries missing from the `document_index` | `DEGRADED` | `text` |
 
-Footnotes and page furniture are `order_free`. In PDF and image every page's header and footer is expected; in DOCX each distinct header and the footer are expected once, since the file stores them per section, not per page.
+Footnotes and page furniture are `order_free`. Footnotes may sit in either the `body` or the `furniture` layer: both are legitimate for page-bottom notes. In PDF and image every page's header and footer is expected; in DOCX each distinct header and the footer are expected once, since the file stores them per section, not per page.
 
 **Formulas and code**
 

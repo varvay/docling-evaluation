@@ -240,7 +240,8 @@ def judge_layer(expected: dict, actual: ActualItem, result: ElementResult) -> No
             result.add("DEGRADED", "role", f"hidden content in layer {actual.layer}, expected invisible")
         return
     expected_layer = expected.get("layer", "body")
-    if actual.layer != expected_layer:
+    allowed = {expected_layer} | ({"furniture"} if expected["label"] == "footnote" else set())
+    if actual.layer not in allowed:
         result.add("FAIL", "role", f"content layer {actual.layer}, expected {expected_layer}")
 
 

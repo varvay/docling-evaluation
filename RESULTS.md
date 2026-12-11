@@ -49,7 +49,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | composition | chain | image | level cell-list-checkbox: `FAIL` [text, nesting, missing] | level cell-list-checkbox: `FAIL` [text, nesting, missing] |
 | composition | chain | md | level item-list-code: `DEGRADED` [nesting] | level item-list-code: `DEGRADED` [nesting] |
 | composition | chain | pdf | level cell-list-checkbox: `FAIL` [text, nesting, missing] | level cell-list-checkbox: `FAIL` [text, nesting, missing] |
-| composition | footnote | docx | level formatted-text: `FAIL` [text, role, inline] | level formatted-text: `FAIL` [text, role, inline] |
+| composition | footnote | docx | level formatted-text: `DEGRADED` [text, inline] | level formatted-text: `DEGRADED` [text, inline] |
 | composition | footnote | image | level formatted-text: `DEGRADED` [text, inline] | level formatted-text: `DEGRADED` [text, inline] |
 | composition | footnote | md | level formatted-text: `FAIL` [text, role] | level formatted-text: `FAIL` [text, role] |
 | composition | footnote | pdf | level formatted-text: `DEGRADED` [inline] | level formatted-text: `DEGRADED` [inline] |
@@ -68,12 +68,12 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | composition | list-item | image | level formatted-text: `FAIL` [missing] | level formatted-text: `FAIL` [missing] |
 | composition | list-item | md | level formatted-text: `DEGRADED` [nesting] | level formatted-text: `DEGRADED` [nesting] |
 | composition | list-item | pdf | level formatted-text: `FAIL` [missing] | level formatted-text: `FAIL` [missing] |
-| composition | sidebar | docx | level footnote-ref: `FAIL` [text, role] | level footnote-ref: `FAIL` [text, role] |
+| composition | sidebar | docx | level footnote-ref: `DEGRADED` [text] | level footnote-ref: `DEGRADED` [text] |
 | composition | sidebar | image | level formatted-text: `DEGRADED` [text, inline] | level formatted-text: `DEGRADED` [text, inline] |
 | composition | sidebar | pdf | level formatted-text: `DEGRADED` [inline] | level formatted-text: `DEGRADED` [inline] |
 | composition | slide-placeholder | pptx | level formatted-text: `DEGRADED` [role, inline] | level formatted-text: `DEGRADED` [role, inline] |
 | composition | table-cell | asciidoc | level formatted-text: `FAIL` [missing] | level formatted-text: `FAIL` [missing] |
-| composition | table-cell | docx | level checkbox: `DEGRADED` [role] | level footnote-ref: `FAIL` [text, role] |
+| composition | table-cell | docx | level checkbox: `DEGRADED` [role] | level footnote-ref: `DEGRADED` [text] |
 | composition | table-cell | html | level checkbox: `DEGRADED` [role] | level formula: `FAIL` [missing] |
 | composition | table-cell | image | level formatted-text: `FAIL` [text, missing] | level formatted-text: `FAIL` [text, missing] |
 | composition | table-cell | md | level footnote-ref: `DEGRADED` [text, role] | level footnote-ref: `DEGRADED` [text, role] |
@@ -213,10 +213,10 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | references | contents | docx | level flat: `DEGRADED` [role] | holds up to 3-levels-leaders |
 | references | contents | image | passes up to 3-levels-leaders | holds up to 3-levels-leaders |
 | references | contents | pdf | passes up to 3-levels-leaders | holds up to 3-levels-leaders |
-| references | footnote-count | docx | level 1: `FAIL` [text, role] | level 1: `FAIL` [text, role] |
+| references | footnote-count | docx | level 1: `DEGRADED` [text] | level 1: `DEGRADED` [text] |
 | references | footnote-count | image | level 1: `DEGRADED` [text] | level 1: `DEGRADED` [text] |
 | references | footnote-count | pdf | passes up to 3-in-2-columns | holds up to 3-in-2-columns |
-| references | footnote-kind | docx | level footnote: `FAIL` [text, role] | level footnote: `FAIL` [text, role] |
+| references | footnote-kind | docx | level footnote: `DEGRADED` [text] | level footnote: `DEGRADED` [text] |
 | references | footnote-kind | md | level footnote: `FAIL` [missing] | level footnote: `FAIL` [missing] |
 | references | footnote-kind | pdf | level endnote: `DEGRADED` [role] | holds up to endnote |
 | references | header-footer | docx | level page-number: `DEGRADED` [role] | holds up to first-page |
@@ -605,9 +605,9 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | references-pair-33-pdf | `FAIL` [missing] | no | footnote-kind=endnote: DEGRADED<br>source=scanned-200: DEGRADED<br>skew=5: FAIL<br>noise=jpeg-30: DEGRADED<br>font-size=8: DEGRADED<br>font-style=sans: DEGRADED<br>contrast=text-on-photo: DEGRADED |
 | references-pair-34-pdf | `FAIL` [missing] | no | footnote-kind=endnote: DEGRADED<br>source=scanned-100: FAIL<br>skew=5: FAIL<br>noise=jpeg-30: DEGRADED<br>font-size=4: FAIL<br>font-style=mono: DEGRADED<br>contrast=text-on-photo: DEGRADED |
 | references-pair-35-pdf | `DEGRADED` [role] | no | footnote-kind=endnote: DEGRADED<br>font-size=6: DEGRADED |
-| references-pair-36-docx | `FAIL` [text, role] | yes |  |
-| references-pair-37-docx | `FAIL` [text, role] | no | footnote-count=3: FAIL<br>footnote-kind=endnote: FAIL |
-| references-pair-38-docx | `FAIL` [text, role] | no | footnote-count=3-in-2-columns: FAIL |
+| references-pair-36-docx | `DEGRADED` [text] | yes |  |
+| references-pair-37-docx | `DEGRADED` [text] | no | footnote-count=3: DEGRADED<br>footnote-kind=endnote: DEGRADED |
+| references-pair-38-docx | `DEGRADED` [text] | no | footnote-count=3-in-2-columns: DEGRADED |
 | references-pair-39-image | `DEGRADED` [text] | yes |  |
 | references-pair-40-image | `FAIL` [missing] | no | footnote-count=3: DEGRADED<br>footnote-kind=endnote: not run<br>source=scanned-300: DEGRADED<br>skew=5: FAIL<br>noise=jpeg-30: DEGRADED<br>font-size=8: FAIL<br>contrast=grey-on-white: DEGRADED |
 | references-pair-41-image | `FAIL` [missing] | no | footnote-count=3-in-2-columns: FAIL<br>source=scanned-200: DEGRADED<br>skew=10: FAIL<br>font-size=6: DEGRADED<br>font-style=sans: DEGRADED<br>contrast=text-on-photo: DEGRADED |
@@ -822,7 +822,7 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | code-length-60-lines-image | `FAIL` [text, role] | code[10]: code text similarity 0.06; code language 'unknown', expected 'python' |
 | code-length-60-lines-md | `PASS` |  |
 | code-length-60-lines-pdf | `FAIL` [text, role] | code[10]: code text similarity 0.62; code language 'unknown', expected 'python' |
-| composition-caption-footnote-ref-docx | `FAIL` [text, role] | footnote[3]: text similarity 0.98; content layer furniture, expected body |
+| composition-caption-footnote-ref-docx | `DEGRADED` [text] | footnote[3]: text similarity 0.98 |
 | composition-caption-footnote-ref-image | `DEGRADED` [text] | footnote[3]: text similarity 0.98 |
 | composition-caption-footnote-ref-pdf | `PASS` |  |
 | composition-caption-formatted-text-docx | `DEGRADED` [role, inline, nesting] | caption[3]: label text, expected caption; run 'fell sharply' not kept as its own formatted run; caption not linked to its picture |
@@ -866,7 +866,7 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | composition-chain-item-table-formula-pdf | `FAIL` [nesting, missing] | table[4]: not inside its container (list_item)<br>formula[5]: not found; closest section_header 'Quarterly Operations Report' at similarity 0.14 |
 | composition-chain-sidebar-list-checkbox-image | `FAIL` [text, split, missing] | text[3]: text similarity 1.00<br>list_item[4]: list chain split into 2 list groups<br>list_item[5]: not found; closest list_item 'Check the following item Attached docume' at similarity 0.71; list chain split into 2 list groups<br>checkbox_group[7]: 1 of 2 checked states lost or wrong<br>list_item[8]: list chain split into 2 list groups<br>note: filler text[6]: not found; closest list_item 'Check the following item Attached docume' at similarity 0.60 |
 | composition-chain-sidebar-list-checkbox-pdf | `FAIL` [role, missing] | list_item[5]: not found; closest list_item 'Check the following item Attached docume' at similarity 0.71<br>checkbox_group[7]: 2 of 2 states only readable from a glyph in the text<br>note: filler text[6]: not found; closest list_item 'Check the following item Attached docume' at similarity 0.60 |
-| composition-footnote-formatted-text-docx | `FAIL` [text, role, inline] | footnote[3]: text similarity 0.97; content layer furniture, expected body; run 'fell sharply' not kept as its own formatted run |
+| composition-footnote-formatted-text-docx | `DEGRADED` [text, inline] | footnote[3]: text similarity 0.97; run 'fell sharply' not kept as its own formatted run |
 | composition-footnote-formatted-text-image | `DEGRADED` [text, inline] | footnote[3]: text similarity 0.97; run 'fell sharply' not kept as its own formatted run |
 | composition-footnote-formatted-text-md | `FAIL` [text, role] | footnote[3]: text similarity 0.94; label text, expected footnote |
 | composition-footnote-formatted-text-pdf | `DEGRADED` [inline] | footnote[3]: run 'fell sharply' not kept as its own formatted run |
@@ -890,7 +890,7 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | composition-form-region-table-image | `FAIL` [missing] | table[3]: not found; closest table 4x2 has 17% of expected cell texts<br>note: filler text[2]: not found; closest section_header 'Quarterly Operations Report' at similarity 0.14 |
 | composition-form-region-table-pdf | `FAIL` [structure] | table[3]: shape 4x2, expected 3x2<br>note: filler text[2]: not found; closest section_header 'Quarterly Operations Report' at similarity 0.14 |
 | composition-heading-footnote-ref-asciidoc | `FAIL` [missing] | footnote[2]: not found; closest paragraph 'This report summarises the operational f' at similarity 0.34 |
-| composition-heading-footnote-ref-docx | `FAIL` [text, role] | footnote[2]: text similarity 0.98; content layer furniture, expected body |
+| composition-heading-footnote-ref-docx | `DEGRADED` [text] | footnote[2]: text similarity 0.98 |
 | composition-heading-footnote-ref-html | `FAIL` [missing] | footnote[2]: not found; closest text 'This report summarises the operational f' at similarity 0.34 |
 | composition-heading-footnote-ref-image | `DEGRADED` [text] | footnote[2]: text similarity 0.98 |
 | composition-heading-footnote-ref-md | `DEGRADED` [text, role] | footnote[2]: text similarity 0.97; label text, expected footnote |
@@ -925,7 +925,7 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | composition-list-item-code-md | `DEGRADED` [nesting] | code[4]: not inside its container (list_item) |
 | composition-list-item-code-pdf | `DEGRADED` [structure, role, nesting] | code[4]: code line breaks or indentation lost; code language 'unknown', expected 'python'; not inside its container (list_item) |
 | composition-list-item-footnote-ref-asciidoc | `FAIL` [split, missing] | list_item[2]: list outer split into 2 list groups<br>list_item[3]: list outer split into 2 list groups<br>footnote[4]: not found; closest paragraph 'Costs fell this quarterfootnote:[Figures' at similarity 0.79<br>list_item[5]: list outer split into 2 list groups |
-| composition-list-item-footnote-ref-docx | `FAIL` [text, role, split] | list_item[2]: list outer split into 2 list groups<br>list_item[3]: list outer split into 2 list groups<br>footnote[4]: text similarity 0.98; content layer furniture, expected body<br>list_item[5]: list outer split into 2 list groups |
+| composition-list-item-footnote-ref-docx | `DEGRADED` [text, split] | list_item[2]: list outer split into 2 list groups<br>list_item[3]: list outer split into 2 list groups<br>footnote[4]: text similarity 0.98<br>list_item[5]: list outer split into 2 list groups |
 | composition-list-item-footnote-ref-image | `FAIL` [text, missing] | list_item[3]: not found; closest list_item 'Check the following item Costs fell this' at similarity 0.66<br>footnote[4]: text similarity 0.98 |
 | composition-list-item-footnote-ref-md | `DEGRADED` [text, role] | footnote[4]: text similarity 0.97; label text, expected footnote |
 | composition-list-item-footnote-ref-pdf | `FAIL` [missing] | list_item[3]: not found; closest list_item 'Check the following item Costs fell this' at similarity 0.63 |
@@ -959,7 +959,7 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | composition-list-item-table-pdf | `DEGRADED` [nesting] | table[4]: not inside its container (list_item) |
 | composition-sidebar-checkbox-image | `DEGRADED` [text] | text[3]: text similarity 1.00 |
 | composition-sidebar-checkbox-pdf | `PASS` |  |
-| composition-sidebar-footnote-ref-docx | `FAIL` [text, role] | footnote[4]: text similarity 0.98; content layer furniture, expected body |
+| composition-sidebar-footnote-ref-docx | `DEGRADED` [text] | footnote[4]: text similarity 0.98 |
 | composition-sidebar-footnote-ref-image | `FAIL` [text] | text[3]: text similarity 0.90<br>footnote[4]: text similarity 0.97 |
 | composition-sidebar-footnote-ref-pdf | `PASS` |  |
 | composition-sidebar-formatted-text-docx | `PASS` |  |
@@ -989,7 +989,7 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | composition-table-cell-code-image | `FAIL` [text, missing] | table[2]: 62% cells exact<br>code[3]: not found; closest text 'This report summarises the operational f' at similarity 0.23 |
 | composition-table-cell-code-pdf | `DEGRADED` [nesting] | code[3]: flattened into its container's text |
 | composition-table-cell-footnote-ref-asciidoc | `FAIL` [missing] | footnote[3]: not found; closest paragraph 'This report summarises the operational f' at similarity 0.34 |
-| composition-table-cell-footnote-ref-docx | `FAIL` [text, role] | footnote[3]: text similarity 0.98; content layer furniture, expected body |
+| composition-table-cell-footnote-ref-docx | `DEGRADED` [text] | footnote[3]: text similarity 0.98 |
 | composition-table-cell-footnote-ref-image | `FAIL` [text] | table[2]: 62% cells exact<br>footnote[3]: text similarity 0.98 |
 | composition-table-cell-footnote-ref-md | `DEGRADED` [text, role] | footnote[3]: text similarity 0.97; label text, expected footnote |
 | composition-table-cell-footnote-ref-pdf | `PASS` |  |
@@ -1856,18 +1856,18 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | references-contents-flat-docx | `DEGRADED` [role] | document_index[2]: contents entries extracted, but not as a document index |
 | references-contents-flat-image | `PASS` |  |
 | references-contents-flat-pdf | `PASS` |  |
-| references-footnote-count-1-docx | `FAIL` [text, role] | footnote[3]: text similarity 0.98; content layer furniture, expected body |
+| references-footnote-count-1-docx | `DEGRADED` [text] | footnote[3]: text similarity 0.98 |
 | references-footnote-count-1-image | `DEGRADED` [text] | footnote[3]: text similarity 0.98 |
 | references-footnote-count-1-pdf | `PASS` |  |
-| references-footnote-count-3-docx | `FAIL` [text, role] | footnote[5]: text similarity 0.98; content layer furniture, expected body<br>footnote[6]: text similarity 0.98; content layer furniture, expected body<br>footnote[7]: text similarity 0.98; content layer furniture, expected body |
+| references-footnote-count-3-docx | `DEGRADED` [text] | footnote[5]: text similarity 0.98<br>footnote[6]: text similarity 0.98<br>footnote[7]: text similarity 0.98 |
 | references-footnote-count-3-image | `DEGRADED` [text] | footnote[5]: text similarity 0.97<br>footnote[6]: text similarity 0.99<br>footnote[7]: text similarity 0.99<br>note: filler text[1]: not found; closest text 'This report summarises the operational f' at similarity 0.65<br>note: filler text[2]: not found; closest text 'Customer satisfaction rose for the third' at similarity 0.43<br>note: filler text[3]: not found; closest footnote '2 The consolidation was completed on 14 ' at similarity 0.41 |
-| references-footnote-count-3-in-2-columns-docx | `FAIL` [text, role] | footnote[5]: text similarity 0.98; content layer furniture, expected body<br>footnote[6]: text similarity 0.98; content layer furniture, expected body<br>footnote[7]: text similarity 0.98; content layer furniture, expected body |
+| references-footnote-count-3-in-2-columns-docx | `DEGRADED` [text] | footnote[5]: text similarity 0.98<br>footnote[6]: text similarity 0.98<br>footnote[7]: text similarity 0.98 |
 | references-footnote-count-3-in-2-columns-image | `FAIL` [text, order] | footnote[5]: text similarity 0.98<br>footnote[6]: text similarity 0.99<br>footnote[7]: text similarity 0.99<br>reading order: 4 of 5 matched elements in order |
 | references-footnote-count-3-in-2-columns-pdf | `PASS` |  |
 | references-footnote-count-3-pdf | `PASS` | note: filler text[1]: not found; closest text 'This report summarises the operational f' at similarity 0.65<br>note: filler text[2]: not found; closest text 'Customer satisfaction rose for the third' at similarity 0.42<br>note: filler text[3]: not found; closest text 'This report summarises the operational f' at similarity 0.41 |
-| references-footnote-kind-endnote-docx | `FAIL` [text, role] | footnote[5]: text similarity 0.98; content layer furniture, expected body<br>footnote[6]: text similarity 0.98; content layer furniture, expected body<br>footnote[7]: text similarity 0.98; content layer furniture, expected body |
+| references-footnote-kind-endnote-docx | `DEGRADED` [text] | footnote[5]: text similarity 0.98<br>footnote[6]: text similarity 0.98<br>footnote[7]: text similarity 0.98 |
 | references-footnote-kind-endnote-pdf | `DEGRADED` [role] | footnote[5]: label text, expected footnote<br>footnote[6]: label text, expected footnote<br>footnote[7]: label text, expected footnote |
-| references-footnote-kind-footnote-docx | `FAIL` [text, role] | footnote[5]: text similarity 0.98; content layer furniture, expected body<br>footnote[6]: text similarity 0.98; content layer furniture, expected body<br>footnote[7]: text similarity 0.98; content layer furniture, expected body |
+| references-footnote-kind-footnote-docx | `DEGRADED` [text] | footnote[5]: text similarity 0.98<br>footnote[6]: text similarity 0.98<br>footnote[7]: text similarity 0.98 |
 | references-footnote-kind-footnote-md | `FAIL` [missing] | footnote[5]: not found; closest text '[^1]: Figures are unaudited and may chan' at similarity 0.53<br>footnote[6]: not found; closest text '[^1]: Figures are unaudited and may chan' at similarity 0.40<br>footnote[7]: not found; closest text '[^1]: Figures are unaudited and may chan' at similarity 0.48 |
 | references-footnote-kind-footnote-pdf | `PASS` | note: filler text[1]: not found; closest text 'This report summarises the operational f' at similarity 0.65<br>note: filler text[2]: not found; closest text 'Customer satisfaction rose for the third' at similarity 0.42<br>note: filler text[3]: not found; closest text 'This report summarises the operational f' at similarity 0.41 |
 | references-header-footer-first-page-docx | `DEGRADED` [role] | page_header[2]: label text, expected page_header<br>page_footer[3]: label text, expected page_footer |
@@ -1917,9 +1917,9 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | references-pair-33-pdf | `FAIL` [missing] | footnote[3]: not found; closest text 'Figures are quarter' at similarity 0.40<br>note: filler text[1]: not found; closest text 'during the last across all regional offi' at similarity 0.56<br>note: filler text[2]: not found; closest text 'fell in every region' at similarity 0.53 |
 | references-pair-34-pdf | `FAIL` [missing] | footnote[3]: not found; no text detected<br>note: filler title[0]: not found; no text detected<br>note: filler text[1]: not found; no text detected<br>note: filler text[2]: not found; no text detected |
 | references-pair-35-pdf | `DEGRADED` [role] | footnote[3]: label text, expected footnote<br>note: filler text[1]: not found; closest text 'This report summarises the operational f' at similarity 0.79<br>note: filler text[2]: not found; closest text 'This report summarises the operational f' at similarity 0.50 |
-| references-pair-36-docx | `FAIL` [text, role] | footnote[3]: text similarity 0.98; content layer furniture, expected body |
-| references-pair-37-docx | `FAIL` [text, role] | footnote[5]: text similarity 0.98; content layer furniture, expected body<br>footnote[6]: text similarity 0.98; content layer furniture, expected body<br>footnote[7]: text similarity 0.98; content layer furniture, expected body |
-| references-pair-38-docx | `FAIL` [text, role] | footnote[5]: text similarity 0.98; content layer furniture, expected body<br>footnote[6]: text similarity 0.98; content layer furniture, expected body<br>footnote[7]: text similarity 0.98; content layer furniture, expected body |
+| references-pair-36-docx | `DEGRADED` [text] | footnote[3]: text similarity 0.98 |
+| references-pair-37-docx | `DEGRADED` [text] | footnote[5]: text similarity 0.98<br>footnote[6]: text similarity 0.98<br>footnote[7]: text similarity 0.98 |
+| references-pair-38-docx | `DEGRADED` [text] | footnote[5]: text similarity 0.98<br>footnote[6]: text similarity 0.98<br>footnote[7]: text similarity 0.98 |
 | references-pair-39-image | `DEGRADED` [text] | footnote[3]: text similarity 0.98 |
 | references-pair-40-image | `FAIL` [missing] | footnote[5]: not found; closest picture '' at similarity 0.00<br>footnote[6]: not found; closest picture '' at similarity 0.00<br>footnote[7]: not found; closest picture '' at similarity 0.00<br>note: filler title[0]: not found; closest picture '' at similarity 0.00<br>note: filler text[1]: not found; closest picture '' at similarity 0.00<br>note: filler text[2]: not found; closest picture '' at similarity 0.00<br>note: filler text[3]: not found; closest picture '' at similarity 0.00<br>note: filler text[4]: not found; closest picture '' at similarity 0.00 |
 | references-pair-41-image | `FAIL` [missing] | footnote[5]: not found; closest text 'quarter for the in a' at similarity 0.33<br>footnote[6]: not found; closest text 'consolidation =' at similarity 0.46<br>footnote[7]: not found; closest text 'Survey rate' at similarity 0.32<br>note: filler title[0]: not found; closest text 'Quarterly figures' at similarity 0.55<br>note: filler text[1]: not found; closest text 'and change offices:' at similarity 0.23<br>note: filler text[2]: not found; closest text 'Operating the' at similarity 0.38<br>note: filler text[3]: not found; closest text 'consolidation =' at similarity 0.38<br>note: filler text[4]: not found; closest text 'quarter for the in a' at similarity 0.44 |
@@ -6585,7 +6585,7 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | code-length-5-lines-pdf | `PASS` |  |
 | code-length-60-lines-image | `FAIL` [text] | code[10]: code text similarity 0.62 |
 | code-length-60-lines-pdf | `FAIL` [text] | code[10]: code text similarity 0.62 |
-| composition-caption-footnote-ref-image | `FAIL` [role] | footnote[3]: label page_footer, expected footnote; content layer furniture, expected body |
+| composition-caption-footnote-ref-image | `FAIL` [role] | footnote[3]: label page_footer, expected footnote |
 | composition-caption-formatted-text-image | `DEGRADED` [role, inline, nesting] | caption[3]: label text, expected caption; run 'fell sharply' not kept as its own formatted run; caption not linked to its picture |
 | composition-caption-formatted-text-pdf | `DEGRADED` [role, inline, nesting] | caption[3]: label text, expected caption; run 'fell sharply' not kept as its own formatted run; caption not linked to its picture |
 | composition-caption-formula-image | `FAIL` [missing] | formula[3]: not found; closest text 'The ratio a + b c by region' at similarity 0.38 |
@@ -6606,12 +6606,12 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | composition-chain-item-table-formula-pdf | `FAIL` [text, role, nesting, split, missing] | list_item[2]: text similarity 0.97; list outer split into 2 list groups<br>list_item[3]: text similarity 0.96; list outer split into 2 list groups<br>table[4]: column_header False at (0, 0); column_header False at (0, 1); not inside its container (list_item)<br>formula[5]: not found; closest section_header 'Quarterly Operations Report' at similarity 0.14<br>list_item[6]: text similarity 0.97; list outer split into 2 list groups |
 | composition-chain-sidebar-list-checkbox-image | `FAIL` [text, role, missing] | list_item[4]: text similarity 0.97<br>list_item[5]: not found; closest list_item '• Check the following item Attached docu' at similarity 0.69<br>checkbox_group[7]: 1 of 2 checked states lost or wrong; 1 of 2 states only readable from a glyph in the text<br>list_item[8]: text similarity 0.97<br>note: filler text[6]: not found; closest list_item '• Check the following item Attached docu' at similarity 0.58 |
 | composition-chain-sidebar-list-checkbox-pdf | `FAIL` [text, role, missing] | list_item[4]: text similarity 0.97<br>list_item[5]: not found; closest list_item '• Check the following item Attached docu' at similarity 0.69<br>checkbox_group[7]: 1 of 2 checked states lost or wrong; 1 of 2 states only readable from a glyph in the text<br>list_item[8]: text similarity 0.97<br>note: filler text[6]: not found; closest list_item '• Check the following item Attached docu' at similarity 0.58 |
-| composition-footnote-formatted-text-image | `FAIL` [role, inline] | footnote[3]: label page_footer, expected footnote; content layer furniture, expected body; run 'fell sharply' not kept as its own formatted run |
-| composition-footnote-formatted-text-pdf | `FAIL` [role, inline] | footnote[3]: label page_footer, expected footnote; content layer furniture, expected body; run 'fell sharply' not kept as its own formatted run |
+| composition-footnote-formatted-text-image | `FAIL` [role, inline] | footnote[3]: label page_footer, expected footnote; run 'fell sharply' not kept as its own formatted run |
+| composition-footnote-formatted-text-pdf | `FAIL` [role, inline] | footnote[3]: label page_footer, expected footnote; run 'fell sharply' not kept as its own formatted run |
 | composition-footnote-formula-image | `FAIL` [missing] | formula[3]: not found; closest page_footer '1 The ratio a + b c by region' at similarity 0.36 |
 | composition-footnote-formula-pdf | `FAIL` [missing] | formula[3]: not found; closest page_footer '1 The ratio a + b c by region' at similarity 0.36 |
-| composition-footnote-hyperlink-image | `FAIL` [role, inline] | footnote[3]: label page_footer, expected footnote; content layer furniture, expected body; run 'the operations portal' not kept as its own formatted run |
-| composition-footnote-hyperlink-pdf | `FAIL` [role, inline] | footnote[3]: label page_footer, expected footnote; content layer furniture, expected body; run 'the operations portal' not kept as its own formatted run |
+| composition-footnote-hyperlink-image | `FAIL` [role, inline] | footnote[3]: label page_footer, expected footnote; run 'the operations portal' not kept as its own formatted run |
+| composition-footnote-hyperlink-pdf | `FAIL` [role, inline] | footnote[3]: label page_footer, expected footnote; run 'the operations portal' not kept as its own formatted run |
 | composition-form-region-formatted-text-image | `DEGRADED` [inline] | text[3]: run 'fell sharply' not kept as its own formatted run |
 | composition-form-region-formatted-text-pdf | `DEGRADED` [inline] | text[3]: run 'fell sharply' not kept as its own formatted run |
 | composition-form-region-table-image | `FAIL` [missing] | table[3]: not found; no table holds its cell texts |
@@ -6627,8 +6627,8 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | composition-list-item-checkbox-pdf | `DEGRADED` [text, role, split] | list_item[2]: text similarity 0.97; list outer split into 2 list groups<br>list_item[3]: text similarity 0.96; list outer split into 2 list groups<br>checkbox_group[5]: 2 of 2 states only readable from a glyph in the text<br>list_item[6]: text similarity 0.97; list outer split into 2 list groups |
 | composition-list-item-code-image | `DEGRADED` [text, structure, role, nesting, split] | list_item[2]: text similarity 0.97; list outer split into 2 list groups<br>list_item[3]: text similarity 0.96; list outer split into 2 list groups<br>code[4]: code line breaks or indentation lost; code language 'YAML', expected 'python'; not inside its container (list_item)<br>list_item[5]: text similarity 0.97; list outer split into 2 list groups |
 | composition-list-item-code-pdf | `DEGRADED` [text, structure, role, nesting, split] | list_item[2]: text similarity 0.97; list outer split into 2 list groups<br>list_item[3]: text similarity 0.96; list outer split into 2 list groups<br>code[4]: code line breaks or indentation lost; code language 'YAML', expected 'python'; not inside its container (list_item)<br>list_item[5]: text similarity 0.97; list outer split into 2 list groups |
-| composition-list-item-footnote-ref-image | `FAIL` [text, role, missing] | list_item[2]: text similarity 0.97<br>list_item[3]: not found; closest list_item '· Check the following item Costs fell th' at similarity 0.62<br>footnote[4]: label page_footer, expected footnote; content layer furniture, expected body<br>list_item[5]: text similarity 0.97 |
-| composition-list-item-footnote-ref-pdf | `FAIL` [text, role, missing] | list_item[2]: text similarity 0.97<br>list_item[3]: not found; closest list_item '· Check the following item Costs fell th' at similarity 0.62<br>footnote[4]: label page_footer, expected footnote; content layer furniture, expected body<br>list_item[5]: text similarity 0.97 |
+| composition-list-item-footnote-ref-image | `FAIL` [text, role, missing] | list_item[2]: text similarity 0.97<br>list_item[3]: not found; closest list_item '· Check the following item Costs fell th' at similarity 0.62<br>footnote[4]: label page_footer, expected footnote<br>list_item[5]: text similarity 0.97 |
+| composition-list-item-footnote-ref-pdf | `FAIL` [text, role, missing] | list_item[2]: text similarity 0.97<br>list_item[3]: not found; closest list_item '· Check the following item Costs fell th' at similarity 0.62<br>footnote[4]: label page_footer, expected footnote<br>list_item[5]: text similarity 0.97 |
 | composition-list-item-formatted-text-image | `DEGRADED` [text, role, inline, nesting] | list_item[2]: text similarity 0.97<br>list_item[3]: text similarity 0.96<br>text[4]: label list_item, expected text; run 'fell sharply' not kept as its own formatted run; not inside its container (list_item)<br>list_item[5]: text similarity 0.97 |
 | composition-list-item-formatted-text-pdf | `DEGRADED` [text, role, inline, nesting] | list_item[2]: text similarity 0.97<br>list_item[3]: text similarity 0.96<br>text[4]: label list_item, expected text; run 'fell sharply' not kept as its own formatted run; not inside its container (list_item)<br>list_item[5]: text similarity 0.97 |
 | composition-list-item-formula-image | `DEGRADED` [text, nesting, split] | list_item[2]: text similarity 0.97; list outer split into 2 list groups<br>list_item[3]: text similarity 0.96; list outer split into 2 list groups<br>formula[4]: not inside its container (list_item)<br>list_item[5]: text similarity 0.97; list outer split into 2 list groups |
@@ -6640,7 +6640,7 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | composition-list-item-table-image | `DEGRADED` [text, role, nesting, split] | list_item[2]: text similarity 0.97; list outer split into 2 list groups<br>list_item[3]: text similarity 0.96; list outer split into 2 list groups<br>table[4]: column_header False at (0, 0); column_header False at (0, 1); not inside its container (list_item)<br>list_item[5]: text similarity 0.97; list outer split into 2 list groups |
 | composition-list-item-table-pdf | `FAIL` [text, split, missing] | list_item[2]: text similarity 0.97; list outer split into 2 list groups<br>list_item[3]: text similarity 0.96; list outer split into 2 list groups<br>table[4]: not found; no table holds its cell texts<br>list_item[5]: text similarity 0.97; list outer split into 2 list groups |
 | composition-sidebar-checkbox-image | `FAIL` [missing] | checkbox_group[5]: 1 of 2 checked states lost or wrong |
-| composition-sidebar-footnote-ref-image | `FAIL` [role] | footnote[4]: label page_footer, expected footnote; content layer furniture, expected body |
+| composition-sidebar-footnote-ref-image | `FAIL` [role] | footnote[4]: label page_footer, expected footnote |
 | composition-sidebar-formatted-text-image | `DEGRADED` [inline] | text[4]: run 'fell sharply' not kept as its own formatted run |
 | composition-sidebar-formatted-text-pdf | `DEGRADED` [inline] | text[4]: run 'fell sharply' not kept as its own formatted run |
 | composition-sidebar-formula-image | `PASS` |  |
@@ -7066,7 +7066,7 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | references-bibliography-numbered-pdf | `DEGRADED` [role] | reference[3]: label list_item, expected reference<br>reference[4]: label list_item, expected reference<br>reference[5]: label list_item, expected reference<br>reference[6]: label list_item, expected reference<br>reference[7]: label list_item, expected reference |
 | references-footnote-count-1-image | `PASS` |  |
 | references-footnote-count-3-image | `PASS` |  |
-| references-footnote-count-3-in-2-columns-image | `FAIL` [role, order] | footnote[7]: label page_footer, expected footnote; content layer furniture, expected body<br>reading order: 4 of 5 matched elements in order |
+| references-footnote-count-3-in-2-columns-image | `FAIL` [role, order] | footnote[7]: label page_footer, expected footnote<br>reading order: 4 of 5 matched elements in order |
 | references-footnote-count-3-pdf | `PASS` |  |
 | references-footnote-kind-endnote-pdf | `FAIL` [role] | footnote[5]: label list_item, expected footnote<br>footnote[6]: label list_item, expected footnote<br>footnote[7]: label list_item, expected footnote |
 | references-footnote-kind-footnote-pdf | `PASS` |  |
@@ -7084,13 +7084,13 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | references-pair-09-pdf | `PASS` |  |
 | references-pair-10-pdf | `PASS` | note: filler text[1]: not found; closest text 'This report summarises the operational f' at similarity 0.79<br>note: filler text[2]: not found; closest text 'This report summarises the operational f' at similarity 0.50 |
 | references-pair-11-pdf | `FAIL` [missing] | footnote[3]: not found; closest text 'This report summarises the operational f' at similarity 0.27<br>note: filler title[0]: not found; closest text 'Operation costs fell in every region dur' at similarity 0.37 |
-| references-pair-12-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote; content layer furniture, expected body |
-| references-pair-13-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote; content layer furniture, expected body<br>note: filler text[1]: not found; closest text 'This report summarises the operational f' at similarity 0.79<br>note: filler text[2]: not found; closest text 'This report summarises the operational f' at similarity 0.50 |
-| references-pair-16-pdf | `FAIL` [text, role] | footnote[3]: text similarity 0.92; label page_footer, expected footnote; content layer furniture, expected body |
+| references-pair-12-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote |
+| references-pair-13-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote<br>note: filler text[1]: not found; closest text 'This report summarises the operational f' at similarity 0.79<br>note: filler text[2]: not found; closest text 'This report summarises the operational f' at similarity 0.50 |
+| references-pair-16-pdf | `FAIL` [text, role] | footnote[3]: text similarity 0.92; label page_footer, expected footnote |
 | references-pair-17-pdf | `FAIL` [missing] | footnote[3]: not found; closest text 'Ovrigierung zum Fall in vergangenen Doku' at similarity 0.22<br>note: filler title[0]: not found; closest section_header 'Zuquellen Operations Report' at similarity 0.78<br>note: filler text[1]: not found; closest text 'Ovrigierung zum Fall in vergangenen Doku' at similarity 0.22<br>note: filler text[2]: not found; closest text 'Ovrigierung zum Fall in vergangenen Doku' at similarity 0.44 |
-| references-pair-18-pdf | `FAIL` [text, role] | footnote[3]: text similarity 0.98; label page_footer, expected footnote; content layer furniture, expected body |
-| references-pair-19-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote; content layer furniture, expected body |
-| references-pair-20-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote; content layer furniture, expected body |
+| references-pair-18-pdf | `FAIL` [text, role] | footnote[3]: text similarity 0.98; label page_footer, expected footnote |
+| references-pair-19-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote |
+| references-pair-20-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote |
 | references-pair-21-pdf | `FAIL` [missing] | footnote[3]: not found; closest text 'This report summarises the operational f' at similarity 0.34 |
 | references-pair-22-pdf | `FAIL` [missing] | footnote[3]: not found; closest text 'This report summarises the operational f' at similarity 0.34 |
 | references-pair-24-pdf | `FAIL` [missing] | footnote[3]: not found; closest text 'This report summarises the operational f' at similarity 0.34 |
@@ -7108,14 +7108,14 @@ A candidate interaction is a case whose non-baseline levels all pass on their ow
 | references-pair-39-image | `PASS` |  |
 | references-pair-40-image | `FAIL` [role] | footnote[5]: label list_item, expected footnote<br>footnote[6]: label list_item, expected footnote<br>footnote[7]: label list_item, expected footnote |
 | references-pair-41-image | `FAIL` [missing] | footnote[5]: not found; closest picture '' at similarity 0.00<br>footnote[6]: not found; closest picture '' at similarity 0.00<br>footnote[7]: not found; closest picture '' at similarity 0.00<br>note: filler title[0]: not found; closest picture '' at similarity 0.00<br>note: filler text[1]: not found; closest picture '' at similarity 0.00<br>note: filler text[2]: not found; closest picture '' at similarity 0.00<br>note: filler text[3]: not found; closest picture '' at similarity 0.00<br>note: filler text[4]: not found; closest picture '' at similarity 0.00 |
-| references-pair-42-image | `FAIL` [text, role] | footnote[3]: text similarity 0.99; label page_footer, expected footnote; content layer furniture, expected body |
+| references-pair-42-image | `FAIL` [text, role] | footnote[3]: text similarity 0.99; label page_footer, expected footnote |
 | references-pair-43-image | `FAIL` [missing] | footnote[3]: not found; closest text 'This report summarises the operational f' at similarity 0.34<br>note: filler text[2]: not found; closest text 'This report summarises the operational f' at similarity 0.50 |
 | references-pair-46-pdf | `FAIL` [missing] | footnote[3]: not found; closest picture '' at similarity 0.00<br>note: filler title[0]: not found; closest picture '' at similarity 0.00<br>note: filler text[1]: not found; closest picture '' at similarity 0.00<br>note: filler text[2]: not found; closest picture '' at similarity 0.00 |
 | references-pair-47-pdf | `FAIL` [missing] | footnote[3]: not found; closest picture '' at similarity 0.00<br>note: filler title[0]: not found; closest picture '' at similarity 0.00<br>note: filler text[1]: not found; closest picture '' at similarity 0.00<br>note: filler text[2]: not found; closest picture '' at similarity 0.00 |
 | references-pair-48-pdf | `PASS` | note: filler title[0]: not found; closest text 'Operating costs fell in every region dur' at similarity 0.31 |
-| references-pair-49-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote; content layer furniture, expected body<br>note: filler title[0]: not found; closest text 'Operating costs fell in every region dur' at similarity 0.31 |
+| references-pair-49-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote<br>note: filler title[0]: not found; closest text 'Operating costs fell in every region dur' at similarity 0.31 |
 | references-pair-50-pdf | `FAIL` [missing] | footnote[3]: not found; closest text 'This report summarises the operational f' at similarity 0.34 |
-| references-pair-51-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote; content layer furniture, expected body |
+| references-pair-51-pdf | `FAIL` [role] | footnote[3]: label page_footer, expected footnote |
 | references-pair-52-pdf | `FAIL` [missing] | footnote[3]: not found; closest text 'This report summarises the operational f' at similarity 0.34<br>note: filler title[0]: not found; closest text 'Operating costs fell in every region dur' at similarity 0.31 |
 | references-pair-53-pdf | `FAIL` [missing] | footnote[3]: not found; closest text 'This report summarises the operational f' at similarity 0.34<br>note: filler title[0]: not found; closest text 'Operating costs fell in every region dur' at similarity 0.31 |
 | references-pair-54-pdf | `FAIL` [missing] | footnote[3]: not found; closest picture '' at similarity 0.00<br>note: filler title[0]: not found; closest picture '' at similarity 0.00<br>note: filler text[1]: not found; closest picture '' at similarity 0.00<br>note: filler text[2]: not found; closest picture '' at similarity 0.00 |
