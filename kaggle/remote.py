@@ -1,10 +1,12 @@
 import argparse
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
@@ -32,8 +34,9 @@ def stage_dataset(user: str) -> Path:
     target = BUILD / "dataset"
     shutil.rmtree(target, ignore_errors=True)
     tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
-    for relative in tracked:
-        if relative.startswith("kaggle/"):
+    samples = [path.relative_to(ROOT).as_posix() for path in (ROOT / "samples").iterdir() if path.is_file()]
+    for relative in sorted(set(tracked) | set(samples)):
+        if relative.startswith("kaggle/") or not (ROOT / relative).exists():
             continue
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -79,6 +82,42 @@ def wait_for_dataset(user: str) -> None:
     raise TimeoutError("Dataset did not become ready within 10 minutes")
 
 
+def version_note() -> str:
+    manifest = ROOT / "samples" / "manifest.json"
+    fingerprint = hashlib.sha256(manifest.read_bytes()).hexdigest()[:12]
+    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    return f"test set {fingerprint}, commit {commit}{' (uncommitted changes)' if dirty else ''}"
+
+
+def fetch(version: int | None) -> None:
+    target = BUILD / "fetch"
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    reference = f"{username()}/{DATASET_SLUG}" + (f"/versions/{version}" if version else "")
+    print(kaggle("datasets", "download", reference, "-p", str(target), "--unzip").stdout)
+    for archive in target.rglob("samples.zip"):
+        with zipfile.ZipFile(archive) as bundle:
+            nested = all(name.startswith("samples/") for name in bundle.namelist())
+            bundle.extractall(archive.parent if nested else archive.parent / "samples")
+    downloaded = next(path for path in target.rglob("samples") if path.is_dir())
+    manifest = json.loads((ROOT / "samples" / "manifest.json").read_text(encoding="utf-8"))
+    copied = mismatched = 0
+    for name, entry in manifest.items():
+        source = downloaded / name
+        if name.endswith(".json") or not source.exists():
+            continue
+        if hashlib.sha256(source.read_bytes()).hexdigest() != entry["sha256"]:
+            mismatched += 1
+            continue
+        shutil.copy(source, ROOT / "samples" / name)
+        copied += 1
+    documents = sum(1 for name in manifest if not name.endswith(".json"))
+    print(f"fetched {reference}: {copied} of {documents} documents match the committed manifest, {mismatched} differ")
+    if copied != documents:
+        raise SystemExit("The downloaded test set does not match this commit's manifest; check out the commit that version was made from.")
+
+
 def run_tests() -> None:
     completed = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT)
     if completed.returncode != 0:
@@ -90,7 +129,7 @@ def push(gpu: bool) -> None:
     dataset = stage_dataset(user)
     exists = kaggle("datasets", "status", f"{user}/{DATASET_SLUG}", check=False).returncode == 0
     if exists:
-        print(kaggle("datasets", "version", "-p", str(dataset), "-m", "update", "--dir-mode", "zip").stdout)
+        print(kaggle("datasets", "version", "-p", str(dataset), "-m", version_note(), "--dir-mode", "zip").stdout)
     else:
         print(kaggle("datasets", "create", "-p", str(dataset), "--dir-mode", "zip").stdout)
     wait_for_dataset(user)
@@ -120,12 +159,16 @@ def pull(gpu: bool) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook.")
-    parser.add_argument("action", choices=["push", "status", "pull"])
+    parser.add_argument("action", choices=["push", "status", "pull", "fetch"])
+    parser.add_argument("--version", type=int, help="dataset version for fetch (latest when omitted)")
     parser.add_argument("--cpu", action="store_true", help="use the CPU-only notebook (no GPU queue; skips vlm)")
     parser.add_argument("--skip-tests", action="store_true", help="push without running the test suite first")
     args = parser.parse_args()
     if args.action == "push" and not args.skip_tests:
         run_tests()
+    if args.action == "fetch":
+        fetch(args.version)
+        return
     {"push": push, "status": status, "pull": pull}[args.action](not args.cpu)
 
 

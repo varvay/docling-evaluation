@@ -18,6 +18,18 @@ uv run check.py                          # RESULTS.md
 
 `CONFIG` is one of `default`, `ocr-full`, `table-accurate` or `enrich` (see SCENARIOS.md §1).
 
+## Test set
+
+Git holds the generator, every case's expected spec (`samples/*.expected.json`), `samples/skipped.json` and `samples/manifest.json`, which records the SHA-256 of every sample file. The sample documents themselves are not in git:
+- **Generate** them locally with `uv run generate.py` (needs macOS fonts).
+- **Or fetch** the exact files an evaluation used from the Kaggle dataset:
+
+```sh
+uv run kaggle/remote.py fetch --version N   # downloads dataset version N into samples/ and verifies it against the manifest
+```
+
+Each dataset version's note names its test-set fingerprint (a hash of the manifest) and the git commit it was made from. RESULTS.md prints the fingerprint of the test set it graded. Check out the commit a dataset version names before fetching it, so the manifest matches.
+
 ## Run on Kaggle (GPU)
 
 ```sh

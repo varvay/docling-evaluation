@@ -21,13 +21,9 @@ def tracked_files() -> list[str]:
 def stage_input(cases: list[str]) -> None:
     shutil.rmtree(BUILD, ignore_errors=True)
     INPUT.mkdir(parents=True)
-    samples = []
+    samples = [path.relative_to(ROOT).as_posix() for path in (ROOT / "samples").iterdir() if any(path.name.startswith(f"{case}.") for case in cases)]
     for relative in tracked_files():
-        if relative.startswith("kaggle/"):
-            continue
-        if relative.startswith("samples/"):
-            if any(Path(relative).name.startswith(f"{case}.") for case in cases):
-                samples.append(relative)
+        if relative.startswith("kaggle/") or relative.startswith("samples/"):
             continue
         destination = INPUT / relative
         destination.parent.mkdir(parents=True, exist_ok=True)

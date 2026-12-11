@@ -2,3 +2,7 @@
 output/
 __pycache__/
 build/
+samples/*
+!samples/*.expected.json
+!samples/skipped.json
+!samples/manifest.json
