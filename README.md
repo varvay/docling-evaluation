@@ -73,3 +73,7 @@ On Kaggle, the job runs `default` on every case. It then re-runs the PDF and ima
 ## Status
 
 Work in progress. The test set covers every axis in SCENARIOS.md, apart from those it marks as deferred (handwriting; Arabic and Devanagari in PDF). FINDINGS.md says which sections have been graded so far.
+
+## Licence
+
+[MIT](LICENSE).
