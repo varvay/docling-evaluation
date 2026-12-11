@@ -16,7 +16,6 @@ ROOT = Path(__file__).parent.parent
 BUILD = ROOT / "build" / "kaggle"
 DATASET_SLUG = "docling-evaluation-input"
 KERNEL_SLUG = "docling-evaluation-run"
-CPU_KERNEL_SLUG = "docling-evaluation-run-cpu"
 
 
 def kaggle(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -49,7 +48,7 @@ def stage_dataset(user: str) -> Path:
     return target
 
 
-def stage_kernel(user: str, gpu: bool) -> Path:
+def stage_kernel(user: str) -> Path:
     target = BUILD / "kernel"
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
@@ -59,13 +58,13 @@ def stage_kernel(user: str, gpu: bool) -> Path:
         raise RuntimeError("Could not pin the test-set fingerprint into job.py")
     (target / "job.py").write_text(pinned, encoding="utf-8")
     metadata = {
-        "id": f"{user}/{kernel_slug(gpu)}",
-        "title": kernel_slug(gpu),
+        "id": f"{user}/{KERNEL_SLUG}",
+        "title": KERNEL_SLUG,
         "code_file": "job.py",
         "language": "python",
         "kernel_type": "script",
         "is_private": True,
-        "enable_gpu": gpu,
+        "enable_gpu": True,
         "enable_internet": True,
         "dataset_sources": [f"{user}/{DATASET_SLUG}"],
         "competition_sources": [],
@@ -73,10 +72,6 @@ def stage_kernel(user: str, gpu: bool) -> Path:
     }
     (target / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2))
     return target
-
-
-def kernel_slug(gpu: bool) -> str:
-    return KERNEL_SLUG if gpu else CPU_KERNEL_SLUG
 
 
 def dataset_last_updated(user: str) -> datetime | None:
@@ -153,7 +148,7 @@ def run_tests() -> None:
         raise SystemExit("Tests failed; nothing was pushed. Fix them, or pass --skip-tests to push anyway.")
 
 
-def push(gpu: bool) -> None:
+def push() -> None:
     user = username()
     dataset = stage_dataset(user)
     started = datetime.now(timezone.utc).replace(tzinfo=None)
@@ -164,19 +159,18 @@ def push(gpu: bool) -> None:
         print(kaggle("datasets", "create", "-p", str(dataset), "--dir-mode", "zip").stdout)
     wait_for_dataset(user)
     wait_for_new_version(user, started)
-    accelerator = ["--accelerator", "NvidiaTeslaT4"] if gpu else []
-    print(kaggle("kernels", "push", "-p", str(stage_kernel(user, gpu)), *accelerator).stdout)
+    print(kaggle("kernels", "push", "-p", str(stage_kernel(user)), "--accelerator", "NvidiaTeslaT4").stdout)
 
 
-def status(gpu: bool) -> None:
-    print(kaggle("kernels", "status", f"{username()}/{kernel_slug(gpu)}").stdout)
+def status() -> None:
+    print(kaggle("kernels", "status", f"{username()}/{KERNEL_SLUG}").stdout)
 
 
-def pull(gpu: bool) -> None:
+def pull() -> None:
     download = BUILD / "output"
     shutil.rmtree(download, ignore_errors=True)
     download.mkdir(parents=True)
-    print(kaggle("kernels", "output", f"{username()}/{kernel_slug(gpu)}", "-p", str(download)).stdout)
+    print(kaggle("kernels", "output", f"{username()}/{KERNEL_SLUG}", "-p", str(download)).stdout)
     results = download / "results"
     target = ROOT / "output"
     target.mkdir(exist_ok=True)
@@ -184,7 +178,7 @@ def pull(gpu: bool) -> None:
     for config in configs:
         shutil.rmtree(target / config.name, ignore_errors=True)
         shutil.copytree(config, target / config.name)
-    shutil.copy(results / "environment.txt", target / f"environment-{kernel_slug(gpu)}.txt")
+    shutil.copy(results / "environment.txt", target / "environment.txt")
     print(f"pulled configs {sorted(path.name for path in configs)} into {target}; run check.py to rebuild RESULTS.md")
 
 
@@ -192,7 +186,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook.")
     parser.add_argument("action", choices=["push", "status", "pull", "fetch"])
     parser.add_argument("--version", type=int, help="dataset version for fetch (latest when omitted)")
-    parser.add_argument("--cpu", action="store_true", help="use the CPU-only notebook (no GPU queue; skips vlm)")
     parser.add_argument("--skip-tests", action="store_true", help="push without running the test suite first")
     args = parser.parse_args()
     if args.action == "push" and not args.skip_tests:
@@ -200,7 +193,7 @@ def main() -> None:
     if args.action == "fetch":
         fetch(args.version)
         return
-    {"push": push, "status": status, "pull": pull}[args.action](not args.cpu)
+    {"push": push, "status": status, "pull": pull}[args.action]()
 
 
 if __name__ == "__main__":
