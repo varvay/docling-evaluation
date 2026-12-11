@@ -489,7 +489,7 @@ def revision(kind: str, text: str):
 def add_code(document, block: CodeBlock) -> None:
     paragraph = document.add_paragraph()
     run = paragraph.add_run()
-    run.font.name = "Courier New"
+    run.font.name = "Liberation Mono"
     run.font.size = Pt(9.5)
     for index, line in enumerate(block.code.split("\n")):
         if index:
@@ -499,7 +499,7 @@ def add_code(document, block: CodeBlock) -> None:
 
 def render(case: Case, stem: Path) -> Path:
     document = Document()
-    document.styles["Normal"].font.name = "Times New Roman"
+    document.styles["Normal"].font.name = "Liberation Serif"
     document.styles["Normal"].font.size = Pt(11)
     numbering = Numbering(document)
     for block in case.blocks:

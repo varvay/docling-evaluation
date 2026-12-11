@@ -32,7 +32,22 @@ def snapshot_working_tree() -> str:
     return git("rev-parse", "HEAD", cwd=SOURCE)
 
 
+def ensure_samples(cases: list[str]) -> None:
+    present = {path.name.split(".")[0] for path in (ROOT / "samples").iterdir() if not path.name.endswith(".json")}
+    missing = [case for case in cases if case not in present]
+    if not missing:
+        return
+    sys.path.insert(0, str(ROOT))
+    import generate
+    from generator import catalog
+
+    for case in catalog.all_cases():
+        if case.case_id in missing:
+            generate.make_deterministic(generate.RENDERERS[case.fmt](case, ROOT / "samples" / case.case_id))
+
+
 def stage_input(cases: list[str]) -> None:
+    ensure_samples(cases)
     INPUT.mkdir(parents=True)
     for path in (ROOT / "samples").iterdir():
         if path.name in {"manifest.json", "skipped.json"} or any(path.name.startswith(f"{case}.") for case in cases):

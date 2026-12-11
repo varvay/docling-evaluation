@@ -14,7 +14,7 @@ from reportlab.lib import colors
 from generator.chartdata import CATEGORIES, CHART_KINDS, CHART_TITLE, SCATTER_POINTS, SCATTER_X_AXIS, SERIES, X_AXIS, Y_AXIS
 
 SIZE = (900, 560)
-FONT_PATH = Path("/System/Library/Fonts/Supplemental/Arial.ttf")
+FONT_PATH = Path(__file__).resolve().parents[2] / "fonts" / "LiberationSans-Regular.ttf"
 PALETTE = [colors.HexColor("#2f6db3"), colors.HexColor("#d08a2e"), colors.HexColor("#3e9c6b"), colors.HexColor("#b5443b")]
 DRAWING_SIZE = (400, 250)
 RASTER_DPI = 200

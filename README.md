@@ -32,7 +32,7 @@ The sample documents are not stored in git; only their expected results and a ma
 
 ```sh
 uv run kaggle/remote.py fetch --fingerprint be320f9669fd   # or --version N: downloads and verifies against the manifest
-uv run generate.py                                          # or regenerate locally (needs the macOS system fonts)
+uv run generate.py                                          # or regenerate locally
 ```
 
 The fingerprint is the first 12 characters of the SHA-256 of `samples/manifest.json`. RESULTS.md names the fingerprint it graded. Check out the commit recorded for a test set before fetching it, so that the manifests match.
@@ -84,4 +84,5 @@ Work in progress. The test set covers every axis in SCENARIOS.md, apart from tho
 ## Licence
 
 - **Code:** [MIT](LICENSE).
-- **Test set** (the Kaggle dataset): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The licence covers this project's content only. The PDFs embed subsets of third-party fonts, which belong to their owners.
+- **Test set** (the Kaggle dataset): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The PDFs embed subsets of the open fonts in [`fonts/`](fonts/), which keep their own licences (SIL OFL 1.1 and the DejaVu licence).
+- **Fonts:** see [fonts/README.md](fonts/README.md).

@@ -221,3 +221,43 @@ def test_footnote_in_furniture_layer_passes():
     footnote = {"label": "footnote", "text": note, "under_test": True, "order_free": True}
     result = judge(spec(title(), text(INTRO, under_test=False), footnote), document)
     assert (result.severity, result.kinds) == ("PASS", [])
+
+
+def test_chart_labelled_picture_is_degraded_role():
+    document = document_with(INTRO)
+    document.add_picture()
+    chart = {"label": "chart", "kind": "bar", "check": "detected", "under_test": True}
+    result = judge(spec(title(), text(INTRO, under_test=False), chart), document)
+    assert (result.severity, result.kinds) == ("DEGRADED", ["role"])
+
+
+def test_caption_not_linked_to_its_picture_is_degraded_nesting():
+    caption_text = "Figure 1: Order approval process across the regional offices."
+    document = document_with(INTRO)
+    document.add_picture()
+    document.add_text(label=DocItemLabel.CAPTION, text=caption_text)
+    picture = {"label": "picture", "kind": "diagram", "check": "detected", "under_test": True}
+    caption = {"label": "caption", "text": caption_text, "under_test": True, "caption_of": 2}
+    result = judge(spec(title(), text(INTRO, under_test=False), picture, caption), document)
+    assert (result.severity, result.kinds) == ("DEGRADED", ["nesting"])
+
+
+def test_contents_extracted_as_plain_text_is_degraded_role():
+    entries = ["Introduction", "Regional Results", "Outlook"]
+    document = document_with(INTRO, *entries)
+    contents = {"label": "document_index", "entries": entries, "under_test": True}
+    result = judge(spec(title(), text(INTRO, under_test=False), contents), document)
+    assert (result.severity, result.kinds) == ("DEGRADED", ["role"])
+
+
+def test_list_inside_cell_but_outside_its_container_is_degraded_nesting():
+    document = document_with(INTRO)
+    document.add_table(data=grid(ROWS))
+    group = document.add_list_group()
+    document.add_list_item(text="Review supplier contracts", parent=group)
+    table = expected_table(ROWS)
+    item = {"label": "list_item", "text": "Review supplier contracts", "under_test": True, "enumerated": False, "depth": 1, "list": "inner",
+            "container": {"element": 2, "kind": "cell", "row": 1, "col": 1}, "order_free": True}
+    result = judge(spec(title(), text(INTRO, under_test=False), table, item), document)
+    assert result.severity == "DEGRADED"
+    assert "nesting" in result.kinds

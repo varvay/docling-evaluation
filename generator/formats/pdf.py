@@ -28,13 +28,14 @@ from generator.formats import math, pictures
 from generator.model import Bibliography, Case, Checklist, CodeBlock, Commented, Form, FormFields, FormRegion, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 rl_config.invariant = 1
-FONT_DIR = Path("/System/Library/Fonts/Supplemental")
+FONT_DIR = Path(__file__).resolve().parents[2] / "fonts"
 FAMILIES = {
-    "serif": ("Times New Roman.ttf", "Times New Roman Bold.ttf", "Times New Roman Italic.ttf", "Times New Roman Bold Italic.ttf"),
-    "sans": ("Arial.ttf", "Arial Bold.ttf", "Arial Italic.ttf", "Arial Bold Italic.ttf"),
-    "mono": ("Courier New.ttf", "Courier New Bold.ttf", "Courier New Italic.ttf", "Courier New Bold Italic.ttf"),
-    "decorative": ("Brush Script.ttf",) * 4,
-    "unicode": ("Arial Unicode.ttf",) * 4,
+    "serif": ("LiberationSerif-Regular.ttf", "LiberationSerif-Bold.ttf", "LiberationSerif-Italic.ttf", "LiberationSerif-BoldItalic.ttf"),
+    "sans": ("LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf", "LiberationSans-Italic.ttf", "LiberationSans-BoldItalic.ttf"),
+    "mono": ("LiberationMono-Regular.ttf", "LiberationMono-Bold.ttf", "LiberationMono-Italic.ttf", "LiberationMono-BoldItalic.ttf"),
+    "decorative": ("GreatVibes-Regular.ttf",) * 4,
+    "cjk": ("NotoSansSC-Subset.ttf",) * 4,
+    "symbols": ("DejaVuSans.ttf",) * 4,
 }
 FRAME_PADDING = 6
 FRAME_WIDTH = A4[0] - 2 * 72 - 2 * FRAME_PADDING
@@ -66,7 +67,7 @@ class Styles:
     def __init__(self, page: PageStyle):
         if page.script in UNSHAPED_SCRIPTS:
             raise Unsupported(f"{page.script} needs text shaping that the PDF generator can't do (deferred)")
-        family = "unicode" if page.script == "cjk" else page.font
+        family = "cjk" if page.script == "cjk" else page.font
         self.regular, self.bold, self.italic = register_family(family)
         self.color, self.background = CONTRAST[page.contrast]
         size = page.size
@@ -476,8 +477,8 @@ def checklist_table(block: Checklist, styles: Styles) -> PdfTable:
     rows = []
     for text, checked in block.options:
         if block.style == "glyphs":
-            unicode_font = register_family("unicode")[0]
-            mark = PdfParagraph(f'<font name="{unicode_font}">{GLYPHS["glyphs"][0 if checked else 1]}</font>', styles.body)
+            symbols_font = register_family("symbols")[0]
+            mark = PdfParagraph(f'<font name="{symbols_font}">{GLYPHS["glyphs"][0 if checked else 1]}</font>', styles.body)
         else:
             mark = check_mark(block.style, checked, styles.color)
         rows.append([mark, PdfParagraph(html.escape(text), styles.body)])

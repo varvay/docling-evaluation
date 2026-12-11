@@ -20,3 +20,11 @@ Design decisions that are not obvious from the code, with the reasons for them a
 - **Isolation:** one process per chunk already isolates crashes simply. The `run.py` supervisor records a crashed case and continues.
 
 **Revisit when** runs need more than one machine, or the model-reload overhead becomes significant. Then Ray actors (one per GPU and config) are the natural next step.
+
+## 2. CPU-only PyTorch on Linux in the lockfile
+
+**Context.** The test suite runs on GitHub's Linux runners. The default PyTorch wheels for Linux pull in several GB of CUDA libraries that the tests never use (they never convert anything with Docling; it is mocked).
+
+**Decision.** `pyproject.toml` routes `torch` and `torchvision` on Linux to the PyTorch CPU index (`[tool.uv.sources]`). Intel macOS keeps its pins (torch 2.2.2); other platforms use the default PyPI wheels.
+
+**Consequence.** A Linux machine with a GPU that runs `uv sync` gets CPU torch. Kaggle runs are unaffected: the notebook installs Docling with pip and keeps Kaggle's own CUDA build of torch. To run Docling on a local Linux GPU, install a CUDA torch into the environment yourself.
