@@ -15,7 +15,14 @@ BUILD = ROOT / "build" / "kaggle"
 OWNER = "varvay"
 DATASET_SLUG = "docling-evaluation-test-set"
 KERNEL_SLUG = "docling-evaluation-run"
+KERNEL_TITLE = "Docling Evaluation Run"
+KERNEL_KEYWORDS = ["nlp", "computer vision", "gpu"]
 TEST_SETS = ROOT / "kaggle" / "test-sets.json"
+DESCRIPTION = ROOT / "kaggle" / "dataset-description.md"
+DATASET_TITLE = "Docling Evaluation Test Set"
+DATASET_SUBTITLE = "Synthetic documents with known ground truth for evaluating Docling extraction"
+DATASET_KEYWORDS = ["nlp", "computer vision", "text"]
+DATASET_LICENSE = "other"
 JOB_CONSTANTS = {
     "COMMIT": 'COMMIT = os.environ.get("JOB_COMMIT", "")',
     "EXPECTED_FINGERPRINT": 'EXPECTED_FINGERPRINT = os.environ.get("JOB_EXPECTED_FINGERPRINT", "")',
@@ -55,9 +62,37 @@ def stage_dataset() -> Path:
     for path in (ROOT / "samples").iterdir():
         if path.is_file():
             shutil.copy(path, target / path.name)
-    metadata = {"title": DATASET_SLUG, "id": f"{OWNER}/{DATASET_SLUG}", "licenses": [{"name": "other"}]}
-    (target / "dataset-metadata.json").write_text(json.dumps(metadata, indent=2))
+    (target / "dataset-metadata.json").write_text(json.dumps(dataset_metadata(), indent=2))
     return target
+
+
+def dataset_description() -> str:
+    rows = ["| Version | Fingerprint | Commit |", "|---|---|---|"]
+    for fingerprint, entry in sorted(recorded_test_sets().items(), key=lambda item: item[1]["version"]):
+        rows.append(f"| {entry['version']} | `{fingerprint}` | `{entry['commit'][:7]}` |")
+    return DESCRIPTION.read_text(encoding="utf-8").replace("{versions}", "\n".join(rows))
+
+
+def dataset_metadata() -> dict:
+    return {
+        "title": DATASET_TITLE,
+        "id": f"{OWNER}/{DATASET_SLUG}",
+        "subtitle": DATASET_SUBTITLE,
+        "description": dataset_description(),
+        "keywords": DATASET_KEYWORDS,
+        "licenses": [{"name": DATASET_LICENSE}],
+    }
+
+
+def describe() -> None:
+    target = BUILD / "metadata"
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    metadata = dataset_metadata()
+    info = {key: metadata[key] for key in ["title", "subtitle", "description", "keywords", "licenses"]}
+    (target / "dataset-metadata.json").write_text(json.dumps({"info": info}, indent=2))
+    completed = kaggle("datasets", "metadata", f"{OWNER}/{DATASET_SLUG}", "--update", "-p", str(target), check=False)
+    print(completed.stdout + completed.stderr)
 
 
 def dataset_last_updated() -> datetime | None:
@@ -111,7 +146,8 @@ def stage_kernel(commit: str, fingerprint: str) -> Path:
     (target / "job.py").write_text(job, encoding="utf-8")
     metadata = {
         "id": f"{OWNER}/{KERNEL_SLUG}",
-        "title": KERNEL_SLUG,
+        "title": KERNEL_TITLE,
+        "keywords": KERNEL_KEYWORDS,
         "code_file": "job.py",
         "language": "python",
         "kernel_type": "script",
@@ -186,7 +222,7 @@ def fetch(version: int | None, fingerprint: str | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook, and fetch published test sets.")
-    parser.add_argument("action", choices=["push", "status", "pull", "fetch"])
+    parser.add_argument("action", choices=["push", "status", "pull", "fetch", "describe"])
     parser.add_argument("--version", type=int, help="dataset version for fetch (latest when omitted)")
     parser.add_argument("--fingerprint", help="test-set fingerprint for fetch, looked up in kaggle/test-sets.json")
     parser.add_argument("--skip-tests", action="store_true", help="push without running the test suite first")
@@ -198,7 +234,7 @@ def main() -> None:
     elif args.action == "fetch":
         fetch(args.version, args.fingerprint)
     else:
-        {"status": status, "pull": pull}[args.action]()
+        {"status": status, "pull": pull, "describe": describe}[args.action]()
 
 
 if __name__ == "__main__":

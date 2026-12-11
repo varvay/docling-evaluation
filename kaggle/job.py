@@ -1,3 +1,13 @@
+"""Docling evaluation run: grades Docling against a synthetic test set with known ground truth.
+
+Project: https://github.com/varvay/docling-evaluation
+Test set: https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set
+
+This notebook is started by `kaggle/remote.py push`, which pins the git commit and the test-set fingerprint below.
+It clones the repository at that commit, verifies the attached test set against the commit's manifest, runs
+Docling's default pipeline on every case across both GPUs, re-runs the PDF and image cases that did not pass
+under table-accurate, ocr-full, enrich and vlm, and writes RESULTS.md plus every DoclingDocument to the output.
+"""
 import hashlib
 import json
 import os

@@ -56,6 +56,7 @@ git push                                      # the notebook clones the commit f
 uv run kaggle/remote.py push                  # runs the tests, uploads the test set if it is new, starts the notebook
 uv run kaggle/remote.py status
 uv run kaggle/remote.py pull                  # downloads the outputs; then run check.py
+uv run kaggle/remote.py describe              # updates the dataset's Kaggle page from kaggle/dataset-description.md
 ```
 
 `push` refuses to start unless the working tree is committed and HEAD is on GitHub.
