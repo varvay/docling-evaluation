@@ -83,4 +83,5 @@ Work in progress. The test set covers every axis in SCENARIOS.md, apart from tho
 
 ## Licence
 
-[MIT](LICENSE).
+- **Code:** [MIT](LICENSE).
+- **Test set** (the Kaggle dataset): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The licence covers this project's content only. The PDFs embed subsets of third-party fonts, which belong to their owners.

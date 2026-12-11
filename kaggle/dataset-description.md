@@ -26,3 +26,9 @@ uv run kaggle/remote.py fetch --fingerprint be320f9669fd
 ```
 
 Grade Docling's output with `check.py` from the same repository. The method and grading rules are in `SCENARIOS.md`. Results and their interpretation are in `RESULTS.md` and `FINDINGS.md`.
+
+## Licence
+
+The test set (documents, expected results, manifest) is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Credit: Varid Vaya Yusuf, docling-evaluation (https://github.com/varvay/docling-evaluation).
+
+The licence covers this project's content only. The PDF documents embed subsets of third-party fonts (macOS system fonts such as Times New Roman, Arial and Courier New, and Arial Unicode for some scripts); those fonts belong to their owners and are not licensed here. The generator code is MIT-licensed in the repository.
