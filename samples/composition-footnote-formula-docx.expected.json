@@ -1,0 +1,31 @@
+{
+  "case": "composition-footnote-formula-docx",
+  "feature": "composition",
+  "axis": "footnote",
+  "level": "formula",
+  "rank": 34,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Operating costs fell in every region during the quarter",
+      "under_test": false
+    },
+    {
+      "label": "formula",
+      "text": "\\frac{a + b}{c}",
+      "under_test": true,
+      "order_free": true
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -78,6 +79,12 @@ def wait_for_dataset(user: str) -> None:
     raise TimeoutError("Dataset did not become ready within 10 minutes")
 
 
+def run_tests() -> None:
+    completed = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT)
+    if completed.returncode != 0:
+        raise SystemExit("Tests failed; nothing was pushed. Fix them, or pass --skip-tests to push anyway.")
+
+
 def push(gpu: bool) -> None:
     user = username()
     dataset = stage_dataset(user)
@@ -115,7 +122,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook.")
     parser.add_argument("action", choices=["push", "status", "pull"])
     parser.add_argument("--cpu", action="store_true", help="use the CPU-only notebook (no GPU queue; skips vlm)")
+    parser.add_argument("--skip-tests", action="store_true", help="push without running the test suite first")
     args = parser.parse_args()
+    if args.action == "push" and not args.skip_tests:
+        run_tests()
     {"push": push, "status": status, "pull": pull}[args.action](not args.cpu)
 
 

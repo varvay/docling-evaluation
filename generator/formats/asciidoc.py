@@ -45,6 +45,10 @@ def table_lines(table: Table) -> list[str]:
 
 
 def run_markup(run: Run) -> str:
+    if run.formula is not None:
+        return f"latexmath:[{run.formula}]"
+    if run.footnote is not None:
+        return f"footnote:[{run.footnote}]"
     markup = run.text
     if run.bold:
         markup = f"**{markup}**"

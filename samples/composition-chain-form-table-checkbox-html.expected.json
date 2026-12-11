@@ -1,0 +1,132 @@
+{
+  "case": "composition-chain-form-table-checkbox-html",
+  "feature": "composition",
+  "axis": "chain",
+  "level": "form-table-checkbox",
+  "rank": 6,
+  "format": "html",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Applicant details",
+      "under_test": false
+    },
+    {
+      "label": "table",
+      "under_test": true,
+      "num_rows": 3,
+      "num_cols": 2,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "text": "Inner H1",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "text": "Inner H2",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "text": "Inner R1C1",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "text": "",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": true
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "text": "Inner R2C1",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "text": "Inner R2C2",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        }
+      ]
+    },
+    {
+      "label": "text",
+      "text": "Attached documents:",
+      "under_test": false,
+      "container": {
+        "element": 0,
+        "kind": "cell",
+        "row": 1,
+        "col": 1
+      },
+      "order_free": true
+    },
+    {
+      "label": "checkbox_group",
+      "options": [
+        {
+          "text": "Signed contract",
+          "checked": true
+        },
+        {
+          "text": "Proof of address",
+          "checked": false
+        }
+      ],
+      "under_test": true,
+      "order_free": true,
+      "container": {
+        "element": 0,
+        "kind": "cell",
+        "row": 1,
+        "col": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "case": "composition-sidebar-footnote-ref-image",
+  "feature": "composition",
+  "axis": "sidebar",
+  "level": "footnote-ref",
+  "rank": 23,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
+      "under_test": true
+    },
+    {
+      "label": "footnote",
+      "under_test": true,
+      "order_free": true,
+      "text": "1 Figures are unaudited and may change after the year-end review."
+    }
+  ]
+}

@@ -35,9 +35,36 @@ class Run:
     strikethrough: bool = False
     script: str = "baseline"
     link: str | None = None
+    formula: str | None = None
+    footnote: str | None = None
 
     def is_plain(self) -> bool:
         return self == Run(self.text)
+
+    def is_extra(self) -> bool:
+        return self.formula is not None or self.footnote is not None
+
+
+def styled_runs(runs: list[Run]) -> list[dict]:
+    return [{key: value for key, value in vars(run).items() if key not in {"formula", "footnote"}} for run in runs if not run.is_plain() and not run.is_extra()]
+
+
+def run_extras(runs: list[Run] | None) -> list[dict]:
+    extras = []
+    for run in runs or []:
+        if run.formula is not None:
+            extras.append({"label": "formula", "text": run.formula, "under_test": True, "order_free": True})
+        if run.footnote is not None:
+            extras.append({"label": "footnote", "note": run.footnote, "under_test": True, "order_free": True})
+    return extras
+
+
+def with_extras(element: dict, runs: list[Run] | None, elements: list[dict]) -> None:
+    extras = run_extras(runs)
+    if extras:
+        elements += extras
+    else:
+        elements.append(element)
 
 
 @dataclass
@@ -328,6 +355,18 @@ class FormFields:
     fields: list[tuple[str, str]]
 
 
+@dataclass
+class FormRegion:
+    title: str
+    blocks: list["Block"]
+
+
+@dataclass
+class SlideBody:
+    title: str
+    blocks: list["Block"]
+
+
 ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"]
 BULLET_GLYPHS = {"bullet": "•", "custom": "►"}
 
@@ -373,7 +412,7 @@ class SideBySide:
     right: Table
 
 
-Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox | FigureRow | Notes | Contents | Bibliography | Formula | InlineFormula | CodeBlock | Form | Checklist | Workbook | Deck | Commented | HiddenText | CsvData | TrackedChange | Details | DefinitionList | Admonition | FormFields
+Block = Title | Heading | Text | Table | SideBySide | ListBlock | Picture | ColumnSection | Sidebar | TextBox | FigureRow | Notes | Contents | Bibliography | Formula | InlineFormula | CodeBlock | Form | Checklist | Workbook | Deck | Commented | HiddenText | CsvData | TrackedChange | Details | DefinitionList | Admonition | FormFields | FormRegion | SlideBody
 
 
 @dataclass
@@ -455,7 +494,7 @@ def contained(content: list[dict], container: dict, elements: list[dict], depth_
                 element[key] += offset
         if "container" in element:
             element["container"] = {**element["container"], "element": element["container"]["element"] + offset}
-        else:
+        elif element["label"] != "footnote":
             element["container"] = container
         element["order_free"] = True
         elements.append(element)
@@ -494,14 +533,14 @@ def picture_elements(block: Picture, elements: list[dict]) -> None:
     if block.caption is not None:
         caption = {"label": "caption", "text": block.caption, "under_test": True, "caption_of": index}
         if block.caption_runs is not None:
-            caption["runs"] = [vars(run) for run in block.caption_runs if not run.is_plain()]
-        elements.append(caption)
+            caption["runs"] = styled_runs(block.caption_runs)
+        with_extras(caption, block.caption_runs, elements)
 
 
 def text_element(block: Text) -> dict:
     element = {"label": "text", "text": block.text, "under_test": block.under_test}
     if block.runs is not None:
-        element["runs"] = [vars(run) for run in block.runs if not run.is_plain()]
+        element["runs"] = styled_runs(block.runs)
     if block.order_free:
         element["order_free"] = True
     return element
@@ -515,7 +554,7 @@ def expected_spec(case: Case) -> dict:
         "level": case.level,
         "rank": case.rank,
         "format": case.fmt,
-        "elements": block_elements(case.expected_blocks if case.expected_blocks is not None else case.blocks) + furniture_elements(case),
+        "elements": number_footnotes(block_elements(case.expected_blocks if case.expected_blocks is not None else case.blocks)) + furniture_elements(case),
         **({"factors": case.factors} if case.factors is not None else {}),
     }
 
@@ -541,6 +580,15 @@ def distinct_furniture(furniture: Furniture) -> list[tuple[str | None, str | Non
     return seen + [(None, furniture.page_texts()[0][1])]
 
 
+def number_footnotes(elements: list[dict]) -> list[dict]:
+    number = 0
+    for element in elements:
+        if "note" in element:
+            number += 1
+            element["text"] = f"{number} {element.pop('note')}"
+    return elements
+
+
 def block_elements(blocks: list[Block]) -> list[dict]:
     elements: list[dict] = []
     for block in blocks:
@@ -549,10 +597,10 @@ def block_elements(blocks: list[Block]) -> list[dict]:
         elif isinstance(block, Heading):
             element = {"label": "section_header", "text": block.text, "level": block.level, "under_test": block.under_test}
             if block.runs is not None:
-                element["runs"] = [vars(run) for run in block.runs if not run.is_plain()]
-            elements.append(element)
+                element["runs"] = styled_runs(block.runs)
+            with_extras(element, block.runs, elements)
         elif isinstance(block, Text):
-            elements.append(text_element(block))
+            with_extras(text_element(block), block.runs, elements)
         elif isinstance(block, Table):
             table_elements(block, None, elements)
         elif isinstance(block, SideBySide):
@@ -569,6 +617,12 @@ def block_elements(blocks: list[Block]) -> list[dict]:
                 elements.append(element)
         elif isinstance(block, TextBox):
             elements.append(text_element(block.text))
+        elif isinstance(block, FormRegion):
+            elements.append({"label": "text", "text": block.title, "under_test": False})
+            elements += block_elements(block.blocks)
+        elif isinstance(block, SlideBody):
+            elements.append({"label": "title", "text": block.title, "under_test": False})
+            elements += block_elements(block.blocks)
         elif isinstance(block, Workbook):
             for sheet in block.sheets:
                 start = len(elements)
@@ -624,8 +678,8 @@ def block_elements(blocks: list[Block]) -> list[dict]:
             for index, note in enumerate(block.notes):
                 element = {"label": "footnote", "text": f"{index + 1} {note}", "under_test": True, "order_free": True}
                 if block.note_runs is not None:
-                    element["runs"] = [vars(run) for run in block.note_runs[index] if not run.is_plain()]
-                elements.append(element)
+                    element["runs"] = styled_runs(block.note_runs[index])
+                with_extras(element, block.note_runs[index] if block.note_runs is not None else None, elements)
         elif isinstance(block, Contents):
             elements.append({"label": "document_index", "entries": [entry.title for entry in block.entries], "under_test": True})
         elif isinstance(block, Bibliography):

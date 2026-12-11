@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 from generator.common import ALL_FORMATS, REPORT_INTRO, REPORT_TITLE, data_table
 from generator.formats.math import FORMULAS
-from generator.model import Block, Case, Cell, Checklist, CodeBlock, Formula, Heading, ListBlock, ListEntry, Notes, Picture, Run, Sidebar, Table, Text, Title
+from generator.model import Block, Case, Cell, Checklist, CodeBlock, FormRegion, Formula, Heading, ListBlock, ListEntry, Notes, Picture, Run, Sidebar, SlideBody, Table, Text, Title
 from generator.text import SENTENCES
 
 FEATURE = "composition"
@@ -34,6 +34,13 @@ def picture() -> Picture:
     return Picture("diagram", width_ratio=0.3, under_test=True)
 
 
+NOTE = "Figures are unaudited and may change after the year-end review."
+
+
+def footnote_ref() -> Text:
+    return Text.from_runs([Run("Costs fell this quarter"), Run("", footnote=NOTE), Run(".")])
+
+
 def formula() -> Formula:
     return Formula(FORMULAS["fraction"])
 
@@ -51,14 +58,17 @@ CONTENTS: dict[str, Callable[[], Block]] = {
     "picture": picture,
     "formula": formula,
     "code": code,
+    "footnote-ref": footnote_ref,
 }
 CONTAINER_CONTENTS = {
-    "table-cell": ["formatted-text", "hyperlink", "list", "checkbox", "picture", "formula", "code"],
-    "list-item": ["formatted-text", "hyperlink", "checkbox", "table", "picture", "formula", "code"],
-    "sidebar": ["formatted-text", "hyperlink", "list", "checkbox", "table", "picture", "formula"],
-    "heading": ["formatted-text", "hyperlink"],
-    "caption": ["formatted-text", "hyperlink"],
-    "footnote": ["formatted-text", "hyperlink"],
+    "table-cell": ["formatted-text", "hyperlink", "list", "checkbox", "picture", "formula", "code", "footnote-ref"],
+    "list-item": ["formatted-text", "hyperlink", "checkbox", "table", "picture", "formula", "code", "footnote-ref"],
+    "sidebar": ["formatted-text", "hyperlink", "list", "checkbox", "table", "picture", "formula", "footnote-ref"],
+    "heading": ["formatted-text", "hyperlink", "formula", "footnote-ref"],
+    "caption": ["formatted-text", "hyperlink", "formula", "footnote-ref"],
+    "footnote": ["formatted-text", "hyperlink", "formula"],
+    "form-region": ["formatted-text", "list", "checkbox", "table"],
+    "slide-placeholder": ["formatted-text", "hyperlink", "list"],
 }
 
 
@@ -80,6 +90,10 @@ def in_sidebar(content: list[Block]) -> Sidebar:
 
 
 def inline_runs(name: str) -> list[Run]:
+    if name == "formula":
+        return [Run("The ratio "), Run("", formula=FORMULAS["fraction"]), Run(" by region")]
+    if name == "footnote-ref":
+        return [Run("Regional results"), Run("", footnote=NOTE)]
     return formatted().runs if name == "formatted-text" else hyperlink().runs
 
 
@@ -94,11 +108,13 @@ def in_footnote(name: str) -> Notes:
 
 
 def in_heading(name: str) -> Heading:
-    runs = formatted().runs if name == "formatted-text" else hyperlink().runs
+    runs = inline_runs(name)
     return Heading("".join(run.text for run in runs), level=1, under_test=True, runs=runs)
 
 
 def wrap(container: str, content: list[Block]) -> list[Block]:
+    if container == "form-region":
+        return [FormRegion("Applicant details", content)]
     if container == "table-cell":
         return [in_cell(content)]
     if container == "list-item":
@@ -117,6 +133,10 @@ def depth_one_cases() -> list[Case]:
                 blocks = [in_caption(name)]
             elif container == "footnote":
                 blocks = [in_footnote(name)]
+            elif container == "slide-placeholder":
+                result.append(Case(FEATURE, container, name, rank, "pptx", [SlideBody("Quarterly results", [CONTENTS[name]()])]))
+                rank += 1
+                continue
             else:
                 blocks = wrap(container, [CONTENTS[name]()])
             for fmt in ALL_FORMATS:
@@ -133,6 +153,7 @@ def chain_cases() -> list[Case]:
         "item-table-formula": lambda: [in_list_item([table_with(formula())])],
         "item-list-code": lambda: [in_list_item([in_list_item([code()], list_id="chain")])],
         "sidebar-list-checkbox": lambda: [in_sidebar([in_list_item([checklist()], list_id="chain")])],
+        "form-table-checkbox": lambda: [FormRegion("Applicant details", [table_with(checklist())])],
     }
     return [
         Case(FEATURE, "chain", name, rank, fmt, [Title(REPORT_TITLE), Text(REPORT_INTRO)] + build())

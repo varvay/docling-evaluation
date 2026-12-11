@@ -25,7 +25,7 @@ from reportlab.platypus import TableStyle
 
 from generator.formats import scan
 from generator.formats import math, pictures
-from generator.model import Bibliography, Case, Checklist, CodeBlock, Commented, Form, FormFields, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
+from generator.model import Bibliography, Case, Checklist, CodeBlock, Commented, Form, FormFields, FormRegion, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, PageStyle, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
 
 rl_config.invariant = 1
 FONT_DIR = Path("/System/Library/Fonts/Supplemental")
@@ -97,6 +97,7 @@ class Styles:
         )
         self.size = size
         self.temporary_files: list[Path] = []
+        self.footnotes: list[str] = []
 
     def temporary_png(self, buffer) -> tuple[str, float]:
         handle = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
@@ -200,7 +201,14 @@ def build_table(table: Table, styles: Styles) -> PdfTable:
     return PdfTable(grid, style=TableStyle(commands), repeatRows=repeat)
 
 
-def run_markup(run: Run) -> str:
+def run_markup(run: Run, styles: "Styles") -> str:
+    if run.formula is not None:
+        image, ratio = styles.temporary_png(math.png(run.formula, size=styles.size))
+        height = styles.size * 1.1
+        return f'<img src="{image}" width="{height * ratio:.1f}" height="{height:.1f}" valign="middle"/>'
+    if run.footnote is not None:
+        styles.footnotes.append(run.footnote)
+        return f"<super>{len(styles.footnotes)}</super>"
     markup = html.escape(run.text)
     for flag, tag in [("bold", "b"), ("italic", "i"), ("underline", "u"), ("strikethrough", "strike")]:
         if getattr(run, flag):
@@ -253,7 +261,7 @@ def hyphenated_lines(text: str, mode: str, styles: Styles) -> list[str]:
 def text_markup(block: Text, styles: Styles) -> str:
     if block.hyphenate != "none":
         return "<br/>".join(html.escape(line) for line in hyphenated_lines(block.text, block.hyphenate, styles))
-    return "".join(run_markup(run) for run in block.parts())
+    return "".join(run_markup(run, styles) for run in block.parts())
 
 
 LIST_INDENT = 18
@@ -309,7 +317,7 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
     if isinstance(block, Title):
         return [PdfParagraph(html.escape(block.text), styles.title)]
     if isinstance(block, Heading):
-        return [PdfParagraph("".join(run_markup(run) for run in block.parts()), styles.headings[(block.level, block.cue)])]
+        return [PdfParagraph("".join(run_markup(run, styles) for run in block.parts()), styles.headings[(block.level, block.cue)])]
     if isinstance(block, Text):
         style = styles.pull_quote if block.role == "pull-quote" else styles.body
         return [PdfParagraph(text_markup(block, styles), style)]
@@ -348,6 +356,13 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         return [Preformatted(block.code.expandtabs(4), styles.code), Spacer(0, 6)]
     if isinstance(block, Form):
         return [form_flowable(block, styles), Spacer(0, 8)]
+    if isinstance(block, FormRegion):
+        content = [PdfParagraph(html.escape(block.title), styles.headings[(2, "bold")])]
+        content += [flowable for child in block.blocks for flowable in block_flowables(child, styles)]
+        while content and isinstance(content[-1], Spacer):
+            content.pop()
+        commands = [("BOX", (0, 0), (-1, -1), 1.0, styles.color), ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f4f6f9")), ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10)]
+        return [PdfTable([[content]], colWidths=[FRAME_WIDTH], style=TableStyle(commands)), Spacer(0, 8)]
     if isinstance(block, Commented):
         if block.reply is not None:
             raise Unsupported("reportlab cannot write annotation replies")
@@ -399,7 +414,7 @@ def figure_flowables(block: Picture, styles: Styles) -> list[Flowable]:
     picture = picture_flowable(block, FRAME_WIDTH * block.width_ratio)
     if block.caption is None:
         return [picture]
-    caption_markup = "".join(run_markup(run) for run in block.caption_runs) if block.caption_runs is not None else html.escape(block.caption)
+    caption_markup = "".join(run_markup(run, styles) for run in block.caption_runs) if block.caption_runs is not None else html.escape(block.caption)
     caption = PdfParagraph(caption_markup, styles.caption)
     if block.caption_position == "above":
         return [caption, picture]
@@ -473,8 +488,8 @@ def note_text(index: int, note: str) -> str:
     return f"{index + 1} {note}"
 
 
-def note_markup(block: Notes, index: int) -> str:
-    return f"{index + 1} " + "".join(run_markup(run) for run in block.runs_for(index))
+def note_markup(block: Notes, index: int, styles: "Styles") -> str:
+    return f"{index + 1} " + "".join(run_markup(run, styles) for run in block.runs_for(index))
 
 
 def notes_flowables(block: Notes, styles: Styles) -> list[Flowable]:
@@ -482,7 +497,7 @@ def notes_flowables(block: Notes, styles: Styles) -> list[Flowable]:
     if block.columns > 1:
         body = [BalancedColumns(body, nCols=block.columns, spaceAfter=8)]
     if block.kind == "endnote":
-        notes = [PdfParagraph(note_markup(block, index), styles.note) for index in range(len(block.notes))]
+        notes = [PdfParagraph(note_markup(block, index, styles), styles.note) for index in range(len(block.notes))]
         return body + [PdfParagraph("Notes", styles.headings[(1, "bold-large")])] + notes
     return body
 
@@ -500,7 +515,7 @@ def footnote_painter(block: Notes, styles: Styles):
         canvas.line(72 + FRAME_PADDING, bottom + per_column * styles.size * 1.6 + 6, 72 + FRAME_PADDING + 120, bottom + per_column * styles.size * 1.6 + 6)
         for index, note in enumerate(block.notes):
             column, row = divmod(index, per_column)
-            paragraph = PdfParagraph(note_markup(block, index), styles.note)
+            paragraph = PdfParagraph(note_markup(block, index, styles), styles.note)
             paragraph.wrapOn(canvas, width, 100)
             x = 72 + FRAME_PADDING + column * (width + 12)
             y = bottom + (per_column - row - 1) * styles.size * 1.6
@@ -574,6 +589,8 @@ def render_vector(case: Case, stem: Path) -> Path:
         story.pop()
     painters = [page_painter(styles, stem), furniture_painter(case.furniture, styles)]
     painters += [footnote_painter(block, styles) for block in case.blocks if isinstance(block, Notes) and block.kind == "footnote"]
+    if styles.footnotes:
+        painters.append(footnote_painter(Notes([], list(styles.footnotes)), styles))
 
     def paint(canvas, document):
         for painter in painters:

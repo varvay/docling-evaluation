@@ -1,16 +1,13 @@
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
 import traceback
 from pathlib import Path
 
-from docling.datamodel import vlm_model_specs
-from docling.datamodel.base_models import InputFormat
-from docling.datamodel.pipeline_options import PdfPipelineOptions, TableFormerMode, VlmPipelineOptions
-from docling.document_converter import DocumentConverter, ImageFormatOption, PdfFormatOption
-from docling.pipeline.vlm_pipeline import VlmPipeline
+from docling_core.types.doc import DoclingDocument
 
 ROOT = Path(__file__).parent
 SAMPLES = ROOT / "samples"
@@ -18,7 +15,9 @@ OUTPUT = ROOT / "output"
 CURRENT_MARKER = ".current"
 
 
-def pipeline_options(config: str) -> PdfPipelineOptions:
+def pipeline_options(config: str):
+    from docling.datamodel.pipeline_options import PdfPipelineOptions, TableFormerMode
+
     options = PdfPipelineOptions()
     if config == "ocr-full":
         options.do_ocr = True
@@ -35,7 +34,13 @@ def pipeline_options(config: str) -> PdfPipelineOptions:
     return options
 
 
-def build_converter(config: str) -> DocumentConverter:
+def build_converter(config: str):
+    from docling.datamodel import vlm_model_specs
+    from docling.datamodel.base_models import InputFormat
+    from docling.datamodel.pipeline_options import VlmPipelineOptions
+    from docling.document_converter import DocumentConverter, ImageFormatOption, PdfFormatOption
+    from docling.pipeline.vlm_pipeline import VlmPipeline
+
     if config == "vlm":
         options = VlmPipelineOptions(vlm_options=vlm_model_specs.GRANITEDOCLING_TRANSFORMERS)
         return DocumentConverter(format_options={
@@ -56,15 +61,22 @@ def sample_files(case_ids: list[str]) -> list[Path]:
     return [next(p for p in SAMPLES.glob(f"{case}.*") if not p.name.endswith(".expected.json")) for case in cases]
 
 
+FAKE_CONVERT = os.environ.get("RUN_FAKE_CONVERT") == "1"
+
+
+def fake_document(case_id: str) -> DoclingDocument:
+    return DoclingDocument(name=case_id)
+
+
 def convert_all(config: str, paths: list[Path], out_dir: Path) -> None:
-    converter = build_converter(config)
+    converter = None if FAKE_CONVERT else build_converter(config)
     current = out_dir / CURRENT_MARKER
     for path in paths:
         case_id = path.name.split(".")[0]
         current.write_text(case_id, encoding="utf-8")
         started = time.perf_counter()
         try:
-            document = converter.convert(path).document
+            document = fake_document(case_id) if FAKE_CONVERT else converter.convert(path).document
             (out_dir / f"{case_id}.json").write_text(json.dumps(document.export_to_dict()), encoding="utf-8")
             (out_dir / f"{case_id}.error").unlink(missing_ok=True)
             status = "ok"

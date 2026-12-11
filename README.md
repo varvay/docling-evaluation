@@ -22,12 +22,15 @@ uv run check.py                          # RESULTS.md
 
 ```sh
 uv run kaggle auth login        # once
+uv run pytest                   # unit tests + the Kaggle job run locally with Docling mocked (push runs this first)
 uv run kaggle/remote.py push    # uploads samples + code as a private dataset, starts a private GPU notebook
 uv run kaggle/remote.py status
 uv run kaggle/remote.py pull    # downloads output/ and RESULTS.md
 ```
 
 On Kaggle, the job runs `default` on every case. Then it re-runs the PDF and image cases that didn't pass under `table-accurate`, `ocr-full`, `enrich` and, when a GPU is present, `vlm`. Those options only affect the PDF pipeline. Generate samples locally first: the PDF generator needs a font that's only on macOS.
+
+The dry run stages its input the way `push` stages the dataset. It then runs the real `kaggle/job.py` against that input on 3 cases, skipping `pip install`. Docling is mocked: `run.py` never imports or calls it, and writes an empty `DoclingDocument` for each case. Everything else runs for real (staging, the runner, the checker, the re-run path, results and cleanup), and the dry run checks that every stage produced its output. It takes seconds. `--real` instead converts one Markdown case for real. It cannot cover Kaggle-only behaviour: package installation, the GPU and `vlm`, queueing and quotas.
 
 ## Files
 

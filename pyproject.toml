@@ -24,4 +24,9 @@ dependencies = [
 [dependency-groups]
 dev = [
     "kaggle>=2.2.5",
+    "pytest>=9.2.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

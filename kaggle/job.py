@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 import sys
@@ -5,8 +6,10 @@ import zipfile
 from pathlib import Path
 
 DOCLING_VERSION = "2.157.0"
-INPUT = Path("/kaggle/input")
-WORKING = Path("/kaggle/working")
+INPUT = Path(os.environ.get("JOB_INPUT", "/kaggle/input"))
+WORKING = Path(os.environ.get("JOB_WORKING", "/kaggle/working"))
+ONLY_CASES = [case for case in os.environ.get("JOB_CASES", "").split(",") if case]
+SKIP_INSTALL = os.environ.get("JOB_SKIP_INSTALL") == "1"
 REPO = WORKING / "repo"
 RESULTS = WORKING / "results"
 RERUN_CONFIGS = ["table-accurate", "ocr-full", "enrich"]
@@ -62,11 +65,12 @@ def record_environment() -> None:
 def main() -> None:
     shutil.copytree(find_repo_input(), REPO, dirs_exist_ok=True)
     unpack_uploaded_folders()
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", f"docling=={DOCLING_VERSION}"], check=True)
+    if not SKIP_INSTALL:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", f"docling=={DOCLING_VERSION}"], check=True)
     RESULTS.mkdir(exist_ok=True)
     record_environment()
 
-    run_cases("default", [])
+    run_cases("default", ONLY_CASES)
     failing = [case for case in not_passing("default") if case.endswith(LAYOUT_SUFFIXES)]
     print(f"{len(failing)} PDF/image cases not passing under default: {failing}")
     if failing:

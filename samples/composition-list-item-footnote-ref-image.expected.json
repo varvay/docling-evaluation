@@ -1,0 +1,50 @@
+{
+  "case": "composition-list-item-footnote-ref-image",
+  "feature": "composition",
+  "axis": "list-item",
+  "level": "footnote-ref",
+  "rank": 15,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Prepare the quarterly figures",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    },
+    {
+      "label": "list_item",
+      "text": "Check the following item",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    },
+    {
+      "label": "footnote",
+      "under_test": true,
+      "order_free": true,
+      "text": "1 Figures are unaudited and may change after the year-end review."
+    },
+    {
+      "label": "list_item",
+      "text": "Send the report to the committee",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "outer"
+    }
+  ]
+}

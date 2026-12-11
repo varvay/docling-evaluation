@@ -77,8 +77,33 @@ def add_hyperlink(paragraph, url: str, text: str) -> None:
     paragraph._p.append(hyperlink)
 
 
+FOOTNOTES_ATTRIBUTE = "evaluation_footnotes"
+
+
+def add_footnote_reference(paragraph, note: str) -> None:
+    notes = paragraph.part.__dict__.setdefault(FOOTNOTES_ATTRIBUTE, [])
+    notes.append(note)
+    marker = paragraph.add_run()
+    marker.font.superscript = True
+    reference = OxmlElement("w:footnoteReference")
+    reference.set(qn("w:id"), str(len(notes)))
+    marker._r.append(reference)
+
+
+def add_collected_footnotes(document) -> None:
+    notes = document.part.__dict__.get(FOOTNOTES_ATTRIBUTE)
+    if notes:
+        add_notes(document, Notes([], list(notes)), body=False)
+
+
 def add_runs(paragraph, runs: list[Run]) -> None:
     for part in runs:
+        if part.formula is not None:
+            paragraph._p.append(math_element(part.formula, display=False))
+            continue
+        if part.footnote is not None:
+            add_footnote_reference(paragraph, part.footnote)
+            continue
         if part.link:
             add_hyperlink(paragraph, part.link, part.text)
             continue
@@ -311,7 +336,7 @@ NOTE_PARTS = {
     "footnote": ("footnotes", "/word/footnotes.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml", RELATIONSHIP_TYPE.FOOTNOTES),
     "endnote": ("endnotes", "/word/endnotes.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.endnotes+xml", RELATIONSHIP_TYPE.ENDNOTES),
 }
-W_NAMESPACE = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+W_NAMESPACE = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"'
 
 
 def note_xml(kind: str, notes: list[list[Run]]) -> bytes:
@@ -330,6 +355,10 @@ def note_xml(kind: str, notes: list[list[Run]]) -> bytes:
 
 
 def note_run_xml(run: Run) -> str:
+    if run.footnote is not None:
+        raise Unsupported("A footnote inside a footnote is not meaningful")
+    if run.formula is not None:
+        return math.omml(run.formula)
     if run.link:
         raise Unsupported("Hyperlinks inside DOCX notes need a relationship in the notes part")
     flags = "".join(tag for flag, tag in [("bold", "<w:b/>"), ("italic", "<w:i/>"), ("underline", '<w:u w:val="single"/>'), ("strikethrough", "<w:strike/>")] if getattr(run, flag))
@@ -340,10 +369,12 @@ def html_escape(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def add_notes(document, block: Notes) -> None:
+def add_notes(document, block: Notes, body: bool = True) -> None:
     _, uri, content_type, relation = NOTE_PARTS[block.kind]
     part = Part(PackURI(uri), content_type, note_xml(block.kind, [block.runs_for(index) for index in range(len(block.notes))]), document.part.package)
     document.part.relate_to(part, relation)
+    if not body:
+        return
     if block.columns > 1:
         set_columns(document.sections[-1], 1)
         set_columns(document.add_section(WD_SECTION.CONTINUOUS), block.columns)
@@ -473,6 +504,7 @@ def render(case: Case, stem: Path) -> Path:
     numbering = Numbering(document)
     for block in case.blocks:
         add_block(document, numbering, block)
+    add_collected_footnotes(document)
     apply_furniture(document, case.furniture)
     path = stem.parent / f"{stem.name}.docx"
     document.save(path)

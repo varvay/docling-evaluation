@@ -10,7 +10,7 @@ from pptx.util import Inches, Pt
 
 from generator import chartdata
 from generator.formats import pictures
-from generator.model import BULLET_GLYPHS, Case, Deck, ListBlock, Picture, Run, SideBySide, Table, TableLayout, Text, TextBox, Title, Unsupported
+from generator.model import BULLET_GLYPHS, Case, Deck, SlideBody, ListBlock, Picture, Run, SideBySide, Table, TableLayout, Text, TextBox, Title, Unsupported
 
 SLIDE_WIDTH = Inches(10)
 MARGIN = Inches(0.5)
@@ -60,6 +60,8 @@ SCRIPT_BASELINE = {"super": "30000", "sub": "-25000"}
 
 def add_runs(paragraph, runs: list[Run]) -> None:
     for part in runs:
+        if part.is_extra():
+            raise Unsupported("PPTX text runs hold no formulas or footnotes")
         run = paragraph.add_run()
         run.text = part.text
         run.font.size = Pt(11)
@@ -194,7 +196,32 @@ def render_deck(deck: Deck, path: Path) -> Path:
     return path
 
 
+def render_slide_body(body: SlideBody, path: Path) -> Path:
+    presentation = Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[TITLE_AND_CONTENT_LAYOUT])
+    slide.shapes.title.text = body.title
+    frame = slide.placeholders[1].text_frame
+    first = [True]
+    for block in body.blocks:
+        if isinstance(block, Text):
+            paragraph = frame.paragraphs[0] if first[0] else frame.add_paragraph()
+            first[0] = False
+            add_runs(paragraph, block.parts())
+            paragraph._p.get_or_add_pPr().append(OxmlElement("a:buNone"))
+        elif isinstance(block, ListBlock):
+            add_list_paragraphs(frame, block, 0, first)
+        else:
+            raise Unsupported(f"A slide body placeholder holds text and lists, not {type(block).__name__}")
+    presentation.save(path)
+    return path
+
+
 def render(case: Case, stem: Path) -> Path:
+    bodies = [block for block in case.blocks if isinstance(block, SlideBody)]
+    if bodies:
+        if len(case.blocks) != 1:
+            raise Unsupported("A slide-body case holds only the slide")
+        return render_slide_body(bodies[0], stem.parent / f"{stem.name}.pptx")
     decks = [block for block in case.blocks if isinstance(block, Deck)]
     if decks:
         if len(case.blocks) != 1:

@@ -32,7 +32,15 @@ def table_lines(table: Table) -> list[str]:
     return lines + [""]
 
 
+COLLECTED_FOOTNOTES: list[str] = []
+
+
 def run_markup(run: Run) -> str:
+    if run.formula is not None:
+        return f"${run.formula}$"
+    if run.footnote is not None:
+        COLLECTED_FOOTNOTES.append(run.footnote)
+        return f"[^{len(COLLECTED_FOOTNOTES)}]"
     markup = run.text
     if run.bold:
         markup = f"**{markup}**"
@@ -110,7 +118,10 @@ def block_lines(block) -> list[str]:
 
 
 def render(case: Case, stem: Path) -> Path:
+    COLLECTED_FOOTNOTES.clear()
     lines = [line for block in case.blocks for line in block_lines(block)]
+    if COLLECTED_FOOTNOTES:
+        lines += [""] + [f"[^{index + 1}]: {note}" for index, note in enumerate(COLLECTED_FOOTNOTES)] + [""]
     path = stem.parent / f"{stem.name}.md"
     path.write_text("\n".join(lines), encoding="utf-8")
     return path

@@ -1,0 +1,39 @@
+{
+  "case": "composition-slide-placeholder-list-pptx",
+  "feature": "composition",
+  "axis": "slide-placeholder",
+  "level": "list",
+  "rank": 41,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly results",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Review supplier contracts",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "inner"
+    },
+    {
+      "label": "list_item",
+      "text": "Confirm delivery schedule",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "inner"
+    },
+    {
+      "label": "list_item",
+      "text": "Update the risk register",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "inner"
+    }
+  ]
+}

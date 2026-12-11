@@ -332,6 +332,22 @@
     "reason": "CSV has no spans, nesting, row headers or multi-line cells here"
   },
   {
+    "case": "composition-table-cell-footnote-ref-pptx",
+    "reason": "PPTX table cells hold text only"
+  },
+  {
+    "case": "composition-table-cell-footnote-ref-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-table-cell-footnote-ref-html",
+    "reason": "HTML has no footnote construct"
+  },
+  {
+    "case": "composition-table-cell-footnote-ref-csv",
+    "reason": "CSV has no spans, nesting, row headers or multi-line cells here"
+  },
+  {
     "case": "composition-list-item-formatted-text-pptx",
     "reason": "PPTX list paragraphs hold text only"
   },
@@ -425,6 +441,22 @@
   },
   {
     "case": "composition-list-item-code-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-list-item-footnote-ref-pptx",
+    "reason": "PPTX list paragraphs hold text only"
+  },
+  {
+    "case": "composition-list-item-footnote-ref-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-list-item-footnote-ref-html",
+    "reason": "HTML has no footnote construct"
+  },
+  {
+    "case": "composition-list-item-footnote-ref-csv",
     "reason": "A CSV file holds exactly one table"
   },
   {
@@ -616,6 +648,30 @@
     "reason": "A CSV file holds exactly one table"
   },
   {
+    "case": "composition-sidebar-footnote-ref-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "composition-sidebar-footnote-ref-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-sidebar-footnote-ref-html",
+    "reason": "HTML has no rendering for Sidebar"
+  },
+  {
+    "case": "composition-sidebar-footnote-ref-md",
+    "reason": "Markdown has no rendering for Sidebar"
+  },
+  {
+    "case": "composition-sidebar-footnote-ref-asciidoc",
+    "reason": "AsciiDoc has no rendering for Sidebar"
+  },
+  {
+    "case": "composition-sidebar-footnote-ref-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
     "case": "composition-heading-formatted-text-pptx",
     "reason": "PPTX cases hold a title, text and tables"
   },
@@ -637,6 +693,30 @@
   },
   {
     "case": "composition-heading-hyperlink-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-heading-formula-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "composition-heading-formula-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-heading-formula-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-heading-footnote-ref-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "composition-heading-footnote-ref-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-heading-footnote-ref-csv",
     "reason": "A CSV file holds exactly one table"
   },
   {
@@ -669,6 +749,50 @@
   },
   {
     "case": "composition-caption-hyperlink-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-caption-formula-pptx",
+    "reason": "PPTX text runs hold no formulas or footnotes"
+  },
+  {
+    "case": "composition-caption-formula-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-caption-formula-md",
+    "reason": "Markdown pictures have no caption and are raster only"
+  },
+  {
+    "case": "composition-caption-formula-asciidoc",
+    "reason": "AsciiDoc has no rendering for Picture"
+  },
+  {
+    "case": "composition-caption-formula-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-caption-footnote-ref-pptx",
+    "reason": "PPTX text runs hold no formulas or footnotes"
+  },
+  {
+    "case": "composition-caption-footnote-ref-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-caption-footnote-ref-html",
+    "reason": "HTML has no footnote construct"
+  },
+  {
+    "case": "composition-caption-footnote-ref-md",
+    "reason": "Markdown pictures have no caption and are raster only"
+  },
+  {
+    "case": "composition-caption-footnote-ref-asciidoc",
+    "reason": "AsciiDoc has no rendering for Picture"
+  },
+  {
+    "case": "composition-caption-footnote-ref-csv",
     "reason": "A CSV file holds exactly one table"
   },
   {
@@ -713,6 +837,122 @@
   },
   {
     "case": "composition-footnote-hyperlink-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-footnote-formula-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "composition-footnote-formula-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-footnote-formula-html",
+    "reason": "HTML has no rendering for Notes"
+  },
+  {
+    "case": "composition-footnote-formula-asciidoc",
+    "reason": "AsciiDoc has no rendering for Notes"
+  },
+  {
+    "case": "composition-footnote-formula-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-form-region-formatted-text-docx",
+    "reason": "DOCX has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-formatted-text-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "composition-form-region-formatted-text-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-form-region-formatted-text-md",
+    "reason": "Markdown has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-formatted-text-asciidoc",
+    "reason": "AsciiDoc has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-formatted-text-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-form-region-list-docx",
+    "reason": "DOCX has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-list-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "composition-form-region-list-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-form-region-list-md",
+    "reason": "Markdown has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-list-asciidoc",
+    "reason": "AsciiDoc has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-list-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-form-region-checkbox-docx",
+    "reason": "DOCX has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-checkbox-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "composition-form-region-checkbox-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-form-region-checkbox-md",
+    "reason": "Markdown has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-checkbox-asciidoc",
+    "reason": "AsciiDoc has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-checkbox-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-form-region-table-docx",
+    "reason": "DOCX has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-table-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "composition-form-region-table-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-form-region-table-md",
+    "reason": "Markdown has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-table-asciidoc",
+    "reason": "AsciiDoc has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-form-region-table-csv",
     "reason": "A CSV file holds exactly one table"
   },
   {
@@ -833,6 +1073,30 @@
   },
   {
     "case": "composition-chain-sidebar-list-checkbox-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "composition-chain-form-table-checkbox-docx",
+    "reason": "DOCX has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-chain-form-table-checkbox-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "composition-chain-form-table-checkbox-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-chain-form-table-checkbox-md",
+    "reason": "Markdown has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-chain-form-table-checkbox-asciidoc",
+    "reason": "AsciiDoc has no rendering for FormRegion"
+  },
+  {
+    "case": "composition-chain-form-table-checkbox-csv",
     "reason": "A CSV file holds exactly one table"
   }
 ]

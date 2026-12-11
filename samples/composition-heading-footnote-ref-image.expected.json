@@ -1,0 +1,31 @@
+{
+  "case": "composition-heading-footnote-ref-image",
+  "feature": "composition",
+  "axis": "heading",
+  "level": "footnote-ref",
+  "rank": 27,
+  "format": "image",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "footnote",
+      "under_test": true,
+      "order_free": true,
+      "text": "1 Figures are unaudited and may change after the year-end review."
+    },
+    {
+      "label": "text",
+      "text": "Customer satisfaction measurements improved steadily, although response times varied considerably between offices.",
+      "under_test": false
+    }
+  ]
+}

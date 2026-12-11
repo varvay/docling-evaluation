@@ -282,13 +282,16 @@ A chain is container → container → content. Chains are tested only if both o
 | Sidebar → list → checkbox | magazine and brochure checklists |
 
 **Status.** Built:
-- containers: table cell, list item, sidebar, heading, caption and footnote (heading, caption and footnote hold formatted text and hyperlinks)
-- 6 of the 7 depth-2 chains (form region → table → checkbox needs a form container)
+- all 8 containers: table cell, list item, sidebar, heading, caption, footnote, form region and slide placeholder
+- every ● content in the matrix, including formulas inside headings, captions and footnotes, and footnote references
+- all 7 depth-2 chains
 
-Not built yet:
-- containers: form region and slide placeholder
-- formulas inside headings, captions and footnotes
-- the footnote-reference content
+Formats that cannot express a pair are skipped:
+- HTML has no footnotes.
+- A PPTX body placeholder holds only text and lists.
+- A form region is rendered in PDF, image and HTML (`<fieldset>`).
+
+When a heading, caption, footnote or paragraph holds a formula or a footnote reference, only the formula or the numbered footnote is expected. The containing text is not judged, since it legitimately includes the LaTeX or the marker.
 
 **Judging.** A contained element must have its container among its ancestors in Docling's tree:
 - table cell: the cell's `RichTableCell.ref`

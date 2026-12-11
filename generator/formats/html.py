@@ -3,7 +3,7 @@ import html
 from pathlib import Path
 
 from generator.formats import math, pictures
-from generator.model import Case, Cell, Checklist, CodeBlock, DefinitionList, Details, HiddenText, FigureRow, Formula, Heading, InlineFormula, ListBlock, Picture, Run, SideBySide, Table, Text, Title, Unsupported
+from generator.model import Case, Cell, Checklist, CodeBlock, FormRegion, DefinitionList, Details, HiddenText, FigureRow, Formula, Heading, InlineFormula, ListBlock, Picture, Run, SideBySide, Table, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -45,6 +45,10 @@ def table_markup(table: Table) -> str:
 
 
 def run_markup(run: Run) -> str:
+    if run.formula is not None:
+        return math.mathml(run.formula, display=False)
+    if run.footnote is not None:
+        raise Unsupported("HTML has no footnote construct")
     markup = html.escape(run.text)
     for flag, tag in [("bold", "b"), ("italic", "i"), ("underline", "u"), ("strikethrough", "s")]:
         if getattr(run, flag):
@@ -117,6 +121,9 @@ def block_markup(block) -> str:
         parts.append(math.mathml(block.latex, display=True))
     elif isinstance(block, InlineFormula):
         parts.append(f"<p>{html.escape(block.before)} {math.mathml(block.latex, display=False)} {html.escape(block.after)}</p>")
+    elif isinstance(block, FormRegion):
+        inner = "".join(block_markup(child) for child in block.blocks)
+        parts.append(f"<form><fieldset><legend>{html.escape(block.title)}</legend>{inner}</fieldset></form>")
     elif isinstance(block, HiddenText):
         parts.append(f'<p style="display:none">{html.escape(block.text)}</p>')
     elif isinstance(block, Details):

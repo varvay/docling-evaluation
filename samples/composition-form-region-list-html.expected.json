@@ -1,0 +1,49 @@
+{
+  "case": "composition-form-region-list-html",
+  "feature": "composition",
+  "axis": "form-region",
+  "level": "list",
+  "rank": 36,
+  "format": "html",
+  "elements": [
+    {
+      "label": "title",
+      "text": "Quarterly Operations Report",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
+      "under_test": false
+    },
+    {
+      "label": "text",
+      "text": "Applicant details",
+      "under_test": false
+    },
+    {
+      "label": "list_item",
+      "text": "Review supplier contracts",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "inner"
+    },
+    {
+      "label": "list_item",
+      "text": "Confirm delivery schedule",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "inner"
+    },
+    {
+      "label": "list_item",
+      "text": "Update the risk register",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "inner"
+    }
+  ]
+}
