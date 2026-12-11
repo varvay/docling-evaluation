@@ -94,9 +94,10 @@ def test_missing_paragraph_fails_missing():
     assert (result.severity, result.kinds) == ("FAIL", ["missing"])
 
 
-def test_missing_filler_is_invalid():
+def test_missing_filler_is_a_note_not_a_verdict():
     result = judge(spec(title("A title that is not in the document"), text(INTRO)), document_with(INTRO))
-    assert result.severity == "INVALID"
+    assert (result.severity, result.kinds) == ("PASS", [])
+    assert any(reason.startswith("note: filler") for reason in result.reasons)
 
 
 PARAGRAPHS = [f"Paragraph {index}: {INTRO} Office {index} reported on time." for index in range(1, 12)]
@@ -205,3 +206,9 @@ def test_hidden_text_in_invisible_layer_passes():
     document.add_text(label=DocItemLabel.TEXT, text=secret, content_layer=ContentLayer.INVISIBLE)
     result = judge(spec(title(), text(INTRO), text(secret, hidden=True, order_free=True)), document)
     assert (result.severity, result.kinds) == ("PASS", [])
+
+
+def test_checkboxes_on_an_empty_document_fail_missing():
+    group = {"label": "checkbox_group", "options": [{"text": "Signed contract", "checked": True}], "under_test": True, "order_free": True}
+    result = judge(spec(group), DoclingDocument(name="unit"))
+    assert (result.severity, result.kinds) == ("FAIL", ["missing"])

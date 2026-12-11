@@ -15,7 +15,7 @@ Every test document is synthetic and built by code, so the correct extraction is
    - Pairwise combinations cover how difficulties interact. Composition cases cover elements nested inside other elements.
    - The same code that writes a document also writes its expected result (`samples/<case>.expected.json`).
 2. **Convert.** `run.py` runs Docling on every case and saves its `DoclingDocument` JSON. Optional configurations switch on OCR, accurate table mode, enrichment or the vision-model pipeline.
-3. **Grade.** `check.py` compares each output with its expected result. A verdict is a severity (`PASS`, `DEGRADED`, `FAIL`) plus the kinds of error found: `text`, `structure`, `role`, `inline`, `nesting`, `split`, `merged`, `order` or `missing`. `INVALID` marks a case whose filler content was not found at all, which points to a generator problem rather than a Docling one.
+3. **Grade.** `check.py` compares each output with its expected result. A verdict is a severity (`PASS`, `DEGRADED`, `FAIL`) plus the kinds of error found: `text`, `structure`, `role`, `inline`, `nesting`, `split`, `merged`, `order` or `missing`. `INVALID` marks a case the checker could not grade (it raised an exception).
 
 ## Quick start
 

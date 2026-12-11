@@ -531,6 +531,9 @@ def judge_checkboxes(expected: dict, actual_items: list[ActualItem], result: Ele
     boxes = [CHECKBOX_LABELS[item.label] for item in actual_items if item.label in CHECKBOX_LABELS]
     options = expected["options"]
     by_label = by_glyph = wrong = missing = 0
+    if not actual_items:
+        result.add("FAIL", "missing", f"{len(options)} of {len(options)} options not found; nothing was extracted")
+        return
     for index, option in enumerate(options):
         holder = max(actual_items, key=lambda item: similarity(option["text"], item.text) if item.table is None else 0.0)
         if holder.table is not None or normalise(option["text"]).lower() not in normalise(holder.text).lower():
@@ -770,14 +773,12 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
     judge_list_grouping(expected_elements, matches, actual_items, results)
     judge_containment(expected_elements, matches, actual_items, document, results)
 
-    filler_failures = [r for r in results if not r.expected["under_test"] and "missing" in r.kinds]
-    if filler_failures:
-        return CaseResult("INVALID", [], [f"filler {describe(r)}" for r in filler_failures])
+    filler_notes = [f"note: filler {describe(r)}" for r in results if not r.expected["under_test"] and "missing" in r.kinds]
 
     under_test = [r for r in results if r.expected["under_test"]]
     severity = worst(r.severity for r in under_test)
     kinds = set().union(*(r.kinds for r in under_test))
-    reasons = [describe(r) for r in under_test if r.findings]
+    reasons = [describe(r) for r in under_test if r.findings] + filler_notes
     matched_count = sum(index is not None for index in ordered_matches)
     if matched_count and len(ordered) / matched_count < ORDER_PASS_RATIO:
         severity = "FAIL"

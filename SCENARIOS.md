@@ -306,7 +306,7 @@ The ceiling is depth 2. Deeper chains are already covered by the nesting axes (t
 ### Matching
 1. Flatten `body` in reading order into a list of `(label, text, attributes)`. Furniture goes into a separate list.
 2. Align expected elements to actual elements by sequence alignment, using normalised text similarity. A pair is a match only if the similarity is ≥ 0.80.
-3. The verdict covers only the elements **under test** in the case. Baseline filler is also checked; if the filler is not found at all, the case is marked `INVALID` (a generator bug), not `FAIL`. Text errors in the filler (for example OCR noise) are not under test and do not count.
+3. The verdict covers only the elements **under test** in the case. Baseline filler (titles, intros, questions above a checklist) is matched too, but it never sets the verdict. Docling may legitimately merge filler into neighbouring text or lose it with the rest of a degraded page. A missing filler element is listed as a note in the reasons. Generator bugs are caught by the test suite instead (spec drift, render checks, every case expecting something), and `INVALID` only marks a case on which the checker itself raised an exception.
 
 ### Normalisation
 Normalisation removes only what is *not* under test:
@@ -326,7 +326,7 @@ Severity:
 | `PASS` | extracted correctly |
 | `DEGRADED` | the content is usable, but something is wrong with it |
 | `FAIL` | missing, or wrong enough to be unusable |
-| `INVALID` | the baseline filler failed, so the generator is at fault; excluded from results |
+| `INVALID` | the checker raised an exception on this case; excluded from results |
 
 Kinds:
 
