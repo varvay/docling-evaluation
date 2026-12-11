@@ -39,7 +39,7 @@ def not_passing(config: str) -> list[str]:
     sys.path.insert(0, str(REPO))
     import check
 
-    return [row["case"] for row in check.check_config(REPO / "output" / config) if row["verdict"] != "PASS"]
+    return [row["case"] for row in check.check_config(REPO / "output" / config) if row["severity"] != "PASS"]
 
 
 def has_gpu() -> bool:
