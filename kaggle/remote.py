@@ -3,62 +3,114 @@ import csv
 import hashlib
 import io
 import json
-import os
 import shutil
 import subprocess
 import sys
 import time
-import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 BUILD = ROOT / "build" / "kaggle"
-DATASET_SLUG = "docling-evaluation-input"
+OWNER = "varvay"
+DATASET_SLUG = "docling-evaluation-test-set"
 KERNEL_SLUG = "docling-evaluation-run"
+TEST_SETS = ROOT / "kaggle" / "test-sets.json"
+JOB_CONSTANTS = {
+    "COMMIT": 'COMMIT = os.environ.get("JOB_COMMIT", "")',
+    "EXPECTED_FINGERPRINT": 'EXPECTED_FINGERPRINT = os.environ.get("JOB_EXPECTED_FINGERPRINT", "")',
+}
 
 
 def kaggle(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(["kaggle", *args], capture_output=True, text=True, check=check)
 
 
-def username() -> str:
-    if os.environ.get("KAGGLE_USERNAME"):
-        return os.environ["KAGGLE_USERNAME"]
-    for line in kaggle("config", "view").stdout.splitlines():
-        key, _, value = line.strip(" -").partition(":")
-        if key.strip() == "username" and value.strip():
-            return value.strip()
-    raise RuntimeError("Kaggle username unknown: run `uv run kaggle auth login` or set KAGGLE_USERNAME")
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
 
 
-def stage_dataset(user: str) -> Path:
+def test_set_fingerprint() -> str:
+    return hashlib.sha256((ROOT / "samples" / "manifest.json").read_bytes()).hexdigest()[:12]
+
+
+def recorded_test_sets() -> dict[str, dict]:
+    return json.loads(TEST_SETS.read_text(encoding="utf-8")) if TEST_SETS.exists() else {}
+
+
+def require_published_commit() -> str:
+    if git("status", "--porcelain", "--untracked-files=no"):
+        raise SystemExit("Commit your changes first: the notebook runs a commit cloned from GitHub.")
+    git("fetch", "--quiet", "origin")
+    commit = git("rev-parse", "HEAD")
+    if not git("branch", "--remotes", "--contains", commit):
+        raise SystemExit("Push HEAD to GitHub first (git push): the notebook clones it from there.")
+    return commit
+
+
+def stage_dataset() -> Path:
     target = BUILD / "dataset"
     shutil.rmtree(target, ignore_errors=True)
-    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
-    samples = [path.relative_to(ROOT).as_posix() for path in (ROOT / "samples").iterdir() if path.is_file()]
-    for relative in sorted(set(tracked) | set(samples)):
-        if relative.startswith("kaggle/") or not (ROOT / relative).exists():
-            continue
-        destination = target / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / relative, destination)
-    metadata = {"title": DATASET_SLUG, "id": f"{user}/{DATASET_SLUG}", "licenses": [{"name": "other"}]}
+    (target / "samples").mkdir(parents=True)
+    for path in (ROOT / "samples").iterdir():
+        if path.is_file():
+            shutil.copy(path, target / "samples" / path.name)
+    metadata = {"title": DATASET_SLUG, "id": f"{OWNER}/{DATASET_SLUG}", "licenses": [{"name": "other"}]}
     (target / "dataset-metadata.json").write_text(json.dumps(metadata, indent=2))
     return target
 
 
-def stage_kernel(user: str) -> Path:
+def dataset_last_updated() -> datetime | None:
+    listing = kaggle("datasets", "list", "--mine", "-v", "-s", DATASET_SLUG, check=False).stdout
+    for row in csv.DictReader(io.StringIO(listing)):
+        if row.get("ref") == f"{OWNER}/{DATASET_SLUG}":
+            return datetime.fromisoformat(row["lastUpdated"])
+    return None
+
+
+def wait_for_new_version(started: datetime) -> None:
+    for _ in range(120):
+        updated = dataset_last_updated()
+        if updated is not None and updated >= started:
+            print(f"dataset version ready (last updated {updated} UTC)")
+            return
+        print(f"waiting for the dataset version to finish processing (last updated {updated} UTC)")
+        time.sleep(30)
+    raise TimeoutError("The dataset version did not become ready within 60 minutes")
+
+
+def publish_test_set(fingerprint: str, commit: str) -> None:
+    test_sets = recorded_test_sets()
+    if fingerprint in test_sets:
+        print(f"test set {fingerprint} is already dataset version {test_sets[fingerprint]['version']}; not uploading")
+        return
+    dataset = stage_dataset()
+    note = f"test set {fingerprint}, commit {commit[:7]}"
+    started = datetime.now(timezone.utc).replace(tzinfo=None)
+    if test_sets:
+        print(kaggle("datasets", "version", "-p", str(dataset), "-m", note, "--dir-mode", "zip").stdout)
+    else:
+        print(kaggle("datasets", "create", "-p", str(dataset), "--dir-mode", "zip").stdout)
+    wait_for_new_version(started)
+    version = max((entry["version"] for entry in test_sets.values()), default=0) + 1
+    test_sets[fingerprint] = {"version": version, "commit": commit}
+    TEST_SETS.write_text(json.dumps(test_sets, indent=2) + "\n", encoding="utf-8")
+    print(f"recorded test set {fingerprint} as dataset version {version} in {TEST_SETS.relative_to(ROOT)}; commit that file")
+
+
+def stage_kernel(commit: str, fingerprint: str) -> Path:
     target = BUILD / "kernel"
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
     job = (ROOT / "kaggle" / "job.py").read_text(encoding="utf-8")
-    pinned = job.replace('EXPECTED_FINGERPRINT = os.environ.get("JOB_EXPECTED_FINGERPRINT", "")', f'EXPECTED_FINGERPRINT = "{test_set_fingerprint()}"')
-    if pinned == job:
-        raise RuntimeError("Could not pin the test-set fingerprint into job.py")
-    (target / "job.py").write_text(pinned, encoding="utf-8")
+    for name, line in JOB_CONSTANTS.items():
+        if job.count(line) != 1:
+            raise RuntimeError(f"Could not pin {name} in job.py")
+    job = job.replace(JOB_CONSTANTS["COMMIT"], f'COMMIT = "{commit}"')
+    job = job.replace(JOB_CONSTANTS["EXPECTED_FINGERPRINT"], f'EXPECTED_FINGERPRINT = "{fingerprint}"')
+    (target / "job.py").write_text(job, encoding="utf-8")
     metadata = {
-        "id": f"{user}/{KERNEL_SLUG}",
+        "id": f"{OWNER}/{KERNEL_SLUG}",
         "title": KERNEL_SLUG,
         "code_file": "job.py",
         "language": "python",
@@ -66,80 +118,12 @@ def stage_kernel(user: str) -> Path:
         "is_private": True,
         "enable_gpu": True,
         "enable_internet": True,
-        "dataset_sources": [f"{user}/{DATASET_SLUG}"],
+        "dataset_sources": [f"{OWNER}/{DATASET_SLUG}"],
         "competition_sources": [],
         "kernel_sources": [],
     }
     (target / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2))
     return target
-
-
-def dataset_last_updated(user: str) -> datetime | None:
-    listing = kaggle("datasets", "list", "--mine", "-v", "-s", DATASET_SLUG, check=False).stdout
-    for row in csv.DictReader(io.StringIO(listing)):
-        if row.get("ref") == f"{user}/{DATASET_SLUG}":
-            return datetime.fromisoformat(row["lastUpdated"])
-    return None
-
-
-def wait_for_new_version(user: str, started: datetime) -> None:
-    for _ in range(120):
-        updated = dataset_last_updated(user)
-        if updated is not None and updated >= started:
-            print(f"new dataset version ready (last updated {updated} UTC)")
-            return
-        print(f"waiting for the new dataset version (last updated {updated} UTC)")
-        time.sleep(30)
-    raise TimeoutError("The new dataset version did not become ready within 60 minutes")
-
-
-def wait_for_dataset(user: str) -> None:
-    for _ in range(60):
-        status = kaggle("datasets", "status", f"{user}/{DATASET_SLUG}", check=False).stdout.strip()
-        if status == "ready":
-            return
-        print(f"dataset status: {status or 'unknown'}; waiting")
-        time.sleep(10)
-    raise TimeoutError("Dataset did not become ready within 10 minutes")
-
-
-def test_set_fingerprint() -> str:
-    return hashlib.sha256((ROOT / "samples" / "manifest.json").read_bytes()).hexdigest()[:12]
-
-
-def version_note() -> str:
-    fingerprint = test_set_fingerprint()
-    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    return f"test set {fingerprint}, commit {commit}{' (uncommitted changes)' if dirty else ''}"
-
-
-def fetch(version: int | None) -> None:
-    target = BUILD / "fetch"
-    shutil.rmtree(target, ignore_errors=True)
-    target.mkdir(parents=True)
-    reference = f"{username()}/{DATASET_SLUG}" + (f"/versions/{version}" if version else "")
-    print(kaggle("datasets", "download", reference, "-p", str(target), "--unzip").stdout)
-    for archive in target.rglob("samples.zip"):
-        with zipfile.ZipFile(archive) as bundle:
-            nested = all(name.startswith("samples/") for name in bundle.namelist())
-            bundle.extractall(archive.parent if nested else archive.parent / "samples")
-    downloaded = next(path for path in target.rglob("samples") if path.is_dir())
-    manifest = json.loads((ROOT / "samples" / "manifest.json").read_text(encoding="utf-8"))
-    copied = mismatched = 0
-    for name, entry in manifest.items():
-        source = downloaded / name
-        if name.endswith(".json") or not source.exists():
-            continue
-        if hashlib.sha256(source.read_bytes()).hexdigest() != entry["sha256"]:
-            mismatched += 1
-            continue
-        shutil.copy(source, ROOT / "samples" / name)
-        copied += 1
-    documents = sum(1 for name in manifest if not name.endswith(".json"))
-    print(f"fetched {reference}: {copied} of {documents} documents match the committed manifest, {mismatched} differ")
-    if copied != documents:
-        raise SystemExit("The downloaded test set does not match this commit's manifest; check out the commit that version was made from.")
 
 
 def run_tests() -> None:
@@ -149,28 +133,22 @@ def run_tests() -> None:
 
 
 def push() -> None:
-    user = username()
-    dataset = stage_dataset(user)
-    started = datetime.now(timezone.utc).replace(tzinfo=None)
-    exists = kaggle("datasets", "status", f"{user}/{DATASET_SLUG}", check=False).returncode == 0
-    if exists:
-        print(kaggle("datasets", "version", "-p", str(dataset), "-m", version_note(), "--dir-mode", "zip").stdout)
-    else:
-        print(kaggle("datasets", "create", "-p", str(dataset), "--dir-mode", "zip").stdout)
-    wait_for_dataset(user)
-    wait_for_new_version(user, started)
-    print(kaggle("kernels", "push", "-p", str(stage_kernel(user)), "--accelerator", "NvidiaTeslaT4").stdout)
+    commit = require_published_commit()
+    fingerprint = test_set_fingerprint()
+    publish_test_set(fingerprint, commit)
+    print(kaggle("kernels", "push", "-p", str(stage_kernel(commit, fingerprint)), "--accelerator", "NvidiaTeslaT4").stdout)
+    print(f"notebook started: commit {commit[:7]}, test set {fingerprint}")
 
 
 def status() -> None:
-    print(kaggle("kernels", "status", f"{username()}/{KERNEL_SLUG}").stdout)
+    print(kaggle("kernels", "status", f"{OWNER}/{KERNEL_SLUG}").stdout)
 
 
 def pull() -> None:
     download = BUILD / "output"
     shutil.rmtree(download, ignore_errors=True)
     download.mkdir(parents=True)
-    print(kaggle("kernels", "output", f"{username()}/{KERNEL_SLUG}", "-p", str(download)).stdout)
+    print(kaggle("kernels", "output", f"{OWNER}/{KERNEL_SLUG}", "-p", str(download)).stdout)
     results = download / "results"
     target = ROOT / "output"
     target.mkdir(exist_ok=True)
@@ -179,21 +157,48 @@ def pull() -> None:
         shutil.rmtree(target / config.name, ignore_errors=True)
         shutil.copytree(config, target / config.name)
     shutil.copy(results / "environment.txt", target / "environment.txt")
-    print(f"pulled configs {sorted(path.name for path in configs)} into {target}; run check.py to rebuild RESULTS.md")
+    print(f"pulled configs {sorted(path.name for path in configs)} into {target}; run check.py")
+
+
+def fetch(version: int | None, fingerprint: str | None) -> None:
+    if fingerprint is not None:
+        entry = recorded_test_sets().get(fingerprint)
+        if entry is None:
+            raise SystemExit(f"Test set {fingerprint} is not recorded in {TEST_SETS.relative_to(ROOT)}")
+        version = entry["version"]
+    target = BUILD / "fetch"
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    reference = f"{OWNER}/{DATASET_SLUG}" + (f"/versions/{version}" if version else "")
+    kaggle("datasets", "download", reference, "-p", str(target), "--unzip")
+    downloaded = next((path.parent for path in target.rglob("manifest.json") if path.parent.name == "samples"), None)
+    if downloaded is None:
+        raise SystemExit(f"No samples/manifest.json in {reference}")
+    manifest = json.loads((ROOT / "samples" / "manifest.json").read_text(encoding="utf-8"))
+    documents = {name: entry for name, entry in manifest.items() if not name.endswith(".json")}
+    matching = [name for name, entry in documents.items() if (downloaded / name).exists() and hashlib.sha256((downloaded / name).read_bytes()).hexdigest() == entry["sha256"]]
+    if len(matching) != len(documents):
+        raise SystemExit(f"{reference} does not match this commit's manifest ({len(matching)} of {len(documents)} documents match); check out the commit recorded for that version.")
+    for name in matching:
+        shutil.copy(downloaded / name, ROOT / "samples" / name)
+    print(f"fetched {reference}: {len(matching)} documents verified against the manifest into samples/")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook.")
+    parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook, and fetch published test sets.")
     parser.add_argument("action", choices=["push", "status", "pull", "fetch"])
     parser.add_argument("--version", type=int, help="dataset version for fetch (latest when omitted)")
+    parser.add_argument("--fingerprint", help="test-set fingerprint for fetch, looked up in kaggle/test-sets.json")
     parser.add_argument("--skip-tests", action="store_true", help="push without running the test suite first")
     args = parser.parse_args()
-    if args.action == "push" and not args.skip_tests:
-        run_tests()
-    if args.action == "fetch":
-        fetch(args.version)
-        return
-    {"push": push, "status": status, "pull": pull}[args.action]()
+    if args.action == "push":
+        if not args.skip_tests:
+            run_tests()
+        push()
+    elif args.action == "fetch":
+        fetch(args.version, args.fingerprint)
+    else:
+        {"status": status, "pull": pull}[args.action]()
 
 
 if __name__ == "__main__":

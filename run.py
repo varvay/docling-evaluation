@@ -68,9 +68,13 @@ def fake_document(case_id: str) -> DoclingDocument:
     return DoclingDocument(name=case_id)
 
 
-def convert_all(config: str, paths: list[Path], out_dir: Path) -> None:
+def marker(out_dir: Path, shard: str) -> Path:
+    return out_dir / f"{CURRENT_MARKER}-{shard.replace('/', '-of-')}"
+
+
+def convert_all(config: str, paths: list[Path], out_dir: Path, shard: str) -> None:
     converter = None if FAKE_CONVERT else build_converter(config)
-    current = out_dir / CURRENT_MARKER
+    current = marker(out_dir, shard)
     for path in paths:
         case_id = path.name.split(".")[0]
         current.write_text(case_id, encoding="utf-8")
@@ -84,29 +88,37 @@ def convert_all(config: str, paths: list[Path], out_dir: Path) -> None:
             (out_dir / f"{case_id}.error").write_text(traceback.format_exc(), encoding="utf-8")
             (out_dir / f"{case_id}.json").unlink(missing_ok=True)
             status = "error"
-        print(f"{status:5} {time.perf_counter() - started:6.1f}s  {case_id}", flush=True)
+        print(f"[{config} {shard}] {status:5} {time.perf_counter() - started:6.1f}s  {case_id}", flush=True)
     current.unlink(missing_ok=True)
 
 
-def supervise(config: str, paths: list[Path], out_dir: Path) -> None:
+def supervise(config: str, paths: list[Path], out_dir: Path, shard: str) -> None:
     pending = [path.name.split(".")[0] for path in paths]
-    current = out_dir / CURRENT_MARKER
+    current = marker(out_dir, shard)
     while pending:
         current.unlink(missing_ok=True)
-        worker = subprocess.run([sys.executable, __file__, "--worker", "--config", config, *pending])
+        worker = subprocess.run([sys.executable, __file__, "--worker", "--config", config, "--shard", shard, *pending])
         if worker.returncode == 0:
             return
         crashed = current.read_text(encoding="utf-8").strip() if current.exists() else pending[0]
         message = f"process crashed with exit code {worker.returncode} while converting {crashed}"
         (out_dir / f"{crashed}.error").write_text(message, encoding="utf-8")
         (out_dir / f"{crashed}.json").unlink(missing_ok=True)
-        print(f"crash          {crashed}", flush=True)
+        print(f"[{config} {shard}] crash          {crashed}", flush=True)
         pending = pending[pending.index(crashed) + 1:]
+
+
+def shard_of(text: str) -> tuple[int, int]:
+    index, count = (int(part) for part in text.split("/"))
+    if not 0 <= index < count:
+        raise ValueError(f"Invalid shard {text}: expected i/n with 0 <= i < n")
+    return index, count
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Convert samples with Docling and save DoclingDocument JSON.")
     parser.add_argument("--config", default="default", choices=["default", "ocr-full", "table-accurate", "enrich", "vlm"])
+    parser.add_argument("--shard", default="0/1", help="i/n: convert every n-th case starting at i (for parallel workers)")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("cases", nargs="*", help="case ids to run; all when omitted")
     args = parser.parse_args()
@@ -115,9 +127,10 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = sample_files(args.cases)
     if args.worker:
-        convert_all(args.config, paths, out_dir)
+        convert_all(args.config, paths, out_dir, args.shard)
     else:
-        supervise(args.config, paths, out_dir)
+        index, count = shard_of(args.shard)
+        supervise(args.config, paths[index::count], out_dir, args.shard)
 
 
 if __name__ == "__main__":

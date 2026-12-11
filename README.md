@@ -28,14 +28,14 @@ uv run pytest        # unit tests; Docling is mocked, takes under a minute
 
 ### Get the test set
 
-The sample documents are not stored in git; only their expected results and a manifest of checksums (`samples/manifest.json`) are. Either generate them or download the exact files an evaluation used.
+The sample documents are not stored in git; only their expected results and a manifest of checksums (`samples/manifest.json`) are. The documents are published as versions of the Kaggle dataset [`varvay/docling-evaluation-test-set`](https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set), one version per distinct test set. `kaggle/test-sets.json` maps each test-set fingerprint to its dataset version and the commit it came from.
 
 ```sh
-uv run generate.py                            # writes samples/ (needs the macOS system fonts it renders with)
-uv run kaggle/remote.py fetch --version N     # or: download test-set version N and verify it against the manifest
+uv run kaggle/remote.py fetch --fingerprint be320f9669fd   # or --version N: downloads and verifies against the manifest
+uv run generate.py                                          # or regenerate locally (needs the macOS system fonts)
 ```
 
-`RESULTS.md` names the test-set fingerprint it graded: the first 12 characters of the SHA-256 of `samples/manifest.json`.
+The fingerprint is the first 12 characters of the SHA-256 of `samples/manifest.json`. RESULTS.md names the fingerprint it graded. Check out the commit recorded for a test set before fetching it, so that the manifests match.
 
 ### Run an evaluation
 
@@ -48,16 +48,22 @@ uv run check.py                               # rebuilds RESULTS.md from output/
 
 `CONFIG` is `default`, `ocr-full`, `table-accurate`, `enrich` or `vlm`; SCENARIOS.md §1 describes each one.
 
-The full test set runs on a Kaggle GPU notebook:
+The full test set runs on a Kaggle GPU notebook. The notebook clones this repository at a pinned commit, and attaches the test-set dataset at the matching fingerprint:
 
 ```sh
 uv run kaggle auth login                      # once
-uv run kaggle/remote.py push                  # runs the tests, uploads the test set, starts the notebook
+git push                                      # the notebook clones the commit from GitHub
+uv run kaggle/remote.py push                  # runs the tests, uploads the test set if it is new, starts the notebook
 uv run kaggle/remote.py status
 uv run kaggle/remote.py pull                  # downloads the outputs; then run check.py
 ```
 
-On Kaggle, the job runs `default` on every case. It then re-runs the PDF and image cases that did not pass under `table-accurate`, `ocr-full`, `enrich` and `vlm`. A job refuses to start if its attached test set does not match the pinned fingerprint.
+`push` refuses to start unless the working tree is committed and HEAD is on GitHub.
+
+On Kaggle, the job:
+1. Clones the pinned commit and copies the test set in, verifying every file against the commit's manifest. It refuses to run on a mismatch.
+2. Runs `default` on every case, split across both GPUs.
+3. Re-runs the PDF and image cases that did not pass: `table-accurate`, `ocr-full` and `enrich` on one GPU while `vlm` runs on the other.
 
 ## Repository layout
 

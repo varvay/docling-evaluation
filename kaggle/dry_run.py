@@ -3,49 +3,65 @@ import os
 import shutil
 import subprocess
 import sys
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 BUILD = ROOT / "build" / "dry-run"
-INPUT = BUILD / "input" / "docling-evaluation-input"
+SOURCE = BUILD / "source"
+INPUT = BUILD / "input" / "test-set"
 WORKING = BUILD / "working"
 CASES = ["baseline-none-0-md", "table-colspan-2-pdf", "table-nesting-1-pdf"]
 REAL_CASES = ["baseline-none-0-md"]
 RERUN_CONFIGS = ["table-accurate", "ocr-full", "enrich"]
 
 
-def tracked_files() -> list[str]:
-    return subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+def git(*args: str, cwd: Path) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def snapshot_working_tree() -> str:
+    SOURCE.mkdir(parents=True)
+    for relative in git("ls-files", cwd=ROOT).split("\n"):
+        if (ROOT / relative).exists():
+            destination = SOURCE / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / relative, destination)
+    git("init", "--quiet", cwd=SOURCE)
+    git("add", "-A", cwd=SOURCE)
+    git("-c", "user.name=dry-run", "-c", "user.email=dry-run@localhost", "commit", "--quiet", "-m", "dry run snapshot", cwd=SOURCE)
+    return git("rev-parse", "HEAD", cwd=SOURCE)
 
 
 def stage_input(cases: list[str]) -> None:
-    shutil.rmtree(BUILD, ignore_errors=True)
-    INPUT.mkdir(parents=True)
-    samples = [
-        path.relative_to(ROOT).as_posix()
-        for path in (ROOT / "samples").iterdir()
-        if path.name in {"manifest.json", "skipped.json"} or any(path.name.startswith(f"{case}.") for case in cases)
-    ]
-    for relative in tracked_files():
-        if relative.startswith("kaggle/") or relative.startswith("samples/"):
-            continue
-        destination = INPUT / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / relative, destination)
-    with zipfile.ZipFile(INPUT / "samples.zip", "w") as bundle:
-        for relative in samples:
-            bundle.write(ROOT / relative, Path(relative).name)
+    (INPUT / "samples").mkdir(parents=True)
+    for path in (ROOT / "samples").iterdir():
+        if path.name in {"manifest.json", "skipped.json"} or any(path.name.startswith(f"{case}.") for case in cases):
+            shutil.copy(path, INPUT / "samples" / path.name)
 
 
 def current_fingerprint() -> str:
     return hashlib.sha256((ROOT / "samples" / "manifest.json").read_bytes()).hexdigest()[:12]
 
 
-def run_job(cases: list[str], real: bool, fingerprint: str | None = None) -> None:
-    WORKING.mkdir(parents=True)
-    fingerprint = fingerprint or current_fingerprint()
-    environment = os.environ | {"JOB_INPUT": str(INPUT.parent), "JOB_WORKING": str(WORKING), "JOB_CASES": ",".join(cases), "JOB_SKIP_INSTALL": "1", "JOB_EXPECTED_FINGERPRINT": fingerprint}
+def prepare(cases: list[str]) -> str:
+    shutil.rmtree(BUILD, ignore_errors=True)
+    commit = snapshot_working_tree()
+    stage_input(cases)
+    return commit
+
+
+def run_job(cases: list[str], commit: str, real: bool = False, fingerprint: str | None = None, workers: int = 2) -> None:
+    WORKING.mkdir(parents=True, exist_ok=True)
+    environment = os.environ | {
+        "JOB_REPO_URL": str(SOURCE),
+        "JOB_COMMIT": commit,
+        "JOB_INPUT": str(INPUT.parent),
+        "JOB_WORKING": str(WORKING),
+        "JOB_CASES": ",".join(cases),
+        "JOB_SKIP_INSTALL": "1",
+        "JOB_EXPECTED_FINGERPRINT": fingerprint or current_fingerprint(),
+        "JOB_WORKERS": str(workers),
+    }
     if not real:
         environment["RUN_FAKE_CONVERT"] = "1"
     subprocess.run([sys.executable, str(ROOT / "kaggle" / "job.py")], env=environment, check=True)
@@ -65,7 +81,7 @@ def verify(cases: list[str], real: bool) -> list[str]:
             problems.append(f"re-run config {config} did not run")
     if (WORKING / "repo").exists():
         problems.append("working copy was not cleaned up")
-    if "## Config: `default`" not in (results / "RESULTS.md").read_text(encoding="utf-8") if (results / "RESULTS.md").exists() else True:
+    if (results / "RESULTS.md").exists() and "## Config: `default`" not in (results / "RESULTS.md").read_text(encoding="utf-8"):
         problems.append("RESULTS.md has no default section")
     return problems
 
@@ -73,8 +89,8 @@ def verify(cases: list[str], real: bool) -> list[str]:
 def main() -> int:
     real = "--real" in sys.argv
     cases = REAL_CASES if real else CASES
-    stage_input(cases)
-    run_job(cases, real)
+    commit = prepare(cases)
+    run_job(cases, commit, real, workers=1 if real else 2)
     problems = verify(cases, real)
     for problem in problems:
         print(f"DRY RUN PROBLEM: {problem}")

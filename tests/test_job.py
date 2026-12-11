@@ -15,9 +15,18 @@ def test_kaggle_job_refuses_a_stale_test_set():
     sys.path.insert(0, str(ROOT / "kaggle"))
     import dry_run
 
-    dry_run.stage_input(dry_run.CASES)
+    commit = dry_run.prepare(dry_run.CASES)
     try:
-        dry_run.run_job(dry_run.CASES, real=False, fingerprint="000000000000")
+        dry_run.run_job(dry_run.CASES, commit, fingerprint="000000000000")
     except subprocess.CalledProcessError:
         return
     raise AssertionError("the job graded a test set whose fingerprint did not match")
+
+
+def test_locked_docling_version_is_read_from_uv_lock(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "kaggle"))
+    import job
+
+    monkeypatch.setattr(job, "REPO", ROOT)
+    version = job.locked_docling_version()
+    assert version and version[0].isdigit()
