@@ -1,3 +1,4 @@
+import hashlib
 import os
 import shutil
 import subprocess
@@ -21,7 +22,11 @@ def tracked_files() -> list[str]:
 def stage_input(cases: list[str]) -> None:
     shutil.rmtree(BUILD, ignore_errors=True)
     INPUT.mkdir(parents=True)
-    samples = [path.relative_to(ROOT).as_posix() for path in (ROOT / "samples").iterdir() if any(path.name.startswith(f"{case}.") for case in cases)]
+    samples = [
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / "samples").iterdir()
+        if path.name in {"manifest.json", "skipped.json"} or any(path.name.startswith(f"{case}.") for case in cases)
+    ]
     for relative in tracked_files():
         if relative.startswith("kaggle/") or relative.startswith("samples/"):
             continue
@@ -33,9 +38,14 @@ def stage_input(cases: list[str]) -> None:
             bundle.write(ROOT / relative, Path(relative).name)
 
 
-def run_job(cases: list[str], real: bool) -> None:
+def current_fingerprint() -> str:
+    return hashlib.sha256((ROOT / "samples" / "manifest.json").read_bytes()).hexdigest()[:12]
+
+
+def run_job(cases: list[str], real: bool, fingerprint: str | None = None) -> None:
     WORKING.mkdir(parents=True)
-    environment = os.environ | {"JOB_INPUT": str(INPUT.parent), "JOB_WORKING": str(WORKING), "JOB_CASES": ",".join(cases), "JOB_SKIP_INSTALL": "1"}
+    fingerprint = fingerprint or current_fingerprint()
+    environment = os.environ | {"JOB_INPUT": str(INPUT.parent), "JOB_WORKING": str(WORKING), "JOB_CASES": ",".join(cases), "JOB_SKIP_INSTALL": "1", "JOB_EXPECTED_FINGERPRINT": fingerprint}
     if not real:
         environment["RUN_FAKE_CONVERT"] = "1"
     subprocess.run([sys.executable, str(ROOT / "kaggle" / "job.py")], env=environment, check=True)

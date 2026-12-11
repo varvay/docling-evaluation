@@ -1,3 +1,5 @@
+import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -10,6 +12,7 @@ INPUT = Path(os.environ.get("JOB_INPUT", "/kaggle/input"))
 WORKING = Path(os.environ.get("JOB_WORKING", "/kaggle/working"))
 ONLY_CASES = [case for case in os.environ.get("JOB_CASES", "").split(",") if case]
 SKIP_INSTALL = os.environ.get("JOB_SKIP_INSTALL") == "1"
+EXPECTED_FINGERPRINT = os.environ.get("JOB_EXPECTED_FINGERPRINT", "")
 REPO = WORKING / "repo"
 RESULTS = WORKING / "results"
 RERUN_CONFIGS = ["table-accurate", "ocr-full", "enrich"]
@@ -32,6 +35,23 @@ def unpack_uploaded_folders() -> None:
                 nested = all(name.startswith(f"{archive.stem}/") for name in bundle.namelist())
                 bundle.extractall(REPO if nested else folder)
         archive.unlink()
+
+
+def verify_test_set() -> None:
+    manifest_path = REPO / "samples" / "manifest.json"
+    fingerprint = hashlib.sha256(manifest_path.read_bytes()).hexdigest()[:12]
+    print(f"test set fingerprint {fingerprint}, expected {EXPECTED_FINGERPRINT or 'not pinned'}")
+    if EXPECTED_FINGERPRINT and fingerprint != EXPECTED_FINGERPRINT:
+        raise SystemExit(f"Attached dataset holds test set {fingerprint}, not {EXPECTED_FINGERPRINT}: the new dataset version was not ready. Push again.")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    wanted = {name: entry for name, entry in manifest.items() if not name.endswith(".json")}
+    if ONLY_CASES:
+        wanted = {name: entry for name, entry in wanted.items() if name.split(".")[0] in ONLY_CASES}
+    missing = [name for name in wanted if not (REPO / "samples" / name).exists()]
+    wrong = [name for name in wanted if name not in missing and hashlib.sha256((REPO / "samples" / name).read_bytes()).hexdigest() != wanted[name]["sha256"]]
+    print(f"sample documents: {len(wanted) - len(missing) - len(wrong)} of {len(wanted)} match the manifest")
+    if missing or wrong:
+        raise SystemExit(f"Sample documents do not match the manifest: {len(missing)} missing, {len(wrong)} differ (e.g. {(missing + wrong)[:3]})")
 
 
 def run_cases(config: str, case_ids: list[str]) -> None:
@@ -65,6 +85,7 @@ def record_environment() -> None:
 def main() -> None:
     shutil.copytree(find_repo_input(), REPO, dirs_exist_ok=True)
     unpack_uploaded_folders()
+    verify_test_set()
     if not SKIP_INSTALL:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", f"docling=={DOCLING_VERSION}"], check=True)
     RESULTS.mkdir(exist_ok=True)

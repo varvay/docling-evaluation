@@ -1,5 +1,7 @@
 import argparse
+import csv
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -7,6 +9,7 @@ import subprocess
 import sys
 import time
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
@@ -50,7 +53,11 @@ def stage_kernel(user: str, gpu: bool) -> Path:
     target = BUILD / "kernel"
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
-    shutil.copy(ROOT / "kaggle" / "job.py", target / "job.py")
+    job = (ROOT / "kaggle" / "job.py").read_text(encoding="utf-8")
+    pinned = job.replace('EXPECTED_FINGERPRINT = os.environ.get("JOB_EXPECTED_FINGERPRINT", "")', f'EXPECTED_FINGERPRINT = "{test_set_fingerprint()}"')
+    if pinned == job:
+        raise RuntimeError("Could not pin the test-set fingerprint into job.py")
+    (target / "job.py").write_text(pinned, encoding="utf-8")
     metadata = {
         "id": f"{user}/{kernel_slug(gpu)}",
         "title": kernel_slug(gpu),
@@ -72,6 +79,25 @@ def kernel_slug(gpu: bool) -> str:
     return KERNEL_SLUG if gpu else CPU_KERNEL_SLUG
 
 
+def dataset_last_updated(user: str) -> datetime | None:
+    listing = kaggle("datasets", "list", "--mine", "-v", "-s", DATASET_SLUG, check=False).stdout
+    for row in csv.DictReader(io.StringIO(listing)):
+        if row.get("ref") == f"{user}/{DATASET_SLUG}":
+            return datetime.fromisoformat(row["lastUpdated"])
+    return None
+
+
+def wait_for_new_version(user: str, started: datetime) -> None:
+    for _ in range(120):
+        updated = dataset_last_updated(user)
+        if updated is not None and updated >= started:
+            print(f"new dataset version ready (last updated {updated} UTC)")
+            return
+        print(f"waiting for the new dataset version (last updated {updated} UTC)")
+        time.sleep(30)
+    raise TimeoutError("The new dataset version did not become ready within 60 minutes")
+
+
 def wait_for_dataset(user: str) -> None:
     for _ in range(60):
         status = kaggle("datasets", "status", f"{user}/{DATASET_SLUG}", check=False).stdout.strip()
@@ -82,9 +108,12 @@ def wait_for_dataset(user: str) -> None:
     raise TimeoutError("Dataset did not become ready within 10 minutes")
 
 
+def test_set_fingerprint() -> str:
+    return hashlib.sha256((ROOT / "samples" / "manifest.json").read_bytes()).hexdigest()[:12]
+
+
 def version_note() -> str:
-    manifest = ROOT / "samples" / "manifest.json"
-    fingerprint = hashlib.sha256(manifest.read_bytes()).hexdigest()[:12]
+    fingerprint = test_set_fingerprint()
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     return f"test set {fingerprint}, commit {commit}{' (uncommitted changes)' if dirty else ''}"
@@ -127,12 +156,14 @@ def run_tests() -> None:
 def push(gpu: bool) -> None:
     user = username()
     dataset = stage_dataset(user)
+    started = datetime.now(timezone.utc).replace(tzinfo=None)
     exists = kaggle("datasets", "status", f"{user}/{DATASET_SLUG}", check=False).returncode == 0
     if exists:
         print(kaggle("datasets", "version", "-p", str(dataset), "-m", version_note(), "--dir-mode", "zip").stdout)
     else:
         print(kaggle("datasets", "create", "-p", str(dataset), "--dir-mode", "zip").stdout)
     wait_for_dataset(user)
+    wait_for_new_version(user, started)
     accelerator = ["--accelerator", "NvidiaTeslaT4"] if gpu else []
     print(kaggle("kernels", "push", "-p", str(stage_kernel(user, gpu)), *accelerator).stdout)
 
