@@ -261,3 +261,18 @@ def test_list_inside_cell_but_outside_its_container_is_degraded_nesting():
     result = judge(spec(title(), text(INTRO, under_test=False), table, item), document)
     assert result.severity == "DEGRADED"
     assert "nesting" in result.kinds
+
+
+def test_long_paragraph_missing_one_full_stop_is_only_a_text_error():
+    expected = "Paragraph 4. " + " ".join([BODY] * 2)
+    actual = expected.replace("4.", "4", 1)
+    result = judge(spec(title(), text(expected)), document_with(actual))
+    assert (result.severity, result.kinds) == ("DEGRADED", ["text"])
+
+
+def test_repeated_paragraph_bodies_are_matched_in_order():
+    first, second = "Paragraph 1. " + BODY, "Paragraph 2. " + INTRO
+    seventh, eighth = "Paragraph 7. " + BODY, "Paragraph 8. " + INTRO
+    ocr_second = second.replace("Paragraph 2.", "Paragraph 2 .")
+    result = judge(spec(title(), text(first), text(second), text(seventh), text(eighth)), document_with(first, ocr_second, seventh, eighth))
+    assert (result.severity, result.kinds) == ("DEGRADED", ["text"]), result.reasons

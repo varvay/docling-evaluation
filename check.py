@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
 
+import numpy
+from scipy.optimize import linear_sum_assignment
 from docling_core.types.doc import CodeItem, ContentLayer, DoclingDocument, GroupItem, GroupLabel, ListItem, PictureItem, SectionHeaderItem, TableItem, TextItem
 
 ROOT = Path(__file__).parent
@@ -31,7 +33,7 @@ def normalise(text: str) -> str:
 
 
 def similarity(a: str, b: str) -> float:
-    return SequenceMatcher(None, normalise(a), normalise(b)).ratio()
+    return SequenceMatcher(None, normalise(a), normalise(b), autojunk=False).ratio()
 
 
 @dataclass
@@ -203,18 +205,40 @@ def fallback_score(expected: dict, actual: ActualItem) -> float:
     return positional_score(expected, actual.table)
 
 
+def assign(expected_elements: list[dict], actual_items: list[ActualItem], matches: list[int | None], consumed: set[int]) -> None:
+    rows = [position for position, match in enumerate(matches) if match is None]
+    columns = [index for index in range(len(actual_items)) if index not in consumed]
+    if not rows or not columns:
+        return
+    scores = numpy.zeros((len(rows), len(columns)))
+    for row, position in enumerate(rows):
+        expected = expected_elements[position]
+        for column, index in enumerate(columns):
+            value = match_score(expected, actual_items[index])
+            if value >= MATCH_THRESHOLD:
+                scores[row, column] = value + LABEL_BONUS * (actual_items[index].label == expected["label"]) - ORDER_PENALTY * abs(row - column)
+    for row, column in zip(*linear_sum_assignment(scores, maximize=True)):
+        if scores[row, column] > 0:
+            matches[rows[row]] = columns[column]
+            consumed.add(columns[column])
+
+
+LABEL_BONUS = 1e-3
+ORDER_PENALTY = 1e-6
+
+
 def align(expected_elements: list[dict], actual_items: list[ActualItem]) -> list[int | None]:
     matches: list[int | None] = [None] * len(expected_elements)
     consumed: set[int] = set()
-    for score in [match_score, fallback_score]:
-        for position, expected in enumerate(expected_elements):
-            if matches[position] is not None:
-                continue
-            scored = [(score(expected, actual), index) for index, actual in enumerate(actual_items) if index not in consumed]
-            best_score, best_index = max(scored, key=lambda pair: (pair[0], actual_items[pair[1]].label == expected["label"], -pair[1]), default=(0.0, None))
-            if best_index is not None and best_score >= MATCH_THRESHOLD:
-                consumed.add(best_index)
-                matches[position] = best_index
+    assign(expected_elements, actual_items, matches, consumed)
+    for position, expected in enumerate(expected_elements):
+        if matches[position] is not None:
+            continue
+        scored = [(fallback_score(expected, actual), index) for index, actual in enumerate(actual_items) if index not in consumed]
+        best_score, best_index = max(scored, key=lambda pair: (pair[0], -pair[1]), default=(0.0, None))
+        if best_index is not None and best_score >= MATCH_THRESHOLD:
+            consumed.add(best_index)
+            matches[position] = best_index
     return matches
 
 
@@ -277,7 +301,7 @@ def latex_key(text: str) -> str:
 def judge_formula(expected: dict, actual: ActualItem, result: ElementResult) -> None:
     if actual.label != "formula":
         result.add("DEGRADED", "role", f"label {actual.label}, expected formula")
-    score = SequenceMatcher(None, latex_key(expected["text"]), latex_key(actual.text)).ratio()
+    score = SequenceMatcher(None, latex_key(expected["text"]), latex_key(actual.text), autojunk=False).ratio()
     if score < MATCH_THRESHOLD:
         result.add("FAIL", "text", f"formula text {actual.text[:40]!r}, similarity {score:.2f}")
     elif score < 1.0:
@@ -378,7 +402,7 @@ def find_split(expected: dict, actual_items: list[ActualItem]) -> tuple[int, flo
                 break
             if count < 2 or not target.startswith(joined[:20]):
                 continue
-            score = SequenceMatcher(None, target, joined).ratio()
+            score = SequenceMatcher(None, target, joined, autojunk=False).ratio()
             if score >= TEXT_FAIL_THRESHOLD and (best is None or score > best[1]):
                 best = (count, score)
     return best
