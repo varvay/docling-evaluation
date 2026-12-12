@@ -6,3 +6,4 @@ samples/*
 !samples/*.expected.json
 !samples/skipped.json
 !samples/manifest.json
+runs/

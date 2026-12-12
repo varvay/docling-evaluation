@@ -2,7 +2,7 @@ import pytest
 
 import run
 
-CONFIGS = ["default", "ocr-full", "table-accurate", "enrich", "vlm"]
+CONFIGS = run.CONFIGS
 
 
 @pytest.mark.parametrize("config", CONFIGS)

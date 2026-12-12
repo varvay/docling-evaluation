@@ -33,7 +33,11 @@ An axis is tested in a format only if that format can express it. The **Formats*
 | `ocr-full` | `force_full_page_ocr` | text and scan cases |
 | `table-accurate` | TableFormer `ACCURATE` mode | table cases |
 | `enrich` | `do_formula_enrichment`, `do_code_enrichment`, `do_picture_classification`, `do_picture_description` | formula, code, picture and chart cases |
-| `vlm` | the vision-model pipeline (granite-docling) | anything still failing |
+| `vlm` | the vision-model pipeline with Granite Docling 258M | anything still failing |
+| `vlm-v2-500m` | the vision-model pipeline with Granite Docling V2 500M (preset `granite_docling_v2_500m`) | anything still failing, when chosen for a run |
+| `vlm-v2-2b` | the vision-model pipeline with Granite Docling V2 2B (preset `granite_docling_v2_2b`) | anything still failing, when chosen for a run |
+
+In practice every PDF and image case that does not pass under `default` is re-run under every chosen configuration, not only the relevant one. A run chooses its configurations and Docling release when it is started (README, "Run on Kaggle").
 
 ## 2. Feature inventory
 

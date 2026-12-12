@@ -3,6 +3,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -18,16 +19,24 @@ DATASET_SLUG = "docling-evaluation-test-set"
 DATASET_ARCHIVE = "test-set.zip"
 KERNEL_SLUG = "docling-evaluation-run"
 KERNEL_TITLE = "Docling Evaluation Run"
-KERNEL_KEYWORDS = ["nlp", "computer vision", "gpu"]
+KERNEL_KEYWORDS = ["nlp", "gpu"]
 TEST_SETS = ROOT / "kaggle" / "test-sets.json"
 DESCRIPTION = ROOT / "kaggle" / "dataset-description.md"
 DATASET_TITLE = "Docling Evaluation Test Set"
 DATASET_SUBTITLE = "Synthetic documents with known ground truth for evaluating Docling extraction"
 DATASET_KEYWORDS = ["nlp", "computer vision", "text"]
 DATASET_LICENSE = "CC BY 4.0"
+RESULTS_SLUG = "docling-evaluation-results"
+RESULTS_TITLE = "Docling Evaluation Results"
+RESULTS_SUBTITLE = "Raw Docling outputs of every evaluation run, one dataset version per run"
+RESULTS_DESCRIPTION = ROOT / "kaggle" / "results-description.md"
+RUNS = ROOT / "kaggle" / "runs.json"
+RUN_STORE = ROOT / "runs"
 JOB_CONSTANTS = {
     "COMMIT": 'COMMIT = os.environ.get("JOB_COMMIT", "")',
     "EXPECTED_FINGERPRINT": 'EXPECTED_FINGERPRINT = os.environ.get("JOB_EXPECTED_FINGERPRINT", "")',
+    "DOCLING_VERSION": 'DOCLING_VERSION = os.environ.get("JOB_DOCLING_VERSION", "")',
+    "RERUN_CONFIGS": 'RERUN_CONFIGS = os.environ.get("JOB_CONFIGS", "")',
 }
 
 
@@ -139,7 +148,7 @@ def publish_test_set(fingerprint: str, commit: str) -> None:
     print(f"recorded test set {fingerprint} as dataset version {version} in {TEST_SETS.relative_to(ROOT)}; commit that file")
 
 
-def stage_kernel(commit: str, fingerprint: str) -> Path:
+def stage_kernel(commit: str, fingerprint: str, docling: str = "", configs: str = "") -> Path:
     target = BUILD / "kernel"
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
@@ -149,6 +158,8 @@ def stage_kernel(commit: str, fingerprint: str) -> Path:
             raise RuntimeError(f"Could not pin {name} in job.py")
     job = job.replace(JOB_CONSTANTS["COMMIT"], f'COMMIT = "{commit}"')
     job = job.replace(JOB_CONSTANTS["EXPECTED_FINGERPRINT"], f'EXPECTED_FINGERPRINT = "{fingerprint}"')
+    job = job.replace(JOB_CONSTANTS["DOCLING_VERSION"], f'DOCLING_VERSION = "{docling}"')
+    job = job.replace(JOB_CONSTANTS["RERUN_CONFIGS"], f'RERUN_CONFIGS = "{configs}"')
     (target / "job.py").write_text(job, encoding="utf-8")
     metadata = {
         "id": f"{OWNER}/{KERNEL_SLUG}",
@@ -174,16 +185,57 @@ def run_tests() -> None:
         raise SystemExit("Tests failed; nothing was pushed. Fix them, or pass --skip-tests to push anyway.")
 
 
-def push() -> None:
+def validate_run_choice(docling: str, configs: str) -> None:
+    if docling and not re.fullmatch(r"\d+\.\d+\.\d+", docling):
+        raise SystemExit(f"--docling takes a release number such as 2.158.0, not {docling!r}")
+    sys.path.insert(0, str(ROOT))
+    import run
+
+    choices = [config for config in run.CONFIGS if config != "default"]
+    unknown = [config for config in configs.split(",") if config and config not in choices]
+    if unknown:
+        raise SystemExit(f"--configs takes re-run configs from {choices}; not {unknown}")
+
+
+def push(docling: str = "", configs: str = "") -> None:
+    validate_run_choice(docling, configs)
     commit = require_published_commit()
     fingerprint = test_set_fingerprint()
     publish_test_set(fingerprint, commit)
-    print(kaggle("kernels", "push", "-p", str(stage_kernel(commit, fingerprint)), "--accelerator", "NvidiaTeslaT4").stdout)
-    print(f"notebook started: commit {commit[:7]}, test set {fingerprint}")
+    print(kaggle("kernels", "push", "-p", str(stage_kernel(commit, fingerprint, docling, configs)), "--accelerator", "NvidiaTeslaT4").stdout)
+    print(f"notebook started: commit {commit[:7]}, test set {fingerprint}, docling {docling or 'as locked'}, re-run configs {configs or 'default set'}")
 
 
 def status() -> None:
     print(kaggle("kernels", "status", f"{OWNER}/{KERNEL_SLUG}").stdout)
+
+
+def kernel_version() -> int:
+    from kaggle import api
+    from kagglesdk.kernels.types.kernels_api_service import ApiGetKernelRequest
+
+    request = ApiGetKernelRequest()
+    request.user_name, request.kernel_slug = OWNER, KERNEL_SLUG
+    with api.build_kaggle_client() as client:
+        return client.kernels.kernels_api_client.get_kernel(request).metadata.current_version_number
+
+
+def run_record(environment: str) -> dict:
+    def find(pattern: str) -> str:
+        match = re.search(pattern, environment, re.MULTILINE)
+        return match.group(1) if match else ""
+
+    return {
+        "docling": find(r"^Name: docling\nVersion: (\S+)"),
+        "test_set": find(r"^test set (\w+)$"),
+        "commit": find(r"^repository \S+ at (\w+)$"),
+        "configs": ["default", *filter(None, find(r"^re-run configs (\S*)$").split(","))],
+        "gpus": find(r"^gpus (\d+)"),
+    }
+
+
+def recorded_runs() -> dict[str, dict]:
+    return json.loads(RUNS.read_text(encoding="utf-8")) if RUNS.exists() else {}
 
 
 def pull() -> None:
@@ -199,7 +251,66 @@ def pull() -> None:
         shutil.rmtree(target / config.name, ignore_errors=True)
         shutil.copytree(config, target / config.name)
     shutil.copy(results / "environment.txt", target / "environment.txt")
-    print(f"pulled configs {sorted(path.name for path in configs)} into {target}; run check.py")
+    run_id = f"kaggle-v{kernel_version()}"
+    keep = RUN_STORE / run_id
+    shutil.rmtree(keep, ignore_errors=True)
+    shutil.copytree(results, keep)
+    runs = recorded_runs()
+    runs[run_id] = run_record((results / "environment.txt").read_text(encoding="utf-8")) | {"results_version": runs.get(run_id, {}).get("results_version")}
+    RUNS.write_text(json.dumps(runs, indent=2) + "\n", encoding="utf-8")
+    print(f"pulled {run_id} ({sorted(path.name for path in configs)}) into {target} and {keep}; run check.py, then archive {run_id}")
+
+
+def results_dataset_exists() -> bool:
+    return kaggle("datasets", "status", f"{OWNER}/{RESULTS_SLUG}", check=False).returncode == 0
+
+
+def archive(run_id: str) -> None:
+    runs = recorded_runs()
+    if run_id not in runs or not (RUN_STORE / run_id).exists():
+        raise SystemExit(f"{run_id} is not pulled; known runs: {sorted(runs)}")
+    record = runs[run_id]
+    if record.get("results_version"):
+        raise SystemExit(f"{run_id} is already archived as results version {record['results_version']}")
+    target = BUILD / "results"
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    with zipfile.ZipFile(target / f"{run_id}.zip", "w", zipfile.ZIP_DEFLATED) as bundle:
+        for path in sorted((RUN_STORE / run_id).rglob("*")):
+            if path.is_file():
+                bundle.write(path, path.relative_to(RUN_STORE / run_id).as_posix())
+    (target / "dataset-metadata.json").write_text(json.dumps({
+        "title": RESULTS_TITLE,
+        "id": f"{OWNER}/{RESULTS_SLUG}",
+        "subtitle": RESULTS_SUBTITLE,
+        "description": RESULTS_DESCRIPTION.read_text(encoding="utf-8"),
+        "keywords": DATASET_KEYWORDS,
+        "licenses": [{"name": DATASET_LICENSE}],
+    }, indent=2))
+    note = f"{run_id}: docling {record['docling']}, test set {record['test_set']}, commit {record['commit'][:7]}, configs {','.join(record['configs'])}"
+    if results_dataset_exists():
+        kaggle("datasets", "version", "-p", str(target), "-m", note)
+    else:
+        kaggle("datasets", "create", "-p", str(target))
+    version = 1 + max((entry.get("results_version") or 0 for entry in runs.values()), default=0)
+    runs[run_id]["results_version"] = version
+    RUNS.write_text(json.dumps(runs, indent=2) + "\n", encoding="utf-8")
+    print(f"archived {run_id} as {OWNER}/{RESULTS_SLUG} version {version}; commit kaggle/runs.json")
+
+
+def fetch_run(run_id: str) -> None:
+    record = recorded_runs().get(run_id)
+    if not record or not record.get("results_version"):
+        raise SystemExit(f"{run_id} has no archived results; known runs: {sorted(recorded_runs())}")
+    target = RUN_STORE / run_id
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    kaggle("datasets", "download", f"{OWNER}/{RESULTS_SLUG}/versions/{record['results_version']}", "-p", str(target), "--unzip")
+    for bundle_path in list(target.rglob("*.zip")):
+        with zipfile.ZipFile(bundle_path) as bundle:
+            bundle.extractall(bundle_path.parent)
+        bundle_path.unlink()
+    print(f"fetched {run_id} into {target}")
 
 
 def fetch(version: int | None, fingerprint: str | None) -> None:
@@ -232,7 +343,10 @@ def fetch(version: int | None, fingerprint: str | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook, and fetch published test sets.")
-    parser.add_argument("action", choices=["push", "status", "pull", "fetch", "describe"])
+    parser.add_argument("action", choices=["push", "status", "pull", "archive", "fetch", "fetch-run", "describe"])
+    parser.add_argument("run", nargs="?", help="run id for archive and fetch-run, such as kaggle-v7")
+    parser.add_argument("--docling", default="", help="Docling release to run, such as 2.158.0 (the locked version when omitted)")
+    parser.add_argument("--configs", default="", help="comma-separated re-run configs, such as vlm,vlm-v2-500m (the default set when omitted)")
     parser.add_argument("--version", type=int, help="dataset version for fetch (latest when omitted)")
     parser.add_argument("--fingerprint", help="test-set fingerprint for fetch, looked up in kaggle/test-sets.json")
     parser.add_argument("--skip-tests", action="store_true", help="push without running the test suite first")
@@ -240,9 +354,13 @@ def main() -> None:
     if args.action == "push":
         if not args.skip_tests:
             run_tests()
-        push()
+        push(args.docling, args.configs)
     elif args.action == "fetch":
         fetch(args.version, args.fingerprint)
+    elif args.action in {"archive", "fetch-run"}:
+        if not args.run:
+            raise SystemExit(f"{args.action} needs a run id, such as kaggle-v7")
+        (archive if args.action == "archive" else fetch_run)(args.run)
     else:
         {"status": status, "pull": pull, "describe": describe}[args.action]()
 

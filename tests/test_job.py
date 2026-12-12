@@ -48,3 +48,15 @@ def test_kaggle_job_finds_a_zipped_test_set(tmp_path, monkeypatch):
         archive.writestr("baseline-none-0-md.md", "# Title")
     found = job.dataset_samples()
     assert (found / "manifest.json").exists() and (found / "baseline-none-0-md.md").exists()
+
+
+def test_kaggle_job_runs_only_the_chosen_configs(monkeypatch):
+    sys.path.insert(0, str(ROOT / "kaggle"))
+    import dry_run
+
+    monkeypatch.setenv("JOB_CONFIGS", "ocr-full")
+    commit = dry_run.prepare(dry_run.CASES)
+    dry_run.run_job(dry_run.CASES, commit)
+    results = dry_run.WORKING / "results"
+    assert sorted(path.name for path in (results / "output").iterdir() if path.is_dir()) == ["default", "ocr-full"]
+    assert "re-run configs ocr-full" in (results / "environment.txt").read_text(encoding="utf-8")

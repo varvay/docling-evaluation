@@ -3,10 +3,12 @@
 Project: https://github.com/varvay/docling-evaluation
 Test set: https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set
 
-This notebook is started by `kaggle/remote.py push`, which pins the git commit and the test-set fingerprint below.
-It clones the repository at that commit, verifies the attached test set against the commit's manifest, runs
-Docling's default pipeline on every case across both GPUs, re-runs the PDF and image cases that did not pass
-under table-accurate, ocr-full, enrich and vlm, and writes RESULTS.md plus every DoclingDocument to the output.
+This notebook is started by `kaggle/remote.py push`, which pins the git commit, the test-set fingerprint, the
+Docling release and the re-run configurations below. It clones the repository at that commit, verifies the
+attached test set against the commit's manifest, installs that Docling release, runs Docling's default pipeline
+on every case across both GPUs, re-runs the PDF and image cases that did not pass under the re-run
+configurations (by default vlm, table-accurate, ocr-full and enrich), and writes RESULTS.md plus every
+DoclingDocument to the output.
 """
 import hashlib
 import json
@@ -29,8 +31,11 @@ ONLY_CASES = [case for case in os.environ.get("JOB_CASES", "").split(",") if cas
 SKIP_INSTALL = os.environ.get("JOB_SKIP_INSTALL") == "1"
 REPO = WORKING / "repo"
 RESULTS = WORKING / "results"
-PIPELINE_CONFIGS = ["table-accurate", "ocr-full", "enrich"]
-GPU_ONLY_CONFIGS = ["vlm"]
+DOCLING_VERSION = os.environ.get("JOB_DOCLING_VERSION", "")
+RERUN_CONFIGS = os.environ.get("JOB_CONFIGS", "")
+DEFAULT_RERUN_CONFIGS = ["vlm", "table-accurate", "ocr-full", "enrich"]
+GPU_ONLY_CONFIGS = {"vlm", "vlm-v2-500m", "vlm-v2-2b"}
+NEW_TRANSFORMERS_CONFIGS = {"vlm-v2-500m", "vlm-v2-2b"}
 LAYOUT_SUFFIXES = ("-pdf", "-image")
 WORKER_MEMORY = 6 * 1024**3
 DEFAULT_CHUNK = 100
@@ -139,8 +144,19 @@ def not_passing(config: str) -> list[str]:
     return [row["case"] for row in check.check_config(REPO / "output" / config) if row["severity"] != "PASS"]
 
 
-def record_environment(workers: int, gpus: int) -> None:
-    lines = [f"repository {REPO_URL} at {COMMIT}", f"test set {fingerprint(REPO / 'samples' / 'manifest.json')}", f"gpus {gpus}, default workers {workers}"]
+def rerun_configs() -> list[str]:
+    return [config.strip() for config in RERUN_CONFIGS.split(",") if config.strip()] or DEFAULT_RERUN_CONFIGS
+
+
+def install_docling(configs: list[str]) -> None:
+    packages = [f"docling=={DOCLING_VERSION or locked_docling_version()}"]
+    if NEW_TRANSFORMERS_CONFIGS & set(configs):
+        packages.append("transformers>=5.23")
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", *packages], check=True)
+
+
+def record_environment(workers: int, gpus: int, configs: list[str]) -> None:
+    lines = [f"repository {REPO_URL} at {COMMIT}", f"test set {fingerprint(REPO / 'samples' / 'manifest.json')}", f"gpus {gpus}, default workers {workers}", f"re-run configs {','.join(configs)}"]
     for command in [["nvidia-smi", "-L"], [sys.executable, "-m", "pip", "show", "docling", "docling-core", "torch", "transformers"]]:
         if shutil.which(command[0]) is None:
             lines.append(f"$ {command[0]}: not available")
@@ -153,20 +169,21 @@ def record_environment(workers: int, gpus: int) -> None:
 def main() -> None:
     clone_repository()
     install_test_set()
+    configs = rerun_configs()
     if not SKIP_INSTALL:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", f"docling=={locked_docling_version()}"], check=True)
+        install_docling(configs)
     gpus = gpu_count()
     workers = worker_count(gpus)
     slots = [index % gpus if gpus else None for index in range(workers)]
     RESULTS.mkdir(exist_ok=True)
-    record_environment(workers, gpus)
+    record_environment(workers, gpus, configs)
 
     all_cases = ONLY_CASES or case_ids()
     run_chunks(chunks("default", all_cases, DEFAULT_CHUNK), slots)
     failing = [case for case in not_passing("default") if case.endswith(LAYOUT_SUFFIXES)]
     print(f"{len(failing)} PDF/image cases not passing under default")
     if failing:
-        configs = (GPU_ONLY_CONFIGS if gpus else []) + PIPELINE_CONFIGS
+        configs = [config for config in configs if gpus or config not in GPU_ONLY_CONFIGS]
         run_chunks([piece for config in configs for piece in chunks(config, failing, RERUN_CHUNK)], slots)
 
     subprocess.run([sys.executable, "check.py"], cwd=REPO, check=True)

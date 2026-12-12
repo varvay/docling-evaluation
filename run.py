@@ -35,15 +35,29 @@ def pipeline_options(config: str):
     return options
 
 
+CONFIGS = ["default", "ocr-full", "table-accurate", "enrich", "vlm", "vlm-v2-500m", "vlm-v2-2b"]
+VLM_PRESETS = {"vlm-v2-500m": "granite_docling_v2_500m", "vlm-v2-2b": "granite_docling_v2_2b"}
+VLM_CONFIGS = {"vlm", *VLM_PRESETS}
+
+
+def vlm_options(config: str):
+    if config == "vlm":
+        from docling.datamodel import vlm_model_specs
+
+        return vlm_model_specs.GRANITEDOCLING_TRANSFORMERS
+    from docling.datamodel.pipeline_options import VlmConvertOptions
+
+    return VlmConvertOptions.from_preset(VLM_PRESETS[config])
+
+
 def build_converter(config: str):
-    from docling.datamodel import vlm_model_specs
     from docling.datamodel.base_models import InputFormat
     from docling.datamodel.pipeline_options import VlmPipelineOptions
     from docling.document_converter import DocumentConverter, ImageFormatOption, PdfFormatOption
     from docling.pipeline.vlm_pipeline import VlmPipeline
 
-    if config == "vlm":
-        options = VlmPipelineOptions(vlm_options=vlm_model_specs.GRANITEDOCLING_TRANSFORMERS)
+    if config in VLM_CONFIGS:
+        options = VlmPipelineOptions(vlm_options=vlm_options(config))
         return DocumentConverter(format_options={
             InputFormat.PDF: PdfFormatOption(pipeline_cls=VlmPipeline, pipeline_options=options),
             InputFormat.IMAGE: ImageFormatOption(pipeline_cls=VlmPipeline, pipeline_options=options),
@@ -118,7 +132,7 @@ def shard_of(text: str) -> tuple[int, int]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Convert samples with Docling and save DoclingDocument JSON.")
-    parser.add_argument("--config", default="default", choices=["default", "ocr-full", "table-accurate", "enrich", "vlm"])
+    parser.add_argument("--config", default="default", choices=CONFIGS)
     parser.add_argument("--shard", default="0/1", help="i/n: convert every n-th case starting at i (for parallel workers)")
     parser.add_argument("--label", help="name for this process in logs and its crash marker (defaults to the shard)")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)

@@ -46,7 +46,7 @@ uv run run.py [--config CONFIG] CASE...       # output/<config>/<case>.json
 uv run check.py                               # rebuilds RESULTS.md from output/
 ```
 
-`CONFIG` is `default`, `ocr-full`, `table-accurate`, `enrich` or `vlm`; SCENARIOS.md §1 describes each one.
+`CONFIG` is `default`, `ocr-full`, `table-accurate`, `enrich`, `vlm` (Granite Docling 258M), `vlm-v2-500m` or `vlm-v2-2b` (Granite Docling V2, which needs transformers 5.23 or later); SCENARIOS.md §1 describes each one.
 
 The full test set runs on a Kaggle GPU notebook. The notebook clones this repository at a pinned commit, and attaches the test-set dataset at the matching fingerprint:
 
@@ -55,16 +55,30 @@ uv run kaggle auth login                      # once
 git push                                      # the notebook clones the commit from GitHub
 uv run kaggle/remote.py push                  # runs the tests, uploads the test set if it is new, starts the notebook
 uv run kaggle/remote.py status
-uv run kaggle/remote.py pull                  # downloads the outputs; then run check.py
+uv run kaggle/remote.py pull                  # downloads the outputs into output/ and runs/<run>; then run check.py
 uv run kaggle/remote.py describe              # updates the dataset's Kaggle page from kaggle/dataset-description.md
 ```
 
-`push` refuses to start unless the working tree is committed and HEAD is on GitHub.
+`push` refuses to start unless the working tree is committed and HEAD is on GitHub. Runs are started by hand, when needed. By default a run uses the Docling release in `uv.lock` and re-runs under `vlm`, `table-accurate`, `ocr-full` and `enrich`; both can be chosen:
+
+```sh
+uv run kaggle/remote.py push --docling 2.158.0 --configs vlm,vlm-v2-500m
+```
+
+Each pulled run is kept in `runs/<run>` (for example `runs/kaggle-v7`) and recorded in `kaggle/runs.json`. To compare Docling releases:
+
+```sh
+uv run kaggle/remote.py archive kaggle-v7     # uploads the run's outputs as a version of the results dataset
+uv run kaggle/remote.py fetch-run kaggle-v6   # downloads an archived run into runs/
+uv run releases.py kaggle-v6 kaggle-v7        # regrades both runs with the current grader; writes RELEASES.md
+```
+
+Both runs must use the same test set. They are regraded with the same grader, so differences come from Docling, not from changes to the grader.
 
 On Kaggle, the job:
 1. Clones the pinned commit and copies the test set in, verifying every file against the commit's manifest. It refuses to run on a mismatch.
 2. Runs `default` on every case, split across both GPUs.
-3. Re-runs the PDF and image cases that did not pass: `table-accurate`, `ocr-full` and `enrich` on one GPU while `vlm` runs on the other.
+3. Re-runs the PDF and image cases that did not pass under the chosen configurations. Both GPUs take work from one queue, so neither sits idle.
 
 ## Repository layout
 
@@ -74,7 +88,8 @@ On Kaggle, the job:
 | `generate.py` | writes `samples/`, including expected results and the manifest |
 | `run.py` | runs Docling on samples, one worker process per batch, tolerant of crashes |
 | `check.py` | grades outputs against expected results and writes `RESULTS.md` |
-| `kaggle/` | the Kaggle job, plus push, pull and fetch helpers |
+| `releases.py` | compares two runs, regraded with the same grader, and writes `RELEASES.md` |
+| `kaggle/` | the Kaggle job, push, pull, archive and fetch helpers, and the records of test sets (`test-sets.json`) and runs (`runs.json`) |
 | `tests/` | unit tests and an end-to-end test of the Kaggle job with Docling mocked |
 
 ## Status

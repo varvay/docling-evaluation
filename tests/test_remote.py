@@ -1,7 +1,9 @@
 import json
-import zipfile
 import sys
+import zipfile
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "kaggle"))
@@ -25,3 +27,37 @@ def test_stage_dataset_holds_only_the_test_set():
     assert {"manifest.json", "skipped.json"} <= names
     assert not any("/" in name for name in names)
     assert names - {"manifest.json"} <= set(manifest)
+
+
+def test_stage_kernel_pins_docling_release_and_configs():
+    job = (remote.stage_kernel("0123456789abcdef", "feedfacecafe", "2.158.0", "vlm,vlm-v2-500m") / "job.py").read_text(encoding="utf-8")
+    assert 'DOCLING_VERSION = "2.158.0"' in job
+    assert 'RERUN_CONFIGS = "vlm,vlm-v2-500m"' in job
+
+
+@pytest.mark.parametrize("docling, configs", [("latest", ""), ("2.158", ""), ("", "vlm,nonsense"), ("", "default")])
+def test_push_refuses_a_bad_release_or_config(docling, configs):
+    with pytest.raises(SystemExit):
+        remote.validate_run_choice(docling, configs)
+
+
+def test_push_accepts_a_release_and_known_configs():
+    remote.validate_run_choice("2.158.0", "vlm-v2-2b,ocr-full")
+
+
+def test_run_record_reads_the_environment_file():
+    environment = "\n".join([
+        "repository https://github.com/varvay/docling-evaluation.git at c845aaec9246074e818c4ffaaed082037711217c",
+        "test set 273f512aa2e8",
+        "gpus 2, default workers 2",
+        "re-run configs vlm,table-accurate",
+        "Name: docling",
+        "Version: 2.158.0",
+    ])
+    assert remote.run_record(environment) == {
+        "docling": "2.158.0",
+        "test_set": "273f512aa2e8",
+        "commit": "c845aaec9246074e818c4ffaaed082037711217c",
+        "configs": ["default", "vlm", "table-accurate"],
+        "gpus": "2",
+    }
