@@ -1,4 +1,32 @@
 {
   "schema_version": 1,
-  "runs": []
+  "runs": [
+    {
+      "run": "kaggle-v1",
+      "docling": "2.158.0",
+      "test_set": {
+        "fingerprint": "e1d58c6bb4b1",
+        "kaggle_version": 1
+      },
+      "code_commit": "e04dbc2da31273e63a0f36527cc30116b6d835b2",
+      "grader_commit": "bd65481ebc2f00dbecda59870d53dd1b813a7bbc",
+      "graded": "2026-12-12 15:48 UTC",
+      "finished": "2026-12-12",
+      "configs": [
+        "default",
+        "table-accurate",
+        "ocr-full",
+        "enrich",
+        "vlm"
+      ],
+      "default_summary": {
+        "PASS": 689,
+        "DEGRADED": 505,
+        "FAIL": 553,
+        "INVALID": 0
+      },
+      "json": "data/kaggle-v1.json",
+      "csv": "data/kaggle-v1.csv"
+    }
+  ]
 }
