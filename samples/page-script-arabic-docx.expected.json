@@ -9,7 +9,7 @@
     {
       "label": "title",
       "text": "\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u0641\u0635\u0644\u064a",
-      "under_test": true
+      "under_test": false
     },
     {
       "label": "text",

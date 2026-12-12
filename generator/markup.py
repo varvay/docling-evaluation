@@ -71,7 +71,9 @@ def cells_axis() -> list[Case]:
     ])
     all_rows = item_rows()
     hidden = Workbook([Sheet("Data", grid(all_rows), hidden_rows=[2])])
-    visible = Workbook([Sheet("Data", grid([row for index, row in enumerate(all_rows) if index != 2]))])
+    visible_table = grid([row for index, row in enumerate(all_rows) if index != 2])
+    visible_table.hidden_row_texts = [list(all_rows[2])]
+    visible = Workbook([Sheet("Data", visible_table)])
     return [
         case("xlsx-cells", "values", 0, "xlsx", [values]),
         case("xlsx-cells", "formulas", 1, "xlsx", [formulas]),

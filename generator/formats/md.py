@@ -104,7 +104,9 @@ def block_lines(block) -> list[str]:
             raise Unsupported("Markdown has single-column footnotes only")
         for index, paragraph in enumerate(block.body):
             lines += [f"{paragraph}[^{index + 1}]", ""]
-        lines += [""] + [f"[^{index + 1}]: " + "".join(run_markup(run) for run in block.runs_for(index)) for index in range(len(block.notes))] + [""]
+        for index in range(len(block.notes)):
+            lines += ["", f"[^{index + 1}]: " + "".join(run_markup(run) for run in block.runs_for(index))]
+        lines += [""]
     elif isinstance(block, Picture):
         if block.caption is not None or block.encoding != "raster":
             raise Unsupported("Markdown pictures have no caption and are raster only")
@@ -121,7 +123,9 @@ def render(case: Case, stem: Path) -> Path:
     COLLECTED_FOOTNOTES.clear()
     lines = [line for block in case.blocks for line in block_lines(block)]
     if COLLECTED_FOOTNOTES:
-        lines += [""] + [f"[^{index + 1}]: {note}" for index, note in enumerate(COLLECTED_FOOTNOTES)] + [""]
+        for index, note in enumerate(COLLECTED_FOOTNOTES):
+            lines += ["", f"[^{index + 1}]: {note}"]
+        lines += [""]
     path = stem.parent / f"{stem.name}.md"
     path.write_text("\n".join(lines), encoding="utf-8")
     return path

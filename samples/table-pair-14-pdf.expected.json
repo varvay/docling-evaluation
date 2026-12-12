@@ -58,7 +58,7 @@
         {
           "row": 1,
           "col": 0,
-          "text": "North 117",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -69,7 +69,7 @@
         {
           "row": 1,
           "col": 1,
-          "text": "South 118",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -131,15 +131,15 @@
     "rowspan": "1",
     "header-rows": "1",
     "borders": "none",
-    "empty-cells": "0",
+    "empty-cells": "40",
     "cell-text": "single",
     "cell-content": "words",
     "rotation": "0",
-    "source": "scanned-300",
+    "source": "scanned-150",
     "skew": "3",
     "noise": "heavy",
     "font-size": "11",
-    "font-style": "decorative",
-    "contrast": "text-on-photo"
+    "font-style": "sans",
+    "contrast": "grey-on-white"
   }
 }

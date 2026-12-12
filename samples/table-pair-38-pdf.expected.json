@@ -1301,11 +1301,11 @@
     "cell-text": "single",
     "cell-content": "words",
     "rotation": "0",
-    "source": "scanned-100",
+    "source": "scanned-200",
     "skew": "0",
     "noise": "none",
     "font-size": "4",
     "font-style": "sans",
-    "contrast": "white-on-dark"
+    "contrast": "grey-on-white"
   }
 }

@@ -69,7 +69,11 @@ def figure_cases(rank: int) -> list[Case]:
             expected_blocks=[Title(REPORT_TITLE), whole] + rest,
         )
         for fmt in LAYOUT_FORMATS
+        if fmt not in UNBREAKABLE_PARAGRAPH_FORMATS
     ]
+
+
+UNBREAKABLE_PARAGRAPH_FORMATS = {"docx"}
 
 
 def text_boxes_axis() -> list[Case]:

@@ -58,7 +58,7 @@
         {
           "row": 1,
           "col": 0,
-          "text": "144,436.50 more",
+          "text": "I1O00-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -69,7 +69,7 @@
         {
           "row": 1,
           "col": 1,
-          "text": "145,671.00 more",
+          "text": "I1O10-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -80,7 +80,7 @@
         {
           "row": 1,
           "col": 2,
-          "text": "146,905.50 more",
+          "text": "I1O20-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -91,7 +91,7 @@
         {
           "row": 2,
           "col": 0,
-          "text": "164,188.50 more",
+          "text": "I2O00-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -102,7 +102,7 @@
         {
           "row": 2,
           "col": 1,
-          "text": "165,423.00 more",
+          "text": "I2O10-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -113,7 +113,7 @@
         {
           "row": 2,
           "col": 2,
-          "text": "166,657.50 more",
+          "text": "I2O20-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -131,15 +131,15 @@
     "rowspan": "1",
     "header-rows": "1",
     "borders": "none",
-    "empty-cells": "10",
-    "cell-text": "multi-line",
-    "cell-content": "numbers",
-    "rotation": "90",
-    "source": "scanned-200",
-    "skew": "1",
-    "noise": "light",
+    "empty-cells": "0",
+    "cell-text": "single",
+    "cell-content": "codes",
+    "rotation": "0",
+    "source": "scanned-100",
+    "skew": "0",
+    "noise": "none",
     "font-size": "4",
-    "font-style": "serif",
-    "contrast": "white-on-dark"
+    "font-style": "mono",
+    "contrast": "grey-on-white"
   }
 }

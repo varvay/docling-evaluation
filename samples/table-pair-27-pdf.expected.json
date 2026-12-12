@@ -69,7 +69,7 @@
         {
           "row": 1,
           "col": 2,
-          "text": "",
+          "text": "East 119",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -119,16 +119,16 @@
     "colspan": "2",
     "rowspan": "1",
     "header-rows": "1",
-    "borders": "none",
-    "empty-cells": "40",
+    "borders": "grid",
+    "empty-cells": "0",
     "cell-text": "single",
     "cell-content": "words",
     "rotation": "0",
-    "source": "scanned-300",
-    "skew": "5",
-    "noise": "jpeg-30",
-    "font-size": "4",
-    "font-style": "serif",
+    "source": "scanned-150",
+    "skew": "10",
+    "noise": "none",
+    "font-size": "6",
+    "font-style": "mono",
     "contrast": "text-on-photo"
   }
 }

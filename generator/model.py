@@ -118,6 +118,7 @@ class Table:
     cells: list[Cell]
     under_test: bool = False
     layout: TableLayout = field(default_factory=TableLayout)
+    hidden_row_texts: list[list[str]] = field(default_factory=list)
 
     def grid(self) -> list[list[Cell | None]]:
         grid: list[list[Cell | None]] = [[None] * self.num_cols for _ in range(self.num_rows)]
@@ -462,6 +463,8 @@ def table_elements(table: Table, parent: dict | None, elements: list[dict]) -> N
     }
     if parent is not None:
         element["parent"] = parent
+    if table.hidden_row_texts:
+        element["hidden_rows"] = table.hidden_row_texts
     elements.append(element)
     for cell in table.cells:
         element["cells"].append({
@@ -546,6 +549,19 @@ def text_element(block: Text) -> dict:
     return element
 
 
+FLAGLESS_TABLE_FORMATS = {"xlsx", "csv"}
+UNDECLARED_CODE_LANGUAGE_FORMATS = {"docx"}
+
+
+def format_conventions(elements: list[dict], fmt: str) -> list[dict]:
+    for element in elements:
+        if element["label"] == "table" and fmt in FLAGLESS_TABLE_FORMATS:
+            element["judge_flags"] = False
+        if element["label"] == "code" and fmt in UNDECLARED_CODE_LANGUAGE_FORMATS:
+            element["language"] = None
+    return elements
+
+
 def expected_spec(case: Case) -> dict:
     return {
         "case": case.case_id,
@@ -554,7 +570,7 @@ def expected_spec(case: Case) -> dict:
         "level": case.level,
         "rank": case.rank,
         "format": case.fmt,
-        "elements": number_footnotes(block_elements(case.expected_blocks if case.expected_blocks is not None else case.blocks)) + furniture_elements(case),
+        "elements": format_conventions(number_footnotes(block_elements(case.expected_blocks if case.expected_blocks is not None else case.blocks)) + furniture_elements(case), case.fmt),
         **({"factors": case.factors} if case.factors is not None else {}),
     }
 
@@ -656,8 +672,10 @@ def block_elements(blocks: list[Block]) -> list[dict]:
         elif isinstance(block, Details):
             elements += [{"label": "text", "text": block.summary, "under_test": True}, {"label": "text", "text": block.body, "under_test": True}]
         elif isinstance(block, DefinitionList):
-            for term, definition in block.pairs:
-                elements += [{"label": "text", "text": term, "under_test": True}, {"label": "text", "text": definition, "under_test": True}]
+            list_id = f"definitions-{len(elements)}"
+            for index, (term, definition) in enumerate(block.pairs):
+                elements.append({"label": "list_item", "text": term, "under_test": True, "enumerated": False, "depth": 1, "list": list_id})
+                elements.append({"label": "list_item", "text": definition, "under_test": True, "enumerated": False, "depth": 2, "list": f"{list_id}-{index}"})
         elif isinstance(block, Admonition):
             elements.append({"label": "text", "text": block.text, "under_test": True})
         elif isinstance(block, FormFields):

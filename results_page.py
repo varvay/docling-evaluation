@@ -15,7 +15,7 @@ DATA = SITE / "data"
 RUN_STORE = ROOT / "runs"
 RUNS = ROOT / "kaggle" / "runs.json"
 TEST_SETS = ROOT / "kaggle" / "test-sets.json"
-CONFIG_ORDER = ["default", "table-accurate", "ocr-full", "enrich", "vlm", "vlm-v2-500m", "vlm-v2-2b"]
+CONFIG_ORDER = ["default", "table-accurate", "ocr-full", "enrich", "structure", "vlm", "vlm-v2-500m", "vlm-v2-2b"]
 SCHEMA_VERSION = 1
 CSV_FIELDS = ["case", "config", "feature", "axis", "level", "rank", "format", "pairwise", "severity", "kinds", "reasons"]
 

@@ -10,7 +10,7 @@ from docx.enum.text import WD_TAB_LEADER
 from docx.oxml.ns import qn
 from docx.enum.section import WD_SECTION
 from docx.enum.text import WD_BREAK
-from docx.shared import Inches, Pt
+from docx.shared import Inches, Mm, Pt
 
 from generator.formats import math, pictures
 from generator.model import BULLET_GLYPHS, Bibliography, Case, Cell, Checklist, CodeBlock, Commented, HiddenText, TrackedChange, ColumnSection, Contents, FigureRow, Formula, Furniture, Heading, InlineFormula, ListBlock, Notes, Picture, Run, SideBySide, Sidebar, Table, Text, TextBox, Title, Unsupported
@@ -57,6 +57,28 @@ def add_table(container, table: Table, write=None) -> None:
     header_rows = {row for cell in table.cells if cell.column_header for row in range(cell.row, cell.row + cell.row_span)}
     for row in sorted(header_rows):
         mark_header_row(built.rows[row])
+    set_table_look(built, first_row=bool(header_rows), first_column=any(cell.row_header for cell in table.cells))
+
+
+TABLE_LOOK_NO_VERTICAL_BANDS = 0x0400
+TABLE_LOOK_FIRST_ROW = 0x0020
+TABLE_LOOK_FIRST_COLUMN = 0x0080
+
+
+def set_table_look(table, first_row: bool, first_column: bool) -> None:
+    properties = table._tbl.tblPr
+    look = properties.find(qn("w:tblLook"))
+    if look is None:
+        look = OxmlElement("w:tblLook")
+        properties.append(look)
+    look.set(qn("w:firstRow"), "1" if first_row else "0")
+    look.set(qn("w:firstColumn"), "1" if first_column else "0")
+    look.set(qn("w:lastRow"), "0")
+    look.set(qn("w:lastColumn"), "0")
+    look.set(qn("w:noHBand"), "0")
+    look.set(qn("w:noVBand"), "1")
+    value = TABLE_LOOK_NO_VERTICAL_BANDS | (TABLE_LOOK_FIRST_ROW if first_row else 0) | (TABLE_LOOK_FIRST_COLUMN if first_column else 0)
+    look.set(qn("w:val"), f"{value:04X}")
 
 
 def add_hyperlink(paragraph, url: str, text: str) -> None:
@@ -112,8 +134,10 @@ def add_runs(paragraph, runs: list[Run]) -> None:
         run.italic = part.italic or None
         run.underline = part.underline or None
         run.font.strike = part.strikethrough or None
-        run.font.superscript = part.script == "super" or None
-        run.font.subscript = part.script == "sub" or None
+        if part.script == "super":
+            run.font.superscript = True
+        elif part.script == "sub":
+            run.font.subscript = True
 
 
 NUMBER_FORMATS = {"decimal": ("decimal", "%{level}."), "alpha": ("lowerLetter", "%{level})"), "roman": ("lowerRoman", "%{level}.")}
@@ -181,7 +205,11 @@ def add_list(document, numbering: Numbering, block: ListBlock, number_id: int | 
         for child in entry.blocks:
             if write is None:
                 raise Unsupported("This DOCX list cannot hold blocks")
+            before = len(document.paragraphs)
             write(child)
+            for written in document.paragraphs[before:]:
+                written.style = document.styles["List Paragraph"]
+                written.paragraph_format.left_indent = Pt(18 * (depth + 1))
         if entry.children is not None:
             add_list(document, numbering, entry.children, number_id, depth + 1, write)
 
@@ -218,6 +246,8 @@ def add_frame(paragraph, left: float, top: float, width: float, height: float) -
 def check_picture(block: Picture) -> None:
     if block.encoding != "raster":
         raise Unsupported("DOCX pictures are embedded as raster images here")
+    if block.is_chart and block.under_test:
+        raise Unsupported("DOCX charts would be images here, not native charts, so they would test OCR rather than the chart reader")
 
 
 def add_figure(document, block: Picture) -> None:
@@ -259,6 +289,10 @@ def add_block(document, numbering: "Numbering", block, target=None) -> None:
         add_table(target, block, lambda cell, child: add_block(document, numbering, child, cell))
         if block.layout.gap_after:
             target.add_paragraph()
+        else:
+            separator = target.add_paragraph()
+            separator.paragraph_format.space_before = separator.paragraph_format.space_after = Pt(0)
+            separator.paragraph_format.line_spacing = Pt(1)
     elif isinstance(block, ListBlock):
         add_list(target, numbering, block, write=lambda child: add_block(document, numbering, child))
     elif isinstance(block, Picture) and target is not document:
@@ -501,6 +535,9 @@ def render(case: Case, stem: Path) -> Path:
     document = Document()
     document.styles["Normal"].font.name = "Liberation Serif"
     document.styles["Normal"].font.size = Pt(11)
+    document.styles["Caption"].font.bold = False
+    section = document.sections[0]
+    section.page_width, section.page_height = Mm(210), Mm(297)
     numbering = Numbering(document)
     for block in case.blocks:
         add_block(document, numbering, block)

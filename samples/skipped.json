@@ -160,6 +160,38 @@
     "reason": "AsciiDoc has no custom bullet glyphs"
   },
   {
+    "case": "picture-chart-type-bar-docx",
+    "reason": "DOCX charts would be images here, not native charts, so they would test OCR rather than the chart reader"
+  },
+  {
+    "case": "picture-chart-type-line-docx",
+    "reason": "DOCX charts would be images here, not native charts, so they would test OCR rather than the chart reader"
+  },
+  {
+    "case": "picture-chart-type-pie-docx",
+    "reason": "DOCX charts would be images here, not native charts, so they would test OCR rather than the chart reader"
+  },
+  {
+    "case": "picture-chart-type-stacked-bar-docx",
+    "reason": "DOCX charts would be images here, not native charts, so they would test OCR rather than the chart reader"
+  },
+  {
+    "case": "picture-chart-type-scatter-docx",
+    "reason": "DOCX charts would be images here, not native charts, so they would test OCR rather than the chart reader"
+  },
+  {
+    "case": "picture-chart-data-detected-docx",
+    "reason": "DOCX charts would be images here, not native charts, so they would test OCR rather than the chart reader"
+  },
+  {
+    "case": "picture-chart-data-title-axes-docx",
+    "reason": "DOCX charts would be images here, not native charts, so they would test OCR rather than the chart reader"
+  },
+  {
+    "case": "picture-chart-data-full-data-docx",
+    "reason": "DOCX charts would be images here, not native charts, so they would test OCR rather than the chart reader"
+  },
+  {
     "case": "picture-caption-position-beside-html",
     "reason": "A caption beside its figure needs CSS, which Docling does not apply"
   },
@@ -714,6 +746,10 @@
   {
     "case": "composition-heading-footnote-ref-xlsx",
     "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "composition-heading-footnote-ref-html",
+    "reason": "HTML has no footnote construct"
   },
   {
     "case": "composition-heading-footnote-ref-csv",

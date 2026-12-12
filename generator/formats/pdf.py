@@ -76,8 +76,9 @@ class Styles:
             (level, cue): self.paragraph(
                 f"h{level}-{cue}",
                 self.bold if cue in {"bold-large", "numbered-bold-large", "bold"} else self.regular,
-                size * (1.5 - 0.1 * level) if cue in {"bold-large", "numbered-bold-large", "size"} else size,
+                size * (HEADING_SCALE_TOP - HEADING_SCALE_STEP * level) if cue in {"bold-large", "numbered-bold-large", "size"} else size,
                 space_after=size * 0.5,
+                space_before=size * 0.6,
             )
             for level in range(1, 7)
             for cue in ["bold-large", "numbered-bold-large", "bold", "size", "numbered"]
@@ -108,8 +109,8 @@ class Styles:
         with PilImage.open(handle.name) as image:
             return handle.name, image.width / image.height
 
-    def paragraph(self, name: str, font: str, size: float, space_after: float) -> ParagraphStyle:
-        return ParagraphStyle(name, fontName=font, fontSize=size, leading=size * 1.25, spaceAfter=space_after, textColor=self.color)
+    def paragraph(self, name: str, font: str, size: float, space_after: float, space_before: float = 0) -> ParagraphStyle:
+        return ParagraphStyle(name, fontName=font, fontSize=size, leading=size * 1.25, spaceBefore=space_before, spaceAfter=space_after, textColor=self.color)
 
     def cell(self, bold: bool, indent: int) -> ParagraphStyle:
         return ParagraphStyle(
@@ -177,7 +178,14 @@ def border_commands(table: Table, color) -> list[tuple]:
     return []
 
 
-def build_table(table: Table, styles: Styles) -> PdfTable:
+DISPLAY_FORMULA_SCALE = 1.15
+HEADING_SCALE_TOP = 1.6
+HEADING_SCALE_STEP = 0.08
+
+
+def build_table(table: Table, styles: Styles, width: float | None = None) -> PdfTable:
+    holds_content = any(cell.nested is not None or cell.blocks is not None for cell in table.cells)
+    column_width = (width or FRAME_WIDTH) / table.num_cols if holds_content else None
     grid = [["" for _ in range(table.num_cols)] for _ in range(table.num_rows)]
     commands = border_commands(table, styles.color) + [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -186,7 +194,7 @@ def build_table(table: Table, styles: Styles) -> PdfTable:
     ]
     for cell in table.cells:
         if cell.nested is not None:
-            grid[cell.row][cell.col] = build_table(cell.nested, styles)
+            grid[cell.row][cell.col] = build_table(cell.nested, styles, column_width * cell.col_span - 2 * CELL_PADDING)
         elif cell.blocks is not None:
             content = [flowable for child in cell.blocks for flowable in block_flowables(child, styles)]
             while content and isinstance(content[-1], Spacer):
@@ -199,7 +207,8 @@ def build_table(table: Table, styles: Styles) -> PdfTable:
         if cell.row_span > 1 or cell.col_span > 1:
             commands.append(("SPAN", (cell.col, cell.row), (cell.col + cell.col_span - 1, cell.row + cell.row_span - 1)))
     repeat = table.header_row_count() if table.layout.repeat_header else 0
-    return PdfTable(grid, style=TableStyle(commands), repeatRows=repeat)
+    widths = [column_width] * table.num_cols if column_width else None
+    return PdfTable(grid, colWidths=widths, style=TableStyle(commands), repeatRows=repeat)
 
 
 def run_markup(run: Run, styles: "Styles") -> str:
@@ -344,7 +353,7 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
     if isinstance(block, Sidebar):
         return [sidebar_table(block, styles)]
     if isinstance(block, Formula):
-        formula = math.drawing(block.latex)
+        formula = math.drawing(block.latex, size=styles.size * DISPLAY_FORMULA_SCALE)
         formula.hAlign = "CENTER"
         return [Spacer(0, 4), formula, Spacer(0, 8)]
     if isinstance(block, InlineFormula):

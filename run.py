@@ -30,12 +30,15 @@ def pipeline_options(config: str):
         options.do_code_enrichment = True
         options.do_picture_classification = True
         options.do_picture_description = True
+    elif config == "structure":
+        options.heading_hierarchy_options.enabled = True
+        options.script_position_options.enabled = True
     elif config != "default":
         raise ValueError(f"Unknown config: {config}")
     return options
 
 
-CONFIGS = ["default", "ocr-full", "table-accurate", "enrich", "vlm", "vlm-v2-500m", "vlm-v2-2b"]
+CONFIGS = ["default", "ocr-full", "table-accurate", "enrich", "structure", "vlm", "vlm-v2-500m", "vlm-v2-2b"]
 VLM_PRESETS = {"vlm-v2-500m": "granite_docling_v2_500m", "vlm-v2-2b": "granite_docling_v2_2b"}
 VLM_CONFIGS = {"vlm", *VLM_PRESETS}
 

@@ -102,7 +102,7 @@
         {
           "row": 1,
           "col": 3,
-          "text": "",
+          "text": "West 120",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -113,7 +113,7 @@
         {
           "row": 1,
           "col": 4,
-          "text": "",
+          "text": "Central 121",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -278,7 +278,7 @@
         {
           "row": 4,
           "col": 1,
-          "text": "",
+          "text": "South 166",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -289,7 +289,7 @@
         {
           "row": 4,
           "col": 2,
-          "text": "",
+          "text": "East 167",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -454,7 +454,7 @@
         {
           "row": 6,
           "col": 5,
-          "text": "",
+          "text": "Coastal 202",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -465,7 +465,7 @@
         {
           "row": 7,
           "col": 0,
-          "text": "",
+          "text": "North 213",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -630,7 +630,7 @@
         {
           "row": 9,
           "col": 3,
-          "text": "",
+          "text": "West 248",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -641,7 +641,7 @@
         {
           "row": 9,
           "col": 4,
-          "text": "",
+          "text": "Central 249",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -806,7 +806,7 @@
         {
           "row": 12,
           "col": 1,
-          "text": "",
+          "text": "South 294",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -982,7 +982,7 @@
         {
           "row": 14,
           "col": 5,
-          "text": "",
+          "text": "Coastal 330",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1158,7 +1158,7 @@
         {
           "row": 17,
           "col": 3,
-          "text": "",
+          "text": "West 376",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1330,15 +1330,15 @@
     "rowspan": "1",
     "header-rows": "1",
     "borders": "grid",
-    "empty-cells": "10",
+    "empty-cells": "0",
     "cell-text": "single",
     "cell-content": "words",
     "rotation": "0",
-    "source": "scanned-150",
+    "source": "born-digital",
     "skew": "0",
     "noise": "none",
     "font-size": "4",
-    "font-style": "decorative",
-    "contrast": "text-on-photo"
+    "font-style": "serif",
+    "contrast": "black-on-white"
   }
 }

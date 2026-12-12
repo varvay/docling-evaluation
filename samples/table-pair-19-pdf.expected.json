@@ -135,11 +135,11 @@
     "cell-text": "single",
     "cell-content": "codes",
     "rotation": "0",
-    "source": "scanned-100",
+    "source": "scanned-150",
     "skew": "5",
     "noise": "jpeg-30",
-    "font-size": "4",
-    "font-style": "sans",
-    "contrast": "grey-on-white"
+    "font-size": "8",
+    "font-style": "decorative",
+    "contrast": "black-on-white"
   }
 }

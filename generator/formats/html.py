@@ -110,7 +110,7 @@ def block_markup(block) -> str:
         if block.level > MAX_HEADING_LEVEL:
             raise Unsupported("HTML stops at h6, and h1 is the title")
         tag = f"h{block.level + 1}"
-        parts.append(f"<{tag}>{html.escape(block.text)}</{tag}>")
+        parts.append(f"<{tag}>" + "".join(run_markup(run) for run in block.parts()) + f"</{tag}>")
     elif isinstance(block, Text):
         parts.append("<p>" + "".join(run_markup(run) for run in block.parts()) + "</p>")
     elif isinstance(block, Table):

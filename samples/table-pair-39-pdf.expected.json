@@ -1323,11 +1323,11 @@
     "cell-text": "single",
     "cell-content": "words",
     "rotation": "0",
-    "source": "scanned-300",
-    "skew": "0",
+    "source": "scanned-100",
+    "skew": "10",
     "noise": "none",
     "font-size": "6",
-    "font-style": "serif",
-    "contrast": "black-on-white"
+    "font-style": "sans",
+    "contrast": "text-on-photo"
   }
 }

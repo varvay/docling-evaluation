@@ -19,7 +19,7 @@
     {
       "label": "code",
       "text": "region = \"north\"\nbudget = 120000\nspent = 87500\nremaining = budget - spent\nprint(region, remaining)",
-      "language": "python",
+      "language": null,
       "under_test": true
     },
     {

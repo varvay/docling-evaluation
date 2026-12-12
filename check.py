@@ -2,6 +2,7 @@ import functools
 import hashlib
 import io
 import json
+import math
 import re
 import subprocess
 import tarfile
@@ -24,12 +25,37 @@ TEXT_FAIL_THRESHOLD = 0.95
 TABLE_CELL_PASS_RATIO = 0.90
 TABLE_MAX_STRUCTURE_ERRORS = 2
 ORDER_PASS_RATIO = 0.90
+MIN_DISPLACED_TO_FAIL = 2
 MAX_SPLIT_PIECES = 12
 
 SEVERITY = ["PASS", "DEGRADED", "FAIL"]
 KINDS = ["text", "structure", "role", "inline", "nesting", "split", "merged", "order", "missing"]
-ADJACENT_LABELS = [{"title", "section_header"}, {"text", "paragraph"}, {"list_item", "text"}, {"list_item", "paragraph"}, {"picture", "chart"}, {"caption", "text"}, {"reference", "text"}, {"reference", "list_item"}, {"footnote", "text"}, {"page_header", "text"}, {"page_footer", "text"}, {"formula", "text"}, {"code", "text"}]
+EQUIVALENT_LABELS = [{"text", "paragraph"}]
+ADJACENT_LABELS = [{"title", "section_header"}, {"list_item", "text"}, {"list_item", "paragraph"}, {"caption", "text"}, {"reference", "text"}, {"reference", "list_item"}, {"footnote", "text"}, {"page_header", "text"}, {"page_footer", "text"}, {"formula", "text"}, {"code", "text"}]
 TEXT_SUBSTITUTIONS = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-"})
+
+
+def same_label(actual: str, expected: str) -> bool:
+    return actual == expected or {actual, expected} in EQUIVALENT_LABELS
+
+
+def label_severity(actual: str, expected: str) -> str:
+    return "DEGRADED" if {actual, expected} in ADJACENT_LABELS else "FAIL"
+
+
+def score_text(score: float) -> str:
+    return f"{math.floor(score * 100) / 100:.2f}"
+
+
+FOOTNOTE_MARKER = re.compile(r"^\s*(?:\[\^?\w+\]:?|\d+[.)]?|[\u00b9\u00b2\u00b3\u2070-\u2079]+)\s+")
+
+
+def footnote_body(text: str) -> str:
+    return FOOTNOTE_MARKER.sub("", text, count=1)
+
+
+def comparable(expected: dict, text: str) -> str:
+    return footnote_body(text) if expected["label"] == "footnote" else text
 
 
 def normalise(text: str) -> str:
@@ -73,6 +99,7 @@ class ActualItem:
     captions: list[str] = field(default_factory=list)
     picture_data: str = ""
     code_language: str | None = None
+    ordinal: int = 0
 
 
 @dataclass
@@ -120,6 +147,38 @@ def run_of(item: TextItem) -> dict:
     }
 
 
+def holds_inline_group(item, document: DoclingDocument) -> bool:
+    return any(isinstance(child.resolve(document), GroupItem) and child.resolve(document).label == GroupLabel.INLINE for child in item.children)
+
+
+def text_item(item: TextItem, document: DoclingDocument, text: str, runs: list[dict], self_ref: str) -> ActualItem:
+    level = item.level if isinstance(item, SectionHeaderItem) else None
+    actual = ActualItem(item.label.value, item.content_layer.value, text, level, runs=runs)
+    actual.parent = item.parent.cref if item.parent else None
+    actual.self_ref = self_ref
+    if isinstance(item, CodeItem):
+        actual.code_language = item.code_language.value if item.code_language else None
+    if isinstance(item, ListItem):
+        actual.enumerated = item.enumerated
+        actual.marker = item.marker or ""
+        groups = list_ancestors(item, document)
+        actual.depth = len(groups)
+        actual.list_group = groups[0] if groups else None
+    return actual
+
+
+def picture_text(item: PictureItem, document: DoclingDocument) -> str:
+    return " ".join(child.text for child, _ in document.iterate_items(root=item, included_content_layers=set(ContentLayer), traverse_pictures=True) if isinstance(child, TextItem))
+
+
+def number_list_items(items: list[ActualItem]) -> None:
+    counters: dict[str | None, int] = {}
+    for item in items:
+        if item.label == "list_item" and item.list_group is not None:
+            counters[item.list_group] = counters.get(item.list_group, 0) + 1
+            item.ordinal = counters[item.list_group]
+
+
 def flatten(document: DoclingDocument) -> list[ActualItem]:
     items = []
     absorbed: set[str] = set()
@@ -133,29 +192,25 @@ def flatten(document: DoclingDocument) -> list[ActualItem]:
                 absorbed.update(child.self_ref for child in children)
                 if children:
                     text = "".join(child.text for child in children)
-                    items.append(ActualItem(children[0].label.value, children[0].content_layer.value, text, runs=[run_of(child) for child in children], self_ref=item.self_ref))
+                    runs = [run_of(child) for child in children]
+                    owner = item.parent.resolve(document) if item.parent else None
+                    if isinstance(owner, TextItem) and not owner.text:
+                        items.append(text_item(owner, document, text, runs, owner.self_ref))
+                    else:
+                        items.append(ActualItem(children[0].label.value, children[0].content_layer.value, text, runs=runs, self_ref=item.self_ref))
                     items += [ActualItem("formula", child.content_layer.value, child.text) for child in children if child.label.value == "formula"]
             continue
         if isinstance(item, PictureItem):
             captions = [reference.resolve(document).text for reference in item.captions]
-            data = json.dumps([item.meta.model_dump(mode="json") if item.meta else None, [annotation.model_dump(mode="json") for annotation in item.annotations]])
+            data = json.dumps([item.meta.model_dump(mode="json") if item.meta else None, [annotation.model_dump(mode="json") for annotation in item.annotations]]) + " " + picture_text(item, document)
             items.append(ActualItem(item.label.value, item.content_layer.value, picture=item, captions=captions, picture_data=data, self_ref=item.self_ref))
         elif isinstance(item, TableItem):
             items.append(ActualItem(item.label.value, item.content_layer.value, table=item, self_ref=item.self_ref))
         elif isinstance(item, TextItem):
-            level = item.level if isinstance(item, SectionHeaderItem) else None
-            actual = ActualItem(item.label.value, item.content_layer.value, item.text, level, runs=[run_of(item)])
-            actual.parent = item.parent.cref if item.parent else None
-            actual.self_ref = item.self_ref
-            if isinstance(item, CodeItem):
-                actual.code_language = item.code_language.value if item.code_language else None
-            if isinstance(item, ListItem):
-                actual.enumerated = item.enumerated
-                actual.marker = item.marker or ""
-                groups = list_ancestors(item, document)
-                actual.depth = len(groups)
-                actual.list_group = groups[0] if groups else None
-            items.append(actual)
+            if not item.text and holds_inline_group(item, document):
+                continue
+            items.append(text_item(item, document, item.text, [run_of(item)], item.self_ref))
+    number_list_items(items)
     return items
 
 
@@ -210,7 +265,7 @@ def match_score(expected: dict, actual: ActualItem) -> float:
         return table_match_score(expected, actual)
     if actual.table is not None or actual.picture is not None:
         return 0.0
-    return similarity(expected["text"], actual.text)
+    return similarity(comparable(expected, expected["text"]), comparable(expected, actual.text))
 
 
 LABEL_MATCHED = {"formula", "code"}
@@ -310,66 +365,83 @@ def judge_comment(expected: dict, document: DoclingDocument, actual_items: list[
 
 
 LATEX_NOISE = re.compile(r"\\(?:left|right|displaystyle|[,;!]|quad|qquad)|\s+")
+LATEX_DELIMITERS = re.compile(r"^\s*(?:\$\$|\$|\\\[|\\\()|(?:\$\$|\$|\\\]|\\\))\s*$")
+LATEX_WRAPPERS = re.compile(r"\\(?:begin|end)\{(?:aligned|align\*?|array|eqnarray|gathered)\}(?:\{[lcr|]*\})?")
+LATEX_SINGLE_BRACE = re.compile(r"([_^])\{(\\?[A-Za-z0-9])\}")
 LANGUAGE_ALIASES = {"shell": {"bash", "shell", "sh"}}
 
 
 def latex_key(text: str) -> str:
+    text = LATEX_DELIMITERS.sub("", LATEX_DELIMITERS.sub("", text.strip()))
+    text = re.sub(r"\[\s*\\begin\{matrix\}(.*?)\\end\{matrix\}\s*\]", r"\\begin{bmatrix}\1\\end{bmatrix}", text, flags=re.DOTALL)
+    text = LATEX_WRAPPERS.sub("", text).replace("\\&", "&")
+    text = LATEX_SINGLE_BRACE.sub(r"\1\2", text)
     return LATEX_NOISE.sub("", text)
 
 
-def judge_formula(expected: dict, actual: ActualItem, result: ElementResult) -> None:
+DECODING_CONFIGS = {"enrich", "vlm", "vlm-v2-500m", "vlm-v2-2b"}
+LAYOUT_FORMATS = {"pdf", "image"}
+
+
+def decoding_expected(context: dict) -> bool:
+    return context.get("format") not in LAYOUT_FORMATS or context.get("config") in DECODING_CONFIGS
+
+
+def judge_formula(expected: dict, actual: ActualItem, result: ElementResult, context: dict) -> None:
     if actual.label != "formula":
-        result.add("DEGRADED", "role", f"label {actual.label}, expected formula")
+        result.add(label_severity(actual.label, "formula"), "role", f"label {actual.label}, expected formula")
+    if actual.label == "formula" and not actual.text.strip() and not decoding_expected(context):
+        result.add("DEGRADED", "text", "formula detected but not decoded; decoding needs formula enrichment")
+        return
     score = SequenceMatcher(None, latex_key(expected["text"]), latex_key(actual.text), autojunk=False).ratio()
     if score < MATCH_THRESHOLD:
-        result.add("FAIL", "text", f"formula text {actual.text[:40]!r}, similarity {score:.2f}")
+        result.add("FAIL", "text", f"formula text {actual.text[:40]!r}, similarity {score_text(score)}")
     elif score < 1.0:
-        result.add("DEGRADED", "text", f"formula LaTeX differs, similarity {score:.2f}")
+        result.add("DEGRADED", "text", f"formula LaTeX differs, similarity {score_text(score)}")
 
 
 def code_lines(text: str) -> list[str]:
     return [line.rstrip() for line in text.expandtabs(4).split("\n") if line.strip()]
 
 
-def judge_code(expected: dict, actual: ActualItem, result: ElementResult) -> None:
+def judge_code(expected: dict, actual: ActualItem, result: ElementResult, context: dict) -> None:
     if actual.label != "code":
-        result.add("DEGRADED", "role", f"label {actual.label}, expected code")
+        result.add(label_severity(actual.label, "code"), "role", f"label {actual.label}, expected code")
     wanted, got = code_lines(expected["text"]), code_lines(actual.text)
     score = similarity(expected["text"], actual.text)
     if score < TEXT_FAIL_THRESHOLD:
-        result.add("FAIL", "text", f"code text similarity {score:.2f}")
+        result.add("FAIL", "text", f"code text similarity {score_text(score)}")
     elif score < 1.0:
-        result.add("DEGRADED", "text", f"code text similarity {score:.2f}")
-    elif wanted != got:
+        result.add("DEGRADED", "text", f"code text similarity {score_text(score)}")
+    elif wanted != got and decoding_expected(context):
         result.add("DEGRADED", "structure", "code line breaks or indentation lost")
     language = expected.get("language")
-    if language is not None:
+    if language is not None and decoding_expected(context):
         accepted = LANGUAGE_ALIASES.get(language, {language})
         if (actual.code_language or "").lower() not in accepted:
             result.add("DEGRADED", "role", f"code language {actual.code_language!r}, expected {language!r}")
 
 
-def judge_text(expected: dict, actual: ActualItem, result: ElementResult, split: tuple[int, float] | None = None) -> None:
+def judge_text(expected: dict, actual: ActualItem, result: ElementResult, context: dict, split: tuple[int, float] | None = None) -> None:
     if expected["label"] == "formula":
-        judge_formula(expected, actual, result)
+        judge_formula(expected, actual, result, context)
         return
     if expected["label"] == "code":
-        judge_code(expected, actual, result)
+        judge_code(expected, actual, result, context)
         return
     if split is not None:
         pieces, score = split
         result.add("DEGRADED", "split", f"split into {pieces} consecutive items")
     else:
-        score = similarity(expected["text"], actual.text)
+        score = similarity(comparable(expected, expected["text"]), comparable(expected, actual.text))
     if score < TEXT_FAIL_THRESHOLD:
-        result.add("FAIL", "text", f"text similarity {score:.2f}")
+        result.add("FAIL", "text", f"text similarity {score_text(score)}")
     elif score < 1.0:
-        result.add("DEGRADED", "text", f"text similarity {score:.2f}")
-    if actual.label != expected["label"]:
-        adjacent = {actual.label, expected["label"]} in ADJACENT_LABELS
-        result.add("DEGRADED" if adjacent else "FAIL", "role", f"label {actual.label}, expected {expected['label']}")
+        result.add("DEGRADED", "text", f"text similarity {score_text(score)}")
+    if not same_label(actual.label, expected["label"]):
+        result.add(label_severity(actual.label, expected["label"]), "role", f"label {actual.label}, expected {expected['label']}")
     judge_layer(expected, actual, result)
-    if "level" in expected and actual.level != expected["level"]:
+    if "level" in expected and actual.label == expected["label"] and actual.level != expected["level"]:
         result.add("DEGRADED", "structure", f"level {actual.level}, expected {expected['level']}")
     if "runs" in expected:
         judge_runs(expected["runs"], actual.runs, result)
@@ -386,8 +458,13 @@ def judge_list_item(expected: dict, actual: ActualItem, result: ElementResult) -
         result.add("DEGRADED", "role", f"enumerated {actual.enumerated}, expected {expected['enumerated']}")
     if actual.depth != expected["depth"]:
         result.add("DEGRADED", "structure", f"list depth {actual.depth}, expected {expected['depth']}")
-    if "marker" in expected and marker_core(actual.marker) != marker_core(expected["marker"]):
+    if "marker" in expected and marker_core(actual.marker) != marker_core(expected["marker"]) and not implied_marker(expected, actual):
         result.add("DEGRADED", "role", f"marker {actual.marker!r}, expected {expected['marker']!r}")
+
+
+def implied_marker(expected: dict, actual: ActualItem) -> bool:
+    core = marker_core(expected["marker"])
+    return actual.enumerated and not actual.marker and core.isdigit() and int(core) == actual.ordinal
 
 
 RUN_FLAGS = ["bold", "italic", "underline", "strikethrough", "script", "link"]
@@ -427,12 +504,38 @@ def find_split(expected: dict, actual_items: list[ActualItem]) -> tuple[int, flo
     return best
 
 
-def judge_table(expected: dict, actual: ActualItem, others: list[dict], result: ElementResult) -> None:
+def hidden_rows_exposed(expected: dict, data) -> bool:
+    hidden = expected.get("hidden_rows") or []
+    if not hidden or (data.num_rows, data.num_cols) != (expected["num_rows"] + len(hidden), expected["num_cols"]):
+        return False
+    texts = {normalise(cell.text) for cell in data.table_cells}
+    return all(normalise(text) in texts for row in hidden for text in row if normalise(text))
+
+
+def split_tables(expected: dict, actual: ActualItem, actual_items: list[ActualItem], claimed: set[int]) -> list[ActualItem]:
+    pieces = [item for index, item in enumerate(actual_items) if item.table is not None and (item is actual or index not in claimed) and table_match_score(expected, item) > 0]
+    return pieces if len(pieces) > 1 and sum(table_match_score(expected, item) for item in pieces) >= MATCH_THRESHOLD else []
+
+
+def flag_matches(cell: dict, found, flag: str) -> bool:
+    if getattr(found, flag) == cell[flag]:
+        return True
+    if flag == "row_header" and cell["row_section"]:
+        return True
+    return flag == "row_header" and found.row_header and cell["col"] == 0 and cell["row_span"] > 1
+
+
+def judge_table(expected: dict, actual: ActualItem, others: list[dict], result: ElementResult, actual_items: list[ActualItem], claimed: set[int]) -> None:
     data = actual.table.data
+    if hidden_rows_exposed(expected, data):
+        result.add("DEGRADED", "role", "hidden rows included in the table")
+        return
     if (data.num_rows, data.num_cols) != (expected["num_rows"], expected["num_cols"]):
         absorbed = [other for other in others if table_match_score(other, actual) >= MATCH_THRESHOLD]
-        kind = "merged" if absorbed else "structure"
-        result.add("FAIL", kind, f"shape {data.num_rows}x{data.num_cols}, expected {expected['num_rows']}x{expected['num_cols']}")
+        pieces = [] if absorbed else split_tables(expected, actual, actual_items, claimed)
+        kind = "merged" if absorbed else "split" if pieces else "structure"
+        detail = f"; split into {len(pieces)} tables" if pieces else ""
+        result.add("FAIL", kind, f"shape {data.num_rows}x{data.num_cols}, expected {expected['num_rows']}x{expected['num_cols']}{detail}")
         return
     anchored = {(cell.start_row_offset_idx, cell.start_col_offset_idx): cell for cell in data.table_cells}
     countable = text_cells(expected)
@@ -454,7 +557,7 @@ def judge_table(expected: dict, actual: ActualItem, others: list[dict], result: 
         if (found.row_span, found.col_span) != (cell["row_span"], cell["col_span"]):
             structure_errors.append(f"span {found.row_span}x{found.col_span} at {position}, expected {cell['row_span']}x{cell['col_span']}")
         for flag in ["column_header", "row_header", "row_section"]:
-            if getattr(found, flag) != cell[flag]:
+            if expected.get("judge_flags", True) and not flag_matches(cell, found, flag):
                 role_errors.append(f"{flag} {getattr(found, flag)} at {position}")
     ratio = exact_text / len(countable)
     if ratio < TABLE_CELL_PASS_RATIO:
@@ -482,15 +585,36 @@ def document_haystack(actual_items: list[ActualItem]) -> tuple[str, set[float]]:
     return text, {float(number) for number in NUMBER.findall(text)}
 
 
+CHART_CLASSES = {"bar_chart", "box_plot", "line_chart", "pie_chart", "scatter_plot", "other_chart"}
+
+
+def picture_classes(picture: PictureItem) -> list[str]:
+    classes = []
+    classification = getattr(picture.meta, "classification", None) if picture.meta else None
+    if classification is not None:
+        classes += [prediction.class_name for prediction in classification.predictions]
+    for annotation in picture.annotations:
+        classes += [getattr(prediction, "class_name", "") for prediction in getattr(annotation, "predicted_classes", [])]
+    return classes
+
+
+def contains_words(phrase: str, text: str) -> bool:
+    return re.search(rf"(?<!\w){re.escape(normalise(phrase).lower())}(?!\w)", text.lower()) is not None
+
+
 def judge_picture(expected: dict, actual: ActualItem, actual_items: list[ActualItem], result: ElementResult) -> None:
-    if actual.label != expected["label"]:
-        result.add("DEGRADED", "role", f"label {actual.label}, expected {expected['label']}")
+    if actual.label != "picture":
+        result.add("DEGRADED", "role", f"label {actual.label}, expected picture")
+    if expected.get("chart") is not None:
+        classes = picture_classes(actual.picture)
+        if classes and classes[0] not in CHART_CLASSES:
+            result.add("DEGRADED", "role", f"classified as {classes[0]}, expected a chart class")
     if expected["check"] == "detected":
         return
     text, numbers = document_haystack(actual_items)
     if expected["check"] == "title-axes":
         wanted = [expected["chart"]["title"]] + expected["chart"]["axes"]
-        found = [label for label in wanted if normalise(label).lower() in text.lower()]
+        found = [label for label in wanted if contains_words(label, text)]
     else:
         wanted = expected["chart"]["values"]
         found = [value for value in wanted if float(value) in numbers]
@@ -538,7 +662,21 @@ def structured_pairs(document: DoclingDocument) -> list[str]:
     for field in document.field_items:
         texts = [child.resolve(document).text for child in field.children if hasattr(child.resolve(document), "text")]
         pairs.append(normalise(" ".join(texts)).lower())
+    for group in document.groups:
+        if group.label in {GroupLabel.KEY_VALUE_AREA, GroupLabel.FORM_AREA}:
+            texts = [child.text for child, _ in document.iterate_items(root=group, included_content_layers=set(ContentLayer)) if isinstance(child, TextItem)]
+            pairs += pair_strings(texts)
+    for table in document.tables:
+        rows: dict[int, list[str]] = {}
+        for cell in table.data.table_cells:
+            if normalise(cell.text):
+                rows.setdefault(cell.start_row_offset_idx, []).append(cell.text)
+        pairs += [normalise(" ".join(row)).lower() for row in rows.values() if len(row) >= 2]
     return pairs
+
+
+def pair_strings(texts: list[str]) -> list[str]:
+    return [normalise(f"{first} {second}").lower() for first, second in zip(texts, texts[1:])] + [normalise(text).lower() for text in texts]
 
 
 def judge_form(expected: dict, document: DoclingDocument, actual_items: list[ActualItem], result: ElementResult) -> None:
@@ -571,6 +709,35 @@ def glyph_state(text: str) -> bool | None:
     return None
 
 
+def checkbox_holder(option: str, actual_items: list[ActualItem]) -> tuple[str | None, str | None]:
+    target = normalise(option).lower()
+    candidates = []
+    for item in actual_items:
+        if item.table is not None:
+            cells = sorted(item.table.data.table_cells, key=lambda cell: (cell.start_row_offset_idx, cell.start_col_offset_idx))
+            rows: dict[int, list[str]] = {}
+            for cell in cells:
+                rows.setdefault(cell.start_row_offset_idx, []).append(cell.text)
+            candidates += [(" ".join(row), "text") for row in rows.values()]
+        elif item.picture is None:
+            candidates.append((item.text, item.label))
+    holding = [(text, label) for text, label in candidates if target in normalise(text).lower()]
+    if not holding:
+        return None, None
+    return min(holding, key=lambda pair: (pair[1] not in CHECKBOX_LABELS, len(pair[0])))
+
+
+def glyph_before(option: str, text: str) -> bool | None:
+    flat = normalise(text)
+    position = flat.lower().find(normalise(option).lower())
+    prefix = flat[:position].rstrip() if position >= 0 else flat
+    found = [(prefix.rfind(glyph), True) for glyph in CHECKED_GLYPHS] + [(prefix.rfind(glyph), False) for glyph in UNCHECKED_GLYPHS]
+    location, state = max(found, key=lambda pair: pair[0])
+    if location < 0 or len(prefix) - location > 4:
+        return glyph_state(text) if position <= 2 else None
+    return state
+
+
 def judge_checkboxes(expected: dict, actual_items: list[ActualItem], result: ElementResult) -> None:
     boxes = [CHECKBOX_LABELS[item.label] for item in actual_items if item.label in CHECKBOX_LABELS]
     options = expected["options"]
@@ -579,16 +746,16 @@ def judge_checkboxes(expected: dict, actual_items: list[ActualItem], result: Ele
         result.add("FAIL", "missing", f"{len(options)} of {len(options)} options not found; nothing was extracted")
         return
     for index, option in enumerate(options):
-        holder = max(actual_items, key=lambda item: exact_similarity(option["text"], item.text) if item.table is None else 0.0)
-        if holder.table is not None or normalise(option["text"]).lower() not in normalise(holder.text).lower():
+        holder_text, holder_label = checkbox_holder(option["text"], actual_items)
+        if holder_text is None:
             missing += 1
             continue
-        if holder.label in CHECKBOX_LABELS:
-            state, source = CHECKBOX_LABELS[holder.label], "label"
+        if holder_label in CHECKBOX_LABELS:
+            state, source = CHECKBOX_LABELS[holder_label], "label"
         elif len(boxes) == len(options):
             state, source = boxes[index], "label"
         else:
-            state, source = glyph_state(holder.text), "glyph"
+            state, source = glyph_before(option["text"], holder_text), "glyph"
         if state is None or state != option["checked"]:
             wrong += 1
         elif source == "label":
@@ -604,13 +771,16 @@ def judge_checkboxes(expected: dict, actual_items: list[ActualItem], result: Ele
         result.add("DEGRADED", "role", f"{by_glyph} of {total} states only readable from a glyph in the text")
 
 
-def judge_caption_link(expected: dict, matches: list[int | None], actual_items: list[ActualItem], result: ElementResult) -> None:
+def judge_caption_link(expected: dict, matches: list[int | None], actual_items: list[ActualItem], result: ElementResult, context: dict) -> None:
     picture_index = matches[expected["caption_of"]]
-    if picture_index is None:
+    if picture_index is None or context.get("format") in CAPTIONLESS_FORMATS:
         return
     captions = actual_items[picture_index].captions
     if not any(similarity(expected["text"], caption) >= TEXT_FAIL_THRESHOLD for caption in captions):
         result.add("DEGRADED", "nesting", "caption not linked to its picture")
+
+
+CAPTIONLESS_FORMATS = {"pptx"}
 
 
 def judge_missing_table(expected: dict, actual_items: list[ActualItem], claimed: set[int], expected_elements: list[dict], result: ElementResult) -> None:
@@ -643,18 +813,41 @@ def is_ancestor_match(expected: dict, actual_index: int, expected_elements: list
     return False
 
 
+GARBLED_FLOOR = 0.5
+
+
 def judge_missing_text(expected: dict, actual_items: list[ActualItem], result: ElementResult) -> None:
+    textual = [item for item in actual_items if item.table is None and item.picture is None]
     split = find_split(expected, actual_items)
     if split is not None:
         pieces, score = split
         result.add("DEGRADED", "split", f"split into {pieces} consecutive items")
         if score < 1.0:
-            result.add("DEGRADED", "text", f"text similarity {score:.2f} after joining")
+            result.add("DEGRADED", "text", f"text similarity {score_text(score)} after joining")
+        if expected["label"] in LABEL_MATCHED:
+            result.add("DEGRADED", "role", f"{expected['label']} found only as plain text")
         return
-    closest = closest_text(expected["text"], [item for item in actual_items if item.table is None])
-    if closest:
+    if expected["label"] == "formula":
+        key = latex_key(expected["text"])
+        if key and any(key in latex_key(item.text) for item in textual):
+            result.add("DEGRADED", "role", "formula found only as LaTeX inside text")
+            return
+    target = normalise(comparable(expected, expected["text"])).lower()
+    for item in actual_items:
+        if item.table is not None and any(similarity(comparable(expected, expected["text"]), cell.text) >= TEXT_FAIL_THRESHOLD for cell in item.table.data.table_cells):
+            result.add("DEGRADED", "nesting", "found inside a table cell")
+            return
+    holder = next((item for item in textual if target and target in normalise(item.text).lower() and len(normalise(item.text)) > len(target)), None)
+    if holder is not None:
+        result.add("FAIL", "merged", f"merged into a longer {holder.label} with neighbouring content")
+        return
+    closest = closest_text(expected["text"], textual)
+    if closest and closest[0] >= GARBLED_FLOOR:
         score, item = closest
-        result.add("FAIL", "missing", f"not found; closest {item.label} {item.text[:40]!r} at similarity {score:.2f}")
+        result.add("FAIL", "text", f"found only garbled; closest {item.label} {item.text[:40]!r} at similarity {score_text(score)}")
+    elif closest:
+        score, item = closest
+        result.add("FAIL", "missing", f"not found; closest {item.label} {item.text[:40]!r} at similarity {score_text(score)}")
     else:
         result.add("FAIL", "missing", "not found; no text detected")
 
@@ -723,6 +916,20 @@ def container_target(container: dict, matches: list[int | None], actual_items: l
     return None, ""
 
 
+def absorbing_text(texts: list[str], actual_items: list[ActualItem]) -> str:
+    wanted = [normalise(text).lower() for text in texts]
+    for item in actual_items:
+        haystack = normalise(item.text).lower()
+        if item.table is None and all(text in haystack for text in wanted):
+            return item.text
+    return ""
+
+
+def flatten_finding(result: ElementResult, reason: str) -> None:
+    result.findings = [finding for finding in result.findings if finding.kind not in {"missing", "merged", "text"}]
+    result.add("DEGRADED", "nesting", reason)
+
+
 def judge_containment(expected_elements: list[dict], matches: list[int | None], actual_items: list[ActualItem], document: DoclingDocument, results: list[ElementResult]) -> None:
     parents = parent_map(document)
     for position, expected in enumerate(expected_elements):
@@ -733,10 +940,15 @@ def judge_containment(expected_elements: list[dict], matches: list[int | None], 
         index = matches[position]
         if index is None:
             text = expected.get("text")
-            if text and normalise(text).lower() in normalise(container_text).lower():
+            holder_text = container_text
+            container_element = expected_elements[container["element"]]
+            if text and normalise(text).lower() not in normalise(container_text).lower() and matches[container["element"]] is None and container_element.get("text"):
+                holder_text = absorbing_text([container_element["text"], text], actual_items)
+                if holder_text:
+                    flatten_finding(results[container["element"]], "its nested content merged into its text")
+            if text and normalise(text).lower() in normalise(holder_text).lower():
                 result = results[position]
-                result.findings = [finding for finding in result.findings if finding.kind != "missing"]
-                result.add("DEGRADED", "nesting", "flattened into its container's text")
+                flatten_finding(result, "flattened into its container's text")
                 if expected.get("runs"):
                     result.add("DEGRADED", "inline", "formatting lost when flattened")
             continue
@@ -755,7 +967,13 @@ def judge_list_grouping(expected_elements: list[dict], matches: list[int | None]
             for position in positions:
                 results[position].add("DEGRADED", "split", f"list {list_id} split into {len(groups)} list groups")
     for position, expected in enumerate(expected_elements):
-        if "parent_item" not in expected or matches[position] is None:
+        if "parent_item" not in expected:
+            continue
+        if matches[position] is None:
+            item_expected = expected_elements[expected["parent_item"]]
+            if absorbing_text([item_expected["text"], expected["text"]], actual_items):
+                flatten_finding(results[position], "paragraph merged into its list item's text")
+                flatten_finding(results[expected["parent_item"]], "continuation paragraph merged into the item's text")
             continue
         item_match = matches[expected["parent_item"]]
         attached_to = actual_items[matches[position]].parent
@@ -774,7 +992,8 @@ def describe(result: ElementResult) -> str:
     return f"{element_name(result.expected)}: {'; '.join(finding.reason for finding in result.findings)}"
 
 
-def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
+def judge_case(spec: dict, document: DoclingDocument, config: str = "default") -> CaseResult:
+    context = {"format": spec.get("format"), "config": config}
     actual_items = flatten(document)
     expected_elements = spec["elements"]
     matches = align(expected_elements, actual_items)
@@ -813,16 +1032,16 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
             actual = actual_items[index]
             if expected["label"] == "table":
                 others = [other for other in expected_elements if other is not expected and other["label"] == "table"]
-                judge_table(expected, actual, others, result)
+                judge_table(expected, actual, others, result, actual_items, claimed)
                 if expected.get("hidden"):
                     judge_layer(expected, actual, result)
             else:
-                split = find_split(expected, actual_items) if similarity(expected["text"], actual.text) < TEXT_FAIL_THRESHOLD else None
-                judge_text(expected, actual, result, split)
+                split = find_split(expected, actual_items) if similarity(comparable(expected, expected["text"]), comparable(expected, actual.text)) < TEXT_FAIL_THRESHOLD else None
+                judge_text(expected, actual, result, context, split)
             if "parent" in expected:
                 judge_nesting(expected, actual, matches, actual_items, result)
             if "caption_of" in expected:
-                judge_caption_link(expected, matches, actual_items, result)
+                judge_caption_link(expected, matches, actual_items, result, context)
             if position not in ordered and not expected.get("order_free"):
                 result.add("DEGRADED", "order", "out of reading order")
         results.append(result)
@@ -837,7 +1056,8 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
     kinds = set().union(*(r.kinds for r in under_test))
     reasons = [describe(r) for r in under_test if r.findings] + filler_notes
     matched_count = sum(index is not None for index in ordered_matches)
-    if matched_count and len(ordered) / matched_count < ORDER_PASS_RATIO:
+    displaced = matched_count - len(ordered)
+    if matched_count and displaced >= MIN_DISPLACED_TO_FAIL and len(ordered) / matched_count < ORDER_PASS_RATIO:
         severity = "FAIL"
         kinds.add("order")
         reasons.append(f"reading order: {len(ordered)} of {matched_count} matched elements in order")
@@ -868,7 +1088,7 @@ def check_config(config_dir: Path, samples: Path | None = None) -> list[dict]:
             result = CaseResult("FAIL", ["missing"], ["conversion error: " + error_path.read_text(encoding="utf-8").strip().splitlines()[-1]])
         elif output_path.exists():
             try:
-                result = judge_case(spec, DoclingDocument.model_validate_json(output_path.read_text(encoding="utf-8")))
+                result = judge_case(spec, DoclingDocument.model_validate_json(output_path.read_text(encoding="utf-8")), config_dir.name)
             except Exception as error:
                 result = CaseResult("INVALID", [], [f"checker error: {type(error).__name__}: {error}"])
         else:

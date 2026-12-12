@@ -59,7 +59,7 @@ def page_blocks(fmt: str, script: str = "latin") -> list[Block]:
             cells += [Cell(row, 0, [field]), Cell(row, 1, [value])]
         return [Table(len(rows) + 1, 2, cells, under_test=True)]
     return [
-        Title(title, under_test=True),
+        Title(title),
         Text(intro, under_test=True),
         Heading(heading, level=1, under_test=True),
         Text(detail, under_test=True),

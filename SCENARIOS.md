@@ -33,6 +33,7 @@ An axis is tested in a format only if that format can express it. The **Formats*
 | `ocr-full` | `force_full_page_ocr` | text and scan cases |
 | `table-accurate` | TableFormer `ACCURATE` mode | table cases |
 | `enrich` | `do_formula_enrichment`, `do_code_enrichment`, `do_picture_classification`, `do_picture_description` | formula, code, picture and chart cases |
+| `structure` | `heading_hierarchy_options.enabled` (heading levels from bookmarks, numbering and font) and `script_position_options.enabled` (superscript and subscript) | heading and inline-formatting cases |
 | `vlm` | the vision-model pipeline with Granite Docling 258M | anything still failing |
 | `vlm-v2-500m` | the vision-model pipeline with Granite Docling V2 500M (preset `granite_docling_v2_500m`) | anything still failing, when chosen for a run |
 | `vlm-v2-2b` | the vision-model pipeline with Granite Docling V2 2B (preset `granite_docling_v2_2b`) | anything still failing, when chosen for a run |
@@ -54,7 +55,7 @@ Each feature is checked against the schema location in the second column.
 | List | `list_item` + `enumerated`, `marker`, nesting via `list` / `ordered_list` groups | all except CSV, XLSX |
 | Table | `table` → `data.table_cells` (spans, `column_header`, `row_header`) | all |
 | Picture | `picture` | PDF, image, DOCX, PPTX, HTML, MD |
-| Chart | `chart` | PDF, image, DOCX, PPTX, XLSX |
+| Chart | `picture`, classified as a chart | PDF, image, PPTX, XLSX (DOCX charts would be generated as images, not native charts) |
 | Caption | `caption`, linked through the parent's `captions` field | PDF, image, DOCX, HTML, AsciiDoc |
 | Footnote | `footnote` | PDF, image, DOCX, MD, AsciiDoc |
 | Page header/footer | `page_header` / `page_footer` in the `furniture` layer | PDF, image, DOCX |
@@ -124,7 +125,7 @@ Levels are listed in increasing difficulty. The **Ceiling** column says why the 
 |---|---|---|---|
 | Columns | 1, 2, 3, 4 | 4 columns is newspaper layout | PDF, image, DOCX |
 | Column balance | even, uneven, a full-width element between column sections | the mixed case is the ceiling | PDF, image, DOCX |
-| Floats | none, sidebar box, pull quote, figure interrupting a paragraph | all common magazine elements | PDF, image, DOCX |
+| Floats | none, sidebar box, pull quote, figure interrupting a paragraph | all common magazine elements | PDF, image, DOCX (no figure interrupting a paragraph: a DOCX paragraph cannot be interrupted, the file would hold two paragraphs) |
 | Text boxes (markup) | none, 1, 3 overlapping | overlapping boxes are the PPTX worst case | DOCX, PPTX |
 
 ### Lists
@@ -161,7 +162,7 @@ Levels are listed in increasing difficulty. The **Ceiling** column says why the 
 |---|---|---|---|
 | Picture kind | photo, diagram, logo, icon (< 32 px) | icons are the smallest that are still meaningful | PDF, image, DOCX, PPTX, HTML, MD |
 | Picture encoding (PDF) | raster, vector drawing, raster split into tiles | tiles are the worst case | PDF |
-| Chart type | bar, line, pie, stacked bar, scatter | covers the common chart families | PDF, image, DOCX, PPTX, XLSX |
+| Chart type | bar, line, pie, stacked bar, scatter | covers the common chart families | PDF, image, PPTX, XLSX |
 | Chart data recovery | detected only, title + axes, full data series | full data is the ceiling | same |
 | Caption position | below, above, beside | beside is the hardest | PDF, image, DOCX, HTML |
 | Caption linkage | 1 figure, 2 figures side by side with 2 captions | pairing is the test | PDF, image, DOCX, HTML |
@@ -343,9 +344,11 @@ Kinds:
 | `inline` | formatting (bold, italic, underline, strikethrough, super/subscript) or a link target lost, with the text intact |
 | `nesting` | a nested element is no longer linked to its container |
 | `split` | one expected table comes out as several tables |
-| `merged` | several expected tables come out as one table |
+| `merged` | several expected tables come out as one, or an element is absorbed into a longer neighbouring element |
 | `order` | reading order |
 | `missing` | not detected at all |
+
+**Labels follow Docling's schema and its own design.** Where DoclingDocument has a label or structure for a construct, it is expected. Where it has none, the closest representation Docling produces by design is expected (for example, an HTML definition list is a list whose terms are items and whose definitions are a nested list). `text` and `paragraph` are the same label: the schema reserves `paragraph` for markup formats.
 
 ### Rules
 Each finding sets a severity and adds a kind. An element's severity is the worst severity among its findings, and its kinds are the union of their kinds.
@@ -355,12 +358,15 @@ Each finding sets a severity and adds a kind. An element's severity is the worst
 | Finding | Severity | Kind |
 |---|---|---|
 | not detected | `FAIL` | `missing` |
+| absorbed into a longer neighbouring element (e.g. a heading merged into the paragraph after it) | `FAIL` | `merged` |
+| present only garbled (closest text similarity 0.5–<0.95) | `FAIL` | `text` |
+| found inside a table cell instead of as its own element | `DEGRADED` | `nesting` |
 | text similarity < 0.95 | `FAIL` | `text` |
 | text similarity 0.95–<1.0 | `DEGRADED` | `text` |
-| label wrong but adjacent (title↔section_header, text↔paragraph, list_item↔text) | `DEGRADED` | `role` |
+| label wrong but adjacent (title↔section_header, list_item↔text) | `DEGRADED` | `role` |
 | label wrong and not adjacent | `FAIL` | `role` |
 | wrong content layer (body ↔ furniture) | `FAIL` | `role` |
-| heading level wrong | `DEGRADED` | `structure` |
+| heading level wrong (judged only when the label is right) | `DEGRADED` | `structure` |
 | outside the longest in-order subsequence | `DEGRADED` | `order` |
 | a formatted run or link not kept with its formatting or target | `DEGRADED` | `inline` |
 | a paragraph split into consecutive items whose joined text matches (similarity ≥ 0.95) | `DEGRADED` | `split` |
@@ -370,10 +376,10 @@ Each finding sets a severity and adds a kind. An element's severity is the worst
 | Finding | Severity | Kind |
 |---|---|---|
 | `enumerated` wrong | `DEGRADED` | `role` |
-| numbered marker wrong or missing (compared by its number or letter, ignoring punctuation) | `DEGRADED` | `role` |
+| numbered marker wrong or missing (compared by its number or letter, ignoring punctuation); an empty marker on an enumerated item is accepted when the number equals the item's position, as Docling fills markers only when the source states them | `DEGRADED` | `role` |
 | list depth wrong (depth = number of list groups above the item) | `DEGRADED` | `structure` |
 | a top-level list comes out as more than one list group | `DEGRADED` | `split` |
-| an item's second paragraph is not attached to its list item | `DEGRADED` | `nesting` |
+| an item's second paragraph is not attached to its list item, or merged into the item's text | `DEGRADED` | `nesting` |
 
 Bullet glyphs are not compared: for bullets, the test is whether the item is still recognised as a list item.
 
@@ -382,12 +388,12 @@ Bullet glyphs are not compared: for bullets, the test is whether the item is sti
 | Finding | Severity | Kind |
 |---|---|---|
 | picture or chart not detected | `FAIL` | `missing` |
-| `picture` where `chart` is expected, or the reverse | `DEGRADED` | `role` |
+| a chart classified as something other than a chart (Docling's picture classification, where it is present) | `DEGRADED` | `role` |
 | chart title and axis labels (or data values) not recovered at all, for cases that check them | `FAIL` | `missing` |
 | some but not all of them recovered | `DEGRADED` | `text` |
 | caption text extracted but not linked to its picture | `DEGRADED` | `nesting` |
 
-Pictures match in document order. Chart labels and values count as recovered when they appear in the chart data Docling attaches to the picture, or anywhere in the extracted text or tables. (In XLSX the chart's data cells are part of the sheet, so they are always present.)
+Charts are expected as `picture`: the `chart` label is deprecated in docling-core, and chart identity is a picture classification (`bar_chart`, `line_chart`, …). Without a classification the label is not judged. Pictures match in document order. Chart labels and values count as recovered, as whole words, when they appear in the chart data Docling attaches to the picture, in text inside the picture, or anywhere in the extracted text or tables. (In XLSX the chart's data cells are part of the sheet, so they are always present.)
 
 **Footnotes, furniture, references**
 
@@ -398,30 +404,32 @@ Pictures match in document order. Chart labels and values count as recovered whe
 | contents entries extracted, but not as a `document_index` | `DEGRADED` | `role` |
 | some contents entries missing from the `document_index` | `DEGRADED` | `text` |
 
-Footnotes and page furniture are `order_free`. Footnotes may sit in either the `body` or the `furniture` layer: both are legitimate for page-bottom notes. In PDF and image every page's header and footer is expected; in DOCX each distinct header and the footer are expected once, since the file stores them per section, not per page.
+Footnotes are compared without their leading marker (`1`, `[^1]:`, `¹`), since DOCX and others store the number as a field rather than text. Footnotes and page furniture are `order_free`. Footnotes may sit in either the `body` or the `furniture` layer: both are legitimate for page-bottom notes. In PDF and image every page's header and footer is expected; in DOCX each distinct header and the footer are expected once, since the file stores them per section, not per page.
 
 **Formulas and code**
 
 | Finding | Severity | Kind |
 |---|---|---|
-| formula detected, but its LaTeX similarity < 0.80 (including empty, i.e. not decoded) | `FAIL` | `text` |
+| formula detected but not decoded (empty text), in PDF or image under a configuration without formula enrichment: Docling leaves it empty by design | `DEGRADED` | `text` |
+| formula detected, but its LaTeX similarity < 0.80 (including empty elsewhere) | `FAIL` | `text` |
 | formula LaTeX similarity 0.80–<1.0 | `DEGRADED` | `text` |
-| code text intact, but line breaks or indentation lost | `DEGRADED` | `structure` |
-| code language missing or wrong | `DEGRADED` | `role` |
-| `text` where `formula` or `code` is expected | `DEGRADED` | `role` |
+| code text intact, but line breaks or indentation lost (not judged in PDF or image without code enrichment) | `DEGRADED` | `structure` |
+| code language missing or wrong (not judged in PDF or image without code enrichment, nor in DOCX, which cannot declare one) | `DEGRADED` | `role` |
+| `text` where `formula` or `code` is expected, including a formula found only as LaTeX inside text or split into tokens | `DEGRADED` | `role` |
+| any other label where `formula` or `code` is expected | `FAIL` | `role` |
 
-Formulas and code blocks also match by label, so a detected-but-undecoded formula is graded on its text, not as missing. LaTeX is compared after removing whitespace and spacing commands (`\,`, `\;`, `\quad`, `\left`, `\right`, `\displaystyle`); equivalent but differently written LaTeX counts as `DEGRADED`. Code is compared with tabs expanded to 4 spaces.
+Formulas and code blocks also match by label, so a detected-but-undecoded formula is graded on its text, not as missing. LaTeX is compared after removing delimiters (`$`, `$$`, `\[ \]`, `\( \)`), whitespace, spacing commands (`\,`, `\;`, `\quad`, `\left`, `\right`, `\displaystyle`) and `aligned`/`array` wrappers, after unescaping `\&`, writing `[\begin{matrix}…]` as `bmatrix`, and dropping braces around single tokens (`x_{i}` = `x_i`). Other equivalent but differently written LaTeX counts as `DEGRADED`. Code is compared with tabs expanded to 4 spaces.
 
 **Forms and checkboxes** (judged against the whole document, not matched to one element)
 
 | Finding | Severity | Kind |
 |---|---|---|
-| every key-value pair recovered as structure (Docling key-value or form graphs, or field items) | `PASS` | |
+| every key-value pair recovered as structure: Docling key-value or form graphs, field items, a `key_value_area` or `form_area` group holding the key and value, or a table row with the key and value in separate cells | `PASS` | |
 | every key and value present, but some only as plain text | `DEGRADED` | `role` |
 | some keys or values missing | `DEGRADED` | `text` |
 | no pair found | `FAIL` | `missing` |
 | checked state carried by `checkbox_selected`/`checkbox_unselected` | `PASS` | |
-| checked state only readable from a glyph in the text (☑, ☐, [x]) | `DEGRADED` | `role` |
+| checked state only readable from a glyph in the text (☑, ☐, [x]), read from the glyph just before the option, including inside longer text or table rows | `DEGRADED` | `role` |
 | checked state lost or wrong, or option text missing | `FAIL` | `missing` |
 
 An empty form value is satisfied when its key is present.
@@ -444,7 +452,9 @@ An empty form value is satisfied when its key is present.
 | not detected; its cells are spread over 2 or more output tables | `FAIL` | `split` |
 | not detected; its cells are inside an output table matched to another expected table | `FAIL` | `merged` |
 | grid shape wrong; the output table also holds another expected table's cells | `FAIL` | `merged` |
+| grid shape wrong; its cells are spread over this and other unmatched output tables | `FAIL` | `split` |
 | grid shape wrong otherwise | `FAIL` | `structure` |
+| hidden spreadsheet rows included in the table (the schema has no per-row hidden layer) | `DEGRADED` | `role` |
 | < 90% of the cells have exact text | `FAIL` | `text` |
 | 90–<100% of the cells have exact text | `DEGRADED` | `text` |
 | span or missing-cell errors: 1–2 | `DEGRADED` | `structure` |
@@ -452,7 +462,7 @@ An empty form value is satisfied when its key is present.
 | any header flag wrong | `DEGRADED` | `role` |
 | nested table not linked from its parent cell | `DEGRADED` | `nesting` |
 
-- **Header flags:** a wrong header flag never makes a case `FAIL` by itself. The content stays usable; only its header semantics are wrong.
+- **Header flags:** a wrong header flag never makes a case `FAIL` by itself. The content stays usable; only its header semantics are wrong. Section rows (`row_section`) accept either value of `row_header`, since Docling assigns one label per cell; a first-column cell spanning rows may also be a `row_header`. Header flags are not judged in XLSX and CSV, which have no header markup.
 - **Empty cells:** if the expected cell is empty, it is satisfied when the output has no cell at that position, or has a cell with empty text. A non-empty output cell there counts as a cell with inexact text.
 - **Nested tables:** a cell that holds a nested table is not compared by text. The inner table is judged as its own table, and it must be linked from that cell (`RichTableCell.ref`).
 
@@ -463,7 +473,7 @@ Elements with no single correct position (a sidebar, a pull quote) are marked `o
 
 | Finding | Severity | Kind |
 |---|---|---|
-| the longest in-order subsequence covers < 90% of the matched elements | `FAIL` | `order` |
+| the longest in-order subsequence covers < 90% of the matched elements, with at least 2 elements out of order | `FAIL` | `order` |
 
 ### Case verdict
 The case severity is the worst severity among the elements under test, and the case kinds are the union of their kinds.

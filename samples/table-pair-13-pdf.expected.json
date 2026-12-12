@@ -58,7 +58,7 @@
         {
           "row": 1,
           "col": 0,
-          "text": "",
+          "text": "144,436.50 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -69,7 +69,7 @@
         {
           "row": 1,
           "col": 1,
-          "text": "",
+          "text": "145,671.00 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -80,7 +80,7 @@
         {
           "row": 1,
           "col": 2,
-          "text": "East 119",
+          "text": "146,905.50 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -91,7 +91,7 @@
         {
           "row": 2,
           "col": 0,
-          "text": "North 133",
+          "text": "164,188.50 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -102,7 +102,7 @@
         {
           "row": 2,
           "col": 1,
-          "text": "South 134",
+          "text": "165,423.00 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -113,7 +113,7 @@
         {
           "row": 2,
           "col": 2,
-          "text": "East 135",
+          "text": "166,657.50 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -131,15 +131,15 @@
     "rowspan": "1",
     "header-rows": "1",
     "borders": "none",
-    "empty-cells": "40",
-    "cell-text": "single",
-    "cell-content": "words",
-    "rotation": "0",
+    "empty-cells": "10",
+    "cell-text": "multi-line",
+    "cell-content": "numbers",
+    "rotation": "90",
     "source": "born-digital",
     "skew": "0",
     "noise": "none",
-    "font-size": "8",
-    "font-style": "sans",
-    "contrast": "black-on-white"
+    "font-size": "6",
+    "font-style": "serif",
+    "contrast": "grey-on-white"
   }
 }

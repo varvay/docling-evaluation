@@ -35,7 +35,7 @@
     {
       "label": "code",
       "text": "total = 0\nfor item in items:\n    total += item.cost",
-      "language": "python",
+      "language": null,
       "under_test": true,
       "container": {
         "element": 3,

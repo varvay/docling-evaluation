@@ -135,11 +135,11 @@
     "cell-text": "multi-line",
     "cell-content": "codes",
     "rotation": "90",
-    "source": "scanned-200",
+    "source": "scanned-300",
     "skew": "0",
     "noise": "none",
-    "font-size": "8",
-    "font-style": "decorative",
-    "contrast": "white-on-dark"
+    "font-size": "6",
+    "font-style": "sans",
+    "contrast": "text-on-photo"
   }
 }

@@ -19,7 +19,7 @@
     {
       "label": "code",
       "text": "public class Totals {\n    public static int sum(int[] values) {\n        int total = 0;\n        for (int value : values) {\n            total += value;\n        }\n        return total;\n    }\n}",
-      "language": "java",
+      "language": null,
       "under_test": true
     },
     {

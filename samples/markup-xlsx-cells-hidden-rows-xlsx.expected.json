@@ -144,7 +144,15 @@
           "row_section": false,
           "nested": false
         }
-      ]
+      ],
+      "hidden_rows": [
+        [
+          "Crates",
+          "30",
+          "15"
+        ]
+      ],
+      "judge_flags": false
     }
   ]
 }

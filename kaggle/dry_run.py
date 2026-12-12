@@ -12,7 +12,7 @@ INPUT = BUILD / "input" / "test-set"
 WORKING = BUILD / "working"
 CASES = ["baseline-none-0-md", "table-colspan-2-pdf", "table-nesting-1-pdf"]
 REAL_CASES = ["baseline-none-0-md"]
-RERUN_CONFIGS = ["table-accurate", "ocr-full", "enrich"]
+RERUN_CONFIGS = ["table-accurate", "ocr-full", "enrich", "structure"]
 
 
 def git(*args: str, cwd: Path) -> str:

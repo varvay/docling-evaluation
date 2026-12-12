@@ -23,12 +23,18 @@ SENTENCES = [
 ]
 
 
+PLACES = ["northern", "southern", "eastern", "western", "central", "coastal", "inland", "harbour"]
+
+
 def prose(words: int, offset: int = 0) -> str:
     chosen: list[str] = []
     count = 0
     index = offset
     while count < words:
         sentence = SENTENCES[index % len(SENTENCES)]
+        if index >= len(SENTENCES):
+            place = PLACES[(index // len(SENTENCES) - 1) % len(PLACES)]
+            sentence = f"In the {place} office, {sentence[0].lower()}{sentence[1:]}"
         chosen.append(sentence)
         count += len(sentence.split())
         index += 1

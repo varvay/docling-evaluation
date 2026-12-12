@@ -8812,7 +8812,8 @@
           "row_section": false,
           "nested": false
         }
-      ]
+      ],
+      "judge_flags": false
     }
   ]
 }

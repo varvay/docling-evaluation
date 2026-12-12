@@ -71,6 +71,8 @@ def valid(levels: dict[str, str]) -> bool:
             return False
         if fmt == "pptx" and rows > 15:
             return False
+        if rows >= 20 and rows < 100 and levels.get("cell-text") == "multi-line" and levels.get("font-size", "11") == "11":
+            return False
     if fmt in {"md", "csv"} and (levels.get("colspan", "1") != "1" or levels.get("rowspan", "1") != "1" or levels.get("header-rows", "1") != "1"):
         return False
     if fmt == "csv" and levels.get("cell-text", "single") != "single":

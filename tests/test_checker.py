@@ -1,4 +1,4 @@
-from docling_core.types.doc import ContentLayer, DocItemLabel, DoclingDocument, TableCell, TableData
+from docling_core.types.doc import ContentLayer, DocItemLabel, DoclingDocument, GroupLabel, TableCell, TableData
 from docling_core.types.doc.document import Formatting
 
 import check
@@ -109,8 +109,15 @@ def test_one_displaced_paragraph_among_many_is_degraded_order():
     assert (result.severity, result.kinds) == ("DEGRADED", ["order"])
 
 
-def test_mostly_out_of_order_fails_order():
+def test_one_swapped_pair_is_degraded_order_only():
     result = judge(spec(title(), text(INTRO), text(BODY)), document_with(BODY, INTRO))
+    assert result.severity == "DEGRADED"
+    assert "order" in result.kinds
+
+
+def test_mostly_out_of_order_fails_order():
+    paragraphs = PARAGRAPHS[:5]
+    result = judge(spec(title(), *[text(paragraph) for paragraph in paragraphs]), document_with(*reversed(paragraphs)))
     assert result.severity == "FAIL"
     assert "order" in result.kinds
 
@@ -223,12 +230,41 @@ def test_footnote_in_furniture_layer_passes():
     assert (result.severity, result.kinds) == ("PASS", [])
 
 
-def test_chart_labelled_picture_is_degraded_role():
+CHART = {"label": "chart", "kind": "bar", "check": "detected", "under_test": True, "chart": {"title": "Revenue by region", "axes": ["Region", "Revenue"], "values": [1, 2]}}
+
+
+def test_unclassified_chart_detected_as_picture_passes():
     document = document_with(INTRO)
     document.add_picture()
-    chart = {"label": "chart", "kind": "bar", "check": "detected", "under_test": True}
-    result = judge(spec(title(), text(INTRO, under_test=False), chart), document)
+    result = judge(spec(title(), text(INTRO, under_test=False), CHART), document)
+    assert result.severity == "PASS", result.reasons
+
+
+def test_chart_classified_as_photograph_is_degraded_role():
+    from docling_core.types.doc.document import PictureClassificationMetaField, PictureClassificationPrediction, PictureMeta
+
+    document = document_with(INTRO)
+    picture = document.add_picture()
+    picture.meta = PictureMeta(classification=PictureClassificationMetaField(predictions=[PictureClassificationPrediction(class_name="photograph")]))
+    result = judge(spec(title(), text(INTRO, under_test=False), CHART), document)
     assert (result.severity, result.kinds) == ("DEGRADED", ["role"])
+
+
+def test_chart_text_inside_the_picture_counts_and_words_match_whole():
+    document = DoclingDocument(name="unit")
+    document.add_title(text=TITLE)
+    document.add_text(label=DocItemLabel.TEXT, text="Figures from the regional offices.")
+    picture = document.add_picture()
+    for label in ["Revenue by region", "Region", "Revenue"]:
+        document.add_text(label=DocItemLabel.TEXT, text=label, parent=picture)
+    chart = CHART | {"check": "title-axes"}
+    assert judge(spec(title(), text("Figures from the regional offices.", under_test=False), chart), document).severity == "PASS"
+    bare = DoclingDocument(name="unit")
+    bare.add_title(text=TITLE)
+    bare.add_text(label=DocItemLabel.TEXT, text="Figures from the regional offices.")
+    bare.add_picture()
+    result = judge(spec(title(), text("Figures from the regional offices.", under_test=False), chart), bare)
+    assert "missing" in result.kinds, result.reasons
 
 
 def test_caption_not_linked_to_its_picture_is_degraded_nesting():
@@ -276,3 +312,103 @@ def test_repeated_paragraph_bodies_are_matched_in_order():
     ocr_second = second.replace("Paragraph 2.", "Paragraph 2 .")
     result = judge(spec(title(), text(first), text(second), text(seventh), text(eighth)), document_with(first, ocr_second, seventh, eighth))
     assert (result.severity, result.kinds) == ("DEGRADED", ["text"]), result.reasons
+
+
+def test_paragraph_label_is_the_same_as_text():
+    document = DoclingDocument(name="unit")
+    document.add_title(text=TITLE)
+    document.add_text(label=DocItemLabel.PARAGRAPH, text=INTRO)
+    assert judge(spec(title(), text(INTRO)), document).severity == "PASS"
+
+
+def test_footnote_number_is_ignored_when_comparing():
+    document = document_with(INTRO)
+    document.add_text(label=DocItemLabel.FOOTNOTE, text="Figures are provisional.")
+    note = {"label": "footnote", "text": "1 Figures are provisional.", "under_test": True, "order_free": True}
+    assert judge(spec(title(), text(INTRO, under_test=False), note), document).severity == "PASS"
+
+
+def test_formatted_heading_takes_its_label_from_the_owning_item():
+    document = DoclingDocument(name="unit")
+    document.add_title(text=TITLE)
+    heading = document.add_heading(text="", level=1)
+    group = document.add_inline_group(parent=heading)
+    document.add_text(label=DocItemLabel.TEXT, text="Regional ", parent=group)
+    document.add_text(label=DocItemLabel.TEXT, text="results", parent=group, formatting=Formatting(bold=True))
+    expected = {"label": "section_header", "text": "Regional results", "level": 1, "under_test": True,
+                "runs": [{"text": "results", "bold": True, "italic": False, "underline": False, "strikethrough": False, "script": "baseline", "link": None}]}
+    result = judge(spec(title(), expected), document)
+    assert result.severity == "PASS", result.reasons
+
+
+def test_empty_marker_on_a_numbered_list_is_implied_by_position():
+    document = DoclingDocument(name="unit")
+    document.add_title(text=TITLE)
+    group = document.add_list_group()
+    for item in ["First step", "Second step"]:
+        document.add_list_item(text=item, enumerated=True, marker="", parent=group)
+    items = [{"label": "list_item", "text": item, "under_test": True, "enumerated": True, "depth": 1, "list": "a", "marker": f"{n}."} for n, item in enumerate(["First step", "Second step"], start=1)]
+    assert judge(spec(title(), *items), document).severity == "PASS"
+
+
+def test_undecoded_formula_is_degraded_under_default_and_fails_under_enrich():
+    document = document_with(INTRO)
+    document.add_text(label=DocItemLabel.FORMULA, text="")
+    formula = {"label": "formula", "text": "\\frac{a+b}{c}", "under_test": True}
+    case = spec(title(), text(INTRO, under_test=False), formula)
+    assert check.judge_case(case, document, "default").severity == "DEGRADED"
+    assert check.judge_case(case, document, "enrich").severity == "FAIL"
+
+
+def test_equivalent_latex_forms_compare_equal():
+    assert check.latex_key("$$ x_{i} + y^{2} $$") == check.latex_key("x_i + y^2")
+    assert check.latex_key("[\\begin{matrix} a & b \\end{matrix}]") == check.latex_key("\\begin{bmatrix} a & b \\end{bmatrix}")
+    assert check.latex_key("\\begin{aligned} a &= b \\end{aligned}") == check.latex_key("a &= b")
+
+
+def test_checkbox_state_is_read_from_the_glyph_before_its_option():
+    document = document_with("Attached documents: \u2611 Signed contract \u2610 Proof of address")
+    group = {"label": "checkbox_group", "options": [{"text": "Signed contract", "checked": True}, {"text": "Proof of address", "checked": False}], "under_test": True, "order_free": True}
+    result = judge(spec(title(), group), document)
+    assert (result.severity, result.kinds) == ("DEGRADED", ["role"]), result.reasons
+
+
+def test_heading_merged_into_a_paragraph_is_reported_as_merged():
+    document = document_with("Overview " + BODY)
+    expected = {"label": "section_header", "text": "Overview", "level": 1, "under_test": True}
+    result = judge(spec(title(), expected, text(BODY, under_test=False)), document)
+    assert "merged" in result.kinds and "missing" not in result.kinds, result.reasons
+
+
+def test_section_row_accepts_either_row_header_flag():
+    rows = [["Item", "Value"], ["Assets", ""], ["Cash", "10"]]
+    table = expected_table(rows)
+    for cell in table["cells"]:
+        if cell["row"] == 1 and cell["col"] == 0:
+            cell["row_header"] = cell["row_section"] = True
+    data = grid(rows)
+    for cell in data.table_cells:
+        if cell.start_row_offset_idx == 1 and cell.start_col_offset_idx == 0:
+            cell.row_section = True
+    document = document_with()
+    document.add_table(data=data)
+    assert judge(spec(title(), table), document).severity == "PASS"
+
+
+def test_exposed_hidden_rows_are_degraded_not_fail():
+    visible = [["Item", "Qty"], ["Pens", "4"], ["Ink", "2"]]
+    table = expected_table(visible) | {"hidden_rows": [["Paper", "9"]]}
+    document = document_with()
+    document.add_table(data=grid([["Item", "Qty"], ["Pens", "4"], ["Paper", "9"], ["Ink", "2"]]))
+    result = judge(spec(title(), table), document)
+    assert (result.severity, result.kinds) == ("DEGRADED", ["role"]), result.reasons
+
+
+def test_key_value_area_counts_as_structure():
+    document = DoclingDocument(name="unit")
+    document.add_title(text=TITLE)
+    area = document.add_group(label=GroupLabel.KEY_VALUE_AREA)
+    document.add_text(label=DocItemLabel.TEXT, text="Name", parent=area)
+    document.add_text(label=DocItemLabel.TEXT, text="Jane Doe", parent=area)
+    form = {"label": "form", "pairs": [["Name", "Jane Doe"]], "under_test": True, "order_free": True}
+    assert judge(spec(title(), form), document).severity == "PASS"

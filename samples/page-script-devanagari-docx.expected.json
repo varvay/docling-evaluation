@@ -9,7 +9,7 @@
     {
       "label": "title",
       "text": "\u0924\u094d\u0930\u0948\u092e\u093e\u0938\u093f\u0915 \u0938\u0902\u091a\u093e\u0932\u0928 \u0930\u093f\u092a\u094b\u0930\u094d\u091f",
-      "under_test": true
+      "under_test": false
     },
     {
       "label": "text",

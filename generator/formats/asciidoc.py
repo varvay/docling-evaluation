@@ -103,7 +103,7 @@ def block_lines(block) -> list[str]:
     elif isinstance(block, Heading):
         if block.level > MAX_HEADING_LEVEL:
             raise Unsupported("AsciiDoc sections stop at level 5")
-        lines += [f"{'=' * (block.level + 1)} {block.text}", ""]
+        lines += [f"{'=' * (block.level + 1)} " + "".join(run_markup(run) for run in block.parts()), ""]
     elif isinstance(block, Text):
         lines += ["".join(run_markup(run) for run in block.parts()), ""]
     elif isinstance(block, Table):

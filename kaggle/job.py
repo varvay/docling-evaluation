@@ -7,7 +7,7 @@ This notebook is started by `kaggle/remote.py push`, which pins the git commit, 
 Docling release and the re-run configurations below. It clones the repository at that commit, verifies the
 attached test set against the commit's manifest, installs that Docling release, runs Docling's default pipeline
 on every case across both GPUs, re-runs the PDF and image cases that did not pass under the re-run
-configurations (by default vlm, table-accurate, ocr-full and enrich), and writes RESULTS.md plus every
+configurations (by default vlm, table-accurate, ocr-full, enrich and structure), and writes RESULTS.md plus every
 DoclingDocument to the output.
 """
 import hashlib
@@ -33,7 +33,7 @@ REPO = WORKING / "repo"
 RESULTS = WORKING / "results"
 DOCLING_VERSION = os.environ.get("JOB_DOCLING_VERSION", "")
 RERUN_CONFIGS = os.environ.get("JOB_CONFIGS", "")
-DEFAULT_RERUN_CONFIGS = ["vlm", "table-accurate", "ocr-full", "enrich"]
+DEFAULT_RERUN_CONFIGS = ["vlm", "table-accurate", "ocr-full", "enrich", "structure"]
 GPU_ONLY_CONFIGS = {"vlm", "vlm-v2-500m", "vlm-v2-2b"}
 NEW_TRANSFORMERS_CONFIGS = {"vlm-v2-500m", "vlm-v2-2b"}
 LAYOUT_SUFFIXES = ("-pdf", "-image")

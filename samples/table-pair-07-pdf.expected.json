@@ -123,12 +123,12 @@
     "empty-cells": "0",
     "cell-text": "single",
     "cell-content": "numbers",
-    "rotation": "90",
-    "source": "scanned-300",
+    "rotation": "0",
+    "source": "scanned-200",
     "skew": "1",
     "noise": "light",
-    "font-size": "6",
-    "font-style": "sans",
-    "contrast": "text-on-photo"
+    "font-size": "8",
+    "font-style": "mono",
+    "contrast": "grey-on-white"
   }
 }

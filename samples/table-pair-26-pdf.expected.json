@@ -69,7 +69,7 @@
         {
           "row": 1,
           "col": 2,
-          "text": "I1O20-l1S5",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -80,7 +80,7 @@
         {
           "row": 2,
           "col": 0,
-          "text": "I2O00-l1S5",
+          "text": "North 133",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -91,7 +91,7 @@
         {
           "row": 2,
           "col": 1,
-          "text": "I2O10-l1S5",
+          "text": "South 134",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -102,7 +102,7 @@
         {
           "row": 2,
           "col": 2,
-          "text": "I2O20-l1S5",
+          "text": "East 135",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -119,16 +119,16 @@
     "colspan": "2",
     "rowspan": "1",
     "header-rows": "1",
-    "borders": "horizontal",
-    "empty-cells": "0",
+    "borders": "none",
+    "empty-cells": "40",
     "cell-text": "single",
-    "cell-content": "codes",
+    "cell-content": "words",
     "rotation": "0",
-    "source": "born-digital",
+    "source": "scanned-200",
     "skew": "0",
     "noise": "none",
-    "font-size": "6",
-    "font-style": "serif",
-    "contrast": "white-on-dark"
+    "font-size": "4",
+    "font-style": "sans",
+    "contrast": "black-on-white"
   }
 }
