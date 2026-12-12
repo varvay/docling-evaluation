@@ -69,7 +69,7 @@ Born-digital PDF is robust because Docling reads its text layer. Everything that
 
 - **PDF and DOCX read 1–4 columns, uneven columns, a full-width paragraph between column sections, sidebars and pull quotes in order.** DOCX and PPTX text boxes, up to 3 overlapping, also come out in order.
 - **A figure in the middle of a paragraph splits it in two** (`DEGRADED [split]`).
-- **Image input fails even on a single-column page:** OCR text errors on long paragraphs, with paragraphs missing or out of order. (`reading-order-*-image`)
+- **Image input reads a single column in order** (only OCR text slips, `DEGRADED [text]`), **but fails from 2 columns up:** lines from neighbouring columns are merged into one paragraph and paragraphs are split or reordered (e.g. `reading-order-columns-3-image` joins "Paragraph 5" and "Paragraph 9"). A figure, sidebar or pull quote on an image page has the same effect.
 - **`vlm` fixes most of what fails:** 7 of 13 hard cases become `PASS`.
 
 ## Pictures, charts, captions
