@@ -21,6 +21,7 @@ DATASET_SLUG = "docling-evaluation-test-set"
 DATASET_ARCHIVE = "test-set.zip"
 KERNEL_SLUG = "docling-evaluation-run"
 KERNEL_TITLE = "Docling Evaluation Run"
+KERNEL_FILE = "job.ipynb"
 KERNEL_KEYWORDS = ["nlp", "gpu"]
 TEST_SETS = ROOT / "kaggle" / "test-sets.json"
 DESCRIPTION = ROOT / "kaggle" / "dataset-description.md"
@@ -175,6 +176,25 @@ def publish_test_set(fingerprint: str, commit: str) -> None:
     print(f"recorded test set {fingerprint} as dataset version {version} in {TEST_SETS.relative_to(ROOT)}; commit that file")
 
 
+def job_notebook(job: str) -> dict:
+    docstring = re.match(r'"""(.*?)"""\n', job, re.DOTALL)
+    intro = docstring.group(1).strip() if docstring else KERNEL_TITLE
+    code = job[docstring.end():] if docstring else job
+
+    def cell(kind: str, source: str) -> dict:
+        lines = source.splitlines(keepends=True)
+        if kind == "markdown":
+            return {"cell_type": "markdown", "metadata": {}, "source": lines}
+        return {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": lines}
+
+    return {
+        "cells": [cell("markdown", f"# {KERNEL_TITLE}\n\n{intro}\n"), cell("code", code)],
+        "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python"}},
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+
+
 def stage_kernel(commit: str, fingerprint: str, docling: str = "", configs: str = "") -> Path:
     target = BUILD / "kernel"
     shutil.rmtree(target, ignore_errors=True)
@@ -187,14 +207,14 @@ def stage_kernel(commit: str, fingerprint: str, docling: str = "", configs: str 
     job = job.replace(JOB_CONSTANTS["EXPECTED_FINGERPRINT"], f'EXPECTED_FINGERPRINT = "{fingerprint}"')
     job = job.replace(JOB_CONSTANTS["DOCLING_VERSION"], f'DOCLING_VERSION = "{docling}"')
     job = job.replace(JOB_CONSTANTS["RERUN_CONFIGS"], f'RERUN_CONFIGS = "{configs}"')
-    (target / "job.py").write_text(job, encoding="utf-8")
+    (target / KERNEL_FILE).write_text(json.dumps(job_notebook(job), indent=1), encoding="utf-8")
     metadata = {
         "id": f"{OWNER}/{KERNEL_SLUG}",
         "title": KERNEL_TITLE,
         "keywords": KERNEL_KEYWORDS,
-        "code_file": "job.py",
+        "code_file": KERNEL_FILE,
         "language": "python",
-        "kernel_type": "script",
+        "kernel_type": "notebook",
         "is_private": False,
         "enable_gpu": True,
         "enable_internet": True,
@@ -431,7 +451,7 @@ def fetch(version: int | None, fingerprint: str | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook, and fetch published test sets.")
-    parser.add_argument("action", choices=["push", "publish", "save-notebook", "status", "pull", "archive", "fetch", "fetch-run", "describe"])
+    parser.add_argument("action", choices=["push", "publish", "status", "pull", "archive", "fetch", "fetch-run", "describe"])
     parser.add_argument("run", nargs="?", help="run id for archive and fetch-run, such as kaggle-v7")
     parser.add_argument("--docling", default="", help="Docling release to run, such as 2.158.0 (the locked version when omitted)")
     parser.add_argument("--configs", default="", help="comma-separated re-run configs, such as vlm,vlm-v2-500m (the default set when omitted)")
@@ -443,9 +463,6 @@ def main() -> None:
         if not args.skip_tests:
             run_tests()
         push(args.docling, args.configs)
-    elif args.action == "save-notebook":
-        commit = require_published_commit()
-        print(kaggle("kernels", "push", "-p", str(stage_kernel(commit, test_set_fingerprint())), "--no-run").stdout)
     elif args.action == "publish":
         publish_test_set(test_set_fingerprint(), require_published_commit())
     elif args.action == "fetch":

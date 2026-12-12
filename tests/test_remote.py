@@ -11,8 +11,20 @@ sys.path.insert(0, str(ROOT / "kaggle"))
 import remote
 
 
+def notebook_code(kernel: Path) -> str:
+    notebook = json.loads((kernel / remote.KERNEL_FILE).read_text(encoding="utf-8"))
+    assert [cell["cell_type"] for cell in notebook["cells"]] == ["markdown", "code"]
+    return "".join(notebook["cells"][1]["source"])
+
+
+def test_staged_notebook_runs_the_job_code():
+    code = notebook_code(remote.stage_kernel("0123456789abcdef", "feedfacecafe"))
+    compile(code, "job.ipynb", "exec")
+    assert "def main()" in code and code.rstrip().endswith("main()")
+
+
 def test_stage_kernel_pins_commit_and_test_set():
-    job = (remote.stage_kernel("0123456789abcdef", "feedfacecafe") / "job.py").read_text(encoding="utf-8")
+    job = notebook_code(remote.stage_kernel("0123456789abcdef", "feedfacecafe"))
     assert 'COMMIT = "0123456789abcdef"' in job
     assert 'EXPECTED_FINGERPRINT = "feedfacecafe"' in job
     assert 'os.environ.get("JOB_COMMIT"' not in job
@@ -30,7 +42,7 @@ def test_stage_dataset_holds_only_the_test_set():
 
 
 def test_stage_kernel_pins_docling_release_and_configs():
-    job = (remote.stage_kernel("0123456789abcdef", "feedfacecafe", "2.158.0", "vlm,vlm-v2-500m") / "job.py").read_text(encoding="utf-8")
+    job = notebook_code(remote.stage_kernel("0123456789abcdef", "feedfacecafe", "2.158.0", "vlm,vlm-v2-500m"))
     assert 'DOCLING_VERSION = "2.158.0"' in job
     assert 'RERUN_CONFIGS = "vlm,vlm-v2-500m"' in job
 
