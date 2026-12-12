@@ -8,7 +8,9 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -32,6 +34,8 @@ RESULTS_SUBTITLE = "Raw Docling outputs of every evaluation run, one dataset ver
 RESULTS_DESCRIPTION = ROOT / "kaggle" / "results-description.md"
 RUNS = ROOT / "kaggle" / "runs.json"
 RUN_STORE = ROOT / "runs"
+DOWNLOAD_THREADS = 16
+DOWNLOAD_ATTEMPTS = 3
 JOB_CONSTANTS = {
     "COMMIT": 'COMMIT = os.environ.get("JOB_COMMIT", "")',
     "EXPECTED_FINGERPRINT": 'EXPECTED_FINGERPRINT = os.environ.get("JOB_EXPECTED_FINGERPRINT", "")',
@@ -261,11 +265,52 @@ def recorded_runs() -> dict[str, dict]:
     return json.loads(RUNS.read_text(encoding="utf-8")) if RUNS.exists() else {}
 
 
+def output_files() -> list[tuple[str, str]]:
+    from kaggle import api
+    from kagglesdk.kernels.types.kernels_api_service import ApiListKernelSessionOutputRequest
+
+    files, token = [], None
+    with api.build_kaggle_client() as client:
+        while True:
+            request = ApiListKernelSessionOutputRequest()
+            request.user_name, request.kernel_slug = OWNER, KERNEL_SLUG
+            if token:
+                request.page_token = token
+            response = client.kernels.kernels_api_client.list_kernel_session_output(request)
+            files += [(item.file_name, item.url) for item in response.files]
+            token = response.next_page_token
+            if not token:
+                return files
+
+
+def download_file(target: Path, name: str, url: str) -> str | None:
+    path = target / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    error = None
+    for _ in range(DOWNLOAD_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                path.write_bytes(response.read())
+            return None
+        except OSError as failure:
+            error = failure
+    return f"{name}: {error}"
+
+
+def download_outputs(target: Path) -> None:
+    files = output_files()
+    with ThreadPoolExecutor(DOWNLOAD_THREADS) as pool:
+        failures = [failure for failure in pool.map(lambda item: download_file(target, *item), files) if failure]
+    if failures:
+        raise SystemExit(f"{len(failures)} of {len(files)} output files failed to download, e.g. {failures[:3]}")
+    print(f"downloaded {len(files)} output files")
+
+
 def pull() -> None:
     download = BUILD / "output"
     shutil.rmtree(download, ignore_errors=True)
     download.mkdir(parents=True)
-    print(kaggle("kernels", "output", f"{OWNER}/{KERNEL_SLUG}", "-p", str(download)).stdout)
+    download_outputs(download)
     results = download / "results"
     target = ROOT / "output"
     target.mkdir(exist_ok=True)

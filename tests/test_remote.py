@@ -61,3 +61,21 @@ def test_run_record_reads_the_environment_file():
         "configs": ["default", "vlm", "table-accurate"],
         "gpus": "2",
     }
+
+
+def test_outputs_download_into_their_folders(tmp_path, monkeypatch):
+    source = tmp_path / "source"
+    (source / "output" / "default").mkdir(parents=True)
+    (source / "output" / "default" / "case.json").write_text("{}", encoding="utf-8")
+    (source / "environment.txt").write_text("test set abc", encoding="utf-8")
+    files = [("results/output/default/case.json", (source / "output" / "default" / "case.json").as_uri()), ("results/environment.txt", (source / "environment.txt").as_uri())]
+    monkeypatch.setattr(remote, "output_files", lambda: files)
+    remote.download_outputs(tmp_path / "download")
+    assert (tmp_path / "download" / "results" / "output" / "default" / "case.json").read_text(encoding="utf-8") == "{}"
+    assert (tmp_path / "download" / "results" / "environment.txt").exists()
+
+
+def test_a_failed_download_stops_the_pull(tmp_path, monkeypatch):
+    monkeypatch.setattr(remote, "output_files", lambda: [("results/missing.json", (tmp_path / "nowhere.json").as_uri())])
+    with pytest.raises(SystemExit):
+        remote.download_outputs(tmp_path / "download")
