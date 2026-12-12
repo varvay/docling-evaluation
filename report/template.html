@@ -255,6 +255,7 @@ async function init() {
   const [hashRun, hashConfig, hashCell] = decodeURIComponent(location.hash.slice(1)).split("/");
   try { INDEX = await (await fetch("data/index.json")).json(); }
   catch (error) { $("facts").innerHTML = `<div><dd>Could not load data/index.json. Open this page through a web server (for example <code>python -m http.server -d docs</code>), not as a file.</dd></div>`; return; }
+  if (!INDEX.runs.length) { $("facts").innerHTML = `<div><dd>No runs published yet.</dd></div>`; return; }
   $("run").innerHTML = INDEX.runs.map((r, i) => `<option value="${escape(r.run)}">${escape(r.run)} · docling ${escape(r.docling)} · test set ${escape(r.test_set.kaggle_version ? "v" + r.test_set.kaggle_version : r.test_set.fingerprint)}${i === 0 ? " (latest)" : ""}</option>`).join("");
   $("legend").innerHTML = SEVERITIES.map((s) => `<span>${badge(s)}${s}</span>`).join("") + "<span>Bar length is the share of cases in the cell.</span>";
   $("run").addEventListener("change", () => loadRun($("run").value));

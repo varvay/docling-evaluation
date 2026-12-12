@@ -140,7 +140,7 @@ def publish_test_set(fingerprint: str, commit: str) -> None:
     if test_sets:
         print(kaggle("datasets", "version", "-p", str(dataset), "-m", note).stdout)
     else:
-        print(kaggle("datasets", "create", "-p", str(dataset)).stdout)
+        print(kaggle("datasets", "create", "-p", str(dataset), "--public").stdout)
     wait_for_new_version(started)
     version = max((entry["version"] for entry in test_sets.values()), default=0) + 1
     test_sets[fingerprint] = {"version": version, "commit": commit}
@@ -294,7 +294,7 @@ def archive(run_id: str) -> None:
     if results_dataset_exists():
         kaggle("datasets", "version", "-p", str(target), "-m", note)
     else:
-        kaggle("datasets", "create", "-p", str(target))
+        kaggle("datasets", "create", "-p", str(target), "--public")
     version = 1 + max((entry.get("results_version") or 0 for entry in runs.values()), default=0)
     runs[run_id]["results_version"] = version
     RUNS.write_text(json.dumps(runs, indent=2) + "\n", encoding="utf-8")
@@ -346,7 +346,7 @@ def fetch(version: int | None, fingerprint: str | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook, and fetch published test sets.")
-    parser.add_argument("action", choices=["push", "status", "pull", "archive", "fetch", "fetch-run", "describe"])
+    parser.add_argument("action", choices=["push", "publish", "status", "pull", "archive", "fetch", "fetch-run", "describe"])
     parser.add_argument("run", nargs="?", help="run id for archive and fetch-run, such as kaggle-v7")
     parser.add_argument("--docling", default="", help="Docling release to run, such as 2.158.0 (the locked version when omitted)")
     parser.add_argument("--configs", default="", help="comma-separated re-run configs, such as vlm,vlm-v2-500m (the default set when omitted)")
@@ -358,6 +358,8 @@ def main() -> None:
         if not args.skip_tests:
             run_tests()
         push(args.docling, args.configs)
+    elif args.action == "publish":
+        publish_test_set(test_set_fingerprint(), require_published_commit())
     elif args.action == "fetch":
         fetch(args.version, args.fingerprint)
     elif args.action in {"archive", "fetch-run"}:
