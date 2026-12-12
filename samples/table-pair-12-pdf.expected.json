@@ -25,7 +25,7 @@
         {
           "row": 0,
           "col": 0,
-          "text": "H1.1",
+          "text": "Group 1.1",
           "row_span": 1,
           "col_span": 1,
           "column_header": true,
@@ -36,7 +36,7 @@
         {
           "row": 0,
           "col": 1,
-          "text": "H1.2",
+          "text": "Group 1.2",
           "row_span": 1,
           "col_span": 1,
           "column_header": true,
@@ -47,7 +47,7 @@
         {
           "row": 0,
           "col": 2,
-          "text": "H1.3",
+          "text": "Group 1.3",
           "row_span": 1,
           "col_span": 1,
           "column_header": true,
@@ -58,7 +58,7 @@
         {
           "row": 1,
           "col": 0,
-          "text": "R1C1",
+          "text": "144,436.50 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -69,7 +69,7 @@
         {
           "row": 1,
           "col": 1,
-          "text": "R1C2",
+          "text": "145,671.00 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -80,7 +80,7 @@
         {
           "row": 1,
           "col": 2,
-          "text": "R1C3",
+          "text": "146,905.50 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -91,7 +91,7 @@
         {
           "row": 2,
           "col": 0,
-          "text": "R2C1",
+          "text": "164,188.50 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -102,7 +102,7 @@
         {
           "row": 2,
           "col": 1,
-          "text": "R2C2",
+          "text": "165,423.00 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -113,7 +113,7 @@
         {
           "row": 2,
           "col": 2,
-          "text": "R2C3",
+          "text": "166,657.50 more",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -132,13 +132,14 @@
     "header-rows": "1",
     "borders": "none",
     "empty-cells": "10",
-    "cell-text": "single",
+    "cell-text": "multi-line",
+    "cell-content": "numbers",
     "rotation": "90",
-    "source": "born-digital",
-    "skew": "0",
-    "noise": "none",
-    "font-size": "8",
+    "source": "scanned-200",
+    "skew": "1",
+    "noise": "light",
+    "font-size": "4",
     "font-style": "serif",
-    "contrast": "text-on-photo"
+    "contrast": "white-on-dark"
   }
 }

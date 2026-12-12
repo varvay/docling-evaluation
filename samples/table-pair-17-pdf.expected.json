@@ -25,7 +25,7 @@
         {
           "row": 0,
           "col": 0,
-          "text": "H1.1",
+          "text": "Group 1.1",
           "row_span": 1,
           "col_span": 1,
           "column_header": true,
@@ -36,7 +36,7 @@
         {
           "row": 0,
           "col": 1,
-          "text": "H1.2",
+          "text": "Group 1.2",
           "row_span": 1,
           "col_span": 1,
           "column_header": true,
@@ -47,7 +47,7 @@
         {
           "row": 0,
           "col": 2,
-          "text": "H1.3",
+          "text": "Group 1.3",
           "row_span": 1,
           "col_span": 1,
           "column_header": true,
@@ -58,7 +58,7 @@
         {
           "row": 1,
           "col": 0,
-          "text": "R1C1 more",
+          "text": "I1O00-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -69,7 +69,7 @@
         {
           "row": 1,
           "col": 1,
-          "text": "R1C2 more",
+          "text": "I1O10-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -80,7 +80,7 @@
         {
           "row": 1,
           "col": 2,
-          "text": "R1C3 more",
+          "text": "I1O20-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -91,7 +91,7 @@
         {
           "row": 2,
           "col": 0,
-          "text": "R2C1 more",
+          "text": "I2O00-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -102,7 +102,7 @@
         {
           "row": 2,
           "col": 1,
-          "text": "R2C2 more",
+          "text": "I2O10-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -113,7 +113,7 @@
         {
           "row": 2,
           "col": 2,
-          "text": "R2C3 more",
+          "text": "I2O20-l1S5",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -132,13 +132,14 @@
     "header-rows": "1",
     "borders": "grid",
     "empty-cells": "0",
-    "cell-text": "multi-line",
+    "cell-text": "single",
+    "cell-content": "codes",
     "rotation": "0",
-    "source": "scanned-150",
-    "skew": "5",
-    "noise": "jpeg-30",
-    "font-size": "8",
+    "source": "scanned-200",
+    "skew": "3",
+    "noise": "heavy",
+    "font-size": "11",
     "font-style": "sans",
-    "contrast": "grey-on-white"
+    "contrast": "text-on-photo"
   }
 }

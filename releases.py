@@ -36,12 +36,14 @@ def describe(run_id: str) -> dict:
         "id": run_id,
         "docling": field(text, r"^Name: docling\nVersion: (\S+)"),
         "test_set": field(text, r"^test set (\w+)$"),
+        "commit": field(text, r"^repository \S+ at (\w{40})$"),
         "configs": sorted(path.name for path in (RUN_STORE / run_id / "output").iterdir() if path.is_dir()),
     }
 
 
-def verdicts(run_id: str, config: str) -> dict[str, str]:
-    return {row["case"]: row["severity"] for row in check.check_config(RUN_STORE / run_id / "output" / config)}
+def verdicts(run: dict, config: str) -> dict[str, str]:
+    samples = check.specs_at(run["commit"]) if run["commit"] != "unknown" else None
+    return {row["case"]: row["severity"] for row in check.check_config(RUN_STORE / run["id"] / "output" / config, samples)}
 
 
 def group(cases: list[str]) -> list[str]:
@@ -84,11 +86,11 @@ def compare(first: str, second: str) -> list[str]:
     lines = [
         f"## {first} (docling {before['docling']}) → {second} (docling {after['docling']})",
         "",
-        f"Test set `{before['test_set']}`, both runs regraded with the grader at commit `{grader}`.",
+        f"Test set `{before['test_set']}`, both runs regraded with the grader at commit `{grader}`, against the expected results committed with each run's code.",
         "",
     ]
     for config in configs:
-        lines += config_section(config, verdicts(first, config), verdicts(second, config))
+        lines += config_section(config, verdicts(before, config), verdicts(after, config))
     missing = sorted(set(before["configs"]) ^ set(after["configs"]))
     if missing:
         lines += [f"Configurations run only once, not compared: {', '.join(missing)}.", ""]

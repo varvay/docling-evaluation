@@ -2,10 +2,12 @@ from collections.abc import Callable
 
 from generator.common import (
     ALL_FORMATS,
+    CELL_CONTENT,
     REPORT_INTRO,
     REPORT_TITLE,
     TABLE_ONLY_FORMATS,
     axis_cases,
+    cell_number,
     compact_header,
     compact_text,
     data_table,
@@ -154,13 +156,18 @@ def multiline_table() -> Table:
     table = data_table(5, 4)
     for cell in table.cells:
         if not cell.column_header:
-            cell.lines = [f"R{cell.row}C{cell.col + 1} first line", "second line"]
+            cell.lines = [f"{default_text(cell.row, cell.col)} first line", "second line"]
     return table
 
 
 def cell_text_axis() -> list[Case]:
     levels = [("single", single_table(lambda: data_table(5, 4))), ("multi-line", single_table(multiline_table))]
     return axis_cases("table", "cell-text", levels, [f for f in ALL_FORMATS if f != "csv"])
+
+
+def cell_content_axis() -> list[Case]:
+    levels = [(name, single_table(lambda text=text: data_table(6, 4, text=text))) for name, text in CELL_CONTENT.items()]
+    return axis_cases("table", "cell-content", levels, ALL_FORMATS)
 
 
 def page_break_axis() -> list[Case]:
@@ -179,7 +186,7 @@ def rotation_axis() -> list[Case]:
 
 
 def labelled_table(label: str, gap_after: bool = True) -> Table:
-    return data_table(5, 3, text=lambda r, c: f"{label} R{r}C{c + 1}", header=lambda c: f"{label} header {c + 1}", layout=TableLayout(gap_after=gap_after))
+    return data_table(5, 3, text=lambda r, c: f"{label} {cell_number(r, c)}", header=lambda c: f"{label} header {c + 1}", layout=TableLayout(gap_after=gap_after))
 
 
 def multiple_tables_axis() -> list[Case]:
@@ -203,6 +210,7 @@ def all_cases() -> list[Case]:
         + borders_axis()
         + empty_cells_axis()
         + cell_text_axis()
+        + cell_content_axis()
         + page_break_axis()
         + rotation_axis()
         + multiple_tables_axis()

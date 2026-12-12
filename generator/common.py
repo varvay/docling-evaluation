@@ -10,8 +10,32 @@ REPORT_INTRO = "This report summarises the operational figures collected during 
 CellText = Callable[[int, int], str]
 
 
+REGIONS = ["North", "South", "East", "West", "Central", "Coastal", "Inland", "Harbour", "Valley", "Upland", "Lakeside", "Border", "Metro", "Rural", "Island", "Delta"]
+
+
+def cell_number(row: int, col: int) -> int:
+    return 101 + row * len(REGIONS) + col
+
+
 def default_text(row: int, col: int) -> str:
-    return f"R{row}C{col + 1} value"
+    return f"{REGIONS[col % len(REGIONS)]} {cell_number(row, col)}"
+
+
+def number_text(row: int, col: int) -> str:
+    return f"{cell_number(row, col) * 1234.5:,.2f}"
+
+
+def code_text(row: int, col: int) -> str:
+    return f"I{row}O{col}0-l1S5"
+
+
+CELL_CONTENT: dict[str, CellText] = {"words": default_text, "numbers": number_text, "codes": code_text}
+CELL_CONTENT_COMPACT: dict[str, CellText] = {
+    "words": lambda row, col: f"{REGIONS[col % len(REGIONS)][:3]} {cell_number(row, col)}",
+    "numbers": lambda row, col: f"{cell_number(row, col) * 12.5:.1f}",
+    "codes": lambda row, col: f"I{row}O{col}l",
+}
+WIDE_TABLE_COLUMNS = 6
 
 
 def compact_text(row: int, col: int) -> str:

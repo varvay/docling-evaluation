@@ -1,10 +1,10 @@
 {
-  "case": "table-pair-75-pdf",
+  "case": "table-pair-71-pptx",
   "feature": "table",
   "axis": "pair",
-  "level": "75",
+  "level": "71",
   "rank": 0,
-  "format": "pdf",
+  "format": "pptx",
   "elements": [
     {
       "label": "title",
@@ -25,10 +25,10 @@
         {
           "row": 0,
           "col": 0,
-          "text": "R0C1",
+          "text": "Group 1.1",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -36,10 +36,10 @@
         {
           "row": 0,
           "col": 1,
-          "text": "R0C2",
+          "text": "Group 1.2",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -47,10 +47,10 @@
         {
           "row": 0,
           "col": 2,
-          "text": "R0C3",
+          "text": "Group 1.3",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -58,7 +58,7 @@
         {
           "row": 1,
           "col": 0,
-          "text": "R1C1",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -69,7 +69,7 @@
         {
           "row": 1,
           "col": 1,
-          "text": "R1C2",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -80,7 +80,7 @@
         {
           "row": 1,
           "col": 2,
-          "text": "R1C3",
+          "text": "146,905.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -91,7 +91,7 @@
         {
           "row": 2,
           "col": 0,
-          "text": "R2C1",
+          "text": "164,188.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -102,7 +102,7 @@
         {
           "row": 2,
           "col": 1,
-          "text": "R2C2",
+          "text": "165,423.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -113,7 +113,7 @@
         {
           "row": 2,
           "col": 2,
-          "text": "R2C3",
+          "text": "166,657.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -125,20 +125,21 @@
     }
   ],
   "factors": {
-    "format": "pdf",
+    "format": "pptx",
     "size": "3x3",
     "colspan": "1",
     "rowspan": "1",
-    "header-rows": "0",
+    "header-rows": "1",
     "borders": "grid",
-    "empty-cells": "0",
+    "empty-cells": "40",
     "cell-text": "single",
+    "cell-content": "numbers",
     "rotation": "0",
-    "source": "scanned-150",
+    "source": "born-digital",
     "skew": "0",
     "noise": "none",
     "font-size": "11",
-    "font-style": "decorative",
-    "contrast": "text-on-photo"
+    "font-style": "serif",
+    "contrast": "black-on-white"
   }
 }

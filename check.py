@@ -1,6 +1,9 @@
 import hashlib
+import io
 import json
 import re
+import subprocess
+import tarfile
 import unicodedata
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
@@ -812,9 +815,23 @@ def judge_case(spec: dict, document: DoclingDocument) -> CaseResult:
     return CaseResult(severity, ordered_kinds(kinds), reasons)
 
 
-def check_config(config_dir: Path) -> list[dict]:
+SPEC_CACHE = ROOT / "build" / "specs"
+
+
+def specs_at(commit: str) -> Path:
+    target = SPEC_CACHE / commit
+    if (target / "samples" / "manifest.json").exists():
+        return target / "samples"
+    target.mkdir(parents=True, exist_ok=True)
+    archive = subprocess.run(["git", "archive", commit, "samples"], cwd=ROOT, capture_output=True, check=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
+        bundle.extractall(target, members=[member for member in bundle.getmembers() if member.name.endswith(".json")], filter="data")
+    return target / "samples"
+
+
+def check_config(config_dir: Path, samples: Path | None = None) -> list[dict]:
     rows = []
-    for spec_path in sorted(SAMPLES.glob("*.expected.json")):
+    for spec_path in sorted((samples or SAMPLES).glob("*.expected.json")):
         spec = json.loads(spec_path.read_text(encoding="utf-8"))
         output_path = config_dir / f"{spec['case']}.json"
         error_path = config_dir / f"{spec['case']}.error"

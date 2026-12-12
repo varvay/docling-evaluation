@@ -25,21 +25,10 @@
         {
           "row": 0,
           "col": 0,
-          "text": "Merged 3 columns",
+          "text": "Group 1.1",
           "row_span": 1,
-          "col_span": 3,
-          "column_header": false,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 0,
-          "col": 3,
-          "text": "R0C4",
-          "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
+          "col_span": 4,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -47,21 +36,10 @@
         {
           "row": 0,
           "col": 4,
-          "text": "R0C5",
+          "text": "Group 1.5",
           "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 0,
-          "col": 5,
-          "text": "R0C6",
-          "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
+          "col_span": 2,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -69,21 +47,10 @@
         {
           "row": 1,
           "col": 0,
-          "text": "R1C1",
+          "text": "Group 2.1",
           "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 1,
-          "col": 1,
-          "text": "R1C2",
-          "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
+          "col_span": 2,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -91,21 +58,10 @@
         {
           "row": 1,
           "col": 2,
-          "text": "R1C3",
+          "text": "Group 2.3",
           "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 1,
-          "col": 3,
-          "text": "R1C4",
-          "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
+          "col_span": 2,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -113,21 +69,10 @@
         {
           "row": 1,
           "col": 4,
-          "text": "R1C5",
+          "text": "Group 2.5",
           "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 1,
-          "col": 5,
-          "text": "Merged 4 rows",
-          "row_span": 4,
-          "col_span": 1,
-          "column_header": false,
+          "col_span": 2,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -135,10 +80,10 @@
         {
           "row": 2,
           "col": 0,
-          "text": "R2C1",
+          "text": "Group 3.1",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -146,10 +91,10 @@
         {
           "row": 2,
           "col": 1,
-          "text": "R2C2",
+          "text": "Group 3.2",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -157,10 +102,10 @@
         {
           "row": 2,
           "col": 2,
-          "text": "R2C3",
+          "text": "Group 3.3",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -168,10 +113,10 @@
         {
           "row": 2,
           "col": 3,
-          "text": "R2C4",
+          "text": "Group 3.4",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -179,10 +124,21 @@
         {
           "row": 2,
           "col": 4,
-          "text": "R2C5",
+          "text": "Group 3.5",
           "row_span": 1,
           "col_span": 1,
-          "column_header": false,
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 5,
+          "text": "Group 3.6",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": true,
           "row_header": false,
           "row_section": false,
           "nested": false
@@ -190,20 +146,9 @@
         {
           "row": 3,
           "col": 0,
-          "text": "R3C1",
+          "text": "Merged 2 columns",
           "row_span": 1,
-          "col_span": 1,
-          "column_header": false,
-          "row_header": false,
-          "row_section": false,
-          "nested": false
-        },
-        {
-          "row": 3,
-          "col": 1,
-          "text": "R3C2",
-          "row_span": 1,
-          "col_span": 1,
+          "col_span": 2,
           "column_header": false,
           "row_header": false,
           "row_section": false,
@@ -212,7 +157,7 @@
         {
           "row": 3,
           "col": 2,
-          "text": "R3C3",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -223,7 +168,7 @@
         {
           "row": 3,
           "col": 3,
-          "text": "R3C4",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -234,7 +179,18 @@
         {
           "row": 3,
           "col": 4,
-          "text": "R3C5",
+          "text": "188,878.50",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 3,
+          "col": 5,
+          "text": "190,113.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -245,7 +201,7 @@
         {
           "row": 4,
           "col": 0,
-          "text": "R4C1",
+          "text": "203,692.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -256,7 +212,7 @@
         {
           "row": 4,
           "col": 1,
-          "text": "R4C2",
+          "text": "204,927.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -267,7 +223,7 @@
         {
           "row": 4,
           "col": 2,
-          "text": "R4C3",
+          "text": "206,161.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -278,7 +234,7 @@
         {
           "row": 4,
           "col": 3,
-          "text": "R4C4",
+          "text": "207,396.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -289,7 +245,18 @@
         {
           "row": 4,
           "col": 4,
-          "text": "R4C5",
+          "text": "208,630.50",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 4,
+          "col": 5,
+          "text": "209,865.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -300,7 +267,7 @@
         {
           "row": 5,
           "col": 0,
-          "text": "R5C1",
+          "text": "223,444.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -311,7 +278,7 @@
         {
           "row": 5,
           "col": 1,
-          "text": "R5C2",
+          "text": "224,679.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -322,7 +289,7 @@
         {
           "row": 5,
           "col": 2,
-          "text": "R5C3",
+          "text": "225,913.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -333,7 +300,7 @@
         {
           "row": 5,
           "col": 3,
-          "text": "R5C4",
+          "text": "227,148.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -344,7 +311,7 @@
         {
           "row": 5,
           "col": 4,
-          "text": "R5C5",
+          "text": "228,382.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -355,7 +322,7 @@
         {
           "row": 5,
           "col": 5,
-          "text": "R5C6",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -366,7 +333,7 @@
         {
           "row": 6,
           "col": 0,
-          "text": "R6C1",
+          "text": "243,196.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -377,7 +344,7 @@
         {
           "row": 6,
           "col": 1,
-          "text": "R6C2",
+          "text": "244,431.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -388,7 +355,7 @@
         {
           "row": 6,
           "col": 2,
-          "text": "R6C3",
+          "text": "245,665.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -399,7 +366,7 @@
         {
           "row": 6,
           "col": 3,
-          "text": "R6C4",
+          "text": "246,900.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -410,7 +377,7 @@
         {
           "row": 6,
           "col": 4,
-          "text": "R6C5",
+          "text": "248,134.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -421,7 +388,7 @@
         {
           "row": 6,
           "col": 5,
-          "text": "R6C6",
+          "text": "249,369.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -432,7 +399,7 @@
         {
           "row": 7,
           "col": 0,
-          "text": "R7C1",
+          "text": "262,948.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -443,7 +410,7 @@
         {
           "row": 7,
           "col": 1,
-          "text": "R7C2",
+          "text": "264,183.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -454,7 +421,7 @@
         {
           "row": 7,
           "col": 2,
-          "text": "R7C3",
+          "text": "265,417.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -465,7 +432,7 @@
         {
           "row": 7,
           "col": 3,
-          "text": "R7C4",
+          "text": "266,652.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -476,7 +443,7 @@
         {
           "row": 7,
           "col": 4,
-          "text": "R7C5",
+          "text": "267,886.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -487,7 +454,7 @@
         {
           "row": 7,
           "col": 5,
-          "text": "R7C6",
+          "text": "269,121.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -498,7 +465,7 @@
         {
           "row": 8,
           "col": 0,
-          "text": "R8C1",
+          "text": "282,700.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -509,7 +476,7 @@
         {
           "row": 8,
           "col": 1,
-          "text": "R8C2",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -520,7 +487,7 @@
         {
           "row": 8,
           "col": 2,
-          "text": "R8C3",
+          "text": "285,169.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -531,7 +498,7 @@
         {
           "row": 8,
           "col": 3,
-          "text": "R8C4",
+          "text": "286,404.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -542,7 +509,7 @@
         {
           "row": 8,
           "col": 4,
-          "text": "R8C5",
+          "text": "287,638.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -553,7 +520,7 @@
         {
           "row": 8,
           "col": 5,
-          "text": "R8C6",
+          "text": "288,873.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -564,7 +531,7 @@
         {
           "row": 9,
           "col": 0,
-          "text": "R9C1",
+          "text": "302,452.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -575,7 +542,7 @@
         {
           "row": 9,
           "col": 1,
-          "text": "R9C2",
+          "text": "303,687.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -586,7 +553,7 @@
         {
           "row": 9,
           "col": 2,
-          "text": "R9C3",
+          "text": "304,921.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -597,7 +564,7 @@
         {
           "row": 9,
           "col": 3,
-          "text": "R9C4",
+          "text": "306,156.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -608,7 +575,7 @@
         {
           "row": 9,
           "col": 4,
-          "text": "R9C5",
+          "text": "307,390.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -619,7 +586,7 @@
         {
           "row": 9,
           "col": 5,
-          "text": "R9C6",
+          "text": "308,625.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -630,7 +597,7 @@
         {
           "row": 10,
           "col": 0,
-          "text": "R10C1",
+          "text": "322,204.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -641,7 +608,7 @@
         {
           "row": 10,
           "col": 1,
-          "text": "R10C2",
+          "text": "323,439.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -652,7 +619,7 @@
         {
           "row": 10,
           "col": 2,
-          "text": "R10C3",
+          "text": "324,673.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -663,7 +630,7 @@
         {
           "row": 10,
           "col": 3,
-          "text": "R10C4",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -674,7 +641,7 @@
         {
           "row": 10,
           "col": 4,
-          "text": "R10C5",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -685,7 +652,7 @@
         {
           "row": 10,
           "col": 5,
-          "text": "R10C6",
+          "text": "328,377.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -696,7 +663,7 @@
         {
           "row": 11,
           "col": 0,
-          "text": "R11C1",
+          "text": "341,956.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -707,7 +674,7 @@
         {
           "row": 11,
           "col": 1,
-          "text": "R11C2",
+          "text": "343,191.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -718,7 +685,7 @@
         {
           "row": 11,
           "col": 2,
-          "text": "R11C3",
+          "text": "344,425.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -729,7 +696,7 @@
         {
           "row": 11,
           "col": 3,
-          "text": "R11C4",
+          "text": "345,660.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -740,7 +707,7 @@
         {
           "row": 11,
           "col": 4,
-          "text": "R11C5",
+          "text": "346,894.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -751,7 +718,7 @@
         {
           "row": 11,
           "col": 5,
-          "text": "R11C6",
+          "text": "348,129.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -762,7 +729,7 @@
         {
           "row": 12,
           "col": 0,
-          "text": "R12C1",
+          "text": "361,708.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -773,7 +740,7 @@
         {
           "row": 12,
           "col": 1,
-          "text": "R12C2",
+          "text": "362,943.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -784,7 +751,7 @@
         {
           "row": 12,
           "col": 2,
-          "text": "R12C3",
+          "text": "364,177.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -795,7 +762,7 @@
         {
           "row": 12,
           "col": 3,
-          "text": "R12C4",
+          "text": "365,412.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -806,7 +773,7 @@
         {
           "row": 12,
           "col": 4,
-          "text": "R12C5",
+          "text": "366,646.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -817,7 +784,7 @@
         {
           "row": 12,
           "col": 5,
-          "text": "R12C6",
+          "text": "367,881.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -828,7 +795,7 @@
         {
           "row": 13,
           "col": 0,
-          "text": "R13C1",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -839,7 +806,7 @@
         {
           "row": 13,
           "col": 1,
-          "text": "R13C2",
+          "text": "382,695.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -850,7 +817,7 @@
         {
           "row": 13,
           "col": 2,
-          "text": "R13C3",
+          "text": "383,929.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -861,7 +828,7 @@
         {
           "row": 13,
           "col": 3,
-          "text": "R13C4",
+          "text": "385,164.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -872,7 +839,7 @@
         {
           "row": 13,
           "col": 4,
-          "text": "R13C5",
+          "text": "386,398.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -883,7 +850,7 @@
         {
           "row": 13,
           "col": 5,
-          "text": "R13C6",
+          "text": "387,633.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -894,7 +861,7 @@
         {
           "row": 14,
           "col": 0,
-          "text": "R14C1",
+          "text": "401,212.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -905,7 +872,7 @@
         {
           "row": 14,
           "col": 1,
-          "text": "R14C2",
+          "text": "402,447.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -916,7 +883,7 @@
         {
           "row": 14,
           "col": 2,
-          "text": "R14C3",
+          "text": "403,681.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -927,7 +894,7 @@
         {
           "row": 14,
           "col": 3,
-          "text": "R14C4",
+          "text": "404,916.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -938,7 +905,7 @@
         {
           "row": 14,
           "col": 4,
-          "text": "R14C5",
+          "text": "406,150.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -949,7 +916,7 @@
         {
           "row": 14,
           "col": 5,
-          "text": "R14C6",
+          "text": "407,385.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -960,7 +927,7 @@
         {
           "row": 15,
           "col": 0,
-          "text": "R15C1",
+          "text": "420,964.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -971,7 +938,7 @@
         {
           "row": 15,
           "col": 1,
-          "text": "R15C2",
+          "text": "422,199.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -982,7 +949,7 @@
         {
           "row": 15,
           "col": 2,
-          "text": "R15C3",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -993,7 +960,7 @@
         {
           "row": 15,
           "col": 3,
-          "text": "R15C4",
+          "text": "424,668.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1004,7 +971,7 @@
         {
           "row": 15,
           "col": 4,
-          "text": "R15C5",
+          "text": "425,902.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1015,7 +982,7 @@
         {
           "row": 15,
           "col": 5,
-          "text": "R15C6",
+          "text": "427,137.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1026,7 +993,7 @@
         {
           "row": 16,
           "col": 0,
-          "text": "R16C1",
+          "text": "440,716.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1037,7 +1004,7 @@
         {
           "row": 16,
           "col": 1,
-          "text": "R16C2",
+          "text": "441,951.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1048,7 +1015,7 @@
         {
           "row": 16,
           "col": 2,
-          "text": "R16C3",
+          "text": "443,185.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1059,7 +1026,7 @@
         {
           "row": 16,
           "col": 3,
-          "text": "R16C4",
+          "text": "444,420.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1070,7 +1037,7 @@
         {
           "row": 16,
           "col": 4,
-          "text": "R16C5",
+          "text": "445,654.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1081,7 +1048,7 @@
         {
           "row": 16,
           "col": 5,
-          "text": "R16C6",
+          "text": "446,889.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1092,7 +1059,7 @@
         {
           "row": 17,
           "col": 0,
-          "text": "R17C1",
+          "text": "460,468.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1103,7 +1070,7 @@
         {
           "row": 17,
           "col": 1,
-          "text": "R17C2",
+          "text": "461,703.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1114,7 +1081,7 @@
         {
           "row": 17,
           "col": 2,
-          "text": "R17C3",
+          "text": "462,937.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1125,7 +1092,7 @@
         {
           "row": 17,
           "col": 3,
-          "text": "R17C4",
+          "text": "464,172.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1136,7 +1103,7 @@
         {
           "row": 17,
           "col": 4,
-          "text": "R17C5",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1147,7 +1114,7 @@
         {
           "row": 17,
           "col": 5,
-          "text": "R17C6",
+          "text": "",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1158,7 +1125,7 @@
         {
           "row": 18,
           "col": 0,
-          "text": "R18C1",
+          "text": "480,220.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1169,7 +1136,7 @@
         {
           "row": 18,
           "col": 1,
-          "text": "R18C2",
+          "text": "481,455.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1180,7 +1147,7 @@
         {
           "row": 18,
           "col": 2,
-          "text": "R18C3",
+          "text": "482,689.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1191,7 +1158,7 @@
         {
           "row": 18,
           "col": 3,
-          "text": "R18C4",
+          "text": "483,924.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1202,7 +1169,7 @@
         {
           "row": 18,
           "col": 4,
-          "text": "R18C5",
+          "text": "485,158.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1213,7 +1180,7 @@
         {
           "row": 18,
           "col": 5,
-          "text": "R18C6",
+          "text": "486,393.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1224,7 +1191,7 @@
         {
           "row": 19,
           "col": 0,
-          "text": "R19C1",
+          "text": "499,972.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1235,7 +1202,7 @@
         {
           "row": 19,
           "col": 1,
-          "text": "R19C2",
+          "text": "501,207.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1246,7 +1213,7 @@
         {
           "row": 19,
           "col": 2,
-          "text": "R19C3",
+          "text": "502,441.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1257,7 +1224,7 @@
         {
           "row": 19,
           "col": 3,
-          "text": "R19C4",
+          "text": "503,676.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1268,7 +1235,7 @@
         {
           "row": 19,
           "col": 4,
-          "text": "R19C5",
+          "text": "504,910.50",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1279,7 +1246,7 @@
         {
           "row": 19,
           "col": 5,
-          "text": "R19C6",
+          "text": "506,145.00",
           "row_span": 1,
           "col_span": 1,
           "column_header": false,
@@ -1293,18 +1260,19 @@
   "factors": {
     "format": "pdf",
     "size": "20x6",
-    "colspan": "3",
-    "rowspan": "4",
-    "header-rows": "0",
+    "colspan": "2",
+    "rowspan": "1",
+    "header-rows": "3",
     "borders": "none",
-    "empty-cells": "0",
+    "empty-cells": "10",
     "cell-text": "single",
+    "cell-content": "numbers",
     "rotation": "0",
-    "source": "scanned-100",
+    "source": "scanned-200",
     "skew": "10",
     "noise": "none",
-    "font-size": "8",
-    "font-style": "sans",
+    "font-size": "6",
+    "font-style": "mono",
     "contrast": "grey-on-white"
   }
 }

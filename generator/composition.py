@@ -1,6 +1,6 @@
 from collections.abc import Callable
 
-from generator.common import ALL_FORMATS, REPORT_INTRO, REPORT_TITLE, data_table
+from generator.common import ALL_FORMATS, REPORT_INTRO, REPORT_TITLE, cell_number, data_table
 from generator.formats.math import FORMULAS
 from generator.model import Block, Case, Cell, Checklist, CodeBlock, FormRegion, Formula, Heading, ListBlock, ListEntry, Notes, Picture, Run, Sidebar, SlideBody, Table, Text, Title
 from generator.text import SENTENCES
@@ -27,7 +27,7 @@ def checklist() -> Checklist:
 
 
 def small_table() -> Table:
-    return data_table(3, 2, text=lambda r, c: f"Inner R{r}C{c + 1}", header=lambda c: f"Inner H{c + 1}")
+    return data_table(3, 2, text=lambda r, c: f"Inner {cell_number(r, c)}", header=lambda c: f"Inner H{c + 1}")
 
 
 def picture() -> Picture:

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from generator.common import REPORT_INTRO, REPORT_TITLE, data_table
+from generator.common import REPORT_INTRO, REPORT_TITLE, cell_number, data_table
 from generator.model import (
     Admonition,
     Case,
@@ -43,7 +43,7 @@ def case(axis: str, level: str, rank: int, fmt: str, blocks, expected=None) -> C
 
 def sheets_axis() -> list[Case]:
     def sheet(name: str, hidden: bool = False) -> Sheet:
-        return Sheet(name, data_table(4, 3, text=lambda r, c: f"{name} R{r}C{c + 1}"), hidden=hidden)
+        return Sheet(name, data_table(4, 3, text=lambda r, c: f"{name} {cell_number(r, c)}"), hidden=hidden)
 
     levels = [
         ("1", Workbook([sheet("Data")])),

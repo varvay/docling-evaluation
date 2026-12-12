@@ -1,6 +1,6 @@
 from itertools import combinations
 
-from generator.common import ALL_FORMATS, REPORT_INTRO, REPORT_TITLE, TABLE_ONLY_FORMATS
+from generator.common import ALL_FORMATS, CELL_CONTENT, CELL_CONTENT_COMPACT, REPORT_INTRO, REPORT_TITLE, TABLE_ONLY_FORMATS, WIDE_TABLE_COLUMNS
 from generator.forms import INTRO as FORM_INTRO
 from generator.forms import OPTIONS, PAIRS, QUESTION
 from generator.formats.math import FORMULAS
@@ -19,6 +19,7 @@ TABLE_FACTORS = {
     "borders": ["grid", "horizontal", "none"],
     "empty-cells": ["0", "10", "40"],
     "cell-text": ["single", "multi-line"],
+    "cell-content": ["words", "numbers", "codes"],
     "rotation": ["0", "90"],
 }
 CROSSCUT_FACTORS = {
@@ -127,7 +128,7 @@ def header_cells(header_rows: int, cols: int) -> list[Cell]:
         col = 0
         while col < cols:
             span = min(width, cols - col)
-            cells.append(Cell(row, col, [f"H{row + 1}.{col + 1}"], col_span=span, column_header=True))
+            cells.append(Cell(row, col, [f"{row + 1}.{col + 1}" if cols > WIDE_TABLE_COLUMNS else f"Group {row + 1}.{col + 1}"], col_span=span, column_header=True))
             col += span
     return cells
 
@@ -150,7 +151,7 @@ def build_table(levels: dict[str, str]) -> Table:
         for col in range(cols):
             if (row, col) in covered:
                 continue
-            text = f"{row}.{col + 1}" if cols > 8 else f"R{row}C{col + 1}"
+            text = (CELL_CONTENT_COMPACT if cols > WIDE_TABLE_COLUMNS else CELL_CONTENT)[levels["cell-content"]](row, col)
             cell = Cell(row, col, [text, "more"] if multiline else [text])
             data.append(cell)
             cells.append(cell)

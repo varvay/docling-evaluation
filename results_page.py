@@ -43,6 +43,11 @@ def case_row(row: dict) -> dict:
     }
 
 
+def specs(record: dict) -> Path | None:
+    commit = record.get("commit")
+    return check.specs_at(commit) if commit and len(commit) == 40 and set(commit) != {"0"} else None
+
+
 def run_results(run_id: str, record: dict) -> dict:
     output = RUN_STORE / run_id / "output"
     if not output.exists():
@@ -67,7 +72,7 @@ def run_results(run_id: str, record: dict) -> dict:
         "finished": record.get("finished"),
         "environment": hardware,
         "configs": configs,
-        "results": {config: [case_row(row) for row in check.check_config(output / config)] for config in configs},
+        "results": {config: [case_row(row) for row in check.check_config(output / config, specs(record))] for config in configs},
     }
 
 
