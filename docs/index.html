@@ -3,276 +3,446 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Docling Evaluation Results</title>
+<title>Docling Evaluation: what Docling can and can't extract</title>
+<meta name="description" content="Where Docling's document extraction works and where it breaks, measured on synthetic documents with known ground truth.">
 <style>
 :root {
-  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
-  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
-  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --invalid: #9c9c9c; --empty: #f1f1f1;
+  --page: #f7f7f8; --surface: #ffffff; --ink: #191919; --ink-2: #5f5f5f; --ink-3: #8a8a8a;
+  --line: #e6e6e6; --axis: #c9c9c9; --wash: rgba(11,11,11,0.04); --link: #1f5fd6;
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --invalid: #9c9c9c;
   --on-good: #ffffff; --on-warning: #0b0b0b; --on-critical: #ffffff;
-  --focus: #2b6de8;
+  --good-text: #006c10; --critical-text: #b42324;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
-    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.06);
-    --invalid: #6b6b6b; --empty: #222222; --on-warning: #0b0b0b; --focus: #7aa7ff;
+    --page: #0b0b0b; --surface: #171717; --ink: #efefef; --ink-2: #a3a3a3; --ink-3: #7a7a7a;
+    --line: #2b2b2b; --axis: #444444; --wash: rgba(255,255,255,0.06); --link: #7aa7ff;
+    --invalid: #6b6b6b; --good-text: #53c556; --critical-text: #ff7b7b;
   }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
-h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; }
-h2 { font-size: 16px; margin: 0 0 12px; font-weight: 650; }
-p.lede { color: var(--ink-2); margin: 0 0 4px; max-width: 760px; }
-a { color: inherit; }
-.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-.links { display: flex; flex-wrap: wrap; gap: 20px; margin: 12px 0 20px; font-weight: 550; }
-.links a, .downloads a { color: var(--focus); }
-.button { display: inline-block; padding: 7px 12px; border: 1px solid var(--ring); border-radius: 8px; background: var(--surface); text-decoration: none; font-weight: 550; }
-.button:hover { background: var(--wash); }
-.run-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
-.run-head label { color: var(--ink-2); font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
-.run-head select { font-size: 15px; font-weight: 600; min-width: 240px; }
-.downloads { display: flex; gap: 16px; font-weight: 550; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin: 0; }
-.facts div { min-width: 0; }
-.facts dt { color: var(--ink-2); font-size: 12px; }
-.facts dd { margin: 2px 0 0; font-weight: 550; overflow-wrap: anywhere; }
-.filters { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 20px; }
-.filters label { color: var(--ink-2); font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
-select, input[type=search] { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 6px 10px; min-width: 160px; }
-.filters label.toggle { flex-direction: row; gap: 6px; align-items: center; font-size: 13px; color: var(--ink); margin-top: 18px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
-.tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; }
-.tile .label { color: var(--ink-2); font-size: 12px; display: flex; gap: 6px; align-items: center; }
-.tile .value { font-size: 30px; font-weight: 650; margin-top: 4px; }
-.tile .sub { color: var(--ink-2); font-size: 12px; }
-.badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 700; flex: none; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--link); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86em; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-top: 12px; padding-bottom: 12px; }
+.brand { font-weight: 700; text-decoration: none; color: var(--ink); }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; }
+.topbar nav a { text-decoration: none; }
+.topbar nav a:hover { text-decoration: underline; }
+
+header.hero { padding: 36px 0 8px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.01em; }
+.lede { font-size: 17px; color: var(--ink-2); margin: 0 0 20px; max-width: 760px; }
+.runbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.runbar label { font-weight: 600; }
+.runbar select { max-width: 100%; }
+.runmeta { color: var(--ink-2); font-size: 14px; }
+details.rundetails { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+details.rundetails summary { cursor: pointer; color: var(--ink); }
+details.rundetails dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 10px 0 0; }
+details.rundetails dt { color: var(--ink-3); }
+details.rundetails dd { margin: 0; overflow-wrap: anywhere; }
+
+section { padding: 28px 0 4px; }
+h2 { font-size: 21px; margin: 0 0 6px; }
+.sub { color: var(--ink-2); margin: 0 0 16px; max-width: 760px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+
+.summary { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: center; }
+.bigbar { display: flex; gap: 2px; height: 18px; margin: 8px 0 14px; }
+.bigbar i { display: block; height: 100%; }
+.bigbar i:first-child { border-radius: 5px 0 0 5px; } .bigbar i:last-child { border-radius: 0 5px 5px 0; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat .num { font-size: 28px; font-weight: 700; line-height: 1.1; }
+.stat .lab { display: flex; gap: 6px; align-items: center; font-weight: 600; }
+.stat .cnt { color: var(--ink-2); font-size: 13px; }
+.defs { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 14px; }
+.defs li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; }
+.defs b { display: block; }
+
+.badge { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 800; flex: none; }
 .badge.PASS { background: var(--good); color: var(--on-good); }
 .badge.DEGRADED { background: var(--warning); color: var(--on-warning); }
 .badge.FAIL { background: var(--critical); color: var(--on-critical); }
 .badge.INVALID { background: var(--invalid); color: #ffffff; }
-.legend { display: flex; flex-wrap: wrap; gap: 16px; color: var(--ink-2); font-size: 12px; margin-bottom: 12px; }
-.legend span { display: inline-flex; gap: 6px; align-items: center; }
-.matrix-wrap { overflow-x: auto; }
+.s-PASS { background: var(--good); } .s-DEGRADED { background: var(--warning); } .s-FAIL { background: var(--critical); } .s-INVALID { background: var(--invalid); }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.two h3 { font-size: 16px; margin: 0 0 10px; }
+.hl { list-style: none; margin: 0; padding: 0; }
+.hl li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.hl li:first-child { border-top: 0; }
+.hl button { all: unset; cursor: pointer; color: var(--link); }
+.hl button:hover, .hl button:focus-visible { text-decoration: underline; }
+.hl .v { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.good { color: var(--good-text); } .bad { color: var(--critical-text); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin-bottom: 14px; }
+.controls label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); }
+select, input[type=search] { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 7px 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--ink-2); font-size: 13px; margin: 0 0 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { border-collapse: collapse; width: 100%; }
-.matrix th, .matrix td { padding: 6px 6px; text-align: left; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-.matrix thead th { color: var(--ink-2); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--axis); }
-.matrix tbody th { font-weight: 550; }
-.cell { cursor: pointer; border-radius: 6px; }
+.matrix th, .matrix td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; vertical-align: middle; }
+.matrix thead th { font-size: 13px; color: var(--ink-2); font-weight: 600; border-bottom: 1px solid var(--axis); }
+.matrix tbody th { font-weight: 600; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.matrix tbody th small { display: block; font-weight: 400; color: var(--ink-3); font-size: 12px; white-space: normal; max-width: 190px; }
+.matrix .total { border-left: 1px solid var(--axis); }
+.matrix tr.totals th, .matrix tr.totals td { border-top: 1px solid var(--axis); }
+.cell { cursor: pointer; border-radius: 8px; }
 .cell:hover, .cell:focus-visible { background: var(--wash); outline: none; }
-.cell.selected { box-shadow: inset 0 0 0 2px var(--focus); }
-.cell.na { color: var(--ink-2); cursor: default; }
-.bar { display: flex; gap: 2px; width: 84px; height: 10px; }
-.bar i { display: block; height: 100%; min-width: 2px; }
-.bar i:first-child { border-radius: 4px 0 0 4px; }
-.bar i:last-child { border-radius: 0 4px 4px 0; }
-.bar i:only-child { border-radius: 4px; }
-.bar .PASS { background: var(--good); } .bar .DEGRADED { background: var(--warning); } .bar .FAIL { background: var(--critical); } .bar .INVALID { background: var(--invalid); }
-.cell .n { color: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; margin-top: 3px; }
-.counts { font-variant-numeric: tabular-nums; font-size: 12px; }
-#tooltip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); display: none; z-index: 10; }
+.cell.selected { box-shadow: inset 0 0 0 2px var(--link); }
+.cell.na { color: var(--ink-3); cursor: default; text-align: center; }
+.pct { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; }
+.mini { display: flex; gap: 2px; width: 72px; height: 6px; margin-top: 4px; }
+.mini i { display: block; height: 100%; min-width: 2px; }
+.mini i:first-child { border-radius: 3px 0 0 3px; } .mini i:last-child { border-radius: 0 3px 3px 0; } .mini i:only-child { border-radius: 3px; }
+.n { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+#detail { scroll-margin-top: 16px; }
+.detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.detail table th, .detail table td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.detail table thead th { color: var(--ink-2); font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--axis); }
+.verdict { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; font-weight: 600; }
+.kinds { color: var(--ink-2); font-size: 13px; }
+details.why summary { cursor: pointer; color: var(--link); }
+details.why ul { margin: 6px 0 0 18px; padding: 0; color: var(--ink-2); font-size: 13px; }
+.muted { color: var(--ink-2); }
+button.link { all: unset; cursor: pointer; color: var(--link); font-size: 14px; }
+
+.configs td, .configs th { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.configs thead th { color: var(--ink-2); font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--axis); }
+.configs .num { font-variant-numeric: tabular-nums; text-align: right; }
+
+.glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 28px; margin: 0 0 12px; }
+.glossary dt { font-weight: 700; }
+.glossary dd { margin: 2px 0 0; color: var(--ink-2); }
+footer { color: var(--ink-2); font-size: 14px; padding: 36px 0 48px; }
+
+#tooltip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,0.15); display: none; z-index: 10; }
 #tooltip div { display: flex; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
-.detail table th, .detail table td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
-.detail table thead th { color: var(--ink-2); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--axis); }
-.verdict { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
-.kinds { color: var(--ink-2); font-size: 12px; }
-details summary { cursor: pointer; }
-details ul { margin: 6px 0 0 18px; padding: 0; color: var(--ink-2); font-size: 12px; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-.empty-note { color: var(--ink-2); }
-@media (forced-colors: active) { .bar i, .badge { forced-color-adjust: none; border: 1px solid CanvasText; } }
+
+@media (max-width: 760px) {
+  h1 { font-size: 24px; } .lede { font-size: 16px; }
+  .summary, .two { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat .num { font-size: 22px; }
+  .runbar select, .controls select, .controls input { width: 100%; }
+  .controls label { flex: 1 1 100%; }
+  .matrix tbody th small { display: none; }
+  .hl li { flex-wrap: wrap; }
+}
+@media (forced-colors: active) { .bigbar i, .mini i, .badge { forced-color-adjust: none; border: 1px solid CanvasText; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Docling Evaluation Results</h1>
-  <p class="lede">Where Docling's extraction works and where it breaks, measured on synthetic documents with known ground truth. Each case raises one difficulty, or combines two, and is graded on structure and content.</p>
-  <p class="links">
-    <a href="https://github.com/varvay/docling-evaluation">Method, rubric and code (GitHub)</a>
-    <a href="https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set">Test set (Kaggle)</a>
-    <a href="data/index.json">All runs (JSON)</a>
-  </p>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="#">Docling Evaluation</a>
+  <nav aria-label="Project links">
+    <a href="#method">Method</a>
+    <a href="#data">Data</a>
+    <a href="https://github.com/varvay/docling-evaluation">GitHub</a>
+    <a href="https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set">Test set on Kaggle</a>
+  </nav>
+</div></div>
 
-  <section class="card run" aria-label="Run">
-    <div class="run-head">
-      <label>Run <select id="run"></select></label>
-      <div class="downloads" id="downloads"></div>
+<main class="wrap">
+  <header class="hero">
+    <h1>What Docling can and can't extract</h1>
+    <p class="lede">We generate documents whose correct content is known exactly, raise one difficulty at a time (a merged cell, a skewed scan, a nested list), run Docling on them, and grade its output for structure and content.</p>
+    <div class="runbar">
+      <label for="run">Run</label>
+      <select id="run"></select>
+      <span class="runmeta" id="runmeta"></span>
     </div>
-    <dl class="facts" id="facts"></dl>
+    <details class="rundetails"><summary>Run details</summary><dl id="facts"></dl></details>
+  </header>
+
+  <section aria-labelledby="h-summary">
+    <h2 id="h-summary">Summary</h2>
+    <p class="sub" id="summarySub"></p>
+    <div class="card summary">
+      <div>
+        <div class="bigbar" id="bigbar" role="img"></div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <ul class="defs">
+        <li><span class="badge PASS" aria-hidden="true">✓</span><span><b>Pass</b>Extracted correctly: right element types, structure and text.</span></li>
+        <li><span class="badge DEGRADED" aria-hidden="true">!</span><span><b>Degraded</b>Extracted, but with errors: small text slips, a wrong label, lost formatting or nesting.</span></li>
+        <li><span class="badge FAIL" aria-hidden="true">✕</span><span><b>Fail</b>Missing, or too broken to use: wrong structure or text, split or merged.</span></li>
+      </ul>
+    </div>
   </section>
 
-  <div class="filters" role="group" aria-label="Filters">
-    <label>Configuration <select id="config"></select></label>
-    <label>Cases <select id="kind">
-      <option value="all">All cases</option>
-      <option value="single">Single axis and composition</option>
-      <option value="pairwise">Pairwise combinations</option>
-    </select></label>
-    <label>Find a case <input type="search" id="search" placeholder="e.g. table-nesting"></label>
-    <label class="toggle"><input type="checkbox" id="asTable"> Show counts instead of bars</label>
-  </div>
-
-  <div class="tiles" id="tiles"></div>
-
-  <section class="card">
-    <h2>By feature and format</h2>
-    <div class="legend" id="legend"></div>
-    <p class="empty-note" id="configNote"></p>
-    <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+  <section aria-labelledby="h-highlights">
+    <h2 id="h-highlights">Where it works and where it breaks</h2>
+    <p class="sub">Feature and format combinations with at least 5 cases, ranked by the share that pass, with Docling's default settings. Select one to see its cases.</p>
+    <div class="card two">
+      <div><h3 class="good">Works best</h3><ul class="hl" id="best"></ul></div>
+      <div><h3 class="bad">Breaks most</h3><ul class="hl" id="worst"></ul></div>
+    </div>
   </section>
 
-  <section class="card detail" id="detail" aria-live="polite">
-    <h2 id="detailTitle">Select a cell</h2>
-    <div id="detailBody" class="empty-note">Select a feature and format above to see where each difficulty axis first breaks, and every case behind it.</div>
+  <section aria-labelledby="h-results">
+    <h2 id="h-results">Results by feature and format</h2>
+    <p class="sub">Each cell shows the share of cases that pass, and a bar splitting pass, degraded and fail. Select a cell for the difficulty at which the feature first breaks, and every case behind it.</p>
+    <div class="card">
+      <div class="controls" role="group" aria-label="Filters">
+        <label>Configuration <select id="config"></select></label>
+        <label>Cases <select id="kind">
+          <option value="all">All cases</option>
+          <option value="single">One difficulty at a time</option>
+          <option value="pairwise">Two difficulties combined</option>
+        </select></label>
+        <label>Find a case <input type="search" id="search" placeholder="e.g. table-nesting"></label>
+      </div>
+      <p class="muted" id="configNote"></p>
+      <div class="legend" id="legend"></div>
+      <div class="scroll"><table class="matrix" id="matrix"></table></div>
+    </div>
   </section>
 
+  <section id="detail" class="detail" aria-live="polite" hidden>
+    <div class="card">
+      <div class="detail-head"><h2 id="detailTitle"></h2><button class="link" id="closeDetail">Close</button></div>
+      <div id="detailBody"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-configs">
+    <h2 id="h-configs">Do other configurations help?</h2>
+    <p class="sub">PDF and image cases that did not pass with Docling's default settings were run again with other options. The table counts how they did.</p>
+    <div class="card scroll"><table class="configs" id="configs"></table></div>
+  </section>
+
+  <section id="method" aria-labelledby="h-method">
+    <h2 id="h-method">How to read this</h2>
+    <dl class="glossary">
+      <div><dt>Case</dt><dd>One generated document, in one format, with its expected content written alongside it.</dd></div>
+      <div><dt>Feature</dt><dd>What a case tests: tables, lists, headings, formulas, forms, pages (scan quality), and more.</dd></div>
+      <div><dt>Difficulty axis and level</dt><dd>Each feature has axes such as "merged cells", with levels from easy to hard. One axis changes at a time, so the level where a case first fails shows where the feature breaks.</dd></div>
+      <div><dt>Combined cases</dt><dd>Cases that change two or more axes at once, chosen so every pair of levels appears together, to catch difficulties that only fail together.</dd></div>
+      <div><dt>Configuration</dt><dd>The Docling settings used. <code>default</code> runs on every case; the others re-run the PDF and image cases that did not pass.</dd></div>
+      <div><dt>Kinds of error</dt><dd>What went wrong: <code>text</code>, <code>structure</code>, <code>role</code> (wrong label), <code>inline</code> (formatting), <code>nesting</code>, <code>split</code>, <code>merged</code>, <code>order</code>, <code>missing</code>.</dd></div>
+    </dl>
+    <p class="muted">The full method, grading rules and every difficulty axis are in the <a href="https://github.com/varvay/docling-evaluation/blob/master/SCENARIOS.md">scenario design</a>; the written findings are in <a href="https://github.com/varvay/docling-evaluation/blob/master/FINDINGS.md">FINDINGS.md</a>.</p>
+  </section>
+
+  <section id="data" aria-labelledby="h-data">
+    <h2 id="h-data">Data</h2>
+    <p class="sub">Every published run is available for machines. Each file carries a <code>schema_version</code>.</p>
+    <div class="card"><ul id="downloads" class="hl"></ul></div>
+  </section>
+
+  <footer>
+    Code MIT; test set and results CC BY 4.0, by Varid Vaya Yusuf. Produced with <a href="https://github.com/docling-project/docling">Docling</a>; not affiliated with the Docling project.
+  </footer>
 </main>
 <div id="tooltip" role="tooltip"></div>
+
 <script>
 const SEVERITIES = ["PASS", "DEGRADED", "FAIL", "INVALID"];
 const ICON = { PASS: "✓", DEGRADED: "!", FAIL: "✕", INVALID: "?" };
 const FORMATS = ["pdf", "image", "docx", "pptx", "xlsx", "html", "md", "asciidoc", "csv"];
+const FORMAT_NAMES = { pdf: "PDF", image: "Image", docx: "DOCX", pptx: "PPTX", xlsx: "XLSX", html: "HTML", md: "Markdown", asciidoc: "AsciiDoc", csv: "CSV" };
+const FEATURES = {
+  baseline: "a plain report page", table: "rows, columns, merges, headers", text: "paragraphs and inline formatting",
+  list: "bullets, numbering, nesting", heading: "titles and heading levels", formula: "maths, inline and display",
+  code: "code blocks", form: "key-value fields, checkboxes", picture: "images, charts, captions",
+  references: "footnotes, contents, bibliography", "reading-order": "columns, sidebars, floats",
+  page: "scan quality, fonts, scripts", markup: "format-specific constructs", composition: "one element nested in another",
+};
+const CONFIGS = {
+  default: "Docling's default settings", "table-accurate": "slower, more accurate table model", "ocr-full": "OCR on the whole page",
+  enrich: "formula, code and picture enrichment", vlm: "vision model: Granite Docling 258M",
+  "vlm-v2-500m": "vision model: Granite Docling V2 500M", "vlm-v2-2b": "vision model: Granite Docling V2 2B",
+};
 const REPO = "https://github.com/varvay/docling-evaluation";
 const $ = (id) => document.getElementById(id);
 let INDEX = null, RUN = null, selected = null;
 
-function badge(severity) { return `<span class="badge ${severity}" aria-hidden="true">${ICON[severity]}</span>`; }
-function escape(text) { return String(text ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-function counts(rows) { const c = { PASS: 0, DEGRADED: 0, FAIL: 0, INVALID: 0 }; rows.forEach((r) => c[r.severity]++); return c; }
-function short(commit) { return commit ? commit.slice(0, 7) : "unknown"; }
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const badge = (s) => `<span class="badge ${s}" aria-hidden="true">${ICON[s]}</span>`;
+const title = (s) => s[0] + s.slice(1).toLowerCase();
+const counts = (rows) => { const c = { PASS: 0, DEGRADED: 0, FAIL: 0, INVALID: 0 }; rows.forEach((r) => c[r.severity]++); return c; };
+const pct = (part, total) => (total ? Math.round((100 * part) / total) : 0);
+const short = (commit) => (commit ? commit.slice(0, 7) : "unknown");
+const fmtName = (f) => FORMAT_NAMES[f] || f;
+const dateText = (d) => (d ? new Date(d + "T00:00:00Z").toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }) : "unknown");
+const testSetText = (ts) => (ts.kaggle_version ? `test set v${ts.kaggle_version}` : `test set ${ts.fingerprint}`);
 
-function visibleRows() {
-  const kind = $("kind").value, query = $("search").value.trim().toLowerCase();
-  return RUN.results[$("config").value].filter((r) => (kind === "all" || (kind === "pairwise") === r.pairwise) && (!query || r.case.includes(query)));
+function rowsFor(config, kind = $("kind").value, query = $("search").value.trim().toLowerCase()) {
+  return RUN.results[config].filter((r) => (kind === "all" || (kind === "pairwise") === r.pairwise) && (!query || r.case.includes(query)));
 }
 
 function renderRun() {
   const ts = RUN.test_set;
-  const fact = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  const hardware = (RUN.environment.split(";")[1] || "").trim();
+  $("runmeta").textContent = `${RUN.results.default.length.toLocaleString()} cases · ${RUN.configs.length} configurations${hardware ? ` · ${hardware}` : ""}`;
+  const fact = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
   $("facts").innerHTML =
-    fact("Docling", escape(RUN.docling)) +
-    fact("Test set", `<a href="https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set">${ts.kaggle_version ? `version ${ts.kaggle_version}` : "unpublished"}</a> · <code>${escape(ts.fingerprint)}</code>`) +
-    fact("Environment", escape(RUN.environment)) +
-    fact("Run finished", escape(RUN.finished || "unknown")) +
-    fact("Code of the run", `<a href="${REPO}/tree/${escape(RUN.code_commit)}"><code>${short(RUN.code_commit)}</code></a>`) +
-    fact("Graded with", `<a href="${REPO}/tree/${escape(RUN.grader_commit)}"><code>${short(RUN.grader_commit)}</code></a> · ${escape(RUN.graded)}`);
+    fact("Docling", esc(RUN.docling)) +
+    fact("Test set", `<a href="https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set">${ts.kaggle_version ? `version ${ts.kaggle_version}` : "unpublished"}</a>, fingerprint <code>${esc(ts.fingerprint)}</code>`) +
+    fact("Environment", esc(RUN.environment)) +
+    fact("Configurations", RUN.configs.map((c) => `<code>${esc(c)}</code>`).join(", ")) +
+    fact("Code of the run", `<a href="${REPO}/tree/${esc(RUN.code_commit)}"><code>${short(RUN.code_commit)}</code></a>`) +
+    fact("Graded with", `<a href="${REPO}/tree/${esc(RUN.grader_commit)}"><code>${short(RUN.grader_commit)}</code></a> on ${esc(RUN.graded)}`) +
+    fact("Run finished", esc(dateText(RUN.finished)));
+  $("config").innerHTML = RUN.configs.map((c) => `<option value="${esc(c)}">${esc(c)}: ${esc(CONFIGS[c] || "")}</option>`).join("");
   const entry = INDEX.runs.find((r) => r.run === RUN.run);
-  $("downloads").innerHTML = `<a href="${entry.json}">This run (JSON)</a><a href="${entry.csv}">This run (CSV)</a>`;
-  const current = $("config").value;
-  $("config").innerHTML = RUN.configs.map((c) => `<option${c === current ? " selected" : ""}>${escape(c)}</option>`).join("");
+  const base = new URL(".", location.href).href;
+  $("downloads").innerHTML =
+    `<li><span><b>This run</b>: every case and configuration</span><span><a href="${entry.json}">JSON</a> · <a href="${entry.csv}">CSV</a></span></li>` +
+    `<li><span><b>All runs</b>: an index linking each run's files</span><span><a href="data/index.json">JSON</a></span></li>` +
+    `<li><span><b>Raw Docling output</b> of each run</span><span><a href="https://www.kaggle.com/datasets/varvay/docling-evaluation-results">Kaggle</a></span></li>` +
+    `<li><span><b>Test documents</b> with their expected content</span><span><a href="https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set">Kaggle</a></span></li>` +
+    `<li><span class="muted">From code: <code>${esc(base)}data/index.json</code></span><span></span></li>`;
 }
 
-function renderTiles(rows) {
-  const c = counts(rows), total = rows.length || 1;
-  const tile = (label, value, sub, severity) =>
-    `<div class="tile"><div class="label">${severity ? badge(severity) : ""}${label}</div><div class="value">${value.toLocaleString()}</div><div class="sub">${sub}</div></div>`;
-  $("tiles").innerHTML = tile("Cases", rows.length, `configuration ${escape($("config").value)}`) +
-    ["PASS", "DEGRADED", "FAIL"].map((s) => tile(s.charAt(0) + s.slice(1).toLowerCase(), c[s], `${Math.round((100 * c[s]) / total)}% of cases`, s)).join("");
+function renderSummary() {
+  const rows = rowsFor("default", "all", ""), c = counts(rows), total = rows.length;
+  $("summarySub").textContent = `${total.toLocaleString()} cases across ${new Set(rows.map((r) => r.format)).size} formats, with Docling's default settings.`;
+  $("bigbar").innerHTML = SEVERITIES.filter((s) => c[s]).map((s) => `<i class="s-${s}" style="flex:${c[s]}"></i>`).join("");
+  $("bigbar").setAttribute("aria-label", SEVERITIES.filter((s) => c[s]).map((s) => `${c[s]} ${s.toLowerCase()}`).join(", "));
+  $("stats").innerHTML = ["PASS", "DEGRADED", "FAIL"].map((s) =>
+    `<div class="stat"><div class="lab">${badge(s)}${title(s)}</div><div class="num">${pct(c[s], total)}%</div><div class="cnt">${c[s].toLocaleString()} cases</div></div>`).join("");
 }
 
-function renderMatrix(rows) {
+function groups(rows) {
+  const map = {};
+  rows.forEach((r) => (map[`${r.feature}|${r.format}`] ||= []).push(r));
+  return Object.entries(map).map(([key, list]) => ({ key, list, pass: counts(list).PASS / list.length }));
+}
+
+function renderHighlights() {
+  const ranked = groups(rowsFor("default", "all", "")).filter((g) => g.list.length >= 5);
+  const item = (g) => { const [f, fmt] = g.key.split("|"); return `<li><button data-key="${esc(g.key)}">${esc(f)} in ${esc(fmtName(fmt))}</button><span class="v">${pct(counts(g.list).PASS, g.list.length)}% pass <span class="n">of ${g.list.length}</span></span></li>`; };
+  $("best").innerHTML = [...ranked].sort((a, b) => b.pass - a.pass || b.list.length - a.list.length).slice(0, 6).map(item).join("");
+  $("worst").innerHTML = [...ranked].sort((a, b) => a.pass - b.pass || b.list.length - a.list.length).slice(0, 6).map(item).join("");
+}
+
+function cellHtml(list, key) {
+  if (!list.length) return `<td class="cell na" aria-label="not tested">–</td>`;
+  const c = counts(list);
+  const label = `${key.replace("|", " in ")}: ${SEVERITIES.filter((s) => c[s]).map((s) => `${c[s]} ${s.toLowerCase()}`).join(", ")}`;
+  return `<td class="cell${selected === key ? " selected" : ""}" tabindex="0" role="button" data-key="${esc(key)}" aria-label="${esc(label)}"><div class="pct">${pct(c.PASS, list.length)}%</div><div class="mini">${SEVERITIES.filter((s) => c[s]).map((s) => `<i class="s-${s}" style="flex:${c[s]}"></i>`).join("")}</div><div class="n">${list.length} case${list.length === 1 ? "" : "s"}</div></td>`;
+}
+
+const totalCell = (list, cls = "") => `<td class="${cls}"><div class="pct">${pct(counts(list).PASS, list.length)}%</div><div class="n">${list.length} cases</div></td>`;
+
+function renderMatrix() {
+  const config = $("config").value, rows = rowsFor(config);
   const features = [...new Set(rows.map((r) => r.feature))].sort();
   const formats = FORMATS.filter((f) => rows.some((r) => r.format === f));
-  const asTable = $("asTable").checked;
-  let html = `<thead><tr><th scope="col">Feature</th>${formats.map((f) => `<th scope="col">${f}</th>`).join("")}</tr></thead><tbody>`;
+  let html = `<thead><tr><th scope="col">Feature</th>${formats.map((f) => `<th scope="col">${fmtName(f)}</th>`).join("")}<th scope="col" class="total">All formats</th></tr></thead><tbody>`;
   for (const feature of features) {
-    html += `<tr><th scope="row">${escape(feature)}</th>`;
-    for (const format of formats) {
-      const group = rows.filter((r) => r.feature === feature && r.format === format);
-      if (!group.length) { html += `<td class="cell na" aria-label="not applicable">–</td>`; continue; }
-      const c = counts(group), key = `${feature}|${format}`;
-      const label = `${feature}, ${format}: ${SEVERITIES.filter((s) => c[s]).map((s) => `${c[s]} ${s}`).join(", ")}`;
-      const body = asTable
-        ? `<div class="counts">${SEVERITIES.filter((s) => c[s]).map((s) => `${ICON[s]} ${c[s]}`).join(" · ")}</div>`
-        : `<div class="bar">${SEVERITIES.filter((s) => c[s]).map((s) => `<i class="${s}" style="flex:${c[s]}"></i>`).join("")}</div><div class="n">${group.length} case${group.length === 1 ? "" : "s"}</div>`;
-      html += `<td class="cell${selected === key ? " selected" : ""}" tabindex="0" role="button" data-key="${escape(key)}" aria-label="${escape(label)}">${body}</td>`;
-    }
-    html += "</tr>";
+    const own = rows.filter((r) => r.feature === feature);
+    html += `<tr><th scope="row">${esc(feature)}<small>${esc(FEATURES[feature] || "")}</small></th>` + formats.map((f) => cellHtml(own.filter((r) => r.format === f), `${feature}|${f}`)).join("") + totalCell(own, "total") + "</tr>";
   }
-  $("matrix").innerHTML = html + "</tbody>";
+  html += `<tr class="totals"><th scope="row">All features</th>` + formats.map((f) => totalCell(rows.filter((r) => r.format === f))).join("") + totalCell(rows, "total") + "</tr>";
+  $("matrix").innerHTML = rows.length ? html + "</tbody>" : `<tbody><tr><td class="muted">No cases match the filters.</td></tr></tbody>`;
+  $("configNote").textContent = config === "default" ? "" : `${config} only re-ran the ${RUN.results[config].length} PDF and image cases that did not pass with default settings, so its percentages are not comparable with default.`;
 }
 
-function axisLines(group) {
+function axisLines(list) {
   const axes = {};
-  group.filter((r) => !r.pairwise && r.severity !== "INVALID").forEach((r) => (axes[r.axis] ||= []).push(r));
-  return Object.entries(axes).sort().map(([axis, list]) => {
-    list.sort((a, b) => a.rank - b.rank);
-    return { axis, first: list.find((r) => r.severity !== "PASS"), content: list.find((r) => r.kinds.some((k) => k !== "role")), last: list[list.length - 1].level };
+  list.filter((r) => !r.pairwise && r.severity !== "INVALID").forEach((r) => (axes[r.axis] ||= []).push(r));
+  return Object.entries(axes).sort().map(([axis, items]) => {
+    items.sort((a, b) => a.rank - b.rank);
+    return { axis, first: items.find((r) => r.severity !== "PASS"), content: items.find((r) => r.kinds.some((k) => k !== "role")), last: items[items.length - 1].level };
   });
 }
 
-function verdict(row) { return `<span class="verdict">${badge(row.severity)}${row.severity}</span>${row.kinds.length ? ` <span class="kinds">${row.kinds.join(", ")}</span>` : ""}`; }
+const verdict = (r) => `<span class="verdict">${badge(r.severity)}${title(r.severity)}</span>${r.kinds.length ? ` <span class="kinds">${r.kinds.join(", ")}</span>` : ""}`;
 
-function renderDetail(rows) {
-  if (!selected) return;
-  const [feature, format] = selected.split("|");
-  const group = rows.filter((r) => r.feature === feature && r.format === format);
-  $("detailTitle").textContent = `${feature} · ${format} · ${$("config").value}`;
-  if (!group.length) { $("detailBody").innerHTML = "No cases match the filters."; return; }
-  const lines = axisLines(group);
+function renderDetail() {
+  if (!selected) { $("detail").hidden = true; return; }
+  const [feature, format] = selected.split("|"), config = $("config").value;
+  const list = rowsFor(config).filter((r) => r.feature === feature && r.format === format);
+  $("detail").hidden = false;
+  $("detailTitle").textContent = `${feature} in ${fmtName(format)}${config === "default" ? "" : `, ${config}`}`;
+  if (!list.length) { $("detailBody").innerHTML = `<p class="muted">No cases match the filters.</p>`; return; }
+  const lines = axisLines(list);
   let html = "";
   if (lines.length) {
-    html += `<p class="empty-note">Each axis raises one difficulty. <b>Breaks at</b> is the first level that does not pass; <b>content breaks at</b> ignores label-only (role) errors.</p>
-      <table><thead><tr><th>Axis</th><th>Breaks at</th><th>Content breaks at</th></tr></thead><tbody>` +
-      lines.map((l) => `<tr><td>${escape(l.axis)}</td>
-        <td>${l.first ? `level <code>${escape(l.first.level)}</code>: ${verdict(l.first)}` : `passes up to <code>${escape(l.last)}</code>`}</td>
-        <td>${l.content ? `level <code>${escape(l.content.level)}</code>: ${verdict(l.content)}` : `holds up to <code>${escape(l.last)}</code>`}</td></tr>`).join("") +
-      "</tbody></table>";
+    html += `<p class="muted">Each difficulty axis goes from easy to hard. <b>Breaks at</b> is the first level that does not pass. <b>Content breaks at</b> ignores errors that only mislabel an element.</p>
+      <div class="scroll"><table><thead><tr><th>Difficulty axis</th><th>Breaks at</th><th>Content breaks at</th></tr></thead><tbody>` +
+      lines.map((l) => `<tr><td>${esc(l.axis)}</td>
+        <td>${l.first ? `level <code>${esc(l.first.level)}</code> ${verdict(l.first)}` : `<span class="good">passes every level, up to <code>${esc(l.last)}</code></span>`}</td>
+        <td>${l.content ? `level <code>${esc(l.content.level)}</code> ${verdict(l.content)}` : `<span class="good">holds up to <code>${esc(l.last)}</code></span>`}</td></tr>`).join("") +
+      `</tbody></table></div>`;
   }
-  html += `<h2 style="margin-top:20px">Cases (${group.length})</h2><table><thead><tr><th>Case</th><th>Verdict</th><th>Why</th></tr></thead><tbody>` +
-    [...group].sort((a, b) => a.case.localeCompare(b.case)).map((r) => `<tr><td><code>${escape(r.case)}</code></td><td>${verdict(r)}</td>
-      <td>${r.reasons.length ? `<details><summary>${r.reasons.length} finding${r.reasons.length > 1 ? "s" : ""}</summary><ul>${r.reasons.map((x) => `<li>${escape(x)}</li>`).join("")}</ul></details>` : ""}</td></tr>`).join("") +
-    "</tbody></table>";
+  html += `<h3 style="margin:20px 0 8px">Cases (${list.length})</h3><div class="scroll"><table><thead><tr><th>Case</th><th>Verdict</th><th>Findings</th></tr></thead><tbody>` +
+    [...list].sort((a, b) => a.case.localeCompare(b.case)).map((r) => `<tr><td><code>${esc(r.case)}</code></td><td>${verdict(r)}</td><td>${r.reasons.length ? `<details class="why"><summary>${r.reasons.length} finding${r.reasons.length > 1 ? "s" : ""}</summary><ul>${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : `<span class="muted">none</span>`}</td></tr>`).join("") +
+    `</tbody></table></div>`;
   $("detailBody").innerHTML = html;
 }
 
-function render() {
-  const rows = visibleRows(), config = $("config").value;
-  $("configNote").textContent = config === "default" ? "" : `This configuration only re-ran the ${RUN.results[config].length} PDF and image cases that did not pass under default, out of ${RUN.results.default.length}.`;
-  renderTiles(rows); renderMatrix(rows); renderDetail(rows);
-  history.replaceState(null, "", `#${encodeURIComponent([RUN.run, config, selected || ""].join("/"))}`);
+function renderConfigs() {
+  const reruns = RUN.configs.filter((c) => c !== "default");
+  if (!reruns.length) { $("configs").innerHTML = `<tbody><tr><td class="muted">This run used only the default settings.</td></tr></tbody>`; return; }
+  const def = Object.fromEntries(RUN.results.default.map((r) => [r.case, r.severity]));
+  const rank = { PASS: 0, DEGRADED: 1, FAIL: 2, INVALID: 3 };
+  let html = `<thead><tr><th>Configuration</th><th class="num">Cases re-run</th><th class="num">Now pass</th><th class="num">Better than default</th><th class="num">Worse than default</th></tr></thead><tbody>`;
+  for (const config of reruns) {
+    const list = RUN.results[config], c = counts(list);
+    const better = list.filter((r) => def[r.case] && rank[r.severity] < rank[def[r.case]]).length;
+    const worse = list.filter((r) => def[r.case] && rank[r.severity] > rank[def[r.case]]).length;
+    html += `<tr><td><code>${esc(config)}</code> <span class="muted">${esc(CONFIGS[config] || "")}</span></td><td class="num">${list.length}</td><td class="num">${c.PASS}</td><td class="num good">${better}</td><td class="num bad">${worse}</td></tr>`;
+  }
+  $("configs").innerHTML = html + "</tbody>";
 }
+
+function render() {
+  renderMatrix(); renderDetail();
+  history.replaceState(null, "", `#${encodeURIComponent([RUN.run, $("config").value, selected || ""].join("/"))}`);
+}
+
+function select(key) { selected = key; render(); $("detail").scrollIntoView({ behavior: "smooth", block: "start" }); }
 
 function showTooltip(cell, event) {
   const [feature, format] = cell.dataset.key.split("|");
-  const c = counts(visibleRows().filter((r) => r.feature === feature && r.format === format));
-  $("tooltip").innerHTML = `<b>${escape(feature)} · ${escape(format)}</b>` + SEVERITIES.filter((s) => c[s]).map((s) => `<div>${badge(s)}${s} ${c[s]}</div>`).join("");
+  const c = counts(rowsFor($("config").value).filter((r) => r.feature === feature && r.format === format));
+  $("tooltip").innerHTML = `<b>${esc(feature)} in ${esc(fmtName(format))}</b>` + SEVERITIES.filter((s) => c[s]).map((s) => `<div>${badge(s)}${title(s)}: ${c[s]}</div>`).join("");
   $("tooltip").style.display = "block";
-  $("tooltip").style.left = `${Math.min(event.clientX + 14, window.innerWidth - 180)}px`; $("tooltip").style.top = `${event.clientY + 14}px`;
+  $("tooltip").style.left = `${Math.min(event.clientX + 14, window.innerWidth - 200)}px`;
+  $("tooltip").style.top = `${event.clientY + 14}px`;
 }
 
-function select(cell) { selected = cell.dataset.key; render(); $("detail").scrollIntoView({ behavior: "smooth", block: "start" }); }
-
-async function loadRun(runId) {
+async function loadRun(runId, config, cell) {
   const entry = INDEX.runs.find((r) => r.run === runId) || INDEX.runs[0];
   $("run").value = entry.run;
   RUN = await (await fetch(entry.json)).json();
-  renderRun(); render();
+  renderRun();
+  $("config").value = config && RUN.configs.includes(config) ? config : "default";
+  selected = cell || null;
+  renderSummary(); renderHighlights(); renderConfigs(); render();
 }
 
 async function init() {
-  const [hashRun, hashConfig, hashCell] = decodeURIComponent(location.hash.slice(1)).split("/");
+  $("legend").innerHTML = ["PASS", "DEGRADED", "FAIL"].map((s) => `<span>${badge(s)}${title(s)}</span>`).join("") + "<span>The number is the share that pass; the bar splits all three.</span>";
   try { INDEX = await (await fetch("data/index.json")).json(); }
-  catch (error) { $("facts").innerHTML = `<div><dd>Could not load data/index.json. Open this page through a web server (for example <code>python -m http.server -d docs</code>), not as a file.</dd></div>`; return; }
-  if (!INDEX.runs.length) { $("facts").innerHTML = `<div><dd>No runs published yet.</dd></div>`; return; }
-  $("run").innerHTML = INDEX.runs.map((r, i) => `<option value="${escape(r.run)}">${escape(r.run)} · docling ${escape(r.docling)} · test set ${escape(r.test_set.kaggle_version ? "v" + r.test_set.kaggle_version : r.test_set.fingerprint)}${i === 0 ? " (latest)" : ""}</option>`).join("");
-  $("legend").innerHTML = SEVERITIES.map((s) => `<span>${badge(s)}${s}</span>`).join("") + "<span>Bar length is the share of cases in the cell.</span>";
+  catch (error) { $("runmeta").innerHTML = `Could not load <code>data/index.json</code>. Open this page through a web server, for example <code>python -m http.server -d docs</code>.`; return; }
+  if (!INDEX.runs.length) { $("runmeta").textContent = "No runs published yet."; $("run").hidden = true; return; }
+  $("run").innerHTML = INDEX.runs.map((r, i) => `<option value="${esc(r.run)}">Docling ${esc(r.docling)}, ${esc(testSetText(r.test_set))}, ${esc(dateText(r.finished))}${i === 0 ? " (latest)" : ""}</option>`).join("");
   $("run").addEventListener("change", () => loadRun($("run").value));
-  ["config", "kind", "asTable"].forEach((id) => $(id).addEventListener("change", render));
+  ["config", "kind"].forEach((id) => $(id).addEventListener("change", render));
   $("search").addEventListener("input", render);
-  $("matrix").addEventListener("mousemove", (e) => { const cell = e.target.closest(".cell[data-key]"); cell ? showTooltip(cell, e) : ($("tooltip").style.display = "none"); });
+  const pick = (e) => { const cell = e.target.closest("[data-key]"); return cell && !cell.classList.contains("na") ? cell : null; };
+  $("matrix").addEventListener("mousemove", (e) => { const cell = pick(e); cell ? showTooltip(cell, e) : ($("tooltip").style.display = "none"); });
   $("matrix").addEventListener("mouseleave", () => ($("tooltip").style.display = "none"));
-  $("matrix").addEventListener("click", (e) => { const cell = e.target.closest(".cell[data-key]"); if (cell) select(cell); });
-  $("matrix").addEventListener("keydown", (e) => { const cell = e.target.closest(".cell[data-key]"); if (cell && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(cell); } });
-  selected = hashCell || null;
-  const entry = INDEX.runs.find((r) => r.run === hashRun) || INDEX.runs[0];
-  $("run").value = entry.run;
-  RUN = await (await fetch(entry.json)).json();
-  renderRun();
-  if (hashConfig && RUN.configs.includes(hashConfig)) $("config").value = hashConfig;
-  render();
+  $("matrix").addEventListener("click", (e) => { const cell = pick(e); if (cell) select(cell.dataset.key); });
+  $("matrix").addEventListener("keydown", (e) => { const cell = pick(e); if (cell && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(cell.dataset.key); } });
+  ["best", "worst"].forEach((id) => $(id).addEventListener("click", (e) => { const b = e.target.closest("button[data-key]"); if (b) { $("config").value = "default"; $("kind").value = "all"; $("search").value = ""; select(b.dataset.key); } }));
+  $("closeDetail").addEventListener("click", () => { selected = null; render(); $("h-results").scrollIntoView({ behavior: "smooth" }); });
+  const [hashRun, hashConfig, hashCell] = decodeURIComponent(location.hash.slice(1)).split("/");
+  await loadRun(hashRun, hashConfig, hashCell);
 }
 init();
 </script>
