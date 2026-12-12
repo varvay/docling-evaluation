@@ -1,3 +1,4 @@
+import functools
 import hashlib
 import io
 import json
@@ -35,8 +36,23 @@ def normalise(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text).translate(TEXT_SUBSTITUTIONS).split())
 
 
-def similarity(a: str, b: str) -> float:
+SIMILARITY_FLOOR = 0.5
+
+
+def exact_similarity(a: str, b: str) -> float:
     return SequenceMatcher(None, normalise(a), normalise(b), autojunk=False).ratio()
+
+
+@functools.lru_cache(maxsize=200_000)
+def similarity(a: str, b: str) -> float:
+    matcher = SequenceMatcher(None, normalise(a), normalise(b), autojunk=False)
+    bound = matcher.real_quick_ratio()
+    if bound < SIMILARITY_FLOOR:
+        return bound
+    bound = matcher.quick_ratio()
+    if bound < SIMILARITY_FLOOR:
+        return bound
+    return matcher.ratio()
 
 
 @dataclass
@@ -383,7 +399,7 @@ def same_link(expected: str | None, actual: str | None) -> bool:
 
 def judge_runs(expected_runs: list[dict], actual_runs: list[dict], result: ElementResult) -> None:
     for run in expected_runs:
-        candidates = [(similarity(run["text"], actual["text"]), actual) for actual in actual_runs]
+        candidates = [(exact_similarity(run["text"], actual["text"]), actual) for actual in actual_runs]
         score, actual = max(candidates, key=lambda pair: pair[0], default=(0.0, None))
         if actual is None or score < MATCH_THRESHOLD:
             result.add("DEGRADED", "inline", f"run {run['text']!r} not kept as its own formatted run")
@@ -563,7 +579,7 @@ def judge_checkboxes(expected: dict, actual_items: list[ActualItem], result: Ele
         result.add("FAIL", "missing", f"{len(options)} of {len(options)} options not found; nothing was extracted")
         return
     for index, option in enumerate(options):
-        holder = max(actual_items, key=lambda item: similarity(option["text"], item.text) if item.table is None else 0.0)
+        holder = max(actual_items, key=lambda item: exact_similarity(option["text"], item.text) if item.table is None else 0.0)
         if holder.table is not None or normalise(option["text"]).lower() not in normalise(holder.text).lower():
             missing += 1
             continue
@@ -635,12 +651,25 @@ def judge_missing_text(expected: dict, actual_items: list[ActualItem], result: E
         if score < 1.0:
             result.add("DEGRADED", "text", f"text similarity {score:.2f} after joining")
         return
-    scored = [(similarity(expected["text"], item.text), item) for item in actual_items if item.table is None]
-    if scored:
-        score, item = max(scored, key=lambda pair: pair[0])
+    closest = closest_text(expected["text"], [item for item in actual_items if item.table is None])
+    if closest:
+        score, item = closest
         result.add("FAIL", "missing", f"not found; closest {item.label} {item.text[:40]!r} at similarity {score:.2f}")
     else:
         result.add("FAIL", "missing", "not found; no text detected")
+
+
+def closest_text(text: str, items: list[ActualItem]) -> tuple[float, ActualItem] | None:
+    target = normalise(text)
+    bounds = [SequenceMatcher(None, target, normalise(item.text), autojunk=False).quick_ratio() for item in items]
+    best: tuple[float, int] | None = None
+    for index in sorted(range(len(items)), key=lambda index: -bounds[index]):
+        if best and bounds[index] < best[0]:
+            break
+        score = exact_similarity(text, items[index].text)
+        if not best or (score, -index) > (best[0], -best[1]):
+            best = (score, index)
+    return (best[0], items[best[1]]) if best else None
 
 
 def element_name(expected: dict) -> str:
