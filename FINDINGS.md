@@ -2,6 +2,8 @@
 
 Where Docling's extraction works, where it breaks, and why. Each finding names the cases in [RESULTS.md](RESULTS.md) that support it. Verdicts follow [SCENARIOS.md](SCENARIOS.md) §6: a severity (`PASS`, `DEGRADED`, `FAIL`) plus the kinds of error found.
 
+> These findings come from an earlier test set (fingerprint `be320f9669fd`, since withdrawn: its table cells held codes such as R1C1 that OCR misreads, and its PDFs used macOS fonts). They will be replaced by the findings of the first run on the current test set.
+
 **What these results cover:**
 - **Test set:** fingerprint `be320f9669fd`, 1,717 cases.
 - **Docling:** 2.157.0, on a Kaggle T4 GPU.

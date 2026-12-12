@@ -31,7 +31,7 @@ uv run pytest        # unit tests; Docling is mocked, takes under a minute
 The sample documents are not stored in git; only their expected results and a manifest of checksums (`samples/manifest.json`) are. The documents are published as versions of the Kaggle dataset [`varvay/docling-evaluation-test-set`](https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set), one version per distinct test set. `kaggle/test-sets.json` maps each test-set fingerprint to its dataset version and the commit it came from.
 
 ```sh
-uv run kaggle/remote.py fetch --fingerprint be320f9669fd   # or --version N: downloads and verifies against the manifest
+uv run kaggle/remote.py fetch --fingerprint e1d58c6bb4b1   # or --version N: downloads and verifies against the manifest
 uv run generate.py                                          # or regenerate locally
 ```
 

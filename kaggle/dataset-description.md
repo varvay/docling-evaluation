@@ -22,7 +22,7 @@ Every dataset version is a distinct test set; its version note names the fingerp
 To reproduce an evaluation, check out the commit recorded for the version, then download and verify:
 
 ```sh
-uv run kaggle/remote.py fetch --fingerprint be320f9669fd
+uv run kaggle/remote.py fetch --fingerprint e1d58c6bb4b1
 ```
 
 Grade Docling's output with `check.py` from the same repository. The method and grading rules are in `SCENARIOS.md`. Results and their interpretation are in `RESULTS.md` and `FINDINGS.md`.
@@ -31,4 +31,4 @@ Grade Docling's output with `check.py` from the same repository. The method and 
 
 The test set (documents, expected results, manifest) is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Credit: Varid Vaya Yusuf, docling-evaluation (https://github.com/varvay/docling-evaluation).
 
-The PDF documents embed subsets of open fonts: Liberation Serif, Sans and Mono, Great Vibes and Noto Sans SC (SIL Open Font License 1.1), and DejaVu Sans (Bitstream Vera / DejaVu licence). These licences permit embedding in documents and do not affect the documents' own licence; the fonts remain under their own licences, listed in the repository's `fonts/` folder. Test-set version 1 was generated with macOS system fonts instead (Times New Roman, Arial, Courier New, Brush Script and Arial Unicode); those embedded subsets belong to their owners and are not covered by this licence. The generator code is MIT-licensed in the repository.
+The PDF documents embed subsets of open fonts: Liberation Serif, Sans and Mono, Great Vibes and Noto Sans SC (SIL Open Font License 1.1), and DejaVu Sans (Bitstream Vera / DejaVu licence). These licences permit embedding in documents and do not affect the documents' own licence; the fonts remain under their own licences, listed in the repository's `fonts/` folder. The generator code is MIT-licensed in the repository.
