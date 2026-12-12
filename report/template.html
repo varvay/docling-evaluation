@@ -27,13 +27,14 @@ h2 { font-size: 16px; margin: 0 0 12px; font-weight: 650; }
 p.lede { color: var(--ink-2); margin: 0 0 4px; max-width: 760px; }
 a { color: inherit; }
 .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-.links { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
+.links { display: flex; flex-wrap: wrap; gap: 20px; margin: 12px 0 20px; font-weight: 550; }
+.links a, .downloads a { color: var(--focus); }
 .button { display: inline-block; padding: 7px 12px; border: 1px solid var(--ring); border-radius: 8px; background: var(--surface); text-decoration: none; font-weight: 550; }
 .button:hover { background: var(--wash); }
 .run-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
 .run-head label { color: var(--ink-2); font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
 .run-head select { font-size: 15px; font-weight: 600; min-width: 240px; }
-.downloads { display: flex; gap: 8px; }
+.downloads { display: flex; gap: 16px; font-weight: 550; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin: 0; }
 .facts div { min-width: 0; }
 .facts dt { color: var(--ink-2); font-size: 12px; }
@@ -88,11 +89,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 <main>
   <h1>Docling Evaluation Results</h1>
   <p class="lede">Where Docling's extraction works and where it breaks, measured on synthetic documents with known ground truth. Each case raises one difficulty, or combines two, and is graded on structure and content.</p>
-  <div class="links">
-    <a class="button" href="https://github.com/varvay/docling-evaluation">Method, rubric and code (GitHub)</a>
-    <a class="button" href="https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set">Test set (Kaggle)</a>
-    <a class="button" href="data/index.json">All runs (JSON)</a>
-  </div>
+  <p class="links">
+    <a href="https://github.com/varvay/docling-evaluation">Method, rubric and code (GitHub)</a>
+    <a href="https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set">Test set (Kaggle)</a>
+    <a href="data/index.json">All runs (JSON)</a>
+  </p>
 
   <section class="card run" aria-label="Run">
     <div class="run-head">
@@ -158,7 +159,7 @@ function renderRun() {
     fact("Code of the run", `<a href="${REPO}/tree/${escape(RUN.code_commit)}"><code>${short(RUN.code_commit)}</code></a>`) +
     fact("Graded with", `<a href="${REPO}/tree/${escape(RUN.grader_commit)}"><code>${short(RUN.grader_commit)}</code></a> · ${escape(RUN.graded)}`);
   const entry = INDEX.runs.find((r) => r.run === RUN.run);
-  $("downloads").innerHTML = `<a class="button" href="${entry.json}">This run (JSON)</a><a class="button" href="${entry.csv}">This run (CSV)</a>`;
+  $("downloads").innerHTML = `<a href="${entry.json}">This run (JSON)</a><a href="${entry.csv}">This run (CSV)</a>`;
   const current = $("config").value;
   $("config").innerHTML = RUN.configs.map((c) => `<option${c === current ? " selected" : ""}>${escape(c)}</option>`).join("");
 }
