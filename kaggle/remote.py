@@ -332,6 +332,21 @@ def pull() -> None:
     print(f"pulled {run_id} ({sorted(path.name for path in configs)}) into {target} and {keep}; run check.py, then archive {run_id}")
 
 
+def describe_results() -> None:
+    target = BUILD / "results-metadata"
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    info = {
+        "title": RESULTS_TITLE,
+        "subtitle": RESULTS_SUBTITLE,
+        "description": RESULTS_DESCRIPTION.read_text(encoding="utf-8"),
+        "keywords": DATASET_KEYWORDS,
+        "licenses": [{"name": DATASET_LICENSE}],
+    }
+    (target / "dataset-metadata.json").write_text(json.dumps({"info": info}, indent=2))
+    kaggle("datasets", "metadata", f"{OWNER}/{RESULTS_SLUG}", "--update", "-p", str(target))
+
+
 def results_dataset_exists() -> bool:
     return kaggle("datasets", "status", f"{OWNER}/{RESULTS_SLUG}", check=False).returncode == 0
 
@@ -365,6 +380,7 @@ def archive(run_id: str) -> None:
     else:
         kaggle("datasets", "create", "-p", str(target), "--public")
     version = wait_for_version_after(RESULTS_SLUG, previous)
+    describe_results()
     runs[run_id]["results_version"] = version
     RUNS.write_text(json.dumps(runs, indent=2) + "\n", encoding="utf-8")
     print(f"archived {run_id} as {OWNER}/{RESULTS_SLUG} version {version}; commit kaggle/runs.json")
