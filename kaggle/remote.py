@@ -129,6 +129,29 @@ def wait_for_new_version(started: datetime) -> None:
     raise TimeoutError("The dataset version did not become ready within 60 minutes")
 
 
+def current_dataset_version(slug: str) -> int:
+    from kaggle import api
+    from kagglesdk.datasets.types.dataset_api_service import ApiGetDatasetRequest
+
+    request = ApiGetDatasetRequest()
+    request.owner_slug, request.dataset_slug = OWNER, slug
+    with api.build_kaggle_client() as client:
+        return client.datasets.dataset_api_client.get_dataset(request).current_version_number
+
+
+def wait_for_version_after(slug: str, previous: int, timeout: int = 3600) -> int:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            version = current_dataset_version(slug)
+        except Exception:
+            version = 0
+        if version and version > previous:
+            return version
+        time.sleep(30)
+    raise SystemExit(f"{OWNER}/{slug} has no version after {previous} within {timeout // 60} minutes; check Kaggle")
+
+
 def publish_test_set(fingerprint: str, commit: str) -> None:
     test_sets = recorded_test_sets()
     if fingerprint in test_sets:
@@ -142,7 +165,7 @@ def publish_test_set(fingerprint: str, commit: str) -> None:
     else:
         print(kaggle("datasets", "create", "-p", str(dataset), "--public").stdout)
     wait_for_new_version(started)
-    version = max((entry["version"] for entry in test_sets.values()), default=0) + 1
+    version = current_dataset_version(DATASET_SLUG)
     test_sets[fingerprint] = {"version": version, "commit": commit}
     TEST_SETS.write_text(json.dumps(test_sets, indent=2) + "\n", encoding="utf-8")
     print(f"recorded test set {fingerprint} as dataset version {version} in {TEST_SETS.relative_to(ROOT)}; commit that file")
@@ -291,11 +314,12 @@ def archive(run_id: str) -> None:
         "licenses": [{"name": DATASET_LICENSE}],
     }, indent=2))
     note = f"{run_id}: docling {record['docling']}, test set {record['test_set']}, commit {record['commit'][:7]}, configs {','.join(record['configs'])}"
-    if results_dataset_exists():
+    previous = current_dataset_version(RESULTS_SLUG) if results_dataset_exists() else 0
+    if previous:
         kaggle("datasets", "version", "-p", str(target), "-m", note)
     else:
         kaggle("datasets", "create", "-p", str(target), "--public")
-    version = 1 + max((entry.get("results_version") or 0 for entry in runs.values()), default=0)
+    version = wait_for_version_after(RESULTS_SLUG, previous)
     runs[run_id]["results_version"] = version
     RUNS.write_text(json.dumps(runs, indent=2) + "\n", encoding="utf-8")
     print(f"archived {run_id} as {OWNER}/{RESULTS_SLUG} version {version}; commit kaggle/runs.json")
