@@ -256,7 +256,10 @@ def pull() -> None:
     shutil.rmtree(keep, ignore_errors=True)
     shutil.copytree(results, keep)
     runs = recorded_runs()
-    runs[run_id] = run_record((results / "environment.txt").read_text(encoding="utf-8")) | {"results_version": runs.get(run_id, {}).get("results_version")}
+    runs[run_id] = run_record((results / "environment.txt").read_text(encoding="utf-8")) | {
+        "finished": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "results_version": runs.get(run_id, {}).get("results_version"),
+    }
     RUNS.write_text(json.dumps(runs, indent=2) + "\n", encoding="utf-8")
     print(f"pulled {run_id} ({sorted(path.name for path in configs)}) into {target} and {keep}; run check.py, then archive {run_id}")
 

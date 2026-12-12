@@ -44,7 +44,7 @@ On your own machine, a handful of cases at a time:
 ```sh
 uv run run.py [--config CONFIG] CASE...       # output/<config>/<case>.json
 uv run check.py                               # rebuilds RESULTS.md from output/
-uv run results_page.py                        # rebuilds the interactive results page, docs/index.html
+uv run results_page.py [RUN...]               # regrades runs and republishes docs/ (all runs when none given)
 ```
 
 `CONFIG` is `default`, `ocr-full`, `table-accurate`, `enrich`, `vlm` (Granite Docling 258M), `vlm-v2-500m` or `vlm-v2-2b` (Granite Docling V2, which needs transformers 5.23 or later); SCENARIOS.md §1 describes each one.
@@ -81,6 +81,18 @@ On Kaggle, the job:
 2. Runs `default` on every case, split across both GPUs.
 3. Re-runs the PDF and image cases that did not pass under the chosen configurations. Both GPUs take work from one queue, so neither sits idle.
 
+## Results
+
+The results page, `docs/index.html`, shows one run at a time; the reader picks the run, latest first. The same results are published for machines:
+
+| File | Contents |
+|---|---|
+| `docs/data/index.json` | every published run: Docling release, test set, code and grader commits, configurations, default totals, and links to its files |
+| `docs/data/RUN.json` | one run: the fields above plus, per configuration, every case with its feature, axis, level, format, severity, kinds and reasons |
+| `docs/data/RUN.csv` | the same cases as one row per case and configuration |
+
+They can be read straight from GitHub, for example `https://raw.githubusercontent.com/varvay/docling-evaluation/master/docs/data/index.json`. Each file carries `schema_version`; a change to the fields raises it.
+
 ## Repository layout
 
 | Path | What it is |
@@ -90,7 +102,7 @@ On Kaggle, the job:
 | `run.py` | runs Docling on samples, one worker process per batch, tolerant of crashes |
 | `check.py` | grades outputs against expected results and writes `RESULTS.md` |
 | `releases.py` | compares two runs, regraded with the same grader, and writes `RELEASES.md` |
-| `results_page.py` | builds the interactive results page, `docs/index.html`, from `output/` |
+| `results_page.py` | grades every run in `runs/` and publishes the results page and its data under `docs/` |
 | `kaggle/` | the Kaggle job, push, pull, archive and fetch helpers, and the records of test sets (`test-sets.json`) and runs (`runs.json`) |
 | `tests/` | unit tests and an end-to-end test of the Kaggle job with Docling mocked |
 

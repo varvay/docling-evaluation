@@ -25,10 +25,19 @@ main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
 h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; }
 h2 { font-size: 16px; margin: 0 0 12px; font-weight: 650; }
 p.lede { color: var(--ink-2); margin: 0 0 4px; max-width: 760px; }
-.meta { color: var(--ink-2); font-size: 12px; margin: 8px 0 24px; }
-.meta code { font-size: 12px; }
 a { color: inherit; }
 .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
+.button { display: inline-block; padding: 7px 12px; border: 1px solid var(--ring); border-radius: 8px; background: var(--surface); text-decoration: none; font-weight: 550; }
+.button:hover { background: var(--wash); }
+.run-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
+.run-head label { color: var(--ink-2); font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+.run-head select { font-size: 15px; font-weight: 600; min-width: 240px; }
+.downloads { display: flex; gap: 8px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin: 0; }
+.facts div { min-width: 0; }
+.facts dt { color: var(--ink-2); font-size: 12px; }
+.facts dd { margin: 2px 0 0; font-weight: 550; overflow-wrap: anywhere; }
 .filters { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 20px; }
 .filters label { color: var(--ink-2); font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
 select, input[type=search] { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 6px 10px; min-width: 160px; }
@@ -79,7 +88,19 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 <main>
   <h1>Docling Evaluation Results</h1>
   <p class="lede">Where Docling's extraction works and where it breaks, measured on synthetic documents with known ground truth. Each case raises one difficulty, or combines two, and is graded on structure and content.</p>
-  <p class="meta" id="meta"></p>
+  <div class="links">
+    <a class="button" href="https://github.com/varvay/docling-evaluation">Method, rubric and code (GitHub)</a>
+    <a class="button" href="https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set">Test set (Kaggle)</a>
+    <a class="button" href="data/index.json">All runs (JSON)</a>
+  </div>
+
+  <section class="card run" aria-label="Run">
+    <div class="run-head">
+      <label>Run <select id="run"></select></label>
+      <div class="downloads" id="downloads"></div>
+    </div>
+    <dl class="facts" id="facts"></dl>
+  </section>
 
   <div class="filters" role="group" aria-label="Filters">
     <label>Configuration <select id="config"></select></label>
@@ -106,26 +127,40 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
     <div id="detailBody" class="empty-note">Select a feature and format above to see where each difficulty axis first breaks, and every case behind it.</div>
   </section>
 
-  <p class="meta">Method, rubric and code: <a href="https://github.com/varvay/docling-evaluation">github.com/varvay/docling-evaluation</a>. Test set: <a href="https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set">Kaggle dataset</a>.</p>
 </main>
 <div id="tooltip" role="tooltip"></div>
 <script>
-const DATA = /*__DATA__*/null;
 const SEVERITIES = ["PASS", "DEGRADED", "FAIL", "INVALID"];
 const ICON = { PASS: "✓", DEGRADED: "!", FAIL: "✕", INVALID: "?" };
 const FORMATS = ["pdf", "image", "docx", "pptx", "xlsx", "html", "md", "asciidoc", "csv"];
-const F = { case: 0, feature: 1, axis: 2, level: 3, rank: 4, format: 5, pairwise: 6, severity: 7, kinds: 8, reasons: 9 };
+const REPO = "https://github.com/varvay/docling-evaluation";
 const $ = (id) => document.getElementById(id);
-let selected = null;
+let INDEX = null, RUN = null, selected = null;
 
 function badge(severity) { return `<span class="badge ${severity}" aria-hidden="true">${ICON[severity]}</span>`; }
-function escape(text) { return String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-function counts(rows) { const c = { PASS: 0, DEGRADED: 0, FAIL: 0, INVALID: 0 }; rows.forEach((r) => c[r[F.severity]]++); return c; }
+function escape(text) { return String(text ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function counts(rows) { const c = { PASS: 0, DEGRADED: 0, FAIL: 0, INVALID: 0 }; rows.forEach((r) => c[r.severity]++); return c; }
+function short(commit) { return commit ? commit.slice(0, 7) : "unknown"; }
 
 function visibleRows() {
   const kind = $("kind").value, query = $("search").value.trim().toLowerCase();
-  return DATA.rows[$("config").value].filter((r) =>
-    (kind === "all" || (kind === "pairwise") === r[F.pairwise]) && (!query || r[F.case].includes(query)));
+  return RUN.results[$("config").value].filter((r) => (kind === "all" || (kind === "pairwise") === r.pairwise) && (!query || r.case.includes(query)));
+}
+
+function renderRun() {
+  const ts = RUN.test_set;
+  const fact = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  $("facts").innerHTML =
+    fact("Docling", escape(RUN.docling)) +
+    fact("Test set", `<a href="https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set">${ts.kaggle_version ? `version ${ts.kaggle_version}` : "unpublished"}</a> · <code>${escape(ts.fingerprint)}</code>`) +
+    fact("Environment", escape(RUN.environment)) +
+    fact("Run finished", escape(RUN.finished || "unknown")) +
+    fact("Code of the run", `<a href="${REPO}/tree/${escape(RUN.code_commit)}"><code>${short(RUN.code_commit)}</code></a>`) +
+    fact("Graded with", `<a href="${REPO}/tree/${escape(RUN.grader_commit)}"><code>${short(RUN.grader_commit)}</code></a> · ${escape(RUN.graded)}`);
+  const entry = INDEX.runs.find((r) => r.run === RUN.run);
+  $("downloads").innerHTML = `<a class="button" href="${entry.json}">This run (JSON)</a><a class="button" href="${entry.csv}">This run (CSV)</a>`;
+  const current = $("config").value;
+  $("config").innerHTML = RUN.configs.map((c) => `<option${c === current ? " selected" : ""}>${escape(c)}</option>`).join("");
 }
 
 function renderTiles(rows) {
@@ -137,14 +172,14 @@ function renderTiles(rows) {
 }
 
 function renderMatrix(rows) {
-  const features = [...new Set(rows.map((r) => r[F.feature]))].sort();
-  const formats = FORMATS.filter((f) => rows.some((r) => r[F.format] === f));
+  const features = [...new Set(rows.map((r) => r.feature))].sort();
+  const formats = FORMATS.filter((f) => rows.some((r) => r.format === f));
   const asTable = $("asTable").checked;
   let html = `<thead><tr><th scope="col">Feature</th>${formats.map((f) => `<th scope="col">${f}</th>`).join("")}</tr></thead><tbody>`;
   for (const feature of features) {
     html += `<tr><th scope="row">${escape(feature)}</th>`;
     for (const format of formats) {
-      const group = rows.filter((r) => r[F.feature] === feature && r[F.format] === format);
+      const group = rows.filter((r) => r.feature === feature && r.format === format);
       if (!group.length) { html += `<td class="cell na" aria-label="not applicable">–</td>`; continue; }
       const c = counts(group), key = `${feature}|${format}`;
       const label = `${feature}, ${format}: ${SEVERITIES.filter((s) => c[s]).map((s) => `${c[s]} ${s}`).join(", ")}`;
@@ -160,22 +195,19 @@ function renderMatrix(rows) {
 
 function axisLines(group) {
   const axes = {};
-  group.filter((r) => !r[F.pairwise] && r[F.severity] !== "INVALID").forEach((r) => (axes[r[F.axis]] ||= []).push(r));
+  group.filter((r) => !r.pairwise && r.severity !== "INVALID").forEach((r) => (axes[r.axis] ||= []).push(r));
   return Object.entries(axes).sort().map(([axis, list]) => {
-    list.sort((a, b) => a[F.rank] - b[F.rank]);
-    const first = list.find((r) => r[F.severity] !== "PASS");
-    const content = list.find((r) => r[F.kinds].some((k) => k !== "role"));
-    const last = list[list.length - 1][F.level];
-    return { axis, first, content, last };
+    list.sort((a, b) => a.rank - b.rank);
+    return { axis, first: list.find((r) => r.severity !== "PASS"), content: list.find((r) => r.kinds.some((k) => k !== "role")), last: list[list.length - 1].level };
   });
 }
 
-function verdict(row) { return `<span class="verdict">${badge(row[F.severity])}${row[F.severity]}</span>${row[F.kinds].length ? ` <span class="kinds">${row[F.kinds].join(", ")}</span>` : ""}`; }
+function verdict(row) { return `<span class="verdict">${badge(row.severity)}${row.severity}</span>${row.kinds.length ? ` <span class="kinds">${row.kinds.join(", ")}</span>` : ""}`; }
 
 function renderDetail(rows) {
   if (!selected) return;
   const [feature, format] = selected.split("|");
-  const group = rows.filter((r) => r[F.feature] === feature && r[F.format] === format);
+  const group = rows.filter((r) => r.feature === feature && r.format === format);
   $("detailTitle").textContent = `${feature} · ${format} · ${$("config").value}`;
   if (!group.length) { $("detailBody").innerHTML = "No cases match the filters."; return; }
   const lines = axisLines(group);
@@ -184,46 +216,60 @@ function renderDetail(rows) {
     html += `<p class="empty-note">Each axis raises one difficulty. <b>Breaks at</b> is the first level that does not pass; <b>content breaks at</b> ignores label-only (role) errors.</p>
       <table><thead><tr><th>Axis</th><th>Breaks at</th><th>Content breaks at</th></tr></thead><tbody>` +
       lines.map((l) => `<tr><td>${escape(l.axis)}</td>
-        <td>${l.first ? `level <code>${escape(l.first[F.level])}</code>: ${verdict(l.first)}` : `passes up to <code>${escape(l.last)}</code>`}</td>
-        <td>${l.content ? `level <code>${escape(l.content[F.level])}</code>: ${verdict(l.content)}` : `holds up to <code>${escape(l.last)}</code>`}</td></tr>`).join("") +
+        <td>${l.first ? `level <code>${escape(l.first.level)}</code>: ${verdict(l.first)}` : `passes up to <code>${escape(l.last)}</code>`}</td>
+        <td>${l.content ? `level <code>${escape(l.content.level)}</code>: ${verdict(l.content)}` : `holds up to <code>${escape(l.last)}</code>`}</td></tr>`).join("") +
       "</tbody></table>";
   }
   html += `<h2 style="margin-top:20px">Cases (${group.length})</h2><table><thead><tr><th>Case</th><th>Verdict</th><th>Why</th></tr></thead><tbody>` +
-    group.sort((a, b) => a[F.case].localeCompare(b[F.case])).map((r) => `<tr><td><code>${escape(r[F.case])}</code></td><td>${verdict(r)}</td>
-      <td>${r[F.reasons].length ? `<details><summary>${r[F.reasons].length} finding${r[F.reasons].length > 1 ? "s" : ""}</summary><ul>${r[F.reasons].map((x) => `<li>${escape(x)}</li>`).join("")}</ul></details>` : ""}</td></tr>`).join("") +
+    [...group].sort((a, b) => a.case.localeCompare(b.case)).map((r) => `<tr><td><code>${escape(r.case)}</code></td><td>${verdict(r)}</td>
+      <td>${r.reasons.length ? `<details><summary>${r.reasons.length} finding${r.reasons.length > 1 ? "s" : ""}</summary><ul>${r.reasons.map((x) => `<li>${escape(x)}</li>`).join("")}</ul></details>` : ""}</td></tr>`).join("") +
     "</tbody></table>";
   $("detailBody").innerHTML = html;
 }
 
 function render() {
-  const rows = visibleRows();
-  const config = $("config").value, all = DATA.rows.default ? DATA.rows.default.length : rows.length;
-  $("configNote").textContent = config === "default" ? "" : `This configuration only re-ran the ${DATA.rows[config].length} PDF and image cases that did not pass under default, out of ${all}.`;
+  const rows = visibleRows(), config = $("config").value;
+  $("configNote").textContent = config === "default" ? "" : `This configuration only re-ran the ${RUN.results[config].length} PDF and image cases that did not pass under default, out of ${RUN.results.default.length}.`;
   renderTiles(rows); renderMatrix(rows); renderDetail(rows);
+  history.replaceState(null, "", `#${encodeURIComponent([RUN.run, config, selected || ""].join("/"))}`);
 }
 
 function showTooltip(cell, event) {
   const [feature, format] = cell.dataset.key.split("|");
-  const c = counts(visibleRows().filter((r) => r[F.feature] === feature && r[F.format] === format));
+  const c = counts(visibleRows().filter((r) => r.feature === feature && r.format === format));
   $("tooltip").innerHTML = `<b>${escape(feature)} · ${escape(format)}</b>` + SEVERITIES.filter((s) => c[s]).map((s) => `<div>${badge(s)}${s} ${c[s]}</div>`).join("");
   $("tooltip").style.display = "block";
-  const x = Math.min(event.clientX + 14, window.innerWidth - 180);
-  $("tooltip").style.left = `${x}px`; $("tooltip").style.top = `${event.clientY + 14}px`;
+  $("tooltip").style.left = `${Math.min(event.clientX + 14, window.innerWidth - 180)}px`; $("tooltip").style.top = `${event.clientY + 14}px`;
 }
 
-function select(cell) { selected = cell.dataset.key; history.replaceState(null, "", `#${encodeURIComponent(selected)}`); render(); $("detail").scrollIntoView({ behavior: "smooth", block: "start" }); }
+function select(cell) { selected = cell.dataset.key; render(); $("detail").scrollIntoView({ behavior: "smooth", block: "start" }); }
 
-function init() {
-  $("meta").innerHTML = `Test set <code>${escape(DATA.testSet)}</code> · ${escape(DATA.environment)} · generated ${escape(DATA.generated)}`;
-  $("config").innerHTML = DATA.configs.map((c) => `<option>${escape(c)}</option>`).join("");
+async function loadRun(runId) {
+  const entry = INDEX.runs.find((r) => r.run === runId) || INDEX.runs[0];
+  $("run").value = entry.run;
+  RUN = await (await fetch(entry.json)).json();
+  renderRun(); render();
+}
+
+async function init() {
+  const [hashRun, hashConfig, hashCell] = decodeURIComponent(location.hash.slice(1)).split("/");
+  try { INDEX = await (await fetch("data/index.json")).json(); }
+  catch (error) { $("facts").innerHTML = `<div><dd>Could not load data/index.json. Open this page through a web server (for example <code>python -m http.server -d docs</code>), not as a file.</dd></div>`; return; }
+  $("run").innerHTML = INDEX.runs.map((r, i) => `<option value="${escape(r.run)}">${escape(r.run)} · docling ${escape(r.docling)} · test set ${escape(r.test_set.kaggle_version ? "v" + r.test_set.kaggle_version : r.test_set.fingerprint)}${i === 0 ? " (latest)" : ""}</option>`).join("");
   $("legend").innerHTML = SEVERITIES.map((s) => `<span>${badge(s)}${s}</span>`).join("") + "<span>Bar length is the share of cases in the cell.</span>";
+  $("run").addEventListener("change", () => loadRun($("run").value));
   ["config", "kind", "asTable"].forEach((id) => $(id).addEventListener("change", render));
   $("search").addEventListener("input", render);
   $("matrix").addEventListener("mousemove", (e) => { const cell = e.target.closest(".cell[data-key]"); cell ? showTooltip(cell, e) : ($("tooltip").style.display = "none"); });
   $("matrix").addEventListener("mouseleave", () => ($("tooltip").style.display = "none"));
   $("matrix").addEventListener("click", (e) => { const cell = e.target.closest(".cell[data-key]"); if (cell) select(cell); });
   $("matrix").addEventListener("keydown", (e) => { const cell = e.target.closest(".cell[data-key]"); if (cell && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(cell); } });
-  if (location.hash.length > 1) selected = decodeURIComponent(location.hash.slice(1));
+  selected = hashCell || null;
+  const entry = INDEX.runs.find((r) => r.run === hashRun) || INDEX.runs[0];
+  $("run").value = entry.run;
+  RUN = await (await fetch(entry.json)).json();
+  renderRun();
+  if (hashConfig && RUN.configs.includes(hashConfig)) $("config").value = hashConfig;
   render();
 }
 init();

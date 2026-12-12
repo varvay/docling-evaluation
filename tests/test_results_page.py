@@ -1,17 +1,27 @@
+import csv
 import json
 
-import check
 import results_page
 
 
-def test_page_embeds_every_graded_case(tmp_path, monkeypatch):
-    (tmp_path / "default").mkdir()
-    (tmp_path / "default" / "heading-depth-1-md.error").write_text("RuntimeError: boom", encoding="utf-8")
-    monkeypatch.setattr(check, "OUTPUT", tmp_path)
-    monkeypatch.setattr(results_page, "PAGE", tmp_path / "index.html")
-    results_page.main()
-    page = (tmp_path / "index.html").read_text(encoding="utf-8")
-    data = json.loads(page.split("const DATA = ", 1)[1].split(";\n", 1)[0])
-    assert data["configs"] == ["default"]
-    assert [row[0] for row in data["rows"]["default"]] == ["heading-depth-1-md"]
-    assert data["rows"]["default"][0][7] == "FAIL"
+def test_each_run_is_published_as_json_and_csv(tmp_path, monkeypatch):
+    store = tmp_path / "runs"
+    (store / "kaggle-v1" / "output" / "default").mkdir(parents=True)
+    (store / "kaggle-v1" / "output" / "default" / "heading-depth-1-md.error").write_text("RuntimeError: boom", encoding="utf-8")
+    runs = tmp_path / "runs.json"
+    runs.write_text(json.dumps({"kaggle-v1": {"docling": "2.157.0", "test_set": "abc", "commit": "0" * 40, "configs": ["default"], "finished": "2026-12-11"}}), encoding="utf-8")
+    monkeypatch.setattr(results_page, "RUN_STORE", store)
+    monkeypatch.setattr(results_page, "RUNS", runs)
+    monkeypatch.setattr(results_page, "SITE", tmp_path / "site")
+    monkeypatch.setattr(results_page, "DATA", tmp_path / "site" / "data")
+    results_page.publish()
+    index = json.loads((tmp_path / "site" / "data" / "index.json").read_text(encoding="utf-8"))
+    assert [entry["run"] for entry in index["runs"]] == ["kaggle-v1"]
+    run = json.loads((tmp_path / "site" / "data" / "kaggle-v1.json").read_text(encoding="utf-8"))
+    assert run["docling"] == "2.157.0" and run["configs"] == ["default"]
+    assert run["results"]["default"][0]["case"] == "heading-depth-1-md"
+    assert run["results"]["default"][0]["severity"] == "FAIL"
+    with open(tmp_path / "site" / "data" / "kaggle-v1.csv", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows[0]["config"] == "default" and rows[0]["severity"] == "FAIL"
+    assert (tmp_path / "site" / "index.html").exists()

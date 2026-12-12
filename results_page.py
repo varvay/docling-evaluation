@@ -1,4 +1,8 @@
+import csv
+import io
 import json
+import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -6,36 +10,109 @@ import check
 
 ROOT = Path(__file__).parent
 TEMPLATE = ROOT / "report" / "template.html"
-PAGE = ROOT / "docs" / "index.html"
+SITE = ROOT / "docs"
+DATA = SITE / "data"
+RUN_STORE = ROOT / "runs"
+RUNS = ROOT / "kaggle" / "runs.json"
+TEST_SETS = ROOT / "kaggle" / "test-sets.json"
 CONFIG_ORDER = ["default", "table-accurate", "ocr-full", "enrich", "vlm", "vlm-v2-500m", "vlm-v2-2b"]
-REASONS_KEPT = 4
-REASON_LENGTH = 180
+SCHEMA_VERSION = 1
+CSV_FIELDS = ["case", "config", "feature", "axis", "level", "rank", "format", "pairwise", "severity", "kinds", "reasons"]
 
 
-def compact(row: dict) -> list:
-    reasons = [reason if len(reason) <= REASON_LENGTH else reason[:REASON_LENGTH] + "…" for reason in row["reasons"][:REASONS_KEPT]]
-    if len(row["reasons"]) > REASONS_KEPT:
-        reasons.append(f"… and {len(row['reasons']) - REASONS_KEPT} more")
-    return [row["case"], row["feature"], row["axis"], row["level"], row["rank"], row["format"], row["factors"] is not None, row["severity"], row["kinds"], reasons]
+def grader_commit() -> str:
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
-def page_data() -> dict:
-    present = [path.name for path in check.OUTPUT.iterdir() if path.is_dir()]
-    configs = [config for config in CONFIG_ORDER if config in present] + sorted(set(present) - set(CONFIG_ORDER))
+def ordered(configs: list[str]) -> list[str]:
+    return [config for config in CONFIG_ORDER if config in configs] + sorted(set(configs) - set(CONFIG_ORDER))
+
+
+def case_row(row: dict) -> dict:
     return {
-        "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "testSet": check.test_set_fingerprint(),
-        "environment": check.run_environment(),
-        "configs": configs,
-        "rows": {config: [compact(row) for row in check.check_config(check.OUTPUT / config)] for config in configs},
+        "case": row["case"],
+        "feature": row["feature"],
+        "axis": row["axis"],
+        "level": row["level"],
+        "rank": row["rank"],
+        "format": row["format"],
+        "pairwise": row["factors"] is not None,
+        "severity": row["severity"],
+        "kinds": row["kinds"],
+        "reasons": row["reasons"],
     }
 
 
+def run_results(run_id: str, record: dict) -> dict:
+    output = RUN_STORE / run_id / "output"
+    if not output.exists():
+        raise SystemExit(f"{run_id} is recorded but not in {RUN_STORE}; run kaggle/remote.py fetch-run {run_id}")
+    configs = ordered([path.name for path in output.iterdir() if path.is_dir()])
+    test_set = record["test_set"]
+    environment = RUN_STORE / run_id / "environment.txt"
+    previous = check.OUTPUT
+    check.OUTPUT = RUN_STORE / run_id
+    try:
+        hardware = check.run_environment() if environment.exists() else "unknown"
+    finally:
+        check.OUTPUT = previous
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "run": run_id,
+        "docling": record["docling"],
+        "test_set": {"fingerprint": test_set, "kaggle_version": json.loads(TEST_SETS.read_text(encoding="utf-8")).get(test_set, {}).get("version")},
+        "code_commit": record["commit"],
+        "grader_commit": grader_commit(),
+        "graded": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "finished": record.get("finished"),
+        "environment": hardware,
+        "configs": configs,
+        "results": {config: [case_row(row) for row in check.check_config(output / config)] for config in configs},
+    }
+
+
+def run_csv(results: dict) -> str:
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=CSV_FIELDS)
+    writer.writeheader()
+    for config, rows in results["results"].items():
+        for row in rows:
+            writer.writerow(row | {"config": config, "kinds": ";".join(row["kinds"]), "reasons": " | ".join(row["reasons"])})
+    return buffer.getvalue()
+
+
+def summary(results: dict) -> dict:
+    default = results["results"].get("default", [])
+    return {severity: sum(row["severity"] == severity for row in default) for severity in ["PASS", "DEGRADED", "FAIL", "INVALID"]}
+
+
+def publish(run_ids: list[str] | None = None) -> None:
+    runs = json.loads(RUNS.read_text(encoding="utf-8")) if RUNS.exists() else {}
+    DATA.mkdir(parents=True, exist_ok=True)
+    index_path = DATA / "index.json"
+    index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {"schema_version": SCHEMA_VERSION, "runs": []}
+    entries = {entry["run"]: entry for entry in index["runs"]}
+    for run_id in run_ids or [run for run in runs if (RUN_STORE / run).exists()]:
+        if run_id not in runs:
+            raise SystemExit(f"{run_id} is not in {RUNS.name}; known runs: {sorted(runs)}")
+        results = run_results(run_id, runs[run_id])
+        (DATA / f"{run_id}.json").write_text(json.dumps(results, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        (DATA / f"{run_id}.csv").write_text(run_csv(results), encoding="utf-8")
+        entries[run_id] = {key: results[key] for key in ["run", "docling", "test_set", "code_commit", "grader_commit", "graded", "finished", "configs"]} | {
+            "default_summary": summary(results),
+            "json": f"data/{run_id}.json",
+            "csv": f"data/{run_id}.csv",
+        }
+        print(f"published {run_id}: docling {results['docling']}, test set {results['test_set']['fingerprint']}, {len(results['configs'])} configs")
+    index["runs"] = sorted(entries.values(), key=lambda entry: (entry.get("finished") or "", int(entry["run"].rsplit("v", 1)[-1]) if entry["run"].rsplit("v", 1)[-1].isdigit() else 0), reverse=True)
+    index_path.write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
+    (SITE / "index.html").write_text(TEMPLATE.read_text(encoding="utf-8"), encoding="utf-8")
+    (SITE / ".nojekyll").write_text("", encoding="utf-8")
+
+
 def main() -> None:
-    data = json.dumps(page_data(), separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
-    PAGE.parent.mkdir(exist_ok=True)
-    PAGE.write_text(TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", data), encoding="utf-8")
-    print(f"wrote {PAGE} ({PAGE.stat().st_size // 1024} KB)")
+    publish(sys.argv[1:] or None)
+    print(f"wrote {SITE / 'index.html'} and {DATA}")
 
 
 if __name__ == "__main__":

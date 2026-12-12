@@ -1,0 +1,17 @@
+{
+  "kaggle-v6": {
+    "docling": "2.157.0",
+    "test_set": "be320f9669fd",
+    "commit": "03a7746f119255285886859a5adb891beae97d4e",
+    "configs": [
+      "default",
+      "vlm",
+      "table-accurate",
+      "ocr-full",
+      "enrich"
+    ],
+    "gpus": "2",
+    "results_version": null,
+    "finished": "2026-12-11"
+  }
+}
