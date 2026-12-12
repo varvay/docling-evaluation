@@ -44,6 +44,7 @@ On your own machine, a handful of cases at a time:
 ```sh
 uv run run.py [--config CONFIG] CASE...       # output/<config>/<case>.json
 uv run check.py                               # rebuilds RESULTS.md from output/
+uv run results_page.py                        # rebuilds the interactive results page, docs/index.html
 ```
 
 `CONFIG` is `default`, `ocr-full`, `table-accurate`, `enrich`, `vlm` (Granite Docling 258M), `vlm-v2-500m` or `vlm-v2-2b` (Granite Docling V2, which needs transformers 5.23 or later); SCENARIOS.md §1 describes each one.
@@ -89,6 +90,7 @@ On Kaggle, the job:
 | `run.py` | runs Docling on samples, one worker process per batch, tolerant of crashes |
 | `check.py` | grades outputs against expected results and writes `RESULTS.md` |
 | `releases.py` | compares two runs, regraded with the same grader, and writes `RELEASES.md` |
+| `results_page.py` | builds the interactive results page, `docs/index.html`, from `output/` |
 | `kaggle/` | the Kaggle job, push, pull, archive and fetch helpers, and the records of test sets (`test-sets.json`) and runs (`runs.json`) |
 | `tests/` | unit tests and an end-to-end test of the Kaggle job with Docling mocked |
 

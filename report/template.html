@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docling Evaluation Results</title>
+<style>
+:root {
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --invalid: #9c9c9c; --empty: #f1f1f1;
+  --on-good: #ffffff; --on-warning: #0b0b0b; --on-critical: #ffffff;
+  --focus: #2b6de8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.06);
+    --invalid: #6b6b6b; --empty: #222222; --on-warning: #0b0b0b; --focus: #7aa7ff;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
+h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; }
+h2 { font-size: 16px; margin: 0 0 12px; font-weight: 650; }
+p.lede { color: var(--ink-2); margin: 0 0 4px; max-width: 760px; }
+.meta { color: var(--ink-2); font-size: 12px; margin: 8px 0 24px; }
+.meta code { font-size: 12px; }
+a { color: inherit; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.filters { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 20px; }
+.filters label { color: var(--ink-2); font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+select, input[type=search] { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 6px 10px; min-width: 160px; }
+.filters label.toggle { flex-direction: row; gap: 6px; align-items: center; font-size: 13px; color: var(--ink); margin-top: 18px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; }
+.tile .label { color: var(--ink-2); font-size: 12px; display: flex; gap: 6px; align-items: center; }
+.tile .value { font-size: 30px; font-weight: 650; margin-top: 4px; }
+.tile .sub { color: var(--ink-2); font-size: 12px; }
+.badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 700; flex: none; }
+.badge.PASS { background: var(--good); color: var(--on-good); }
+.badge.DEGRADED { background: var(--warning); color: var(--on-warning); }
+.badge.FAIL { background: var(--critical); color: var(--on-critical); }
+.badge.INVALID { background: var(--invalid); color: #ffffff; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; color: var(--ink-2); font-size: 12px; margin-bottom: 12px; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.matrix-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+.matrix th, .matrix td { padding: 6px 6px; text-align: left; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+.matrix thead th { color: var(--ink-2); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--axis); }
+.matrix tbody th { font-weight: 550; }
+.cell { cursor: pointer; border-radius: 6px; }
+.cell:hover, .cell:focus-visible { background: var(--wash); outline: none; }
+.cell.selected { box-shadow: inset 0 0 0 2px var(--focus); }
+.cell.na { color: var(--ink-2); cursor: default; }
+.bar { display: flex; gap: 2px; width: 84px; height: 10px; }
+.bar i { display: block; height: 100%; min-width: 2px; }
+.bar i:first-child { border-radius: 4px 0 0 4px; }
+.bar i:last-child { border-radius: 0 4px 4px 0; }
+.bar i:only-child { border-radius: 4px; }
+.bar .PASS { background: var(--good); } .bar .DEGRADED { background: var(--warning); } .bar .FAIL { background: var(--critical); } .bar .INVALID { background: var(--invalid); }
+.cell .n { color: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; margin-top: 3px; }
+.counts { font-variant-numeric: tabular-nums; font-size: 12px; }
+#tooltip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); display: none; z-index: 10; }
+#tooltip div { display: flex; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
+.detail table th, .detail table td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+.detail table thead th { color: var(--ink-2); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--axis); }
+.verdict { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.kinds { color: var(--ink-2); font-size: 12px; }
+details summary { cursor: pointer; }
+details ul { margin: 6px 0 0 18px; padding: 0; color: var(--ink-2); font-size: 12px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.empty-note { color: var(--ink-2); }
+@media (forced-colors: active) { .bar i, .badge { forced-color-adjust: none; border: 1px solid CanvasText; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Docling Evaluation Results</h1>
+  <p class="lede">Where Docling's extraction works and where it breaks, measured on synthetic documents with known ground truth. Each case raises one difficulty, or combines two, and is graded on structure and content.</p>
+  <p class="meta" id="meta"></p>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <label>Configuration <select id="config"></select></label>
+    <label>Cases <select id="kind">
+      <option value="all">All cases</option>
+      <option value="single">Single axis and composition</option>
+      <option value="pairwise">Pairwise combinations</option>
+    </select></label>
+    <label>Find a case <input type="search" id="search" placeholder="e.g. table-nesting"></label>
+    <label class="toggle"><input type="checkbox" id="asTable"> Show counts instead of bars</label>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>By feature and format</h2>
+    <div class="legend" id="legend"></div>
+    <p class="empty-note" id="configNote"></p>
+    <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+  </section>
+
+  <section class="card detail" id="detail" aria-live="polite">
+    <h2 id="detailTitle">Select a cell</h2>
+    <div id="detailBody" class="empty-note">Select a feature and format above to see where each difficulty axis first breaks, and every case behind it.</div>
+  </section>
+
+  <p class="meta">Method, rubric and code: <a href="https://github.com/varvay/docling-evaluation">github.com/varvay/docling-evaluation</a>. Test set: <a href="https://www.kaggle.com/datasets/varvay/docling-evaluation-test-set">Kaggle dataset</a>.</p>
+</main>
+<div id="tooltip" role="tooltip"></div>
+<script>
+const DATA = /*__DATA__*/null;
+const SEVERITIES = ["PASS", "DEGRADED", "FAIL", "INVALID"];
+const ICON = { PASS: "✓", DEGRADED: "!", FAIL: "✕", INVALID: "?" };
+const FORMATS = ["pdf", "image", "docx", "pptx", "xlsx", "html", "md", "asciidoc", "csv"];
+const F = { case: 0, feature: 1, axis: 2, level: 3, rank: 4, format: 5, pairwise: 6, severity: 7, kinds: 8, reasons: 9 };
+const $ = (id) => document.getElementById(id);
+let selected = null;
+
+function badge(severity) { return `<span class="badge ${severity}" aria-hidden="true">${ICON[severity]}</span>`; }
+function escape(text) { return String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function counts(rows) { const c = { PASS: 0, DEGRADED: 0, FAIL: 0, INVALID: 0 }; rows.forEach((r) => c[r[F.severity]]++); return c; }
+
+function visibleRows() {
+  const kind = $("kind").value, query = $("search").value.trim().toLowerCase();
+  return DATA.rows[$("config").value].filter((r) =>
+    (kind === "all" || (kind === "pairwise") === r[F.pairwise]) && (!query || r[F.case].includes(query)));
+}
+
+function renderTiles(rows) {
+  const c = counts(rows), total = rows.length || 1;
+  const tile = (label, value, sub, severity) =>
+    `<div class="tile"><div class="label">${severity ? badge(severity) : ""}${label}</div><div class="value">${value.toLocaleString()}</div><div class="sub">${sub}</div></div>`;
+  $("tiles").innerHTML = tile("Cases", rows.length, `configuration ${escape($("config").value)}`) +
+    ["PASS", "DEGRADED", "FAIL"].map((s) => tile(s.charAt(0) + s.slice(1).toLowerCase(), c[s], `${Math.round((100 * c[s]) / total)}% of cases`, s)).join("");
+}
+
+function renderMatrix(rows) {
+  const features = [...new Set(rows.map((r) => r[F.feature]))].sort();
+  const formats = FORMATS.filter((f) => rows.some((r) => r[F.format] === f));
+  const asTable = $("asTable").checked;
+  let html = `<thead><tr><th scope="col">Feature</th>${formats.map((f) => `<th scope="col">${f}</th>`).join("")}</tr></thead><tbody>`;
+  for (const feature of features) {
+    html += `<tr><th scope="row">${escape(feature)}</th>`;
+    for (const format of formats) {
+      const group = rows.filter((r) => r[F.feature] === feature && r[F.format] === format);
+      if (!group.length) { html += `<td class="cell na" aria-label="not applicable">–</td>`; continue; }
+      const c = counts(group), key = `${feature}|${format}`;
+      const label = `${feature}, ${format}: ${SEVERITIES.filter((s) => c[s]).map((s) => `${c[s]} ${s}`).join(", ")}`;
+      const body = asTable
+        ? `<div class="counts">${SEVERITIES.filter((s) => c[s]).map((s) => `${ICON[s]} ${c[s]}`).join(" · ")}</div>`
+        : `<div class="bar">${SEVERITIES.filter((s) => c[s]).map((s) => `<i class="${s}" style="flex:${c[s]}"></i>`).join("")}</div><div class="n">${group.length} case${group.length === 1 ? "" : "s"}</div>`;
+      html += `<td class="cell${selected === key ? " selected" : ""}" tabindex="0" role="button" data-key="${escape(key)}" aria-label="${escape(label)}">${body}</td>`;
+    }
+    html += "</tr>";
+  }
+  $("matrix").innerHTML = html + "</tbody>";
+}
+
+function axisLines(group) {
+  const axes = {};
+  group.filter((r) => !r[F.pairwise] && r[F.severity] !== "INVALID").forEach((r) => (axes[r[F.axis]] ||= []).push(r));
+  return Object.entries(axes).sort().map(([axis, list]) => {
+    list.sort((a, b) => a[F.rank] - b[F.rank]);
+    const first = list.find((r) => r[F.severity] !== "PASS");
+    const content = list.find((r) => r[F.kinds].some((k) => k !== "role"));
+    const last = list[list.length - 1][F.level];
+    return { axis, first, content, last };
+  });
+}
+
+function verdict(row) { return `<span class="verdict">${badge(row[F.severity])}${row[F.severity]}</span>${row[F.kinds].length ? ` <span class="kinds">${row[F.kinds].join(", ")}</span>` : ""}`; }
+
+function renderDetail(rows) {
+  if (!selected) return;
+  const [feature, format] = selected.split("|");
+  const group = rows.filter((r) => r[F.feature] === feature && r[F.format] === format);
+  $("detailTitle").textContent = `${feature} · ${format} · ${$("config").value}`;
+  if (!group.length) { $("detailBody").innerHTML = "No cases match the filters."; return; }
+  const lines = axisLines(group);
+  let html = "";
+  if (lines.length) {
+    html += `<p class="empty-note">Each axis raises one difficulty. <b>Breaks at</b> is the first level that does not pass; <b>content breaks at</b> ignores label-only (role) errors.</p>
+      <table><thead><tr><th>Axis</th><th>Breaks at</th><th>Content breaks at</th></tr></thead><tbody>` +
+      lines.map((l) => `<tr><td>${escape(l.axis)}</td>
+        <td>${l.first ? `level <code>${escape(l.first[F.level])}</code>: ${verdict(l.first)}` : `passes up to <code>${escape(l.last)}</code>`}</td>
+        <td>${l.content ? `level <code>${escape(l.content[F.level])}</code>: ${verdict(l.content)}` : `holds up to <code>${escape(l.last)}</code>`}</td></tr>`).join("") +
+      "</tbody></table>";
+  }
+  html += `<h2 style="margin-top:20px">Cases (${group.length})</h2><table><thead><tr><th>Case</th><th>Verdict</th><th>Why</th></tr></thead><tbody>` +
+    group.sort((a, b) => a[F.case].localeCompare(b[F.case])).map((r) => `<tr><td><code>${escape(r[F.case])}</code></td><td>${verdict(r)}</td>
+      <td>${r[F.reasons].length ? `<details><summary>${r[F.reasons].length} finding${r[F.reasons].length > 1 ? "s" : ""}</summary><ul>${r[F.reasons].map((x) => `<li>${escape(x)}</li>`).join("")}</ul></details>` : ""}</td></tr>`).join("") +
+    "</tbody></table>";
+  $("detailBody").innerHTML = html;
+}
+
+function render() {
+  const rows = visibleRows();
+  const config = $("config").value, all = DATA.rows.default ? DATA.rows.default.length : rows.length;
+  $("configNote").textContent = config === "default" ? "" : `This configuration only re-ran the ${DATA.rows[config].length} PDF and image cases that did not pass under default, out of ${all}.`;
+  renderTiles(rows); renderMatrix(rows); renderDetail(rows);
+}
+
+function showTooltip(cell, event) {
+  const [feature, format] = cell.dataset.key.split("|");
+  const c = counts(visibleRows().filter((r) => r[F.feature] === feature && r[F.format] === format));
+  $("tooltip").innerHTML = `<b>${escape(feature)} · ${escape(format)}</b>` + SEVERITIES.filter((s) => c[s]).map((s) => `<div>${badge(s)}${s} ${c[s]}</div>`).join("");
+  $("tooltip").style.display = "block";
+  const x = Math.min(event.clientX + 14, window.innerWidth - 180);
+  $("tooltip").style.left = `${x}px`; $("tooltip").style.top = `${event.clientY + 14}px`;
+}
+
+function select(cell) { selected = cell.dataset.key; history.replaceState(null, "", `#${encodeURIComponent(selected)}`); render(); $("detail").scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+function init() {
+  $("meta").innerHTML = `Test set <code>${escape(DATA.testSet)}</code> · ${escape(DATA.environment)} · generated ${escape(DATA.generated)}`;
+  $("config").innerHTML = DATA.configs.map((c) => `<option>${escape(c)}</option>`).join("");
+  $("legend").innerHTML = SEVERITIES.map((s) => `<span>${badge(s)}${s}</span>`).join("") + "<span>Bar length is the share of cases in the cell.</span>";
+  ["config", "kind", "asTable"].forEach((id) => $(id).addEventListener("change", render));
+  $("search").addEventListener("input", render);
+  $("matrix").addEventListener("mousemove", (e) => { const cell = e.target.closest(".cell[data-key]"); cell ? showTooltip(cell, e) : ($("tooltip").style.display = "none"); });
+  $("matrix").addEventListener("mouseleave", () => ($("tooltip").style.display = "none"));
+  $("matrix").addEventListener("click", (e) => { const cell = e.target.closest(".cell[data-key]"); if (cell) select(cell); });
+  $("matrix").addEventListener("keydown", (e) => { const cell = e.target.closest(".cell[data-key]"); if (cell && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(cell); } });
+  if (location.hash.length > 1) selected = decodeURIComponent(location.hash.slice(1));
+  render();
+}
+init();
+</script>
+</body>
+</html>
