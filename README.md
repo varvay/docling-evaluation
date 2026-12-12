@@ -108,7 +108,7 @@ They can be read straight from GitHub, for example `https://raw.githubuserconten
 
 ## Status
 
-Work in progress. The test set covers every axis in SCENARIOS.md, apart from those it marks as deferred (handwriting; Arabic and Devanagari in PDF). FINDINGS.md says which sections have been graded so far.
+The test set covers every axis in SCENARIOS.md, apart from those it marks as deferred (handwriting; Arabic and Devanagari in PDF). Every section is graded; FINDINGS.md has the findings of the latest run, and the results page has every published run.
 
 ## Licence
 
