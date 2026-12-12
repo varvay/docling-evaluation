@@ -70,6 +70,7 @@ def run_results(run_id: str, record: dict) -> dict:
         "grader_commit": grader_commit(),
         "graded": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "finished": record.get("finished"),
+        "results_version": record.get("results_version"),
         "environment": hardware,
         "configs": configs,
         "results": {config: [case_row(row) for row in check.check_config(output / config, specs(record))] for config in configs},

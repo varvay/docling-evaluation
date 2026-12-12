@@ -58,6 +58,7 @@ uv run kaggle/remote.py push                  # runs the tests, uploads the test
 uv run kaggle/remote.py status
 uv run kaggle/remote.py pull                  # downloads the outputs into output/ and runs/<run>; then run check.py
 uv run kaggle/remote.py describe              # updates the dataset's Kaggle page from kaggle/dataset-description.md
+uv run kaggle/remote.py save-notebook         # saves the notebook's code and settings without running it
 ```
 
 `push` refuses to start unless the working tree is committed and HEAD is on GitHub. Runs are started by hand, when needed. By default a run uses the Docling release in `uv.lock` and re-runs under `vlm`, `table-accurate`, `ocr-full` and `enrich`; both can be chosen:

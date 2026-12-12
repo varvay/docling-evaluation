@@ -195,7 +195,7 @@ def stage_kernel(commit: str, fingerprint: str, docling: str = "", configs: str 
         "code_file": "job.py",
         "language": "python",
         "kernel_type": "script",
-        "is_private": True,
+        "is_private": False,
         "enable_gpu": True,
         "enable_internet": True,
         "dataset_sources": [f"{OWNER}/{DATASET_SLUG}"],
@@ -431,7 +431,7 @@ def fetch(version: int | None, fingerprint: str | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook, and fetch published test sets.")
-    parser.add_argument("action", choices=["push", "publish", "status", "pull", "archive", "fetch", "fetch-run", "describe"])
+    parser.add_argument("action", choices=["push", "publish", "save-notebook", "status", "pull", "archive", "fetch", "fetch-run", "describe"])
     parser.add_argument("run", nargs="?", help="run id for archive and fetch-run, such as kaggle-v7")
     parser.add_argument("--docling", default="", help="Docling release to run, such as 2.158.0 (the locked version when omitted)")
     parser.add_argument("--configs", default="", help="comma-separated re-run configs, such as vlm,vlm-v2-500m (the default set when omitted)")
@@ -443,6 +443,9 @@ def main() -> None:
         if not args.skip_tests:
             run_tests()
         push(args.docling, args.configs)
+    elif args.action == "save-notebook":
+        commit = require_published_commit()
+        print(kaggle("kernels", "push", "-p", str(stage_kernel(commit, test_set_fingerprint())), "--no-run").stdout)
     elif args.action == "publish":
         publish_test_set(test_set_fingerprint(), require_published_commit())
     elif args.action == "fetch":
