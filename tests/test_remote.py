@@ -1,4 +1,5 @@
 import json
+import zipfile
 import sys
 from pathlib import Path
 
@@ -17,8 +18,10 @@ def test_stage_kernel_pins_commit_and_test_set():
 
 def test_stage_dataset_holds_only_the_test_set():
     dataset = remote.stage_dataset()
-    names = {path.name for path in dataset.iterdir()}
-    assert {"dataset-metadata.json", "manifest.json", "skipped.json"} <= names
-    assert not any(path.is_dir() for path in dataset.iterdir())
-    manifest = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
-    assert names - {"dataset-metadata.json", "manifest.json"} <= set(manifest)
+    assert {path.name for path in dataset.iterdir()} == {"dataset-metadata.json", remote.DATASET_ARCHIVE}
+    with zipfile.ZipFile(dataset / remote.DATASET_ARCHIVE) as archive:
+        names = set(archive.namelist())
+        manifest = json.loads(archive.read("manifest.json"))
+    assert {"manifest.json", "skipped.json"} <= names
+    assert not any("/" in name for name in names)
+    assert names - {"manifest.json"} <= set(manifest)

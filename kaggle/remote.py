@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import time
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -14,6 +15,7 @@ ROOT = Path(__file__).parent.parent
 BUILD = ROOT / "build" / "kaggle"
 OWNER = "varvay"
 DATASET_SLUG = "docling-evaluation-test-set"
+DATASET_ARCHIVE = "test-set.zip"
 KERNEL_SLUG = "docling-evaluation-run"
 KERNEL_TITLE = "Docling Evaluation Run"
 KERNEL_KEYWORDS = ["nlp", "computer vision", "gpu"]
@@ -30,7 +32,10 @@ JOB_CONSTANTS = {
 
 
 def kaggle(*args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(["kaggle", *args], capture_output=True, text=True, check=check)
+    result = subprocess.run(["kaggle", *args], capture_output=True, text=True)
+    if check and result.returncode != 0:
+        raise SystemExit(f"kaggle {' '.join(args[:2])} failed:\n{result.stdout[-2000:]}\n{result.stderr[-2000:]}")
+    return result
 
 
 def git(*args: str) -> str:
@@ -59,9 +64,10 @@ def stage_dataset() -> Path:
     target = BUILD / "dataset"
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
-    for path in (ROOT / "samples").iterdir():
-        if path.is_file():
-            shutil.copy(path, target / path.name)
+    with zipfile.ZipFile(target / DATASET_ARCHIVE, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted((ROOT / "samples").iterdir()):
+            if path.is_file():
+                archive.write(path, path.name)
     (target / "dataset-metadata.json").write_text(json.dumps(dataset_metadata(), indent=2))
     return target
 
@@ -207,6 +213,10 @@ def fetch(version: int | None, fingerprint: str | None) -> None:
     target.mkdir(parents=True)
     reference = f"{OWNER}/{DATASET_SLUG}" + (f"/versions/{version}" if version else "")
     kaggle("datasets", "download", reference, "-p", str(target), "--unzip")
+    for archive in list(target.rglob("*.zip")):
+        with zipfile.ZipFile(archive) as bundle:
+            bundle.extractall(archive.parent)
+        archive.unlink()
     downloaded = next((path.parent for path in target.rglob("manifest.json")), None)
     if downloaded is None:
         raise SystemExit(f"No manifest.json in {reference}")

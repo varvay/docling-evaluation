@@ -30,3 +30,21 @@ def test_locked_docling_version_is_read_from_uv_lock(tmp_path, monkeypatch):
     monkeypatch.setattr(job, "REPO", ROOT)
     version = job.locked_docling_version()
     assert version and version[0].isdigit()
+
+
+def test_kaggle_job_finds_a_zipped_test_set(tmp_path, monkeypatch):
+    import importlib
+    import zipfile
+
+    monkeypatch.setenv("JOB_INPUT", str(tmp_path / "input"))
+    monkeypatch.setenv("JOB_WORKING", str(tmp_path / "working"))
+    sys.path.insert(0, str(ROOT / "kaggle"))
+    import job
+
+    job = importlib.reload(job)
+    (tmp_path / "input" / "test-set").mkdir(parents=True)
+    with zipfile.ZipFile(tmp_path / "input" / "test-set" / "test-set.zip", "w") as archive:
+        archive.writestr("manifest.json", "{}")
+        archive.writestr("baseline-none-0-md.md", "# Title")
+    found = job.dataset_samples()
+    assert (found / "manifest.json").exists() and (found / "baseline-none-0-md.md").exists()

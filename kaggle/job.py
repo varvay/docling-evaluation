@@ -48,12 +48,12 @@ def clone_repository() -> None:
 def dataset_samples() -> Path:
     for manifest in sorted(INPUT.rglob("manifest.json")):
         return manifest.parent
-    for archive in sorted(INPUT.rglob("samples.zip")):
+    for archive in sorted(INPUT.rglob("*.zip")):
         target = WORKING / "dataset-samples"
         with zipfile.ZipFile(archive) as bundle:
-            nested = all(name.startswith("samples/") for name in bundle.namelist())
-            bundle.extractall(target if nested else target / "samples")
-        return target / "samples"
+            bundle.extractall(target)
+        for manifest in sorted(target.rglob("manifest.json")):
+            return manifest.parent
     raise SystemExit(f"No test set under {INPUT}; attach the test-set dataset to this notebook")
 
 
