@@ -47,14 +47,6 @@
     "kind": "docling-limit",
     "note": "The formula drawn as notation comes out as partial text 'a + b', not a formula."
   },
-  "atom-key-value-0-image": {
-    "kind": "docling-limit",
-    "note": "The key and value are extracted as text; no key-value graph."
-  },
-  "atom-key-value-0-pdf": {
-    "kind": "docling-limit",
-    "note": "The key and value are extracted as text; no key-value graph."
-  },
   "atom-link-0-pptx": {
     "kind": "docling-limit",
     "note": "The hyperlink on the slide text is not kept."
