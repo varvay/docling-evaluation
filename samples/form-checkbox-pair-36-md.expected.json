@@ -7,11 +7,6 @@
   "format": "md",
   "elements": [
     {
-      "label": "text",
-      "text": "Which documents did you attach?",
-      "under_test": false
-    },
-    {
       "label": "checkbox_group",
       "options": [
         {

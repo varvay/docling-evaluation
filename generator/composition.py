@@ -23,7 +23,7 @@ def inner_list(list_id: str = "inner") -> ListBlock:
 
 
 def checklist() -> Checklist:
-    return Checklist("Attached documents:", [("Signed contract", True), ("Proof of address", False)])
+    return Checklist("", [("Signed contract", True), ("Proof of address", False)])  # the checkbox atom plus one option, no question
 
 
 def small_table() -> Table:

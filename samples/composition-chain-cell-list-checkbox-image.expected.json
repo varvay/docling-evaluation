@@ -144,16 +144,6 @@
       "order_free": true
     },
     {
-      "label": "text",
-      "text": "Attached documents:",
-      "under_test": false,
-      "container": {
-        "element": 2,
-        "kind": "list_item"
-      },
-      "order_free": true
-    },
-    {
       "label": "checkbox_group",
       "options": [
         {

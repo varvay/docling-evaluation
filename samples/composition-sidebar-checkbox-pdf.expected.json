@@ -17,12 +17,6 @@
       "under_test": true
     },
     {
-      "label": "text",
-      "text": "Attached documents:",
-      "under_test": false,
-      "order_free": true
-    },
-    {
       "label": "checkbox_group",
       "options": [
         {

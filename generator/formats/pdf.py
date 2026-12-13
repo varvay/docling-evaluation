@@ -185,7 +185,12 @@ HEADING_SCALE_STEP = 0.08
 
 def build_table(table: Table, styles: Styles, width: float | None = None) -> PdfTable:
     holds_content = any(cell.nested is not None or cell.blocks is not None for cell in table.cells)
-    column_width = (width or FRAME_WIDTH) / table.num_cols if holds_content else None
+    widths = None
+    if holds_content:
+        # Columns holding content (a nested table, a list, a checkbox list) get twice the share, so their text is not broken mid-word.
+        content_columns = {cell.col for cell in table.cells if cell.nested is not None or cell.blocks is not None}
+        weights = [2 if col in content_columns else 1 for col in range(table.num_cols)]
+        widths = [(width or FRAME_WIDTH) * weight / sum(weights) for weight in weights]
     grid = [["" for _ in range(table.num_cols)] for _ in range(table.num_rows)]
     commands = border_commands(table, styles.color) + [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -194,9 +199,9 @@ def build_table(table: Table, styles: Styles, width: float | None = None) -> Pdf
     ]
     for cell in table.cells:
         if cell.nested is not None:
-            grid[cell.row][cell.col] = build_table(cell.nested, styles, column_width * cell.col_span - 2 * CELL_PADDING)
+            grid[cell.row][cell.col] = build_table(cell.nested, styles, sum(widths[cell.col:cell.col + cell.col_span]) - 2 * CELL_PADDING)
         elif cell.blocks is not None:
-            content = [flowable for child in cell.blocks for flowable in block_flowables(child, styles)]
+            content = nested([flowable for child in cell.blocks for flowable in block_flowables(child, styles)], styles)
             while content and isinstance(content[-1], Spacer):
                 content.pop()
             grid[cell.row][cell.col] = content
@@ -207,7 +212,6 @@ def build_table(table: Table, styles: Styles, width: float | None = None) -> Pdf
         if cell.row_span > 1 or cell.col_span > 1:
             commands.append(("SPAN", (cell.col, cell.row), (cell.col + cell.col_span - 1, cell.row + cell.row_span - 1)))
     repeat = table.header_row_count() if table.layout.repeat_header else 0
-    widths = [column_width] * table.num_cols if column_width else None
     return PdfTable(grid, colWidths=widths, style=TableStyle(commands), repeatRows=repeat)
 
 
@@ -215,7 +219,37 @@ CODE_SHADE = colors.HexColor("#e6e6e6")
 CODE_PADDING = 6
 
 
+class Fit(Flowable):
+    """A width-sized element placed inside a container: rebuilt at the container's width, not the page's."""
+
+    def __init__(self, build):
+        super().__init__()
+        self.build, self.built = build, None
+
+    def wrap(self, available_width, available_height):
+        self.built = self.build(min(available_width, FRAME_WIDTH))
+        return self.built.wrap(available_width, available_height)
+
+    def split(self, available_width, available_height):
+        return self.build(min(available_width, FRAME_WIDTH)).split(available_width, available_height)
+
+    def draw(self):
+        self.built.drawOn(self.canv, 0, 0)
+
+
 def code_box(block: CodeBlock, styles: "Styles") -> PdfTable:
+    """At page level the box spans the frame; nested() swaps it for a CodeBox that fits its container."""
+    table = code_table(block, styles, FRAME_WIDTH)
+    table.fit = lambda width: code_table(block, styles, width)
+    return table
+
+
+def nested(flowables: list[Flowable], styles: "Styles") -> list[Flowable]:
+    """Flowables placed inside a container (cell, list item, sidebar, region, column) fit its width (code boxes, checkbox lists, tables holding content)."""
+    return [Fit(flowable.fit) if getattr(flowable, "fit", None) is not None else flowable for flowable in flowables]
+
+
+def code_table(block: CodeBlock, styles: "Styles", width: float) -> PdfTable:
     lines = block.code.expandtabs(4).split("\n")
     box = TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), CODE_SHADE),
@@ -227,7 +261,7 @@ def code_box(block: CodeBlock, styles: "Styles") -> PdfTable:
         ("BOTTOMPADDING", (0, -1), (-1, -1), CODE_PADDING),
     ])
     rows = [[Preformatted(line or " ", styles.code)] for line in lines]
-    return PdfTable(rows, colWidths=[FRAME_WIDTH], style=box, hAlign="LEFT")
+    return PdfTable(rows, colWidths=[width], style=box, hAlign="LEFT")
 
 
 def run_markup(run: Run, styles: "Styles") -> str:
@@ -312,7 +346,7 @@ def list_flowables(block: ListBlock, depth: int, styles: Styles) -> list[Flowabl
             flowables.append(PdfParagraph(html.escape(paragraph), item_style))
         if entry.blocks:
             flowables.append(Indenter(left=LIST_INDENT * depth))
-            flowables += [flowable for child in entry.blocks for flowable in block_flowables(child, styles)]
+            flowables += nested([flowable for child in entry.blocks for flowable in block_flowables(child, styles)], styles)
             flowables.append(Indenter(left=-LIST_INDENT * depth))
         if entry.children is not None:
             flowables += list_flowables(entry.children, depth + 1, styles)
@@ -351,7 +385,10 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         style = styles.pull_quote if block.role == "pull-quote" else styles.body
         return [PdfParagraph(text_markup(block, styles), style)]
     if isinstance(block, Table):
-        return [table_flowable(block, styles)] + ([Spacer(0, 8)] if block.layout.gap_after else [])
+        flowable = table_flowable(block, styles)
+        if not block.layout.rotated and any(cell.nested is not None or cell.blocks is not None for cell in block.cells):
+            flowable.fit = lambda width, block=block: build_table(block, styles, width)
+        return [flowable] + ([Spacer(0, 8)] if block.layout.gap_after else [])
     if isinstance(block, ListBlock):
         return list_flowables(block, 1, styles) + [Spacer(0, 6)]
     if isinstance(block, SideBySide):
@@ -365,7 +402,7 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         captions = [PdfParagraph(html.escape(picture.caption or ""), styles.caption) for picture in block.pictures]
         return [PdfTable([row, captions], colWidths=[width] * len(block.pictures), style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")])), Spacer(0, 8)]
     if isinstance(block, ColumnSection):
-        inner = [flowable for child in block.blocks for flowable in block_flowables(child, styles)]
+        inner = nested([flowable for child in block.blocks for flowable in block_flowables(child, styles)], styles)
         if block.breaks:
             return [column_table(block, styles)]
         return [BalancedColumns(inner, nCols=block.columns, spaceBefore=4, spaceAfter=8)]
@@ -387,7 +424,7 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         return [form_flowable(block, styles), Spacer(0, 8)]
     if isinstance(block, FormRegion):
         content = [PdfParagraph(html.escape(block.title), styles.headings[(2, "bold")])]
-        content += [flowable for child in block.blocks for flowable in block_flowables(child, styles)]
+        content += nested([flowable for child in block.blocks for flowable in block_flowables(child, styles)], styles)
         while content and isinstance(content[-1], Spacer):
             content.pop()
         commands = [("BOX", (0, 0), (-1, -1), 1.0, styles.color), ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f4f6f9")), ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10)]
@@ -401,7 +438,9 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         return [PdfTable(rows, colWidths=[120, 240], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")])), Spacer(0, 8)]
     if isinstance(block, Checklist):
         question = [PdfParagraph(html.escape(block.question), styles.body)] if block.question else []
-        return question + [checklist_table(block, styles), Spacer(0, 8)]
+        checklist = checklist_table(block, styles)
+        checklist.fit = lambda width, block=block: checklist_table(block, styles, width)
+        return question + [checklist, Spacer(0, 8)]
     if isinstance(block, Notes):
         return notes_flowables(block, styles)
     if isinstance(block, Contents):
@@ -502,7 +541,7 @@ def check_mark(style: str, checked: bool, color) -> Flowable:
     return drawing
 
 
-def checklist_table(block: Checklist, styles: Styles) -> PdfTable:
+def checklist_table(block: Checklist, styles: Styles, width: float = FRAME_WIDTH) -> PdfTable:
     rows = []
     for text, checked in block.options:
         if block.style in {"glyphs", "control"}:
@@ -511,7 +550,7 @@ def checklist_table(block: Checklist, styles: Styles) -> PdfTable:
         else:
             mark = check_mark(block.style, checked, styles.color)
         rows.append([mark, PdfParagraph(html.escape(text), styles.body)])
-    return PdfTable(rows, colWidths=[20, FRAME_WIDTH - 20], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
+    return PdfTable(rows, colWidths=[20, width - 20], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
 
 
 def note_text(index: int, note: str) -> str:
@@ -593,14 +632,14 @@ def contents_table(block: Contents, styles: Styles) -> PdfTable:
 
 def column_table(block: ColumnSection, styles: Styles) -> PdfTable:
     bounds = [0] + block.breaks + [len(block.blocks)]
-    columns = [[flowable for child in block.blocks[a:b] for flowable in block_flowables(child, styles)] for a, b in zip(bounds, bounds[1:])]
+    columns = [nested([flowable for child in block.blocks[a:b] for flowable in block_flowables(child, styles)], styles) for a, b in zip(bounds, bounds[1:])]
     width = FRAME_WIDTH / block.columns
     return PdfTable([columns], colWidths=[width] * block.columns, style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
 
 
 def sidebar_table(block: Sidebar, styles: Styles) -> PdfTable:
     main = [PdfParagraph(text_markup(text, styles), styles.body) for text in block.main]
-    side = [flowable for child in block.side for flowable in block_flowables(child, styles)]
+    side = nested([flowable for child in block.side for flowable in block_flowables(child, styles)], styles)
     commands = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("BOX", (1, 0), (1, 0), 0.75, styles.color),

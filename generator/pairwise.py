@@ -2,7 +2,7 @@ from itertools import combinations
 
 from generator.common import ALL_FORMATS, CELL_CONTENT, CELL_CONTENT_COMPACT, REPORT_INTRO, REPORT_TITLE, TABLE_ONLY_FORMATS, WIDE_TABLE_COLUMNS
 from generator.forms import INTRO as FORM_INTRO
-from generator.forms import OPTIONS, PAIRS, QUESTION
+from generator.forms import OPTIONS, PAIRS
 from generator.formats.math import FORMULAS
 from generator.lists import EXTRA_PARAGRAPH, ITEMS, LONG_ITEMS
 from generator.references import BODY as NOTE_BODY
@@ -282,7 +282,7 @@ def checkbox_valid(levels: dict[str, str]) -> bool:
 def build_checklist(levels: dict[str, str]) -> list[Block]:
     style = levels["checkbox"]
     options = [(text, index == 1) for index, (text, _) in enumerate(OPTIONS)] if style == "radio" else OPTIONS
-    return [Checklist(QUESTION, options, style=style)]
+    return [Checklist("", options, style=style)]  # no question, as on the checkbox axis
 
 
 PICTURE_FACTORS = {"kind": ["photo", "diagram", "logo", "icon"], "caption-position": ["below", "above", "beside"]}

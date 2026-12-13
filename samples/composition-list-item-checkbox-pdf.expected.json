@@ -23,16 +23,6 @@
       "list": "outer"
     },
     {
-      "label": "text",
-      "text": "Attached documents:",
-      "under_test": false,
-      "container": {
-        "element": 1,
-        "kind": "list_item"
-      },
-      "order_free": true
-    },
-    {
       "label": "checkbox_group",
       "options": [
         {
