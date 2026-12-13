@@ -60,3 +60,24 @@ def test_kaggle_job_runs_only_the_chosen_configs(monkeypatch):
     results = dry_run.WORKING / "results"
     assert sorted(path.name for path in (results / "output").iterdir() if path.is_dir()) == ["default", "ocr-full"]
     assert "re-run configs ocr-full" in (results / "environment.txt").read_text(encoding="utf-8")
+
+
+def test_fail_fast_climb_skips_cases_whose_parent_broke(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "kaggle"))
+    import json
+
+    import job
+
+    monkeypatch.setattr(job, "REPO", ROOT)
+    monkeypatch.setattr(job, "RESULTS", tmp_path)
+    ran: list[list[str]] = []
+    monkeypatch.setattr(job, "run_chunks", lambda work, slots: ran.append([case for _, cases, _ in work for case in cases]))
+    severities = {"atom-table-0-pdf": "FAIL", "atom-text-0-pdf": "PASS"}
+    monkeypatch.setattr(job, "grade", lambda config, cases: {case: severities.get(case, "PASS") for case in cases})
+    cases = ["atom-table-0-pdf", "table-colspan-1-pdf", "table-colspan-2-pdf", "atom-text-0-pdf", "page-skew-0-pdf"]
+    verdicts = job.climb_default(cases, [None])
+    assert verdicts["table-colspan-1-pdf"] == "not run: atom-table-0-pdf broke"
+    assert verdicts["table-colspan-2-pdf"] == "not run: table-colspan-1-pdf broke"
+    assert verdicts["page-skew-0-pdf"] == "PASS"
+    assert "table-colspan-1-pdf" not in [case for group in ran for case in group]
+    assert json.loads((tmp_path / "climb.json").read_text())["mode"] == "fail-fast"

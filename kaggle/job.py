@@ -29,6 +29,7 @@ INPUT = Path(os.environ.get("JOB_INPUT", "/kaggle/input"))
 WORKING = Path(os.environ.get("JOB_WORKING", "/kaggle/working"))
 ONLY_CASES = [case for case in os.environ.get("JOB_CASES", "").split(",") if case]
 RUN_TYPE = os.environ.get("JOB_RUN_TYPE", "evaluation")
+CLIMB = os.environ.get("JOB_CLIMB", "fail-fast")
 SKIP_INSTALL = os.environ.get("JOB_SKIP_INSTALL") == "1"
 REPO = WORKING / "repo"
 RESULTS = WORKING / "results"
@@ -145,6 +146,50 @@ def not_passing(config: str) -> list[str]:
     return [row["case"] for row in check.check_config(REPO / "output" / config) if row["severity"] != "PASS"]
 
 
+def grade(config: str, cases: list[str]) -> dict[str, str]:
+    """Each case's severity, graded as check.py grades it; a case with no output counts as FAIL."""
+    sys.path.insert(0, str(REPO))
+    import check
+    from docling_core.types.doc import DoclingDocument
+
+    severities = {}
+    for case in cases:
+        spec = json.loads((REPO / "samples" / f"{case}.expected.json").read_text(encoding="utf-8"))
+        output, error = REPO / "output" / config / f"{case}.json", REPO / "output" / config / f"{case}.error"
+        if error.exists() or not output.exists():
+            severities[case] = "FAIL"
+            continue
+        try:
+            severities[case] = check.judge_case(spec, DoclingDocument.model_validate_json(output.read_text(encoding="utf-8")), config).severity
+        except Exception:
+            severities[case] = "INVALID"
+    return severities
+
+
+def climb_default(cases: list[str], slots: list[int | None]) -> dict[str, str]:
+    """Fail-fast: run the pyramid depth by depth; a case runs only when every parent held (did not FAIL)."""
+    sys.path.insert(0, str(REPO))
+    import climb
+
+    specs = climb.load_specs(REPO / "samples")
+    verdicts: dict[str, str] = {}
+    considered = set(cases)
+    for depth, group in enumerate(climb.plan(cases, specs)):
+        ready = []
+        for case in group:
+            broken = climb.broken_parent(case, verdicts, specs, considered)
+            if broken is None:
+                ready.append(case)
+            else:
+                verdicts[case] = f"not run: {broken} broke"
+        print(f"climb step {depth + 1}: {len(ready)} cases run, {len(group) - len(ready)} not run because a parent broke", flush=True)
+        if ready:
+            run_chunks(chunks("default", ready, DEFAULT_CHUNK), slots)
+            verdicts.update(grade("default", ready))
+    (RESULTS / "climb.json").write_text(json.dumps({"mode": "fail-fast", "verdicts": verdicts}, indent=1, sort_keys=True), encoding="utf-8")
+    return verdicts
+
+
 def rerun_configs() -> list[str]:
     if RERUN_CONFIGS.strip() == "none":
         return []
@@ -159,7 +204,7 @@ def install_docling(configs: list[str]) -> None:
 
 
 def record_environment(workers: int, gpus: int, configs: list[str]) -> None:
-    lines = [f"repository {REPO_URL} at {COMMIT}", f"test set {fingerprint(REPO / 'samples' / 'manifest.json')}", f"gpus {gpus}, default workers {workers}", f"re-run configs {','.join(configs)}", f"run type {RUN_TYPE}"]
+    lines = [f"repository {REPO_URL} at {COMMIT}", f"test set {fingerprint(REPO / 'samples' / 'manifest.json')}", f"gpus {gpus}, default workers {workers}", f"re-run configs {','.join(configs)}", f"run type {RUN_TYPE}", f"climb {CLIMB if RUN_TYPE == 'evaluation' else 'none'}"]
     for command in [["nvidia-smi", "-L"], [sys.executable, "-m", "pip", "show", "docling", "docling-core", "torch", "transformers"]]:
         if shutil.which(command[0]) is None:
             lines.append(f"$ {command[0]}: not available")
@@ -182,13 +227,18 @@ def main() -> None:
     record_environment(workers, gpus, configs)
 
     all_cases = ONLY_CASES or case_ids()
-    run_chunks(chunks("default", all_cases, DEFAULT_CHUNK), slots)
+    if RUN_TYPE == "evaluation" and CLIMB == "fail-fast":
+        verdicts = climb_default(all_cases, slots)
+        print(f"climb: {sum(not v.startswith('not run') for v in verdicts.values())} cases run, {sum(v.startswith('not run') for v in verdicts.values())} not run", flush=True)
+    else:
+        run_chunks(chunks("default", all_cases, DEFAULT_CHUNK), slots)
     failing = [case for case in not_passing("default") if case.endswith(LAYOUT_SUFFIXES)]
     print(f"{len(failing)} PDF/image cases not passing under default")
     if failing:
         configs = [config for config in configs if gpus or config not in GPU_ONLY_CONFIGS]
         run_chunks([piece for config in configs for piece in chunks(config, failing, RERUN_CHUNK)], slots)
 
+    (REPO / "output" / "default").mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, "check.py"], cwd=REPO, check=True)
     shutil.copy(REPO / "RESULTS.md", RESULTS / "RESULTS.md")
     shutil.copytree(REPO / "output", RESULTS / "output", dirs_exist_ok=True)

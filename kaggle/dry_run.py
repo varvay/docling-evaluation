@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -10,7 +11,7 @@ BUILD = ROOT / "build" / "dry-run"
 SOURCE = BUILD / "source"
 INPUT = BUILD / "input" / "test-set"
 WORKING = BUILD / "working"
-CASES = ["baseline-none-0-md", "table-colspan-2-pdf", "table-nesting-1-pdf"]
+CASES = ["baseline-none-0-md", "atom-table-0-pdf", "table-colspan-1-pdf", "table-colspan-2-pdf", "table-nesting-1-pdf"]
 REAL_CASES = ["baseline-none-0-md"]
 RERUN_CONFIGS = ["table-accurate", "ocr-full", "enrich", "structure"]
 
@@ -88,8 +89,18 @@ def verify(cases: list[str], real: bool) -> list[str]:
     for required in [results / "RESULTS.md", results / "environment.txt"]:
         if not required.exists():
             problems.append(f"missing {required.relative_to(WORKING)}")
+    climb_file = results / "climb.json"
+    verdicts = json.loads(climb_file.read_text(encoding="utf-8"))["verdicts"] if climb_file.exists() else {}
+    if not climb_file.exists():
+        problems.append("missing climb.json")
     for case in cases:
-        if not (results / "output" / "default" / f"{case}.json").exists():
+        verdict = verdicts.get(case)
+        if verdict is None:
+            problems.append(f"climb.json has no verdict for {case}")
+        elif verdict.startswith("not run"):
+            if (results / "output" / "default" / f"{case}.json").exists():
+                problems.append(f"{case} ran although the climb skipped it")
+        elif not (results / "output" / "default" / f"{case}.json").exists():
             problems.append(f"no default output for {case}")
     for config in RERUN_CONFIGS if not real else []:
         if not (results / "output" / config).is_dir():
