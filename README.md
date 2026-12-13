@@ -29,7 +29,15 @@ Every test set goes through two kinds of run:
    uv run baseline.py report                     # writes BASELINE.md for review
    ```
    When the baseline is agreed, the commit is marked settled with a tag: `git tag baseline/<fingerprint> <commit> && git push origin baseline/<fingerprint>`.
-2. **Evaluation.** The full test set, run once per settled baseline. `push` refuses to start it unless the `baseline/<fingerprint>` tag for the current test set is on GitHub and nothing that affects grading (the grader, the generator or the expected results) has changed since. Its results are published as a GitHub release (`remote.py release <run>`).
+2. **Evaluation.** The rest of the pyramid, run once per settled baseline. `push` refuses to start it unless the `baseline/<fingerprint>` tag for the current test set is on GitHub and nothing that affects grading (the grader, the generator or the expected results) has changed since. The run **climbs fail-fast** (`climb.py`): every case has parents one step simpler (the previous difficulty step, the factor levels it combines, or the container and content it holds, down to the atoms and pairs), and the job runs the pyramid depth by depth, running a case only when every parent held (did not fail). Cases it skips are reported as *not run*, naming the parent that broke. `JOB_CLIMB=full` runs every case instead, to measure how often fail-fast stopped a branch that would have held. After the run:
+   ```sh
+   uv run kaggle/remote.py pull      # outputs and climb.json into output/ and runs/<run>/
+   uv run check.py                   # RESULTS.md
+   uv run lines.py                   # LINES.md: pass line and degradation line per axis and format
+   uv run results_page.py <run>      # the results page and its data
+   uv run kaggle/remote.py archive <run>   # raw outputs as a version of the Kaggle results dataset
+   uv run kaggle/remote.py release <run>   # the GitHub release of this evaluation
+   ```
 
 ## Quick start
 
@@ -118,6 +126,8 @@ They can be read straight from GitHub, for example `https://raw.githubuserconten
 | `check.py` | grades outputs against expected results and writes `RESULTS.md` |
 | `releases.py` | compares two runs, regraded with the same grader, and writes `RELEASES.md` |
 | `baseline.py` | runs the baseline and writes `BASELINE.md` for review |
+| `climb.py` | every case's parents and depth in the pyramid, read from the expected results; the fail-fast rule |
+| `lines.py` | writes `LINES.md`: where each feature stops passing and stops being usable, per axis and format |
 | `results_page.py` | grades every run in `runs/` and publishes the results page and its data under `docs/` |
 | `kaggle/` | the Kaggle job, push, pull, archive and fetch helpers, and the records of test sets (`test-sets.json`) and runs (`runs.json`) |
 | `tests/` | unit tests and an end-to-end test of the Kaggle job with Docling mocked |
