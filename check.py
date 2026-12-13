@@ -796,8 +796,18 @@ def judge_missing_table(expected: dict, actual_items: list[ActualItem], claimed:
         score, index = max(partial)
         table = actual_items[index].table.data
         result.add("FAIL", "missing", f"not found; closest table {table.num_rows}x{table.num_cols} has {score:.0%} of expected cell texts")
+    elif single_cell_kept_as_text(expected, actual_items):
+        result.add("DEGRADED", "role", "one-cell table unwrapped: its text is kept, the table is not")
     else:
         result.add("FAIL", "missing", "not found; no table holds its cell texts")
+
+
+def single_cell_kept_as_text(expected: dict, actual_items: list[ActualItem]) -> bool:
+    """A 1x1 table's only structure is being a table, so keeping its text is a label error, not lost content."""
+    if (expected["num_rows"], expected["num_cols"]) != (1, 1) or not expected["cells"]:
+        return False
+    cell = normalise(expected["cells"][0]["text"]).lower()
+    return bool(cell) and any(item.table is None and normalise(item.text or "").lower() == cell for item in actual_items)
 
 
 def is_ancestor_match(expected: dict, actual_index: int, expected_elements: list[dict]) -> bool:

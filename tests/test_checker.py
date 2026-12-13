@@ -476,3 +476,10 @@ def test_empty_text_item_is_degraded_extra():
     document.add_text(label=DocItemLabel.TEXT, text="")
     result = judge(spec(title(), text(INTRO)), document)
     assert (result.severity, result.kinds) == ("DEGRADED", ["extra"])
+
+
+def test_one_cell_table_kept_as_text_is_degraded_role():
+    cell = {"row": 0, "col": 0, "text": "North 117", "row_span": 1, "col_span": 1, "column_header": False, "row_header": False, "row_section": False, "nested": False}
+    table = {"label": "table", "under_test": True, "num_rows": 1, "num_cols": 1, "cells": [cell]}
+    result = judge(spec(title(), table), document_with("North 117"))
+    assert (result.severity, result.kinds) == ("DEGRADED", ["role"])

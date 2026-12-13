@@ -1,12 +1,4 @@
 {
-  "atom-checkbox-0-docx": {
-    "kind": "docling-limit",
-    "note": "The ☑ glyph stays inside text; no checkbox_selected label."
-  },
-  "atom-checkbox-0-html": {
-    "kind": "docling-limit",
-    "note": "The ☑ glyph stays inside text; no checkbox_selected label."
-  },
   "atom-checkbox-0-image": {
     "kind": "docling-limit",
     "note": "On the scan the ☑ glyph is not read, so the checked state is lost (in PDF the glyph is read from the text layer)."
@@ -72,8 +64,8 @@
     "note": "The single cell is flagged as a column header although the table declares no header row."
   },
   "atom-table-0-docx": {
-    "kind": "open",
-    "note": "C2 (open): Docling's DOCX reader treats a one-cell table as a layout box by design (\"a table of only 1 cell, we consider it furniture\") and outputs its text as a paragraph. The file declares a table; Word users also use one-cell tables as boxes. Decide: expect a table, or accept a paragraph for a one-cell DOCX table."
+    "kind": "docling-choice",
+    "note": "C2: a one-cell Word table is unwrapped into body text by design; the extra empty text item is graded 'extra' (pattern 10)."
   },
   "atom-table-0-pptx": {
     "kind": "docling-limit",
@@ -88,12 +80,12 @@
     "note": "The list in the a| cell is flattened into the cell text (no rich cell), and the single cell is flagged as a header."
   },
   "pair-cell-list-item-1-docx": {
-    "kind": "open",
-    "note": "C2 (open): Same one-cell rule: the cell is dropped and its list item is placed in the body."
+    "kind": "docling-choice",
+    "note": "C2: the one-cell table is unwrapped, so the list is no longer in a cell; empty items graded 'extra' (patterns 10, 11)."
   },
   "pair-cell-list-item-1-html": {
     "kind": "docling-limit",
-    "note": "The list in the cell is flattened into the cell text instead of a rich cell holding a list."
+    "note": "U2: a one-item list in a cell is read as plain text (one text run); a three-item list keeps its list (pattern 11)."
   },
   "pair-cell-list-item-1-image": {
     "kind": "docling-limit",
@@ -117,7 +109,7 @@
   },
   "pair-picture-caption-1-docx": {
     "kind": "docling-limit",
-    "note": "The Caption-style paragraph is labelled text and not linked from the picture."
+    "note": "U3: Word's Caption style is never labelled caption; only chart titles become captions (pattern 13)."
   },
   "pair-picture-caption-1-pdf": {
     "kind": "docling-limit",
@@ -160,8 +152,8 @@
     "note": "Inherited from atom-formula-0-pdf: the formula comes out as partial text 'a + b'."
   },
   "pair-text-furniture-1-docx": {
-    "kind": "docling-limit",
-    "note": "The footer's page number is in the furniture layer but labelled text, not page_footer."
+    "kind": "docling-choice",
+    "note": "C4: footer paragraphs are labelled text inside a group named 'page footer' in the furniture layer (pattern 15)."
   },
   "pair-text-furniture-1-image": {
     "kind": "docling-limit",
@@ -196,8 +188,8 @@
     "note": "Inherited from atom-table-0-asciidoc: the cell is flagged as a header."
   },
   "pair-text-table-1-docx": {
-    "kind": "open",
-    "note": "C2 (open): Same as atom-table-0-docx: the one-cell table becomes a paragraph."
+    "kind": "docling-choice",
+    "note": "C2: a one-cell Word table is unwrapped into body text by design; the extra empty text item is graded 'extra' (pattern 10)."
   },
   "pair-text-table-1-image": {
     "kind": "docling-limit",
@@ -222,5 +214,21 @@
   "pair-title-text-1-pdf": {
     "kind": "docling-choice",
     "note": "C1: Docling remaps every title to section_header in PDF and image, by design and without a recorded reason (issue #3957)."
+  },
+  "atom-checkbox-glyph-0-docx": {
+    "kind": "docling-limit",
+    "note": "A ☑ typed in plain text is not read as a checkbox (pattern 7); the real Word checkbox (atom-checkbox-0-docx) passes."
+  },
+  "atom-checkbox-glyph-0-html": {
+    "kind": "docling-limit",
+    "note": "A ☑ typed in plain text is not read as a checkbox (pattern 7); the real <input type=checkbox> (atom-checkbox-0-html) passes."
+  },
+  "atom-form-field-0-html": {
+    "kind": "docling-limit",
+    "note": "Standard <label> + <input value> comes out as two text items. Docling's HTML reader builds form fields only from its own id scheme (id=\"key1\", \"key1_value1\"), not from standard HTML forms (pattern 8)."
+  },
+  "pair-text-footnote-1-asciidoc": {
+    "kind": "docling-limit",
+    "note": "AsciiDoc footnote:[...] is not supported: the raw syntax stays inside the paragraph (pattern 14)."
   }
 }
