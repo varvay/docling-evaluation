@@ -73,8 +73,29 @@ def run_results(run_id: str, record: dict) -> dict:
         "results_version": record.get("results_version"),
         "environment": hardware,
         "configs": configs,
-        "results": {config: [case_row(row) for row in check.check_config(output / config, specs(record))] for config in configs},
+        "climb": climb_mode(run_id),
+        "results": {config: [case_row(row) for row in check.check_config(output / config, specs(record))] + (not_run_rows(run_id, specs(record)) if config == "default" else []) for config in configs},
     }
+
+
+def climb_verdicts(run_id: str) -> dict:
+    path = RUN_STORE / run_id / "climb.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def climb_mode(run_id: str) -> str:
+    return climb_verdicts(run_id).get("mode", "full")
+
+
+def not_run_rows(run_id: str, samples: Path | None) -> list[dict]:
+    """Cases the fail-fast climb skipped because a parent broke: listed as NOT_RUN with the parent named."""
+    rows = []
+    for case, verdict in sorted(climb_verdicts(run_id).get("verdicts", {}).items()):
+        if not verdict.startswith("not run"):
+            continue
+        spec = json.loads(((samples or check.SAMPLES) / f"{case}.expected.json").read_text(encoding="utf-8"))
+        rows.append(case_row({key: spec[key] for key in ["case", "feature", "axis", "level", "rank", "format"]} | {"factors": spec.get("factors"), "severity": "NOT_RUN", "kinds": [], "reasons": [verdict]}))
+    return rows
 
 
 def run_csv(results: dict) -> str:
@@ -89,7 +110,7 @@ def run_csv(results: dict) -> str:
 
 def summary(results: dict) -> dict:
     default = results["results"].get("default", [])
-    return {severity: sum(row["severity"] == severity for row in default) for severity in ["PASS", "DEGRADED", "FAIL", "INVALID"]}
+    return {severity: sum(row["severity"] == severity for row in default) for severity in ["PASS", "DEGRADED", "FAIL", "INVALID", "NOT_RUN"]}
 
 
 def publish(run_ids: list[str] | None = None) -> None:

@@ -25,3 +25,17 @@ def test_each_run_is_published_as_json_and_csv(tmp_path, monkeypatch):
         rows = list(csv.DictReader(handle))
     assert rows[0]["config"] == "default" and rows[0]["severity"] == "FAIL"
     assert (tmp_path / "site" / "index.html").exists()
+
+
+def test_not_run_cases_are_listed_with_their_broken_parent(tmp_path, monkeypatch):
+    import json
+
+    import results_page
+
+    run = tmp_path / "kaggle-v1"
+    run.mkdir()
+    (run / "climb.json").write_text(json.dumps({"mode": "fail-fast", "verdicts": {"table-colspan-2-pdf": "not run: table-colspan-1-pdf broke", "atom-table-0-pdf": "PASS"}}))
+    monkeypatch.setattr(results_page, "RUN_STORE", tmp_path)
+    rows = results_page.not_run_rows("kaggle-v1", None)
+    assert [(row["case"], row["severity"], row["reasons"]) for row in rows] == [("table-colspan-2-pdf", "NOT_RUN", ["not run: table-colspan-1-pdf broke"])]
+    assert results_page.climb_mode("kaggle-v1") == "fail-fast"

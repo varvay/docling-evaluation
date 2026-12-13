@@ -390,6 +390,9 @@ def pull(run_type: str = "evaluation") -> None:
         shutil.rmtree(target / config.name, ignore_errors=True)
         shutil.copytree(config, target / config.name)
     shutil.copy(results / "environment.txt", target / "environment.txt")
+    (target / "climb.json").unlink(missing_ok=True)
+    if (results / "climb.json").exists():
+        shutil.copy(results / "climb.json", target / "climb.json")
     run_id = f"kaggle-v{kernel_version()}"
     keep = RUN_STORE / run_id
     shutil.rmtree(keep, ignore_errors=True)

@@ -9,7 +9,7 @@
 :root {
   --page: #f7f7f8; --surface: #ffffff; --ink: #191919; --ink-2: #5f5f5f; --ink-3: #8a8a8a;
   --line: #e6e6e6; --axis: #c9c9c9; --wash: rgba(11,11,11,0.04); --link: #1f5fd6;
-  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --invalid: #9c9c9c;
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --invalid: #9c9c9c; --not-run: #d9d9d9;
   --on-good: #ffffff; --on-warning: #0b0b0b; --on-critical: #ffffff;
   --good-text: #006c10; --critical-text: #b42324;
 }
@@ -17,7 +17,7 @@
   :root {
     --page: #0b0b0b; --surface: #171717; --ink: #efefef; --ink-2: #a3a3a3; --ink-3: #7a7a7a;
     --line: #2b2b2b; --axis: #444444; --wash: rgba(255,255,255,0.06); --link: #7aa7ff;
-    --invalid: #6b6b6b; --good-text: #53c556; --critical-text: #ff7b7b;
+    --invalid: #6b6b6b; --not-run: #3a3a3a; --good-text: #53c556; --critical-text: #ff7b7b;
   }
 }
 * { box-sizing: border-box; }
@@ -75,7 +75,8 @@ h2 { font-size: 21px; margin: 0 0 6px; }
 .badge.DEGRADED { background: var(--warning); color: var(--on-warning); }
 .badge.FAIL { background: var(--critical); color: var(--on-critical); }
 .badge.INVALID { background: var(--invalid); color: #ffffff; }
-.s-PASS { background: var(--good); } .s-DEGRADED { background: var(--warning); } .s-FAIL { background: var(--critical); } .s-INVALID { background: var(--invalid); }
+.badge.NOT_RUN { background: var(--not-run); color: inherit; }
+.s-PASS { background: var(--good); } .s-DEGRADED { background: var(--warning); } .s-FAIL { background: var(--critical); } .s-INVALID { background: var(--invalid); } .s-NOT_RUN { background: var(--not-run); }
 
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .two h3 { font-size: 16px; margin: 0 0 10px; }
@@ -207,6 +208,7 @@ footer { color: var(--ink-2); font-size: 14px; padding: 36px 0 48px; }
         <li><span class="badge PASS" aria-hidden="true">✓</span><span><b>Pass</b>Extracted correctly: right element types, structure and text.</span></li>
         <li><span class="badge DEGRADED" aria-hidden="true">!</span><span><b>Degraded</b>Extracted, but with errors: small text slips, a wrong label, lost formatting or nesting.</span></li>
         <li><span class="badge FAIL" aria-hidden="true">✕</span><span><b>Fail</b>Missing, or too broken to use: wrong structure or text, split or merged.</span></li>
+        <li><span class="badge NOT_RUN" aria-hidden="true">–</span><span><b>Not run</b>Skipped by the fail-fast climb: a simpler case it builds on already failed, so its line is drawn below it.</span></li>
       </ul>
     </div>
   </section>
@@ -265,8 +267,8 @@ footer { color: var(--ink-2); font-size: 14px; padding: 36px 0 48px; }
 <div id="tooltip" role="tooltip"></div>
 
 <script>
-const SEVERITIES = ["PASS", "DEGRADED", "FAIL", "INVALID"];
-const ICON = { PASS: "✓", DEGRADED: "!", FAIL: "✕", INVALID: "?" };
+const SEVERITIES = ["PASS", "DEGRADED", "FAIL", "INVALID", "NOT_RUN"];
+const ICON = { PASS: "✓", DEGRADED: "!", FAIL: "✕", INVALID: "?", NOT_RUN: "–" };
 const FORMATS = ["pdf", "image", "docx", "pptx", "xlsx", "html", "md", "asciidoc", "csv"];
 const FORMAT_NAMES = { pdf: "PDF", image: "Image", docx: "DOCX", pptx: "PPTX", xlsx: "XLSX", html: "HTML", md: "Markdown", asciidoc: "AsciiDoc", csv: "CSV" };
 const FEATURES = {
@@ -287,8 +289,8 @@ let INDEX = null, RUN = null, selected = null;
 
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const badge = (s) => `<span class="badge ${s}" aria-hidden="true">${ICON[s]}</span>`;
-const title = (s) => s[0] + s.slice(1).toLowerCase();
-const counts = (rows) => { const c = { PASS: 0, DEGRADED: 0, FAIL: 0, INVALID: 0 }; rows.forEach((r) => c[r.severity]++); return c; };
+const title = (s) => s === "NOT_RUN" ? "Not run" : s[0] + s.slice(1).toLowerCase();
+const counts = (rows) => { const c = { PASS: 0, DEGRADED: 0, FAIL: 0, INVALID: 0, NOT_RUN: 0 }; rows.forEach((r) => c[r.severity]++); return c; };
 const pct = (part, total) => (total ? Math.round((100 * part) / total) : 0);
 const short = (commit) => (commit ? commit.slice(0, 7) : "unknown");
 const fmtName = (f) => FORMAT_NAMES[f] || f;
@@ -330,7 +332,7 @@ function renderSummary() {
   const rows = rowsFor("default", "all", ""), c = counts(rows), total = rows.length;
   $("summarySub").textContent = `${total.toLocaleString()} cases across ${new Set(rows.map((r) => r.format)).size} formats, with Docling's default settings.`;
   $("bigbar").innerHTML = SEVERITIES.filter((s) => c[s]).map((s) => `<i class="s-${s}" style="flex:${c[s]}"></i>`).join("");
-  $("bigbar").setAttribute("aria-label", SEVERITIES.filter((s) => c[s]).map((s) => `${c[s]} ${s.toLowerCase()}`).join(", "));
+  $("bigbar").setAttribute("aria-label", SEVERITIES.filter((s) => c[s]).map((s) => `${c[s]} ${title(s).toLowerCase()}`).join(", "));
   $("stats").innerHTML = ["PASS", "DEGRADED", "FAIL"].map((s) =>
     `<div class="stat"><div class="lab">${badge(s)}${title(s)}</div><div class="num">${pct(c[s], total)}%</div><div class="cnt">${c[s].toLocaleString()} cases</div></div>`).join("");
 }
@@ -351,7 +353,7 @@ function renderHighlights() {
 function cellHtml(list, key) {
   if (!list.length) return `<td class="cell na" aria-label="not tested">–</td>`;
   const c = counts(list);
-  const label = `${key.replace("|", " in ")}: ${SEVERITIES.filter((s) => c[s]).map((s) => `${c[s]} ${s.toLowerCase()}`).join(", ")}`;
+  const label = `${key.replace("|", " in ")}: ${SEVERITIES.filter((s) => c[s]).map((s) => `${c[s]} ${title(s).toLowerCase()}`).join(", ")}`;
   return `<td class="cell${selected === key ? " selected" : ""}" tabindex="0" role="button" data-key="${esc(key)}" aria-label="${esc(label)}"><div class="pct">${pct(c.PASS, list.length)}%</div><div class="mini">${SEVERITIES.filter((s) => c[s]).map((s) => `<i class="s-${s}" style="flex:${c[s]}"></i>`).join("")}</div><div class="n">${list.length} case${list.length === 1 ? "" : "s"}</div></td>`;
 }
 
@@ -409,7 +411,7 @@ function renderConfigs() {
   const reruns = RUN.configs.filter((c) => c !== "default");
   if (!reruns.length) { $("configs").innerHTML = `<tbody><tr><td class="muted">This run used only the default settings.</td></tr></tbody>`; return; }
   const def = Object.fromEntries(RUN.results.default.map((r) => [r.case, r.severity]));
-  const rank = { PASS: 0, DEGRADED: 1, FAIL: 2, INVALID: 3 };
+  const rank = { PASS: 0, DEGRADED: 1, FAIL: 2, INVALID: 3, NOT_RUN: 4 };
   let html = `<thead><tr><th>Configuration</th><th class="num">Cases re-run</th><th class="num">Now pass</th><th class="num">Better than default</th><th class="num">Worse than default</th></tr></thead><tbody>`;
   for (const config of reruns) {
     const list = RUN.results[config], c = counts(list);
