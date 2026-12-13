@@ -6,7 +6,7 @@ Reference: docling-core 2.110.0 (`DocItemLabel`, `GroupLabel`, `ContentLayer`, `
 
 ## 1. Conventions
 
-**Baseline document.** Every axis starts from this document and changes only itself:
+**Shared page and style.** Every case uses these settings unless its own feature changes them:
 - A4 page, a single column, 11 pt serif font with the fonts embedded, black text on white
 - 1 page, English text in Latin script
 - for PDF: born-digital, with a text layer present
@@ -39,6 +39,88 @@ An axis is tested in a format only if that format can express it. The **Formats*
 | `vlm-v2-2b` | the vision-model pipeline with Granite Docling V2 2B (preset `granite_docling_v2_2b`) | anything still failing, when chosen for a run |
 
 In practice every PDF and image case that does not pass under `default` is re-run under every chosen configuration, not only the relevant one. A run chooses its configurations and Docling release when it is started (README, "Run on Kaggle").
+
+## Structure: a pyramid from atoms, climbed fail-fast
+
+The test set is built bottom-up, starting from single elements. Every case is made from the cases below it and differs from each of its parents by exactly one thing, so a failure is located by comparing the case with its parents rather than by interpretation.
+
+### Levels
+
+| Level | A case is | Its parents |
+|---|---|---|
+| **0: atoms** | a document holding one element and nothing else, in each format where that element exists: a paragraph of text, a list item, a code block, a formula, a picture, a 1×1 table, a checkbox, a link, a run of formatted text, a key and its value. | none |
+| **1: pairs** | two atoms together, or an atom with the context that gives it meaning: text + text, title + text, heading + text, text + list item, list item + list item, picture + caption, text + footnote, a table cell holding a list item, page furniture around text. | the atoms it combines |
+| **2 and up: groups** | larger groups, each built from pairs that held: a list of several items, a section (heading, paragraphs, a table), a full report page, two columns. | the cases one level down that it combines |
+| **difficulty** | a feature pushed one step harder (the axes of §3: a merged cell, a nested list, 3° of skew), starting from the level where the feature first appears. | the previous step of the same feature |
+
+Everything not named by a case stays the same: the same text, typeface, size, spacing and page.
+
+**Atoms that only mean something in context start at level 1.** A title and a heading are both a short line of larger text; they are told apart by what surrounds them. A caption needs its picture, a footnote the text that refers to it, page furniture a page body. Their first cases are pairs.
+
+**In PDF and image, an atom's identity is visual.** A lone bordered cell or a lone bold line can be ambiguous, so each layout atom is expected by a stated convention (for example, "a grid with borders is a table"); an atom with no defensible convention is left out of the layout formats. Markup formats declare what each element is (`<h1>`, `<td>`, `<li>`, Word styles), so their atoms are unambiguous.
+
+**Page conditions** (a scan, skew, rotation, noise, font size and style, script, contrast) apply to the layout formats. They are difficulty steps on the atoms and pairs, and combine with groups like any other feature.
+
+### Atoms and pairs
+
+**Atoms** (level 0), each alone in a document:
+
+| Atom | Formats | In PDF and image, it looks like |
+|---|---|---|
+| paragraph of text | all except CSV, XLSX | body-size text in a left-aligned block |
+| list item | all except CSV, XLSX | a bullet glyph and a hanging indent |
+| code block | all except CSV, XLSX, PPTX | a monospaced font on a shaded box |
+| formula | PDF, image, DOCX, HTML, Markdown | centred mathematical notation, drawn as a formula |
+| picture | all except CSV | an image region |
+| 1×1 table | all | a cell **with a border**; a bare box of text without borders is text, and no table is expected |
+| checkbox | PDF, image, DOCX, HTML, Markdown | a ☐ or ☑ glyph before its label |
+| link | all except CSV, XLSX | underlined blue text; in an image only the text is expected, since the target is not visible |
+| formatted text | all except CSV, XLSX | bold or italic letterforms |
+| key and value | all except CSV | "Key: value" on one line |
+
+**Pairs** (level 1), each compared with the atoms it is made of:
+
+| Pair | What it isolates |
+|---|---|
+| text + text | two paragraphs kept apart |
+| title + text | a title recognised as the title |
+| heading + text | a heading recognised, at its level |
+| text + list item | the list kept apart from the paragraph |
+| list item + list item | the items forming one list |
+| text + code block | the code kept apart from the paragraph |
+| text + formula | a display formula kept apart, an inline formula kept inside its text |
+| text + table | the table kept apart from the paragraph |
+| picture + caption | the caption labelled and linked to its picture |
+| text + footnote | the footnote recognised and kept apart |
+| text + page furniture | the page header and footer kept as furniture |
+| table cell + list item | a cell holding a list (a rich cell) |
+| list item + nested list item | a nested list kept under its item |
+
+### Two lines, and where the climb stops
+
+Each feature gets two lines, per format:
+- **The pass line:** the highest level or difficulty step at which the feature still passes. Up to it, the feature is extracted exactly.
+- **The degradation line:** the highest level or step at which it is still usable, `PASS` or `DEGRADED`. Between the two lines its content is there, but with errors (a wrong label, small text slips, lost formatting).
+
+Each line's cause is the one thing its first non-passing (or first failing) case adds to its parents. The climb continues through `DEGRADED` cases and stops at `FAIL`.
+
+### Running: fail-fast by default
+
+A run climbs the pyramid level by level, inside one Kaggle job: it runs the atoms, grades them, runs only the pairs whose atoms did not `FAIL`, then only the groups and difficulty steps whose parents all did not `FAIL`, and so on. A case that fails stops its branch: nothing built on it is run. Its siblings carry on.
+
+The whole pyramid is generated up front, so a fail-fast run and a full run grade the same files.
+
+### Full evaluation: optional
+
+A full run grades every case regardless of breaks. Compared with fail-fast, it measures how accurate fail-fast is:
+- **pruned but usable:** cases fail-fast never ran that do not `FAIL` in the full run. Fail-fast assumes that adding to a failed case never repairs it; this count is how often that assumption is wrong.
+- **interactions:** cases that fail although no parent fails, found by both runs.
+
+Fail-fast draws the lines; the full evaluation refines them and reports their accuracy.
+
+### Baseline and evaluation
+
+The baseline is the atoms and the pairs at their simplest. It is reviewed, and settled with the tag `baseline/<fingerprint>`, before the evaluation climbs the groups and the difficulty steps fail-fast.
 
 ## 2. Feature inventory
 
@@ -306,12 +388,6 @@ When a heading, caption, footnote or paragraph holds a formula or a footnote ref
 If not, it is `DEGRADED [nesting]`. If the element is missing but its text is inside the container's text, it was flattened: `DEGRADED [nesting]`, plus `[inline]` if its formatting is lost.
 
 The ceiling is depth 2. Deeper chains are already covered by the nesting axes (tables nested 3 deep, lists nested 4 deep); mixing more than three element types is pathological.
-
-## Baseline and evaluation
-
-A test set is first checked by a **baseline run**: the lowest level of every axis in every format, the composition baselines (plain text in each container), and one known-answer case per grading rule (`generator/baseline.py`). The baseline tests our understanding of Docling's output, not Docling: in the formats where a construct is native, its lowest level should pass, and a non-pass there points first at the expectation, the generator or the grader. Every baseline non-pass is explained in `BASELINE.md` and resolved, either by a fix or as a confirmed Docling limit, before the commit is tagged `baseline/<fingerprint>`.
-
-The **evaluation run** covers the whole test set and runs once per settled baseline; its results are published as a GitHub release. A fix found after an evaluation produces a new baseline and a new evaluation, never a re-grade of a published one.
 
 ## 6. Rubric
 
