@@ -14,18 +14,7 @@
     {
       "label": "text",
       "text": "Detailed figures are published on the operations portal every quarter.",
-      "under_test": true,
-      "runs": [
-        {
-          "text": "the operations portal",
-          "bold": false,
-          "italic": false,
-          "underline": false,
-          "strikethrough": false,
-          "script": "baseline",
-          "link": "https://example.com/operations"
-        }
-      ]
+      "under_test": true
     }
   ]
 }

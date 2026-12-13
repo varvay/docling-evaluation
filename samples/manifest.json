@@ -224,8 +224,8 @@
   "sha256": "e0051076c8d6567b87b9d39cc91558d2428fb3543d0a86cdb7dcaf270701cf73"
  },
  "atom-link-0-image.expected.json": {
-  "bytes": 551,
-  "sha256": "0efe5e3b4d03bee33fe2febfef126e223e0b3f4fcc7235c379aafcd7afe16dd4"
+  "bytes": 268,
+  "sha256": "ff78f13f8f96f2e50bc71ee8dbb4f00260f37ac544c2b8c50c98c9fc6b83d5a3"
  },
  "atom-link-0-image.png": {
   "bytes": 39061,
@@ -1120,8 +1120,8 @@
   "sha256": "23ddbffee38443aed020170339cc163254ebdc2d91d610e1573e357b9c33d696"
  },
  "composition-caption-hyperlink-image.expected.json": {
-  "bytes": 1021,
-  "sha256": "e417554a58babbb8389337f1d9fe636d7e3c63db3b3e13171faf21330b297f5e"
+  "bytes": 734,
+  "sha256": "ffc791741d91e909da8742d7fd87657b8eef9d74d2ac73a7949f609f76327961"
  },
  "composition-caption-hyperlink-image.png": {
   "bytes": 113712,
@@ -1224,8 +1224,8 @@
   "sha256": "ef386869b8bc13daa96132f17dee07f19e90dfeb3d350f21add4d67850e362a9"
  },
  "composition-chain-cell-list-hyperlink-image.expected.json": {
-  "bytes": 4448,
-  "sha256": "4c01f1684e62dd067c7c8ee12b5b3c8cdf2cc909ad7eae218bcb830ee2281b08"
+  "bytes": 4161,
+  "sha256": "85310b491e4dc64bce53aec1dfcc88bfb7027d7785f448b869289d1c7f9bd0da"
  },
  "composition-chain-cell-list-hyperlink-image.png": {
   "bytes": 160888,
@@ -1448,8 +1448,8 @@
   "sha256": "ebc08d74aba587e22808035f3d64f7c6c86cf633afce78092729d53d8093e882"
  },
  "composition-footnote-hyperlink-image.expected.json": {
-  "bytes": 1048,
-  "sha256": "eb621abfc1f2f87d73d584cdb41892e2291407a6f2d947e92f3f6cb5eef60c06"
+  "bytes": 761,
+  "sha256": "f9bd3f0009757a0fab92e907a0e5a96c08b52cb6ec3e76c1a6eb9b13f31f5c1d"
  },
  "composition-footnote-hyperlink-image.png": {
   "bytes": 109683,
@@ -1784,8 +1784,8 @@
   "sha256": "91ef53746df6267b77c3d970b1c8b197ea4f7721cb20dc728835528326325a13"
  },
  "composition-heading-hyperlink-image.expected.json": {
-  "bytes": 1101,
-  "sha256": "f1c849d16146cdb961342dac16356200cf5900d09c410ced910ade432dcb0ebd"
+  "bytes": 814,
+  "sha256": "0af98f8282035c24e743c3a52961e4d0df1ba23dc38729f2fd3a7c8a92932ba7"
  },
  "composition-heading-hyperlink-image.png": {
   "bytes": 131209,
@@ -2096,8 +2096,8 @@
   "sha256": "af15f45fe44d9aefdf8eadc3b06f4f93728d5ce7b0880c90e42df72ee22af34d"
  },
  "composition-list-item-hyperlink-image.expected.json": {
-  "bytes": 1530,
-  "sha256": "b6456fd618f2280f301d340a767aa25627dbf680953c834794b6fb75ca0581cb"
+  "bytes": 1243,
+  "sha256": "bdc633d39abed77be72eb02fb737436430288893138598d520e42d6c482d2235"
  },
  "composition-list-item-hyperlink-image.png": {
   "bytes": 126220,
@@ -2344,8 +2344,8 @@
   "sha256": "e44efbebf3817d3784f66f41ce14577b1c8be0975e0ae35349e4b98e63d2ab32"
  },
  "composition-sidebar-hyperlink-image.expected.json": {
-  "bytes": 1292,
-  "sha256": "fdde772cd78a46371441c7672a81aeaa417d7ead4730796afc1dc193ae75be62"
+  "bytes": 1005,
+  "sha256": "0e6d3dcdfa48039022a6260442361f23b5812433a22b206bf3940e371266f8c0"
  },
  "composition-sidebar-hyperlink-image.png": {
   "bytes": 163711,
@@ -2680,8 +2680,8 @@
   "sha256": "a724ee2979cb2063c80462601de49cd634f6daf19b686fd9d2f47dbb16f2997d"
  },
  "composition-table-cell-hyperlink-image.expected.json": {
-  "bytes": 3517,
-  "sha256": "11a82266dc3918ea17ed27124cbfa1ea93ff8123425f2cf864f2e083a10c13ad"
+  "bytes": 3230,
+  "sha256": "b46ca6587246da5a1f6bade4b3413078723807e91434021cddc5a88586b62768"
  },
  "composition-table-cell-hyperlink-image.png": {
   "bytes": 125456,
@@ -13740,8 +13740,8 @@
   "sha256": "06ed41f3a765b72fa030428e4afbbcdf3c199faa53c7b9c2a92dac73d2e6fcb9"
  },
  "text-inline-hyperlink-image.expected.json": {
-  "bytes": 706,
-  "sha256": "8bcbee986b698c4147261d69f0cce2f5f09349dc6ae5f4f1ae6a2620430c4da9"
+  "bytes": 419,
+  "sha256": "56d1615c8cb57d5857c39093f150eb18febc488bc20ec59dcc0fa0c409bf290e"
  },
  "text-inline-hyperlink-image.png": {
   "bytes": 77175,
@@ -14812,8 +14812,8 @@
   "sha256": "415e9b21425501c9154d1b59c5c9159851cbdc76a8bee24cd8375168f7c77201"
  },
  "text-pair-56-image.expected.json": {
-  "bytes": 906,
-  "sha256": "54af9402f31e3e37e671c60c163e5461816e5d1f67ac6b0a3e9b2b1a61368d7b"
+  "bytes": 619,
+  "sha256": "88362535d610e6e72c0e13fb67ee9314c248ab6704a215dbd6bfa2cdc4001a8d"
  },
  "text-pair-56-image.png": {
   "bytes": 166884,

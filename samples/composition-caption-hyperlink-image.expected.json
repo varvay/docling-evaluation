@@ -26,18 +26,7 @@
       "label": "caption",
       "text": "See the operations portal for detail.",
       "under_test": true,
-      "caption_of": 2,
-      "runs": [
-        {
-          "text": "the operations portal",
-          "bold": false,
-          "italic": false,
-          "underline": false,
-          "strikethrough": false,
-          "script": "baseline",
-          "link": "https://example.com/operations"
-        }
-      ]
+      "caption_of": 2
     }
   ]
 }

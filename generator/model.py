@@ -555,8 +555,17 @@ FLAGLESS_TABLE_FORMATS = {"xlsx", "csv"}
 DECLARED_CODE_LANGUAGE_FORMATS = {"md", "html", "asciidoc"}
 
 
+LINKLESS_FORMATS = {"image"}
+
+
 def format_conventions(elements: list[dict], fmt: str) -> list[dict]:
     for element in elements:
+        if fmt in LINKLESS_FORMATS and element.get("runs"):
+            for run in element["runs"]:
+                run["link"] = None
+            element["runs"] = [run for run in element["runs"] if any(run[flag] for flag in ("bold", "italic", "underline", "strikethrough")) or run["script"] != "baseline"]
+            if not element["runs"]:
+                del element["runs"]
         if element["label"] == "table" and fmt in FLAGLESS_TABLE_FORMATS:
             element["judge_flags"] = False
         if element["label"] == "code" and fmt not in DECLARED_CODE_LANGUAGE_FORMATS:

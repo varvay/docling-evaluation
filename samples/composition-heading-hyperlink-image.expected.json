@@ -20,18 +20,7 @@
       "label": "section_header",
       "text": "See the operations portal for detail.",
       "level": 1,
-      "under_test": true,
-      "runs": [
-        {
-          "text": "the operations portal",
-          "bold": false,
-          "italic": false,
-          "underline": false,
-          "strikethrough": false,
-          "script": "baseline",
-          "link": "https://example.com/operations"
-        }
-      ]
+      "under_test": true
     },
     {
       "label": "text",

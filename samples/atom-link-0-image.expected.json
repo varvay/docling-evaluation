@@ -9,18 +9,7 @@
     {
       "label": "text",
       "text": "operations portal",
-      "under_test": true,
-      "runs": [
-        {
-          "text": "operations portal",
-          "bold": false,
-          "italic": false,
-          "underline": false,
-          "strikethrough": false,
-          "script": "baseline",
-          "link": "https://example.com/operations"
-        }
-      ]
+      "under_test": true
     }
   ],
   "parents": [],

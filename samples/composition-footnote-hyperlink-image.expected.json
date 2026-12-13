@@ -25,18 +25,7 @@
       "label": "footnote",
       "text": "1 See the operations portal for detail.",
       "under_test": true,
-      "order_free": true,
-      "runs": [
-        {
-          "text": "the operations portal",
-          "bold": false,
-          "italic": false,
-          "underline": false,
-          "strikethrough": false,
-          "script": "baseline",
-          "link": "https://example.com/operations"
-        }
-      ]
+      "order_free": true
     }
   ]
 }

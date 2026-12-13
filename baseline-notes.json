@@ -7,9 +7,33 @@
     "kind": "docling-limit",
     "note": "The ☑ glyph stays inside text; no checkbox_selected label."
   },
+  "atom-checkbox-0-image": {
+    "kind": "docling-limit",
+    "note": "On the scan the ☑ glyph is not read, so the checked state is lost (in PDF the glyph is read from the text layer)."
+  },
   "atom-checkbox-0-md": {
     "kind": "docling-limit",
     "note": "The task-list item's checked state ([x]) is lost."
+  },
+  "atom-checkbox-0-pdf": {
+    "kind": "docling-limit",
+    "note": "The ☑ glyph is read but stays inside text; no checkbox_selected label."
+  },
+  "atom-code-0-image": {
+    "kind": "docling-limit",
+    "note": "The one-line code block is labelled text, and OCR alters its characters."
+  },
+  "atom-code-0-pdf": {
+    "kind": "docling-limit",
+    "note": "The one-line code block on a shaded box is labelled text, not code."
+  },
+  "atom-formatted-text-0-image": {
+    "kind": "docling-limit",
+    "note": "Bold is not recovered from the scan; OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+  },
+  "atom-formatted-text-0-pdf": {
+    "kind": "docling-limit",
+    "note": "Bold is not extracted from PDF text under default settings."
   },
   "atom-formatted-text-0-pptx": {
     "kind": "docling-limit",
@@ -19,9 +43,25 @@
     "kind": "docling-limit",
     "note": "MathML is not read: the formula is lost."
   },
+  "atom-formula-0-image": {
+    "kind": "docling-limit",
+    "note": "The formula drawn as notation comes out as partial text 'a + b', not a formula."
+  },
   "atom-formula-0-md": {
     "kind": "docling-limit",
     "note": "The $$…$$ formula comes out as text, not a formula item."
+  },
+  "atom-formula-0-pdf": {
+    "kind": "docling-limit",
+    "note": "The formula drawn as notation comes out as partial text 'a + b', not a formula."
+  },
+  "atom-key-value-0-image": {
+    "kind": "docling-limit",
+    "note": "The key and value are extracted as text; no key-value graph."
+  },
+  "atom-key-value-0-pdf": {
+    "kind": "docling-limit",
+    "note": "The key and value are extracted as text; no key-value graph."
   },
   "atom-link-0-pptx": {
     "kind": "docling-limit",
@@ -39,6 +79,10 @@
     "kind": "docling-limit",
     "note": "The single cell is flagged as a column header although the table declares no header row."
   },
+  "atom-text-0-image": {
+    "kind": "docling-limit",
+    "note": "OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+  },
   "pair-cell-list-item-1-asciidoc": {
     "kind": "docling-limit",
     "note": "The list in the a| cell is flattened into the cell text (no rich cell), and the single cell is flagged as a header."
@@ -51,25 +95,77 @@
     "kind": "docling-limit",
     "note": "The list in the cell is flattened into the cell text instead of a rich cell holding a list."
   },
+  "pair-cell-list-item-1-image": {
+    "kind": "docling-limit",
+    "note": "The table is found, but the list inside the cell is flattened into the cell text (no rich cell). Both atoms pass alone, so the cause is the list inside the cell."
+  },
+  "pair-cell-list-item-1-pdf": {
+    "kind": "docling-limit",
+    "note": "Adding a list inside the bordered cell makes the table disappear: the cell's content comes out as body text. Both atoms pass alone."
+  },
+  "pair-heading-text-1-image": {
+    "kind": "docling-limit",
+    "note": "OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+  },
+  "pair-list-item-nested-list-item-1-image": {
+    "kind": "docling-limit",
+    "note": "The nested item comes out at depth 1: list nesting is flat. The single list item passes alone."
+  },
+  "pair-list-item-nested-list-item-1-pdf": {
+    "kind": "docling-limit",
+    "note": "The nested item comes out at depth 1: list nesting is flat. The single list item passes alone."
+  },
   "pair-picture-caption-1-docx": {
     "kind": "docling-limit",
     "note": "The Caption-style paragraph is labelled text and not linked from the picture."
+  },
+  "pair-picture-caption-1-pdf": {
+    "kind": "docling-limit",
+    "note": "The caption is labelled text and not linked from the picture; the picture alone passes."
+  },
+  "pair-text-code-1-image": {
+    "kind": "docling-limit",
+    "note": "The code block is merged into the paragraph, with OCR errors."
+  },
+  "pair-text-code-1-pdf": {
+    "kind": "docling-limit",
+    "note": "The code block is merged into the paragraph: each passes or degrades only alone, so the merge is caused by placing code next to text."
+  },
+  "pair-text-footnote-1-image": {
+    "kind": "docling-limit",
+    "note": "On the scan the small footnote is only partly read ('…re unaudited.')."
   },
   "pair-text-footnote-1-md": {
     "kind": "docling-limit",
     "note": "The Markdown [^1] footnote definition comes out as text, not footnote."
   },
+  "pair-text-footnote-1-pdf": {
+    "kind": "docling-limit",
+    "note": "The footnote is labelled text, not footnote."
+  },
   "pair-text-formula-1-html": {
     "kind": "docling-limit",
     "note": "MathML is not read: the formula is lost (as in atom-formula-0-html)."
+  },
+  "pair-text-formula-1-image": {
+    "kind": "docling-limit",
+    "note": "Inherited from atom-formula-0-image: the formula comes out as partial text; OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
   },
   "pair-text-formula-1-md": {
     "kind": "docling-limit",
     "note": "The $$…$$ formula comes out as text (as in atom-formula-0-md)."
   },
+  "pair-text-formula-1-pdf": {
+    "kind": "docling-limit",
+    "note": "Inherited from atom-formula-0-pdf: the formula comes out as partial text 'a + b'."
+  },
   "pair-text-furniture-1-docx": {
     "kind": "docling-limit",
     "note": "The footer's page number is in the furniture layer but labelled text, not page_footer."
+  },
+  "pair-text-furniture-1-image": {
+    "kind": "docling-limit",
+    "note": "The page-number footer is not extracted; OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
   },
   "pair-text-inline-formula-1-asciidoc": {
     "kind": "docling-limit",
@@ -79,9 +175,21 @@
     "kind": "docling-limit",
     "note": "Inline MathML is not read: the formula is lost."
   },
+  "pair-text-inline-formula-1-image": {
+    "kind": "docling-limit",
+    "note": "The inline formula is lost; only the surrounding text remains."
+  },
   "pair-text-inline-formula-1-md": {
     "kind": "docling-limit",
     "note": "The inline $…$ formula stays as LaTeX inside the text."
+  },
+  "pair-text-inline-formula-1-pdf": {
+    "kind": "docling-limit",
+    "note": "The inline formula drawn inside the sentence is dropped; only 'The ratio holds.' remains."
+  },
+  "pair-text-list-item-1-image": {
+    "kind": "docling-limit",
+    "note": "OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
   },
   "pair-text-table-1-asciidoc": {
     "kind": "docling-limit",
@@ -91,8 +199,28 @@
     "kind": "open",
     "note": "Same as atom-table-0-docx: the one-cell table becomes a paragraph."
   },
+  "pair-text-table-1-image": {
+    "kind": "docling-limit",
+    "note": "OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+  },
   "pair-text-table-1-pptx": {
     "kind": "docling-limit",
     "note": "Inherited from atom-table-0-pptx: the cell is flagged as a header."
+  },
+  "pair-text-text-1-image": {
+    "kind": "docling-limit",
+    "note": "The two paragraphs are merged into one region; each passes alone apart from OCR slips."
+  },
+  "pair-text-text-1-pdf": {
+    "kind": "docling-limit",
+    "note": "Two short paragraphs on an otherwise empty page are merged into one region, though each passes alone. This is the merging behaviour (baseline-review.md, pattern 1) in its smallest form."
+  },
+  "pair-title-text-1-image": {
+    "kind": "docling-limit",
+    "note": "The title is labelled section_header; OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+  },
+  "pair-title-text-1-pdf": {
+    "kind": "docling-limit",
+    "note": "The title is labelled section_header: with only a paragraph beside it, Docling does not recognise it as the title."
   }
 }
