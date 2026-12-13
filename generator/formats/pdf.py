@@ -505,7 +505,7 @@ def check_mark(style: str, checked: bool, color) -> Flowable:
 def checklist_table(block: Checklist, styles: Styles) -> PdfTable:
     rows = []
     for text, checked in block.options:
-        if block.style == "glyphs":
+        if block.style in {"glyphs", "control"}:
             symbols_font = register_family("symbols")[0]
             mark = PdfParagraph(f'<font name="{symbols_font}">{GLYPHS["glyphs"][0 if checked else 1]}</font>', styles.body)
         else:

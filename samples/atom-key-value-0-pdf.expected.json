@@ -3,19 +3,13 @@
   "feature": "atom",
   "axis": "key-value",
   "level": "0",
-  "rank": 9,
+  "rank": 10,
   "format": "pdf",
   "elements": [
     {
-      "label": "form",
-      "pairs": [
-        [
-          "Name",
-          "Jane Doe"
-        ]
-      ],
-      "under_test": true,
-      "order_free": true
+      "label": "text",
+      "text": "Name: Jane Doe",
+      "under_test": true
     }
   ],
   "parents": [],

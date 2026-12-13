@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from generator.model import Admonition, Case, Cell, CodeBlock, Heading, ListBlock, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
+from generator.model import Admonition, Case, Cell, CodeBlock, Heading, ListBlock, Notes, Run, SideBySide, Table, TableLayout, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -34,7 +34,7 @@ def table_lines(table: Table) -> list[str]:
         raise Unsupported("AsciiDoc tables have at most one header row")
     if table.layout != TableLayout(gap_after=table.layout.gap_after):
         raise Unsupported("AsciiDoc tables have no borders, rotation or repeated headers")
-    options = ', options="header"' if table.header_row_count() == 1 else ""
+    options = ', options="header"' if table.header_row_count() == 1 else ', options="noheader"'
     lines = [f'[cols="{table.num_cols}*"{options}]', "|==="]
     for row_index in range(table.num_rows):
         for cell in sorted((cell for cell in table.cells if cell.row == row_index), key=lambda cell: cell.col):
@@ -115,6 +115,12 @@ def block_lines(block) -> list[str]:
     elif isinstance(block, CodeBlock):
         attributes = f"[source,{block.language}]" if block.language else "[source]"
         lines += [attributes, "----"] + block.code.split("\n") + ["----", ""]
+    elif isinstance(block, Notes):
+        if block.kind != "footnote" or block.columns > 1 or len(block.body) != len(block.notes):
+            raise Unsupported("AsciiDoc footnotes sit inline, one per paragraph")
+        for index, paragraph in enumerate(block.body):
+            note = "".join(run_markup(run) for run in block.runs_for(index))
+            lines += [f"{paragraph}footnote:[{note}]", ""]
     elif isinstance(block, SideBySide):
         raise Unsupported("AsciiDoc has no side-by-side layout")
     else:

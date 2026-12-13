@@ -29,7 +29,7 @@ MIN_DISPLACED_TO_FAIL = 2
 MAX_SPLIT_PIECES = 12
 
 SEVERITY = ["PASS", "DEGRADED", "FAIL"]
-KINDS = ["text", "structure", "role", "inline", "nesting", "split", "merged", "order", "missing"]
+KINDS = ["text", "structure", "role", "inline", "nesting", "split", "merged", "order", "missing", "extra"]
 EQUIVALENT_LABELS = [{"text", "paragraph"}]
 ADJACENT_LABELS = [{"title", "section_header"}, {"list_item", "text"}, {"list_item", "paragraph"}, {"caption", "text"}, {"reference", "text"}, {"reference", "list_item"}, {"footnote", "text"}, {"page_header", "text"}, {"page_footer", "text"}, {"formula", "text"}, {"code", "text"}]
 TEXT_SUBSTITUTIONS = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-"})
@@ -650,31 +650,40 @@ UNCHECKED_GLYPHS = ("☐", "○", "[ ]")
 CHECKBOX_LABELS = {"checkbox_selected": True, "checkbox_unselected": False}
 
 
-def structured_pairs(document: DoclingDocument) -> list[str]:
+def field_pairs(document: DoclingDocument) -> list[str]:
     pairs = []
-    for item in document.key_value_items + document.form_items:
-        cells = {cell.cell_id: cell.text for cell in item.graph.cells}
-        pairs += [normalise(f"{cells.get(link.source_cell_id, '')} {cells.get(link.target_cell_id, '')}").lower() for link in item.graph.links]
     for field in document.field_items:
         texts = [child.resolve(document).text for child in field.children if hasattr(child.resolve(document), "text")]
         pairs.append(normalise(" ".join(texts)).lower())
     return pairs
 
 
+def graph_pairs(document: DoclingDocument) -> list[str]:
+    pairs = []
+    for item in document.key_value_items + document.form_items:
+        cells = {cell.cell_id: cell.text for cell in item.graph.cells}
+        pairs += [normalise(f"{cells.get(link.source_cell_id, '')} {cells.get(link.target_cell_id, '')}").lower() for link in item.graph.links]
+    return pairs
+
+
 def judge_form(expected: dict, document: DoclingDocument, actual_items: list[ActualItem], result: ElementResult) -> None:
-    structured = structured_pairs(document)
+    fields, graph = field_pairs(document), graph_pairs(document)
     haystack = normalise(" ".join(item_texts(item) for item in actual_items)).lower()
-    linked = present = 0
+    linked = in_graph = present = 0
     for key, value in expected["pairs"]:
         key_text, value_text = normalise(key).lower(), normalise(value).lower()
-        if any(key_text in pair and value_text in pair for pair in structured):
+        if any(key_text in pair and value_text in pair for pair in fields):
             linked += 1
+        elif any(key_text in pair and value_text in pair for pair in graph):
+            in_graph += 1
         if key_text in haystack and value_text in haystack:
             present += 1
     total = len(expected["pairs"])
     if linked == total:
         return
-    if present == total:
+    if linked + in_graph == total:
+        result.add("DEGRADED", "role", f"{in_graph} of {total} pairs only as a key-value graph, not as form fields")
+    elif present == total or linked + in_graph:
         result.add("DEGRADED", "role", f"{linked} of {total} key-value pairs recovered as structure; the rest only as text")
     elif present:
         result.add("DEGRADED", "text", f"{present} of {total} keys with their values present")
@@ -1052,6 +1061,11 @@ def judge_case(spec: dict, document: DoclingDocument, config: str = "default") -
     severity = worst(r.severity for r in under_test)
     kinds = set().union(*(r.kinds for r in under_test))
     reasons = [describe(r) for r in under_test if r.findings] + filler_notes
+    empty = sum(1 for item in actual_items if item.table is None and item.picture is None and item.layer == "body" and not normalise(item.text or ""))
+    if empty:
+        severity = worst([severity, "DEGRADED"])
+        kinds.add("extra")
+        reasons.append(f"{empty} empty item{'s' if empty > 1 else ''} with no counterpart in the source")
     matched_count = sum(index is not None for index in ordered_matches)
     displaced = matched_count - len(ordered)
     if matched_count and displaced >= MIN_DISPLACED_TO_FAIL and len(ordered) / matched_count < ORDER_PASS_RATIO:

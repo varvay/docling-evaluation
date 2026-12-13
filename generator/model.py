@@ -448,6 +448,7 @@ class Case:
     factors: dict[str, str] | None = None
     parents: list[str] | None = None
     tier: int | None = None
+    config: str | None = None
 
     @property
     def case_id(self) -> str:
@@ -584,6 +585,7 @@ def expected_spec(case: Case) -> dict:
         "elements": format_conventions(number_footnotes(block_elements(case.expected_blocks if case.expected_blocks is not None else case.blocks)) + furniture_elements(case), case.fmt),
         **({"factors": case.factors} if case.factors is not None else {}),
         **({"parents": case.parents, "tier": case.tier} if case.tier is not None else {}),
+        **({"config": case.config} if case.config else {}),
     }
 
 

@@ -94,7 +94,7 @@ def block_lines(block) -> list[str]:
     elif isinstance(block, InlineFormula):
         lines += [f"{block.before} ${block.latex}$ {block.after}", ""]
     elif isinstance(block, Checklist):
-        if block.style != "glyphs":
+        if block.style not in {"glyphs", "control"}:
             raise Unsupported("Markdown checklists are task lists only")
         lines += ([block.question, ""] if block.question else []) + [f"- [{'x' if checked else ' '}] {text}" for text, checked in block.options] + [""]
     elif isinstance(block, CodeBlock):

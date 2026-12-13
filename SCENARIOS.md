@@ -73,10 +73,12 @@ Everything not named by a case stays the same: the same text, typeface, size, sp
 | formula | PDF, image, DOCX, HTML, Markdown | centred mathematical notation, drawn as a formula |
 | picture | all except CSV | an image region |
 | 1×1 table | all | a cell **with a border**; a bare box of text without borders is text, and no table is expected |
-| checkbox | PDF, image, DOCX, HTML, Markdown | a ☐ or ☑ glyph before its label |
+| checkbox | PDF, image, DOCX, HTML, Markdown | the format's real checkbox: `<input type="checkbox">` in HTML, a checkbox content control in DOCX, `- [x]` in Markdown; in PDF and image a ☐ or ☑ glyph before its label |
+| checkbox as a tick character | DOCX, HTML | a ☑ character typed in plain text before the label (tests whether a tick character alone is read as a checkbox) |
 | link | all except CSV, XLSX | underlined blue text; in an image only the text is expected, since the target is not visible |
 | formatted text | all except CSV, XLSX | bold or italic letterforms |
-| key and value | all except CSV | "Key: value" on one line |
+| printed key and value | PDF, image | "Key: value" printed on one line; expected as `text` (a printed line is not a form field in Docling's terms; a `key_value_area` around it passes) |
+| form field | PDF, HTML | a real fillable field: an AcroForm text field in PDF (run with `extract_form_fields`, the option that reads it), `<label>` + `<input value>` in HTML; expected as a form field (`field_key` + `field_value`) |
 
 **Pairs** (level 1), each compared with the atoms it is made of:
 
@@ -429,6 +431,7 @@ Kinds:
 | `merged` | several expected tables come out as one, or an element is absorbed into a longer neighbouring element |
 | `order` | reading order |
 | `missing` | not detected at all |
+| `extra` | an item with no counterpart in the source, such as an empty text item |
 
 **Expectations are the ideal output, in DoclingDocument's own terms.** [SCHEMA.md](SCHEMA.md) records what each content item, container and field means. Where the schema has a label or structure for a construct, it is expected; where it has none, the closest structure it defines is expected (an HTML definition list is a list of terms, each holding a nested list of its definitions). What a particular Docling pipeline does by default does not lower the expectation: a formula is expected decoded, a heading at its structural level, a chart classified as a chart. `text` and `paragraph` are the same label.
 

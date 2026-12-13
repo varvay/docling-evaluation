@@ -21,7 +21,14 @@ Behaviour Docling produces on purpose that departs from the ideal output in Docl
 - **Behaviour:** the DOCX reader treats a table of one cell as a layout box: "In case we have a table of only 1 cell, we consider it furniture", and processes the cell's content as body text (`docling/backend/msword_backend.py`).
 - **Status:** documented in a code comment; no user documentation found.
 - **Cases:** `atom-table-0-docx`, `pair-text-table-1-docx`, `pair-cell-list-item-1-docx`.
-- **Decision:** open, to be decided in the baseline review.
+- **Decision (baseline review, pattern 10):** keep expecting a table, since the source declares one. Graded `DEGRADED [role]`; the empty `text` item Docling adds is graded `DEGRADED [extra]`.
+
+## C4. DOCX: header and footer paragraphs are labelled `text`
+
+- **What happens:** footer paragraphs (here a page number) go to the furniture layer inside a group named "page footer", each labelled `text`, never `page_footer`.
+- **Where it is decided:** `_add_header_footer` in `docling/backend/msword_backend.py` ("Headers and footers are added in the furniture content … attached to a single group item").
+- **Decision (baseline review, pattern 15):** keep expecting `page_footer`; graded `DEGRADED [role]`.
+- **Case:** `pair-text-furniture-1-docx`.
 
 # To report upstream
 
@@ -32,3 +39,16 @@ Docling limits found by this evaluation that look like bugs or gaps in a recent 
 - **Behaviour:** run-level formatting and links in PPTX were added by [issue #4442](https://github.com/docling-project/docling/issues/4442) (closed 8 December 2026, before Docling 2.158.0). Formatted runs inside a longer paragraph are kept, but a paragraph whose whole text is bold, or whose whole text is a link, comes out plain.
 - **Cases:** `atom-formatted-text-0-pptx`, `atom-link-0-pptx`.
 - **Status:** not reported yet.
+
+## U2. HTML: a one-item list in a table cell is reduced to plain text
+
+- **What happens:** `<td><ul><li>…</li></ul></td>` with one item comes out as a plain cell; the list is lost. With three items the cell keeps the list.
+- **Why it looks like a bug:** the reader builds a rich cell only when the cell has more than one text run; one list item is one run. The same path dropped images (#4635), which Docling accepted as a bug and fixed.
+- **Case:** `pair-cell-list-item-1-html`.
+
+## U3. DOCX: a Caption-style paragraph is never labelled `caption`
+
+- **What happens:** a paragraph in Word's built-in Caption style under a picture comes out as `text`, not linked to the picture.
+- **Why it looks like a gap:** the reader already recognises caption styles (it excludes them from code detection), but only chart titles are added as captions.
+- **Case:** `pair-picture-caption-1-docx`.
+

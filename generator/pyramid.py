@@ -8,7 +8,7 @@ from generator.model import (
     Cell,
     Checklist,
     CodeBlock,
-    Form,
+    FormFields,
     Formula,
     Furniture,
     Heading,
@@ -67,10 +67,12 @@ ATOMS: dict[str, Callable[[], list[Block]]] = {
     "formula": lambda: [Formula(FORMULA, under_test=True)],
     "picture": lambda: [picture()],
     "table": lambda: [table(Cell(0, 0, [CELL]))],
-    "checkbox": lambda: [Checklist("", [CHECKBOX])],
+    "checkbox": lambda: [Checklist("", [CHECKBOX], style="control")],
+    "checkbox-glyph": lambda: [Checklist("", [CHECKBOX])],
     "link": lambda: [Text.from_runs([Run(LINK_TEXT, link=LINK)])],
     "formatted-text": lambda: [Text.from_runs([Run(TEXT, bold=True)])],
-    "key-value": lambda: [Form([KEY_VALUE])],
+    "key-value": lambda: [text(f"{KEY_VALUE[0]}: {KEY_VALUE[1]}")],
+    "form-field": lambda: [FormFields([KEY_VALUE])],
 }
 
 PAIRS: dict[str, tuple[Callable[[], list[Block]], list[str]]] = {
@@ -90,6 +92,8 @@ PAIRS: dict[str, tuple[Callable[[], list[Block]], list[str]]] = {
     "list-item-nested-list-item": (lambda: [items(ITEMS[0], child=ListBlock([ListEntry(NESTED_ITEM)], under_test=True, list_id="nested"))], ["list-item"]),
 }
 
+ATOM_FORMATS = {"checkbox-glyph": {"html", "docx"}, "key-value": {"pdf", "image"}, "form-field": {"pdf", "html"}}
+ATOM_CONFIGS = {("form-field", "pdf"): "forms"}
 FURNITURE_PAIRS = {"text-furniture": Furniture(mode="page-number", pages=1)}
 PAIR_FORMATS = {"text-furniture": {"pdf", "image", "docx"}, "picture-caption": set(ALL_FORMATS) - {"pptx"}}
 
@@ -101,8 +105,8 @@ def case_id(tier: str, name: str, fmt: str) -> str:
 def all_cases() -> list[Case]:
     cases = []
     for rank, (name, build) in enumerate(ATOMS.items()):
-        for fmt in ALL_FORMATS:
-            cases.append(Case(ATOM, name, "0", rank, fmt, build(), parents=[], tier=0))
+        for fmt in [fmt for fmt in ALL_FORMATS if fmt in ATOM_FORMATS.get(name, set(ALL_FORMATS))]:
+            cases.append(Case(ATOM, name, "0", rank, fmt, build(), parents=[], tier=0, config=ATOM_CONFIGS.get((name, fmt))))
     for rank, (name, (build, atoms)) in enumerate(PAIRS.items()):
         for fmt in [fmt for fmt in ALL_FORMATS if fmt in PAIR_FORMATS.get(name, set(ALL_FORMATS))]:
             parents = [case_id(ATOM, atom, fmt) for atom in atoms]

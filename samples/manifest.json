@@ -1,7 +1,7 @@
 {
  "atom-checkbox-0-docx.docx": {
-  "bytes": 36631,
-  "sha256": "326a4404c2eb1bf8b75ede0d4d2e1b0fed31751c9a93fed5b9d3bd79737ad5e5"
+  "bytes": 36722,
+  "sha256": "43d17c52b94e0df56e995ec9281749e8cbf2d40a1e2a83765481242986eb1780"
  },
  "atom-checkbox-0-docx.expected.json": {
   "bytes": 386,
@@ -12,8 +12,8 @@
   "sha256": "a964745981fb2493f15280321756ecb6d62e27acdec7fc742cb731568026c69d"
  },
  "atom-checkbox-0-html.html": {
-  "bytes": 105,
-  "sha256": "6161ef1fab210a0e7d024b5f16b17ebabda35efecf4573b342e104c48b082c06"
+  "bytes": 190,
+  "sha256": "c0137b72a8b4e0b5c2f137f62fb0249d7691e79fb3cdaf5fb1966fff1a127f46"
  },
  "atom-checkbox-0-image.expected.json": {
   "bytes": 388,
@@ -38,6 +38,22 @@
  "atom-checkbox-0-pdf.pdf": {
   "bytes": 44274,
   "sha256": "4610fe8f4dcd33047d3a91dcf594659c247c0e1aa2170a648d87f9ea4f273642"
+ },
+ "atom-checkbox-glyph-0-docx.docx": {
+  "bytes": 36631,
+  "sha256": "326a4404c2eb1bf8b75ede0d4d2e1b0fed31751c9a93fed5b9d3bd79737ad5e5"
+ },
+ "atom-checkbox-glyph-0-docx.expected.json": {
+  "bytes": 398,
+  "sha256": "a220b77240c6d939c254b29ae6937cb8790b18c5aec034946e97b39d90254d58"
+ },
+ "atom-checkbox-glyph-0-html.expected.json": {
+  "bytes": 398,
+  "sha256": "4c17aeab484171b8fd63072afe2dbf35571c56889eef81ef30a0c8652f8a6a60"
+ },
+ "atom-checkbox-glyph-0-html.html": {
+  "bytes": 105,
+  "sha256": "6161ef1fab210a0e7d024b5f16b17ebabda35efecf4573b342e104c48b082c06"
  },
  "atom-code-0-asciidoc.adoc": {
   "bytes": 45,
@@ -87,13 +103,29 @@
   "bytes": 18633,
   "sha256": "0be1f3937ef10fa85421ef424d7311db2ad78bde8069f00ec1977135dd780c30"
  },
+ "atom-form-field-0-html.expected.json": {
+  "bytes": 355,
+  "sha256": "62cd7d118dc19132af81049b4a8e89e3d924ebec7c6f139f3c3018889200a5e8"
+ },
+ "atom-form-field-0-html.html": {
+  "bytes": 197,
+  "sha256": "18d35e397a6bdcc51388bdebd99a514f1cc880e732f6c1133894c4d98b5663cd"
+ },
+ "atom-form-field-0-pdf.expected.json": {
+  "bytes": 374,
+  "sha256": "32206b9f4431e1005fabaf18322a36dff8d713ccc18543913279c7a758d95369"
+ },
+ "atom-form-field-0-pdf.pdf": {
+  "bytes": 25367,
+  "sha256": "e7f1448a1dd7bfa69fb5cf447c9784676526524d815d98154b7940508e942d22"
+ },
  "atom-formatted-text-0-asciidoc.adoc": {
   "bytes": 45,
   "sha256": "ea8fd0b965973de8f0b027d6e923461bf7527611d2d1adeafe7a215e96efee2d"
  },
  "atom-formatted-text-0-asciidoc.expected.json": {
   "bytes": 594,
-  "sha256": "3762fd5fea24f1e4dff2aaef2e2aab1165e7ad256eeb268187891a758253eec9"
+  "sha256": "951c6ad5c66bdd9f1388d9ba749bd53987f81dc39746fce7a9962a3ada30082e"
  },
  "atom-formatted-text-0-docx.docx": {
   "bytes": 36647,
@@ -101,11 +133,11 @@
  },
  "atom-formatted-text-0-docx.expected.json": {
   "bytes": 586,
-  "sha256": "af1664c1d77b73870a75145b51f1ba3b243c5e9376765a1115040d0bd8cf83bc"
+  "sha256": "a91e35f59c2f6b6b5799cd82847c84f702d3bd27f15fde1551f76d00971fa14a"
  },
  "atom-formatted-text-0-html.expected.json": {
   "bytes": 586,
-  "sha256": "b0e614ba2850e9b60a04f884fc489666bc0f3f0fee5ba22be22e0b5623240584"
+  "sha256": "d2d193d3e8316179fa6c924101c28e130275ddd975b43c0277c042ba4f39867b"
  },
  "atom-formatted-text-0-html.html": {
   "bytes": 133,
@@ -113,7 +145,7 @@
  },
  "atom-formatted-text-0-image.expected.json": {
   "bytes": 588,
-  "sha256": "3cabee9013c6693ed343581c9354c26397003ed66206e4f1cf8c4b016d789232"
+  "sha256": "61dfc20a6e066ab1aea51407a15bbbfebfc2bf40877879a1e40627d16a7e14fb"
  },
  "atom-formatted-text-0-image.png": {
   "bytes": 47760,
@@ -121,7 +153,7 @@
  },
  "atom-formatted-text-0-md.expected.json": {
   "bytes": 582,
-  "sha256": "d3ded843492630a00af04045cc7915c33648de265a19ad1c5d97157763a4b95b"
+  "sha256": "472699636d53ebba9793461a682139d3d3e8eaf1006b3383cc3aa45bc0742b7b"
  },
  "atom-formatted-text-0-md.md": {
   "bytes": 45,
@@ -129,7 +161,7 @@
  },
  "atom-formatted-text-0-pdf.expected.json": {
   "bytes": 584,
-  "sha256": "a87d08bc996312e09946c12ba4fa1bd245468c654a98ec088d2b7a1a83ab7bf9"
+  "sha256": "50b3561b128fb8850c50ba2eccd876f2e45e2eda57d6e93454bf9162350471a7"
  },
  "atom-formatted-text-0-pdf.pdf": {
   "bytes": 21921,
@@ -137,7 +169,7 @@
  },
  "atom-formatted-text-0-pptx.expected.json": {
   "bytes": 586,
-  "sha256": "0476df5178c7112f93de359912d045d56c3b3594b2ce01dba4774f83583c720d"
+  "sha256": "ce50012df0f69f12155f23029f9a0132180671bb612a3968b484a8af2044b918"
  },
  "atom-formatted-text-0-pptx.pptx": {
   "bytes": 28360,
@@ -184,20 +216,20 @@
   "sha256": "5d95c812d7389bb452e7f01c4a66126dc9fae26b4074ac643ab36da85732d3d1"
  },
  "atom-key-value-0-image.expected.json": {
-  "bytes": 354,
-  "sha256": "466d92a8c98c2b8597849470607cc1947352a54e00c4062b4067282f68db8059"
+  "bytes": 276,
+  "sha256": "a7d87e044cf2ee2950dab94ef0259f08ed097e1fb31071e04c56891170a3520e"
  },
  "atom-key-value-0-image.png": {
-  "bytes": 39498,
-  "sha256": "62d91cb8e6abab6512034cbd264ceea6b8b79f933976b9a9e540bd6679a80ad5"
+  "bytes": 40691,
+  "sha256": "e94d8fd2c0f2e42b4b730e7d7788697c3d32b7850b0bd3a359d168136a7b8ba9"
  },
  "atom-key-value-0-pdf.expected.json": {
-  "bytes": 350,
-  "sha256": "0158e3baad6d8b66345f1f49182d6b2e6c2f14d06b5bbaf6f7080a4831927c2b"
+  "bytes": 272,
+  "sha256": "b3e4b7cdfd1975ab81a85a14ce11e0a98517dfad69d6060a3e737d848e754ac5"
  },
  "atom-key-value-0-pdf.pdf": {
-  "bytes": 23007,
-  "sha256": "5affec9b7687e86ce913831214c719b169565780553877b0b5adbdf9b9e70326"
+  "bytes": 22981,
+  "sha256": "a80bea742f7967922aa7aabc67a088595e79b3a04e8f0be3df68e5f8645b9610"
  },
  "atom-link-0-asciidoc.adoc": {
   "bytes": 55,
@@ -205,7 +237,7 @@
  },
  "atom-link-0-asciidoc.expected.json": {
   "bytes": 557,
-  "sha256": "c7b3bcde3c6756f87fbb0b57665f2517d30f9cb1f1d08849fa6bab65a7b9eae2"
+  "sha256": "5aaaeba5ee87b0cf6ad184e53056f0472bcd9d221413143c23347bc8a65d0c7b"
  },
  "atom-link-0-docx.docx": {
   "bytes": 36715,
@@ -213,11 +245,11 @@
  },
  "atom-link-0-docx.expected.json": {
   "bytes": 549,
-  "sha256": "d42107a95ffc97ed187b736a82c5428480613027a4636977a8695b3bc566719b"
+  "sha256": "e6cbcd973e655452d9912d9efe5f32dbf9cf1b638191ed2d68a0a8f154ee23f4"
  },
  "atom-link-0-html.expected.json": {
   "bytes": 549,
-  "sha256": "74ed0221aa5debf6d02369be324e0e43ac57a9725ee68966a1c4da53f4ebf4c6"
+  "sha256": "6856cb341a0d9bd336266038b0a036e9ee6707b8c6542620d80e6e709126a7f1"
  },
  "atom-link-0-html.html": {
   "bytes": 148,
@@ -225,7 +257,7 @@
  },
  "atom-link-0-image.expected.json": {
   "bytes": 268,
-  "sha256": "ff78f13f8f96f2e50bc71ee8dbb4f00260f37ac544c2b8c50c98c9fc6b83d5a3"
+  "sha256": "e75b86e9c4a983473c4b41608f744327d01e12ec4617d9e3636ff491554ea8e1"
  },
  "atom-link-0-image.png": {
   "bytes": 39061,
@@ -233,7 +265,7 @@
  },
  "atom-link-0-md.expected.json": {
   "bytes": 545,
-  "sha256": "485ea42958903b4aae11ed1eda665804937112a10c8931b549d7f3ba490f37fc"
+  "sha256": "a2d0bb0421ca3cb68bb24248dbe7fa81d937f873ed847a4258e87bd159dd8864"
  },
  "atom-link-0-md.md": {
   "bytes": 52,
@@ -241,7 +273,7 @@
  },
  "atom-link-0-pdf.expected.json": {
   "bytes": 547,
-  "sha256": "2569d8763a2e02066f681c6c78bda06ba11912bbdc39c460c8723ce59985389c"
+  "sha256": "4663f72ce36a05267adaa60daa245250935d3f3f8095da49eb69ff87b5e52119"
  },
  "atom-link-0-pdf.pdf": {
   "bytes": 23202,
@@ -249,7 +281,7 @@
  },
  "atom-link-0-pptx.expected.json": {
   "bytes": 549,
-  "sha256": "d019186c12f0c046989a2c9e1b803fe47f125301dce4ecd70ea020d0cc447445"
+  "sha256": "5244dfb963424278a488ef4e9fd779316b1e87448c0100054e743f3820c0caef"
  },
  "atom-link-0-pptx.pptx": {
   "bytes": 28407,
@@ -360,8 +392,8 @@
   "sha256": "bc3d785658118b19bf863b1cca1d1dcce27cf68eb06c3c57c36110b9ab2648eb"
  },
  "atom-table-0-asciidoc.adoc": {
-  "bytes": 34,
-  "sha256": "dc02430f086a61722bdfdbf6e422ea86701536892b33151df246804a5bd62c02"
+  "bytes": 54,
+  "sha256": "e6d5c5f9f7ffdd6ca2907e5dd44c8169913481fc289dda300ae79576b52941d4"
  },
  "atom-table-0-asciidoc.expected.json": {
   "bytes": 574,
@@ -1383,6 +1415,14 @@
   "bytes": 65570,
   "sha256": "11b1d5acd7b4947177ba06feab8ce8c42d49c2c5d1222c8947be1be4239e3777"
  },
+ "composition-footnote-formatted-text-asciidoc.adoc": {
+  "bytes": 245,
+  "sha256": "e599abcc931080e75b81bb078eb1b70b4896661ad1e0eb0111cfa45289601ddc"
+ },
+ "composition-footnote-formatted-text-asciidoc.expected.json": {
+  "bytes": 1021,
+  "sha256": "32be7e4bc52eabdf1d42d4c8854589d9d26b6dc3f4faec648159a3179a0c7527"
+ },
  "composition-footnote-formatted-text-docx.docx": {
   "bytes": 37235,
   "sha256": "a8180a8b92ab0b55ffedcee87e4728a043982720a79caba29b1f022d7e96bdbe"
@@ -1414,6 +1454,14 @@
  "composition-footnote-formatted-text-pdf.pdf": {
   "bytes": 43736,
   "sha256": "8e921dc5269096d2e859b56ff3dd4c0d075f18bd132aecd4d1eabf52d89c805d"
+ },
+ "composition-footnote-formula-asciidoc.adoc": {
+  "bytes": 256,
+  "sha256": "8c62d53549ec8303bbc7467185ffdbf1ebc7255eade44968fe5a8d22dd29f6f7"
+ },
+ "composition-footnote-formula-asciidoc.expected.json": {
+  "bytes": 739,
+  "sha256": "38a858dae9c68f848adac07520f2230c8737dc7299af0f3f34fa4b70cb712ada"
  },
  "composition-footnote-formula-docx.docx": {
   "bytes": 37263,
@@ -1447,6 +1495,14 @@
   "bytes": 46043,
   "sha256": "ebc08d74aba587e22808035f3d64f7c6c86cf633afce78092729d53d8093e882"
  },
+ "composition-footnote-hyperlink-asciidoc.adoc": {
+  "bytes": 283,
+  "sha256": "03d07b74e7f986886b07a3f2316f6c86b11f76b55cf7b390dfbd29ecf95a2b71"
+ },
+ "composition-footnote-hyperlink-asciidoc.expected.json": {
+  "bytes": 1054,
+  "sha256": "1bff7fcd383592b00bc558616d40a36baef3ff690ab484557fde745f9bc048ae"
+ },
  "composition-footnote-hyperlink-image.expected.json": {
   "bytes": 761,
   "sha256": "f9bd3f0009757a0fab92e907a0e5a96c08b52cb6ec3e76c1a6eb9b13f31f5c1d"
@@ -1470,6 +1526,14 @@
  "composition-footnote-hyperlink-pdf.pdf": {
   "bytes": 43951,
   "sha256": "ba31ba1091fb537b1776a4e8af63f6a84f5d4cb5efb813ffc979bde0646d5d8c"
+ },
+ "composition-footnote-plain-text-asciidoc.adoc": {
+  "bytes": 249,
+  "sha256": "1f6ddd5ee12b027bca748a3c889645433dccc0342c2756108a11241554633e37"
+ },
+ "composition-footnote-plain-text-asciidoc.expected.json": {
+  "bytes": 790,
+  "sha256": "20dac5d8745218c80c2c8af6eb5c6ab3ce3c2aee0b73fbf7e6f606e3f5419258"
  },
  "composition-footnote-plain-text-docx.docx": {
   "bytes": 37229,
@@ -6889,7 +6953,7 @@
  },
  "markup-comments-one-docx.docx": {
   "bytes": 37309,
-  "sha256": "314347600a0d0f035718c175729cccfcf34a13d8da7b94f5894b0fc19f6e9283"
+  "sha256": "7d08997a9a835ac4cb365ac6dcad5c2e6b11ff46e7c60cf3ab39501b8d20d8e7"
  },
  "markup-comments-one-docx.expected.json": {
   "bytes": 412,
@@ -8032,8 +8096,8 @@
   "sha256": "f11a0a5d3a271a4f4c52be8725ac43fe29a81921d71ff4cde28bc242bcd20c94"
  },
  "pair-cell-list-item-1-asciidoc.adoc": {
-  "bytes": 54,
-  "sha256": "0e1c2b5803c7f9c6b2980fca92aae008df61eef6713dd5cca4df571244707071"
+  "bytes": 74,
+  "sha256": "80e3074daba29fa2609ff8119471d6ddf62dba1e84463fc499320e38201d2695"
  },
  "pair-cell-list-item-1-asciidoc.expected.json": {
   "bytes": 961,
@@ -8311,6 +8375,14 @@
   "bytes": 40256,
   "sha256": "482429757070eb6d30d7eef4bcff6664489a1bb797010155248e7f462ae110fd"
  },
+ "pair-text-footnote-1-asciidoc.adoc": {
+  "bytes": 74,
+  "sha256": "5b4fe62f1654685e550235b0f58a030c1e400a3a50b5ada9d353db75c99351da"
+ },
+ "pair-text-footnote-1-asciidoc.expected.json": {
+  "bytes": 480,
+  "sha256": "8c045a0776e59d561914615df32c9d6cde0e18aa7db45d8f54ec2210a7ad3798"
+ },
  "pair-text-footnote-1-docx.docx": {
   "bytes": 37117,
   "sha256": "4f5dc96c4567dd01fe3d1232c64060db6475310ae38ef219dfdfa6090f0660d9"
@@ -8512,8 +8584,8 @@
   "sha256": "9a64cfe4cc7157b45c2226609786ba5299165e55abf414cc651aeb5da3ce97a2"
  },
  "pair-text-table-1-asciidoc.adoc": {
-  "bytes": 76,
-  "sha256": "2b344a70f848e878112c97bcac22ed86686ab91362a53206e648d213801452ee"
+  "bytes": 96,
+  "sha256": "9fc0da988ba83a05e647fe0038b522e599d0bdb163fc1e3d00336af4aefc48a7"
  },
  "pair-text-table-1-asciidoc.expected.json": {
   "bytes": 762,
@@ -8844,8 +8916,8 @@
   "sha256": "6fa7dbbf7704069d5d9820357ad853763d9e8838a32160ed4466483f8f5f7481"
  },
  "picture-chart-data-detected-pptx.pptx": {
-  "bytes": 34852,
-  "sha256": "8a785a8c11bf81005c089f60a9a87de76039d88382ee4559864c7087253a70a2"
+  "bytes": 34851,
+  "sha256": "6e76c1f23c6a71f6efed1d0d127ceb780d488f41403c83068a8bc0e64052b3e7"
  },
  "picture-chart-data-detected-xlsx.expected.json": {
   "bytes": 3263,
@@ -8876,8 +8948,8 @@
   "sha256": "1d5d35a7180f94805a4fbf4b1221b93e6d19007143df61d5f6a5dc1ca9e7bbad"
  },
  "picture-chart-data-full-data-pptx.pptx": {
-  "bytes": 34856,
-  "sha256": "8ef570649c13492b120f28a027bb8ebe211df422a057909cbbd0fe6616a8681b"
+  "bytes": 34854,
+  "sha256": "c4916394f9a7cd8adc760e3b15b79bfffe5a63115ab6e21400ae4cec79e3322b"
  },
  "picture-chart-data-full-data-xlsx.expected.json": {
   "bytes": 3266,
@@ -8908,8 +8980,8 @@
   "sha256": "3d3f1e41debc81f2aa0511baefb719e7472c925c56d3fce45d30699be118514a"
  },
  "picture-chart-data-title-axes-pptx.pptx": {
-  "bytes": 34853,
-  "sha256": "eec640b6ee113606008b4493b1d4599b30e02296a67a17e818303a447dbc0e30"
+  "bytes": 34854,
+  "sha256": "b251257018e5faadb77d39e760c1a8741a0adbcf0abd11a239d11639372290d6"
  },
  "picture-chart-data-title-axes-xlsx.expected.json": {
   "bytes": 3269,
@@ -8940,8 +9012,8 @@
   "sha256": "ae11110238239bc1e2807c0a4b9975ef20f39abaf67c24780913421a773ba6a2"
  },
  "picture-chart-type-bar-pptx.pptx": {
-  "bytes": 34856,
-  "sha256": "72b5197beb06083471a2a5bcc03bb08d85a6aeffc2efb2532576f79e80cdd98c"
+  "bytes": 34852,
+  "sha256": "2657df66cff0caf72f357de97d41071e15c9188e77f2dfa1a15c9ea145c3617c"
  },
  "picture-chart-type-bar-xlsx.expected.json": {
   "bytes": 3253,
@@ -8972,8 +9044,8 @@
   "sha256": "5f0bf30e5880b0b9814db9651308e7c5acf90a5aad2160858443a77aefc87e78"
  },
  "picture-chart-type-line-pptx.pptx": {
-  "bytes": 34898,
-  "sha256": "5a0617f1b8e71f882fd4f7473dacef93a0976d0aa921358de38457f10f9e190e"
+  "bytes": 34900,
+  "sha256": "6b91910e7a8d939230e3ebb961f1d038cbabafc8882ef39a3b5d9ce66b0089eb"
  },
  "picture-chart-type-line-xlsx.expected.json": {
   "bytes": 3256,
@@ -9004,8 +9076,8 @@
   "sha256": "80d8acfd1a7cc7b4e9224d01de5a8191bf56d0c1401cada46020cbabb74a730a"
  },
  "picture-chart-type-pie-pptx.pptx": {
-  "bytes": 34617,
-  "sha256": "bc8c0a39871835f8a139271cbd05ef3dfe80c988f2c2539a66cff9ceb044cc39"
+  "bytes": 34614,
+  "sha256": "174218d30e0da40de11e585e6f0f7cd840cdd86d08a518af9854abf31016604f"
  },
  "picture-chart-type-pie-xlsx.expected.json": {
   "bytes": 3286,
@@ -9036,8 +9108,8 @@
   "sha256": "445d4c24b182f876e08a92f30ea7b7019cc89da028730fa8d044a2f02d4f788c"
  },
  "picture-chart-type-scatter-pptx.pptx": {
-  "bytes": 34856,
-  "sha256": "8c60d6da8a2929e94bfe287bad81e2de9f30f6695d88e016e97f226d89c56a2b"
+  "bytes": 34858,
+  "sha256": "8c21e4f480161e5697cd3552494527f777c573019c3a2a57217e9851de2e21a9"
  },
  "picture-chart-type-scatter-xlsx.expected.json": {
   "bytes": 3862,
@@ -9068,8 +9140,8 @@
   "sha256": "364c0bc173c291ee4878f12f3370c68b9402a9cff75f0159ad24197cf7c3155f"
  },
  "picture-chart-type-stacked-bar-pptx.pptx": {
-  "bytes": 34940,
-  "sha256": "28e9596a86522fd3c6cfe730966d7145ddd58f6160e52b8c44206e4a3f7e64fc"
+  "bytes": 34941,
+  "sha256": "e833f1e1bbf87dbe73accdad6e7d09c3e23126c598acfccfefbdc44f7d5c200f"
  },
  "picture-chart-type-stacked-bar-xlsx.expected.json": {
   "bytes": 4625,
@@ -10768,8 +10840,8 @@
   "sha256": "c1553083e908153a6821cd84c27018095befaf5e7fa46d247436c84d28f162a6"
  },
  "skipped.json": {
-  "bytes": 43099,
-  "sha256": "f973f51195ec4676f61e99ab7c2cd504eedb7672ec70debf179a4eff5865d48b"
+  "bytes": 41854,
+  "sha256": "e22fd0fb933f3997c8b005b17762d0d33df705cfc8e71a26bcd2a6438dd7933f"
  },
  "table-borders-grid-image.expected.json": {
   "bytes": 6924,
@@ -11604,8 +11676,8 @@
   "sha256": "a352bfe7f838d40e748740cb99967da6e0d3ed5e8a0e946942076295c7c714f3"
  },
  "table-header-rows-0-asciidoc.adoc": {
-  "bytes": 314,
-  "sha256": "82dc67f34ddda465ff9d826202322f1be8b4143035a511100a557815f23a947d"
+  "bytes": 334,
+  "sha256": "9bd6217f2aac0bf510aa3fff5512d59814f849da3d7c64bc89afea576a822e66"
  },
  "table-header-rows-0-asciidoc.expected.json": {
   "bytes": 7848,
@@ -12532,8 +12604,8 @@
   "sha256": "100373843c8120c9bb9512ba27489dfc919409094c8897ce2384b78b97778497"
  },
  "table-pair-44-asciidoc.adoc": {
-  "bytes": 1560,
-  "sha256": "612b66cb7b7da4cd687862b9d882ff632a76275be10eaf44c42306378429bfbc"
+  "bytes": 1580,
+  "sha256": "f6749464755f653de94de2082badeb24d66ff405954b2eae5b5b6dc61b5004c5"
  },
  "table-pair-44-asciidoc.expected.json": {
   "bytes": 32388,

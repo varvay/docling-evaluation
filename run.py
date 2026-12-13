@@ -33,12 +33,14 @@ def pipeline_options(config: str):
     elif config == "structure":
         options.heading_hierarchy_options.enabled = True
         options.script_position_options.enabled = True
+    elif config == "forms":
+        options.extract_form_fields = True
     elif config != "default":
         raise ValueError(f"Unknown config: {config}")
     return options
 
 
-CONFIGS = ["default", "ocr-full", "table-accurate", "enrich", "structure", "vlm", "vlm-v2-500m", "vlm-v2-2b"]
+CONFIGS = ["default", "ocr-full", "table-accurate", "enrich", "structure", "forms", "vlm", "vlm-v2-500m", "vlm-v2-2b"]
 VLM_PRESETS = {"vlm-v2-500m": "granite_docling_v2_500m", "vlm-v2-2b": "granite_docling_v2_2b"}
 VLM_CONFIGS = {"vlm", *VLM_PRESETS}
 
@@ -90,15 +92,26 @@ def marker(out_dir: Path, shard: str) -> Path:
     return out_dir / f"{CURRENT_MARKER}-{re.sub(r'[^A-Za-z0-9]+', '-', shard)}"
 
 
+def case_config(config: str, path: Path) -> str:
+    """Under "default", a case whose feature only exists with an option on (its spec's "config") runs with that option."""
+    spec = path.with_name(f"{path.name.split('.')[0]}.expected.json")
+    if config != "default" or not spec.exists():
+        return config
+    return json.loads(spec.read_text(encoding="utf-8")).get("config", config)
+
+
 def convert_all(config: str, paths: list[Path], out_dir: Path, shard: str) -> None:
-    converter = None if FAKE_CONVERT else build_converter(config)
+    converters: dict[str, object] = {}
     current = marker(out_dir, shard)
     for path in paths:
         case_id = path.name.split(".")[0]
         current.write_text(case_id, encoding="utf-8")
         started = time.perf_counter()
         try:
-            document = fake_document(case_id) if FAKE_CONVERT else converter.convert(path).document
+            chosen = case_config(config, path)
+            if not FAKE_CONVERT and chosen not in converters:
+                converters[chosen] = build_converter(chosen)
+            document = fake_document(case_id) if FAKE_CONVERT else converters[chosen].convert(path).document
             (out_dir / f"{case_id}.json").write_text(json.dumps(document.export_to_dict()), encoding="utf-8")
             (out_dir / f"{case_id}.error").unlink(missing_ok=True)
             status = "ok"

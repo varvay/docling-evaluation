@@ -344,6 +344,11 @@ def add_block(document, numbering: "Numbering", block, target=None) -> None:
         paragraph._p.append(revision("ins", block.inserted))
         paragraph._p.append(revision("del", block.deleted))
         paragraph.add_run(block.after)
+    elif isinstance(block, Checklist) and block.style == "control":
+        if block.question:
+            target.add_paragraph(block.question)
+        for text, checked in block.options:
+            add_checkbox_control(target.add_paragraph(), text, checked)
     elif isinstance(block, Checklist):
         if block.style not in CHECK_GLYPHS:
             raise Unsupported("DOCX checklists are written with glyph characters here")
@@ -499,6 +504,26 @@ def add_contents(document, block: Contents) -> None:
     character = OxmlElement("w:fldChar")
     character.set(qn("w:fldCharType"), "end")
     end._r.append(character)
+
+
+W14 = "http://schemas.microsoft.com/office/word/2010/wordml"
+
+
+def add_checkbox_control(paragraph, text: str, checked: bool) -> None:
+    """A Word checkbox content control (w14:checkbox) followed by its label."""
+    from docx.oxml import parse_xml
+    glyph = "\u2612" if checked else "\u2610"
+    sdt = parse_xml(
+        f'<w:sdt xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="{W14}">'
+        '<w:sdtPr><w14:checkbox>'
+        f'<w14:checked w14:val="{1 if checked else 0}"/>'
+        '<w14:checkedState w14:val="2612" w14:font="MS Gothic"/>'
+        '<w14:uncheckedState w14:val="2610" w14:font="MS Gothic"/>'
+        '</w14:checkbox></w:sdtPr>'
+        f'<w:sdtContent><w:r><w:t>{glyph}</w:t></w:r></w:sdtContent></w:sdt>'
+    )
+    paragraph._p.append(sdt)
+    paragraph.add_run(f" {text}")
 
 
 CELL_BLOCKS = (Text, Table, ListBlock, Picture, Formula, CodeBlock, Checklist)

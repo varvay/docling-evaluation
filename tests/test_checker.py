@@ -469,3 +469,10 @@ def test_a_table_whose_only_cell_holds_content_is_matched_by_shape():
     table = expected_table([["x"]])
     table["cells"][0]["text"], table["cells"][0]["nested"] = "", True
     assert check.table_match_score(table, check.flatten(document)[-1]) == 1.0
+
+
+def test_empty_text_item_is_degraded_extra():
+    document = document_with(INTRO)
+    document.add_text(label=DocItemLabel.TEXT, text="")
+    result = judge(spec(title(), text(INTRO)), document)
+    assert (result.severity, result.kinds) == ("DEGRADED", ["extra"])

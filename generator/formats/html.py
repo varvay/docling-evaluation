@@ -3,7 +3,7 @@ import html
 from pathlib import Path
 
 from generator.formats import math, pictures
-from generator.model import Case, Cell, Checklist, CodeBlock, FormRegion, DefinitionList, Details, HiddenText, FigureRow, Formula, Heading, InlineFormula, ListBlock, Picture, Run, SideBySide, Table, Text, Title, Unsupported
+from generator.model import Case, Cell, Checklist, FormFields, CodeBlock, FormRegion, DefinitionList, Details, HiddenText, FigureRow, Formula, Heading, InlineFormula, ListBlock, Picture, Run, SideBySide, Table, Text, Title, Unsupported
 
 MAX_HEADING_LEVEL = 5
 
@@ -130,14 +130,17 @@ def block_markup(block) -> str:
         parts.append(f"<details><summary>{html.escape(block.summary)}</summary><p>{html.escape(block.body)}</p></details>")
     elif isinstance(block, DefinitionList):
         parts.append("<dl>" + "".join(f"<dt>{html.escape(term)}</dt><dd>{html.escape(definition)}</dd>" for term, definition in block.pairs) + "</dl>")
+    elif isinstance(block, FormFields):
+        rows = "".join(f'<p><label for="field-{index}">{html.escape(name)}</label> <input type="text" id="field-{index}" name="field-{index}" value="{html.escape(value)}"></p>' for index, (name, value) in enumerate(block.fields))
+        parts.append(f"<form>{rows}</form>")
     elif isinstance(block, Checklist):
         if block.question:
             parts.append(f"<p>{html.escape(block.question)}</p>")
         for index, (text, checked) in enumerate(block.options):
             if block.style == "glyphs":
                 parts.append(f"<p>{'☑' if checked else '☐'} {html.escape(text)}</p>")
-            elif block.style in {"drawn", "radio"}:
-                kind = "checkbox" if block.style == "drawn" else "radio"
+            elif block.style in {"drawn", "radio", "control"}:
+                kind = "radio" if block.style == "radio" else "checkbox"
                 state = " checked" if checked else ""
                 parts.append(f'<p><input type="{kind}" name="option" id="option-{index}"{state}><label for="option-{index}">{html.escape(text)}</label></p>')
             else:

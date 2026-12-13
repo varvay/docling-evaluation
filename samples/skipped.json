@@ -904,10 +904,6 @@
     "reason": "HTML has no rendering for Notes"
   },
   {
-    "case": "composition-footnote-plain-text-asciidoc",
-    "reason": "AsciiDoc has no rendering for Notes"
-  },
-  {
     "case": "composition-footnote-plain-text-csv",
     "reason": "A CSV file holds exactly one table"
   },
@@ -922,10 +918,6 @@
   {
     "case": "composition-footnote-formatted-text-html",
     "reason": "HTML has no rendering for Notes"
-  },
-  {
-    "case": "composition-footnote-formatted-text-asciidoc",
-    "reason": "AsciiDoc has no rendering for Notes"
   },
   {
     "case": "composition-footnote-formatted-text-csv",
@@ -948,10 +940,6 @@
     "reason": "HTML has no rendering for Notes"
   },
   {
-    "case": "composition-footnote-hyperlink-asciidoc",
-    "reason": "AsciiDoc has no rendering for Notes"
-  },
-  {
     "case": "composition-footnote-hyperlink-csv",
     "reason": "A CSV file holds exactly one table"
   },
@@ -966,10 +954,6 @@
   {
     "case": "composition-footnote-formula-html",
     "reason": "HTML has no rendering for Notes"
-  },
-  {
-    "case": "composition-footnote-formula-asciidoc",
-    "reason": "AsciiDoc has no rendering for Notes"
   },
   {
     "case": "composition-footnote-formula-csv",
@@ -1336,34 +1320,6 @@
     "reason": "A CSV file holds exactly one table"
   },
   {
-    "case": "atom-key-value-0-docx",
-    "reason": "DOCX has no rendering for Form"
-  },
-  {
-    "case": "atom-key-value-0-pptx",
-    "reason": "PPTX cases hold a title, text and tables"
-  },
-  {
-    "case": "atom-key-value-0-xlsx",
-    "reason": "XLSX cases hold only tables"
-  },
-  {
-    "case": "atom-key-value-0-html",
-    "reason": "HTML has no rendering for Form"
-  },
-  {
-    "case": "atom-key-value-0-md",
-    "reason": "Markdown has no rendering for Form"
-  },
-  {
-    "case": "atom-key-value-0-asciidoc",
-    "reason": "AsciiDoc has no rendering for Form"
-  },
-  {
-    "case": "atom-key-value-0-csv",
-    "reason": "A CSV file holds exactly one table"
-  },
-  {
     "case": "pair-text-text-1-xlsx",
     "reason": "XLSX cases hold only tables"
   },
@@ -1486,10 +1442,6 @@
   {
     "case": "pair-text-footnote-1-html",
     "reason": "HTML has no rendering for Notes"
-  },
-  {
-    "case": "pair-text-footnote-1-asciidoc",
-    "reason": "AsciiDoc has no rendering for Notes"
   },
   {
     "case": "pair-text-footnote-1-csv",
