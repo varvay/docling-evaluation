@@ -19,7 +19,7 @@
     {
       "label": "code",
       "text": "def audit(regions):\n    for region in regions:\n        for office in region.offices:\n            if office.active:\n                report(office)",
-      "language": "python",
+      "language": null,
       "under_test": true
     },
     {

@@ -307,6 +307,12 @@ If not, it is `DEGRADED [nesting]`. If the element is missing but its text is in
 
 The ceiling is depth 2. Deeper chains are already covered by the nesting axes (tables nested 3 deep, lists nested 4 deep); mixing more than three element types is pathological.
 
+## Baseline and evaluation
+
+A test set is first checked by a **baseline run**: the lowest level of every axis in every format, the composition baselines (plain text in each container), and one known-answer case per grading rule (`generator/baseline.py`). The baseline tests our understanding of Docling's output, not Docling: in the formats where a construct is native, its lowest level should pass, and a non-pass there points first at the expectation, the generator or the grader. Every baseline non-pass is explained in `BASELINE.md` and resolved, either by a fix or as a confirmed Docling limit, before the commit is tagged `baseline/<fingerprint>`.
+
+The **evaluation run** covers the whole test set and runs once per settled baseline; its results are published as a GitHub release. A fix found after an evaluation produces a new baseline and a new evaluation, never a re-grade of a published one.
+
 ## 6. Rubric
 
 ### Matching
@@ -348,7 +354,7 @@ Kinds:
 | `order` | reading order |
 | `missing` | not detected at all |
 
-**Labels follow Docling's schema and its own design.** Where DoclingDocument has a label or structure for a construct, it is expected. Where it has none, the closest representation Docling produces by design is expected (for example, an HTML definition list is a list whose terms are items and whose definitions are a nested list). `text` and `paragraph` are the same label: the schema reserves `paragraph` for markup formats.
+**Expectations are the ideal output, in DoclingDocument's own terms.** [SCHEMA.md](SCHEMA.md) records what each content item, container and field means. Where the schema has a label or structure for a construct, it is expected; where it has none, the closest structure it defines is expected (an HTML definition list is a list of terms, each holding a nested list of its definitions). What a particular Docling pipeline does by default does not lower the expectation: a formula is expected decoded, a heading at its structural level, a chart classified as a chart. `text` and `paragraph` are the same label.
 
 ### Rules
 Each finding sets a severity and adds a kind. An element's severity is the worst severity among its findings, and its kinds are the union of their kinds.
@@ -366,7 +372,7 @@ Each finding sets a severity and adds a kind. An element's severity is the worst
 | label wrong but adjacent (title↔section_header, list_item↔text) | `DEGRADED` | `role` |
 | label wrong and not adjacent | `FAIL` | `role` |
 | wrong content layer (body ↔ furniture) | `FAIL` | `role` |
-| heading level wrong (judged only when the label is right, and relative to the document's top heading level, so a uniform shift that keeps the hierarchy is accepted) | `DEGRADED` | `structure` |
+| heading level wrong (judged only when the label is right; the level is the heading's depth in the section structure, 1 at the top) | `DEGRADED` | `structure` |
 | outside the longest in-order subsequence | `DEGRADED` | `order` |
 | a formatted run or link not kept with its formatting or target | `DEGRADED` | `inline` |
 | a paragraph split into consecutive items whose joined text matches (similarity ≥ 0.95) | `DEGRADED` | `split` |
@@ -376,7 +382,7 @@ Each finding sets a severity and adds a kind. An element's severity is the worst
 | Finding | Severity | Kind |
 |---|---|---|
 | `enumerated` wrong | `DEGRADED` | `role` |
-| numbered marker wrong or missing (compared by its number or letter, ignoring punctuation); an empty marker on an enumerated item is accepted when the number equals the item's position, as Docling fills markers only when the source states them | `DEGRADED` | `role` |
+| numbered marker wrong or missing (compared by its number or letter, ignoring punctuation) | `DEGRADED` | `role` |
 | list depth wrong (depth = number of list groups above the item) | `DEGRADED` | `structure` |
 | a top-level list comes out as more than one list group | `DEGRADED` | `split` |
 | an item's second paragraph is not attached to its list item, or merged into the item's text | `DEGRADED` | `nesting` |
@@ -388,12 +394,12 @@ Bullet glyphs are not compared: for bullets, the test is whether the item is sti
 | Finding | Severity | Kind |
 |---|---|---|
 | picture or chart not detected | `FAIL` | `missing` |
-| a chart classified as something other than a chart (Docling's picture classification, where it is present) | `DEGRADED` | `role` |
+| a chart not classified, or classified as something other than a chart (any `*_chart` or `*_plot` class) | `DEGRADED` | `role` |
 | chart title and axis labels (or data values) not recovered at all, for cases that check them | `FAIL` | `missing` |
 | some but not all of them recovered | `DEGRADED` | `text` |
 | caption text extracted but not linked to its picture | `DEGRADED` | `nesting` |
 
-Charts are expected as `picture`: the `chart` label is deprecated in docling-core, and chart identity is a picture classification (`bar_chart`, `line_chart`, …). Without a classification the label is not judged. Pictures match in document order. Chart labels and values count as recovered, as whole words, when they appear in the chart data Docling attaches to the picture, in text inside the picture, or anywhere in the extracted text or tables. (In XLSX the chart's data cells are part of the sheet, so they are always present.)
+Charts are expected as `picture`: the `chart` label is deprecated in docling-core, and chart identity is a picture classification (`bar_chart`, `line_chart`, …). Pictures match in document order. Chart labels and values count as recovered, as whole words, when they appear in the chart data Docling attaches to the picture, in text inside the picture, or anywhere in the extracted text or tables. (In XLSX the chart's data cells are part of the sheet, so they are always present.)
 
 **Footnotes, furniture, references**
 
@@ -410,11 +416,10 @@ Footnotes are compared without their leading marker (`1`, `[^1]:`, `¹`), since 
 
 | Finding | Severity | Kind |
 |---|---|---|
-| formula detected but not decoded (empty text), in PDF or image under a configuration without formula enrichment: Docling leaves it empty by design | `DEGRADED` | `text` |
-| formula detected, but its LaTeX similarity < 0.80 (including empty elsewhere) | `FAIL` | `text` |
+| formula detected, but its LaTeX similarity < 0.80 (including empty, i.e. not decoded) | `FAIL` | `text` |
 | formula LaTeX similarity 0.80–<1.0 | `DEGRADED` | `text` |
-| code text intact, but line breaks or indentation lost (not judged in PDF or image without code enrichment) | `DEGRADED` | `structure` |
-| code language missing or wrong (not judged in PDF or image without code enrichment, nor in DOCX, which cannot declare one) | `DEGRADED` | `role` |
+| code text intact, but line breaks or indentation lost | `DEGRADED` | `structure` |
+| code language missing or wrong, where the source declares it (Markdown fences, HTML classes, AsciiDoc source blocks) | `DEGRADED` | `role` |
 | `text` where `formula` or `code` is expected, including a formula found only as LaTeX inside text or split into tokens | `DEGRADED` | `role` |
 | any other label where `formula` or `code` is expected | `FAIL` | `role` |
 
@@ -424,12 +429,13 @@ Formulas and code blocks also match by label, so a detected-but-undecoded formul
 
 | Finding | Severity | Kind |
 |---|---|---|
-| every key-value pair recovered as structure: Docling key-value or form graphs, field items, a `key_value_area` or `form_area` group holding the key and value, or a table row with the key and value in separate cells | `PASS` | |
+| every key-value pair recovered as structure: a `key_value_region` or `form` graph linking the key to its value, or field items (a `key_value_area` or `form_area` group alone marks the region but not the pairs) | `PASS` | |
 | every key and value present, but some only as plain text | `DEGRADED` | `role` |
 | some keys or values missing | `DEGRADED` | `text` |
 | no pair found | `FAIL` | `missing` |
 | checked state carried by `checkbox_selected`/`checkbox_unselected` | `PASS` | |
 | checked state only readable from a glyph in the text (☑, ☐, [x]), read from the glyph just before the option, including inside longer text or table rows | `DEGRADED` | `role` |
+| options out of reading order | `DEGRADED` | `order` |
 | checked state lost or wrong, or option text missing | `FAIL` | `missing` |
 
 An empty form value is satisfied when its key is present.
@@ -462,7 +468,7 @@ An empty form value is satisfied when its key is present.
 | any header flag wrong | `DEGRADED` | `role` |
 | nested table not linked from its parent cell | `DEGRADED` | `nesting` |
 
-- **Header flags:** a wrong header flag never makes a case `FAIL` by itself. The content stays usable; only its header semantics are wrong. Section rows (`row_section`) accept either value of `row_header`, since Docling assigns one label per cell; a first-column cell spanning rows may also be a `row_header`. Header flags are not judged in XLSX and CSV, which have no header markup.
+- **Header flags:** a wrong header flag never makes a case `FAIL` by itself. The content stays usable; only its header semantics are wrong. Section rows (`row_section`) accept either value of `row_header`, since a cell carries one `TableCellLabel`. Header flags are not judged in XLSX and CSV, which have no header markup.
 - **Empty cells:** if the expected cell is empty, it is satisfied when the output has no cell at that position, or has a cell with empty text. A non-empty output cell there counts as a cell with inexact text.
 - **Nested tables:** a cell that holds a nested table is not compared by text. The inner table is judged as its own table, and it must be linked from that cell (`RichTableCell.ref`).
 

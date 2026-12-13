@@ -233,11 +233,11 @@ def test_footnote_in_furniture_layer_passes():
 CHART = {"label": "chart", "kind": "bar", "check": "detected", "under_test": True, "chart": {"title": "Revenue by region", "axes": ["Region", "Revenue"], "values": [1, 2]}}
 
 
-def test_unclassified_chart_detected_as_picture_passes():
+def test_unclassified_chart_is_degraded_role():
     document = document_with(INTRO)
     document.add_picture()
     result = judge(spec(title(), text(INTRO, under_test=False), CHART), document)
-    assert result.severity == "PASS", result.reasons
+    assert (result.severity, result.kinds) == ("DEGRADED", ["role"])
 
 
 def test_chart_classified_as_photograph_is_degraded_role():
@@ -258,7 +258,7 @@ def test_chart_text_inside_the_picture_counts_and_words_match_whole():
     for label in ["Revenue by region", "Region", "Revenue"]:
         document.add_text(label=DocItemLabel.TEXT, text=label, parent=picture)
     chart = CHART | {"check": "title-axes"}
-    assert judge(spec(title(), text("Figures from the regional offices.", under_test=False), chart), document).severity == "PASS"
+    assert judge(spec(title(), text("Figures from the regional offices.", under_test=False), chart), document).kinds == ["role"]
     bare = DoclingDocument(name="unit")
     bare.add_title(text=TITLE)
     bare.add_text(label=DocItemLabel.TEXT, text="Figures from the regional offices.")
@@ -341,22 +341,22 @@ def test_formatted_heading_takes_its_label_from_the_owning_item():
     assert result.severity == "PASS", result.reasons
 
 
-def test_empty_marker_on_a_numbered_list_is_implied_by_position():
+def test_empty_marker_on_a_numbered_list_is_degraded_role():
     document = DoclingDocument(name="unit")
     document.add_title(text=TITLE)
     group = document.add_list_group()
     for item in ["First step", "Second step"]:
         document.add_list_item(text=item, enumerated=True, marker="", parent=group)
     items = [{"label": "list_item", "text": item, "under_test": True, "enumerated": True, "depth": 1, "list": "a", "marker": f"{n}."} for n, item in enumerate(["First step", "Second step"], start=1)]
-    assert judge(spec(title(), *items), document).severity == "PASS"
+    assert (judge(spec(title(), *items), document).severity, judge(spec(title(), *items), document).kinds) == ("DEGRADED", ["role"])
 
 
-def test_undecoded_formula_is_degraded_under_default_and_fails_under_enrich():
+def test_undecoded_formula_fails_under_any_configuration():
     document = document_with(INTRO)
     document.add_text(label=DocItemLabel.FORMULA, text="")
     formula = {"label": "formula", "text": "\\frac{a+b}{c}", "under_test": True}
     case = spec(title(), text(INTRO, under_test=False), formula)
-    assert check.judge_case(case, document, "default").severity == "DEGRADED"
+    assert check.judge_case(case, document, "default").severity == "FAIL"
     assert check.judge_case(case, document, "enrich").severity == "FAIL"
 
 
@@ -404,29 +404,46 @@ def test_exposed_hidden_rows_are_degraded_not_fail():
     assert (result.severity, result.kinds) == ("DEGRADED", ["role"]), result.reasons
 
 
-def test_key_value_area_counts_as_structure():
+def test_key_value_area_without_a_graph_is_degraded_role():
     document = DoclingDocument(name="unit")
     document.add_title(text=TITLE)
     area = document.add_group(label=GroupLabel.KEY_VALUE_AREA)
     document.add_text(label=DocItemLabel.TEXT, text="Name", parent=area)
     document.add_text(label=DocItemLabel.TEXT, text="Jane Doe", parent=area)
     form = {"label": "form", "pairs": [["Name", "Jane Doe"]], "under_test": True, "order_free": True}
-    assert judge(spec(title(), form), document).severity == "PASS"
+    result = judge(spec(title(), form), document)
+    assert (result.severity, result.kinds) == ("DEGRADED", ["role"])
 
 
-def test_heading_levels_shifted_uniformly_keep_their_hierarchy():
+def test_heading_levels_are_judged_as_absolute_structure():
     document = DoclingDocument(name="unit")
     document.add_title(text=TITLE)
     document.add_heading(text="Overview", level=2)
     document.add_heading(text="Details", level=3)
     expected = [{"label": "section_header", "text": "Overview", "level": 1, "under_test": True}, {"label": "section_header", "text": "Details", "level": 2, "under_test": True}]
-    assert judge(spec(title(), *expected), document).severity == "PASS"
-    flat = DoclingDocument(name="unit")
-    flat.add_title(text=TITLE)
-    flat.add_heading(text="Overview", level=1)
-    flat.add_heading(text="Details", level=1)
-    assert "structure" in judge(spec(title(), *expected), flat).kinds
+    assert "structure" in judge(spec(title(), *expected), document).kinds
+    right = DoclingDocument(name="unit")
+    right.add_title(text=TITLE)
+    right.add_heading(text="Overview", level=1)
+    right.add_heading(text="Details", level=2)
+    assert judge(spec(title(), *expected), right).severity == "PASS"
 
 
 def test_any_chart_or_plot_class_counts_as_a_chart():
     assert check.is_chart_class("scatter_chart") and check.is_chart_class("box_plot") and not check.is_chart_class("photograph")
+
+
+
+def test_checkbox_options_out_of_order_are_degraded_order():
+    document = DoclingDocument(name="unit")
+    document.add_title(text=TITLE)
+    document.add_text(label=DocItemLabel.CHECKBOX_UNSELECTED, text="Proof of address")
+    document.add_text(label=DocItemLabel.CHECKBOX_SELECTED, text="Signed contract")
+    group = {"label": "checkbox_group", "options": [{"text": "Signed contract", "checked": True}, {"text": "Proof of address", "checked": False}], "under_test": True, "order_free": True}
+    result = judge(spec(title(), group), document)
+    assert (result.severity, result.kinds) == ("DEGRADED", ["order"]), result.reasons
+
+
+def test_paragraph_counts_as_text_when_judging_adjacent_labels():
+    assert check.label_severity("paragraph", "caption") == "DEGRADED"
+    assert check.label_severity("paragraph", "title") == "FAIL"

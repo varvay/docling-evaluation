@@ -91,3 +91,16 @@ def test_a_failed_download_stops_the_pull(tmp_path, monkeypatch):
     monkeypatch.setattr(remote, "output_files", lambda: [("results/missing.json", (tmp_path / "nowhere.json").as_uri())])
     with pytest.raises(SystemExit):
         remote.download_outputs(tmp_path / "download")
+
+
+def test_baseline_kernel_pins_its_cases_and_run_type():
+    job = notebook_code(remote.stage_kernel("0123456789abcdef", "feedfacecafe", "", "none", ["baseline-none-0-pdf"], "baseline"))
+    assert 'ONLY_CASES = ["baseline-none-0-pdf"]' in job
+    assert 'RUN_TYPE = "baseline"' in job
+    assert 'RERUN_CONFIGS = "none"' in job
+
+
+def test_evaluation_needs_a_settled_baseline_tag(monkeypatch):
+    monkeypatch.setattr(remote, "git", lambda *args: "")
+    with pytest.raises(SystemExit, match="baseline/feedfacecafe"):
+        remote.require_settled_baseline("feedfacecafe")

@@ -19,7 +19,7 @@
     {
       "label": "code",
       "text": "def audit(regions):\n\tfor region in regions:\n\t    if region.active:\n\t\treport(region)\n    return len(regions)",
-      "language": "python",
+      "language": null,
       "under_test": true
     },
     {

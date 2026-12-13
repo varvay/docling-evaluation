@@ -49,7 +49,16 @@ def code() -> CodeBlock:
     return CodeBlock(CODE, "python")
 
 
+CAPTIONLESS_FORMATS = {"pptx"}
+PLAIN_TEXT = "Costs fell in every region this quarter."
+
+
+def plain_text() -> Text:
+    return Text(PLAIN_TEXT, under_test=True)
+
+
 CONTENTS: dict[str, Callable[[], Block]] = {
+    "plain-text": plain_text,
     "formatted-text": formatted,
     "hyperlink": hyperlink,
     "list": inner_list,
@@ -61,20 +70,23 @@ CONTENTS: dict[str, Callable[[], Block]] = {
     "footnote-ref": footnote_ref,
 }
 CONTAINER_CONTENTS = {
-    "table-cell": ["formatted-text", "hyperlink", "list", "checkbox", "picture", "formula", "code", "footnote-ref"],
-    "list-item": ["formatted-text", "hyperlink", "checkbox", "table", "picture", "formula", "code", "footnote-ref"],
-    "sidebar": ["formatted-text", "hyperlink", "list", "checkbox", "table", "picture", "formula", "footnote-ref"],
-    "heading": ["formatted-text", "hyperlink", "formula", "footnote-ref"],
-    "caption": ["formatted-text", "hyperlink", "formula", "footnote-ref"],
-    "footnote": ["formatted-text", "hyperlink", "formula"],
-    "form-region": ["formatted-text", "list", "checkbox", "table"],
-    "slide-placeholder": ["formatted-text", "hyperlink", "list"],
+    "table-cell": ["plain-text", "formatted-text", "hyperlink", "list", "checkbox", "picture", "formula", "code", "footnote-ref"],
+    "list-item": ["plain-text", "formatted-text", "hyperlink", "checkbox", "table", "picture", "formula", "code", "footnote-ref"],
+    "sidebar": ["plain-text", "formatted-text", "hyperlink", "list", "checkbox", "table", "picture", "formula", "footnote-ref"],
+    "heading": ["plain-text", "formatted-text", "hyperlink", "formula", "footnote-ref"],
+    "caption": ["plain-text", "formatted-text", "hyperlink", "formula", "footnote-ref"],
+    "footnote": ["plain-text", "formatted-text", "hyperlink", "formula"],
+    "form-region": ["plain-text", "formatted-text", "list", "checkbox", "table"],
+    "slide-placeholder": ["plain-text", "formatted-text", "hyperlink", "list"],
 }
 
 
 def in_cell(content: list[Block]) -> Table:
     table = data_table(3, 3)
-    table.cells = [cell for cell in table.cells if (cell.row, cell.col) != (1, 1)] + [Cell(1, 1, [""], blocks=content)]
+    plain = len(content) == 1 and isinstance(content[0], Text) and content[0].runs is None
+    held = Cell(1, 1, [content[0].text]) if plain else Cell(1, 1, [""], blocks=content)
+    table.cells = [cell for cell in table.cells if (cell.row, cell.col) != (1, 1)] + [held]
+    table.under_test = table.under_test or plain
     table.cells.sort(key=lambda cell: (cell.row, cell.col))
     return table
 
@@ -90,6 +102,8 @@ def in_sidebar(content: list[Block]) -> Sidebar:
 
 
 def inline_runs(name: str) -> list[Run]:
+    if name == "plain-text":
+        return [Run(PLAIN_TEXT)]
     if name == "formula":
         return [Run("The ratio "), Run("", formula=FORMULAS["fraction"]), Run(" by region")]
     if name == "footnote-ref":
@@ -140,6 +154,8 @@ def depth_one_cases() -> list[Case]:
             else:
                 blocks = wrap(container, [CONTENTS[name]()])
             for fmt in ALL_FORMATS:
+                if container == "caption" and fmt in CAPTIONLESS_FORMATS:
+                    continue
                 result.append(Case(FEATURE, container, name, rank, fmt, [Title(REPORT_TITLE), Text(REPORT_INTRO)] + blocks))
             rank += 1
     return result

@@ -19,7 +19,7 @@
     {
       "label": "code",
       "text": "#!/bin/sh\nfor file in reports/*.csv; do\n    echo \"Processing $file\"\n    gzip \"$file\"\ndone",
-      "language": "shell",
+      "language": null,
       "under_test": true
     },
     {

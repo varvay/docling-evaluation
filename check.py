@@ -39,8 +39,12 @@ def same_label(actual: str, expected: str) -> bool:
     return actual == expected or {actual, expected} in EQUIVALENT_LABELS
 
 
+def canonical_label(label: str) -> str:
+    return next((sorted(pair)[1] for pair in EQUIVALENT_LABELS if label in pair), label)
+
+
 def label_severity(actual: str, expected: str) -> str:
-    return "DEGRADED" if {actual, expected} in ADJACENT_LABELS else "FAIL"
+    return "DEGRADED" if {canonical_label(actual), canonical_label(expected)} in ADJACENT_LABELS else "FAIL"
 
 
 def score_text(score: float) -> str:
@@ -379,20 +383,9 @@ def latex_key(text: str) -> str:
     return LATEX_NOISE.sub("", text)
 
 
-DECODING_CONFIGS = {"enrich", "vlm", "vlm-v2-500m", "vlm-v2-2b"}
-LAYOUT_FORMATS = {"pdf", "image"}
-
-
-def decoding_expected(context: dict) -> bool:
-    return context.get("format") not in LAYOUT_FORMATS or context.get("config") in DECODING_CONFIGS
-
-
 def judge_formula(expected: dict, actual: ActualItem, result: ElementResult, context: dict) -> None:
     if actual.label != "formula":
         result.add(label_severity(actual.label, "formula"), "role", f"label {actual.label}, expected formula")
-    if actual.label == "formula" and not actual.text.strip() and not decoding_expected(context):
-        result.add("DEGRADED", "text", "formula detected but not decoded; decoding needs formula enrichment")
-        return
     score = SequenceMatcher(None, latex_key(expected["text"]), latex_key(actual.text), autojunk=False).ratio()
     if score < MATCH_THRESHOLD:
         result.add("FAIL", "text", f"formula text {actual.text[:40]!r}, similarity {score_text(score)}")
@@ -413,10 +406,10 @@ def judge_code(expected: dict, actual: ActualItem, result: ElementResult, contex
         result.add("FAIL", "text", f"code text similarity {score_text(score)}")
     elif score < 1.0:
         result.add("DEGRADED", "text", f"code text similarity {score_text(score)}")
-    elif wanted != got and decoding_expected(context):
+    elif wanted != got:
         result.add("DEGRADED", "structure", "code line breaks or indentation lost")
     language = expected.get("language")
-    if language is not None and decoding_expected(context):
+    if language is not None:
         accepted = LANGUAGE_ALIASES.get(language, {language})
         if (actual.code_language or "").lower() not in accepted:
             result.add("DEGRADED", "role", f"code language {actual.code_language!r}, expected {language!r}")
@@ -441,7 +434,7 @@ def judge_text(expected: dict, actual: ActualItem, result: ElementResult, contex
     if not same_label(actual.label, expected["label"]):
         result.add(label_severity(actual.label, expected["label"]), "role", f"label {actual.label}, expected {expected['label']}")
     judge_layer(expected, actual, result)
-    if "level" in expected and actual.label == expected["label"] and actual.level is not None and actual.level - context.get("level_offset", 0) != expected["level"]:
+    if "level" in expected and actual.label == expected["label"] and actual.level != expected["level"]:
         result.add("DEGRADED", "structure", f"level {actual.level}, expected {expected['level']}")
     if "runs" in expected:
         judge_runs(expected["runs"], actual.runs, result)
@@ -458,13 +451,8 @@ def judge_list_item(expected: dict, actual: ActualItem, result: ElementResult) -
         result.add("DEGRADED", "role", f"enumerated {actual.enumerated}, expected {expected['enumerated']}")
     if actual.depth != expected["depth"]:
         result.add("DEGRADED", "structure", f"list depth {actual.depth}, expected {expected['depth']}")
-    if "marker" in expected and marker_core(actual.marker) != marker_core(expected["marker"]) and not implied_marker(expected, actual):
+    if "marker" in expected and marker_core(actual.marker) != marker_core(expected["marker"]):
         result.add("DEGRADED", "role", f"marker {actual.marker!r}, expected {expected['marker']!r}")
-
-
-def implied_marker(expected: dict, actual: ActualItem) -> bool:
-    core = marker_core(expected["marker"])
-    return actual.enumerated and not actual.marker and core.isdigit() and int(core) == actual.ordinal
 
 
 RUN_FLAGS = ["bold", "italic", "underline", "strikethrough", "script", "link"]
@@ -520,9 +508,7 @@ def split_tables(expected: dict, actual: ActualItem, actual_items: list[ActualIt
 def flag_matches(cell: dict, found, flag: str) -> bool:
     if getattr(found, flag) == cell[flag]:
         return True
-    if flag == "row_header" and cell["row_section"]:
-        return True
-    return flag == "row_header" and found.row_header and cell["col"] == 0 and cell["row_span"] > 1
+    return flag == "row_header" and cell["row_section"]
 
 
 def judge_table(expected: dict, actual: ActualItem, others: list[dict], result: ElementResult, actual_items: list[ActualItem], claimed: set[int]) -> None:
@@ -611,7 +597,9 @@ def judge_picture(expected: dict, actual: ActualItem, actual_items: list[ActualI
         result.add("DEGRADED", "role", f"label {actual.label}, expected picture")
     if expected.get("chart") is not None:
         classes = picture_classes(actual.picture)
-        if classes and not is_chart_class(classes[0]):
+        if not classes:
+            result.add("DEGRADED", "role", "not classified as a chart")
+        elif not is_chart_class(classes[0]):
             result.add("DEGRADED", "role", f"classified as {classes[0]}, expected a chart class")
     if expected["check"] == "detected":
         return
@@ -666,21 +654,7 @@ def structured_pairs(document: DoclingDocument) -> list[str]:
     for field in document.field_items:
         texts = [child.resolve(document).text for child in field.children if hasattr(child.resolve(document), "text")]
         pairs.append(normalise(" ".join(texts)).lower())
-    for group in document.groups:
-        if group.label in {GroupLabel.KEY_VALUE_AREA, GroupLabel.FORM_AREA}:
-            texts = [child.text for child, _ in document.iterate_items(root=group, included_content_layers=set(ContentLayer)) if isinstance(child, TextItem)]
-            pairs += pair_strings(texts)
-    for table in document.tables:
-        rows: dict[int, list[str]] = {}
-        for cell in table.data.table_cells:
-            if normalise(cell.text):
-                rows.setdefault(cell.start_row_offset_idx, []).append(cell.text)
-        pairs += [normalise(" ".join(row)).lower() for row in rows.values() if len(row) >= 2]
     return pairs
-
-
-def pair_strings(texts: list[str]) -> list[str]:
-    return [normalise(f"{first} {second}").lower() for first, second in zip(texts, texts[1:])] + [normalise(text).lower() for text in texts]
 
 
 def judge_form(expected: dict, document: DoclingDocument, actual_items: list[ActualItem], result: ElementResult) -> None:
@@ -713,22 +687,24 @@ def glyph_state(text: str) -> bool | None:
     return None
 
 
-def checkbox_holder(option: str, actual_items: list[ActualItem]) -> tuple[str | None, str | None]:
+def checkbox_holder(option: str, actual_items: list[ActualItem]) -> tuple[str | None, str | None, float]:
     target = normalise(option).lower()
     candidates = []
-    for item in actual_items:
+    for index, item in enumerate(actual_items):
         if item.table is not None:
             cells = sorted(item.table.data.table_cells, key=lambda cell: (cell.start_row_offset_idx, cell.start_col_offset_idx))
             rows: dict[int, list[str]] = {}
             for cell in cells:
                 rows.setdefault(cell.start_row_offset_idx, []).append(cell.text)
-            candidates += [(" ".join(row), "text") for row in rows.values()]
+            candidates += [(" ".join(texts), "text", index + row_number / 1000) for row_number, texts in rows.items()]
         elif item.picture is None:
-            candidates.append((item.text, item.label))
-    holding = [(text, label) for text, label in candidates if target in normalise(text).lower()]
+            candidates.append((item.text, item.label, float(index)))
+    holding = [candidate for candidate in candidates if target in normalise(candidate[0]).lower()]
     if not holding:
-        return None, None
-    return min(holding, key=lambda pair: (pair[1] not in CHECKBOX_LABELS, len(pair[0])))
+        return None, None, -1.0
+    text, label, position = min(holding, key=lambda candidate: (candidate[1] not in CHECKBOX_LABELS, len(candidate[0])))
+    offset = normalise(text).lower().find(target) / 1_000_000
+    return text, label, position + offset
 
 
 def glyph_before(option: str, text: str) -> bool | None:
@@ -749,11 +725,13 @@ def judge_checkboxes(expected: dict, actual_items: list[ActualItem], result: Ele
     if not actual_items:
         result.add("FAIL", "missing", f"{len(options)} of {len(options)} options not found; nothing was extracted")
         return
+    positions = []
     for index, option in enumerate(options):
-        holder_text, holder_label = checkbox_holder(option["text"], actual_items)
+        holder_text, holder_label, position = checkbox_holder(option["text"], actual_items)
         if holder_text is None:
             missing += 1
             continue
+        positions.append(position)
         if holder_label in CHECKBOX_LABELS:
             state, source = CHECKBOX_LABELS[holder_label], "label"
         elif len(boxes) == len(options):
@@ -773,6 +751,8 @@ def judge_checkboxes(expected: dict, actual_items: list[ActualItem], result: Ele
         result.add("FAIL", "missing", f"{wrong} of {total} checked states lost or wrong")
     if by_glyph:
         result.add("DEGRADED", "role", f"{by_glyph} of {total} states only readable from a glyph in the text")
+    if positions != sorted(positions):
+        result.add("DEGRADED", "order", "options out of reading order")
 
 
 def judge_caption_link(expected: dict, matches: list[int | None], actual_items: list[ActualItem], result: ElementResult, context: dict) -> None:
@@ -996,20 +976,11 @@ def describe(result: ElementResult) -> str:
     return f"{element_name(result.expected)}: {'; '.join(finding.reason for finding in result.findings)}"
 
 
-def heading_level_offset(expected_elements: list[dict], matches: list[int | None], actual_items: list[ActualItem]) -> int:
-    pairs = [(element["level"], actual_items[index].level) for element, index in zip(expected_elements, matches)
-             if index is not None and element["label"] == "section_header" and actual_items[index].label == "section_header" and actual_items[index].level is not None]
-    if not pairs:
-        return 0
-    return max(0, min(actual for _, actual in pairs) - min(expected for expected, _ in pairs))
-
-
 def judge_case(spec: dict, document: DoclingDocument, config: str = "default") -> CaseResult:
     context = {"format": spec.get("format"), "config": config}
     actual_items = flatten(document)
     expected_elements = spec["elements"]
     matches = align(expected_elements, actual_items)
-    context["level_offset"] = heading_level_offset(expected_elements, matches, actual_items)
     ordered_matches = [None if expected.get("order_free") else index for expected, index in zip(expected_elements, matches)]
     ordered = in_order_positions(ordered_matches)
     claimed = {index for index in matches if index is not None}
@@ -1169,6 +1140,15 @@ def pairwise_lines(rows: list[dict]) -> list[str]:
         candidate = varied >= 2 and SEVERITY.index(row["severity"]) > SEVERITY.index(worst_alone)
         lines.append(f"| {row['case']} | {verdict_text(row)} | {'yes' if candidate else 'no'} | {'<br>'.join(alone)} |")
     return lines
+
+
+def test_set_fingerprint_of_samples() -> str:
+    manifest = SAMPLES / "manifest.json"
+    return hashlib.sha256(manifest.read_bytes()).hexdigest()[:12] if manifest.exists() else "unknown"
+
+
+def grader_commit() -> str:
+    return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip() or "unknown"
 
 
 def test_set_fingerprint() -> str:

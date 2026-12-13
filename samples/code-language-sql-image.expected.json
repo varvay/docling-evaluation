@@ -19,7 +19,7 @@
     {
       "label": "code",
       "text": "SELECT region, SUM(cost) AS total_cost\nFROM operations\nWHERE quarter = 'Q3'\nGROUP BY region\nORDER BY total_cost DESC;",
-      "language": "sql",
+      "language": null,
       "under_test": true
     },
     {

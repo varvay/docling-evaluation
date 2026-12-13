@@ -550,14 +550,14 @@ def text_element(block: Text) -> dict:
 
 
 FLAGLESS_TABLE_FORMATS = {"xlsx", "csv"}
-UNDECLARED_CODE_LANGUAGE_FORMATS = {"docx"}
+DECLARED_CODE_LANGUAGE_FORMATS = {"md", "html", "asciidoc"}
 
 
 def format_conventions(elements: list[dict], fmt: str) -> list[dict]:
     for element in elements:
         if element["label"] == "table" and fmt in FLAGLESS_TABLE_FORMATS:
             element["judge_flags"] = False
-        if element["label"] == "code" and fmt in UNDECLARED_CODE_LANGUAGE_FORMATS:
+        if element["label"] == "code" and fmt not in DECLARED_CODE_LANGUAGE_FORMATS:
             element["language"] = None
     return elements
 

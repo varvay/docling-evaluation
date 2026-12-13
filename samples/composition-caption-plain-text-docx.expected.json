@@ -1,10 +1,10 @@
 {
-  "case": "composition-caption-hyperlink-pptx",
+  "case": "composition-caption-plain-text-docx",
   "feature": "composition",
   "axis": "caption",
-  "level": "hyperlink",
-  "rank": 29,
-  "format": "pptx",
+  "level": "plain-text",
+  "rank": 32,
+  "format": "docx",
   "elements": [
     {
       "label": "title",
@@ -24,20 +24,10 @@
     },
     {
       "label": "caption",
-      "text": "See the operations portal for detail.",
+      "text": "Costs fell in every region this quarter.",
       "under_test": true,
       "caption_of": 2,
-      "runs": [
-        {
-          "text": "the operations portal",
-          "bold": false,
-          "italic": false,
-          "underline": false,
-          "strikethrough": false,
-          "script": "baseline",
-          "link": "https://example.com/operations"
-        }
-      ]
+      "runs": []
     }
   ]
 }

@@ -115,7 +115,7 @@ def supervise(config: str, paths: list[Path], out_dir: Path, shard: str) -> None
     current = marker(out_dir, shard)
     while pending:
         current.unlink(missing_ok=True)
-        worker = subprocess.run([sys.executable, __file__, "--worker", "--config", config, "--label", shard, *pending])
+        worker = subprocess.run([sys.executable, __file__, "--worker", "--config", config, "--label", shard, "--out", str(out_dir.parent), *pending])
         if worker.returncode == 0:
             return
         crashed = current.read_text(encoding="utf-8").strip() if current.exists() else pending[0]
@@ -139,10 +139,11 @@ def main() -> None:
     parser.add_argument("--shard", default="0/1", help="i/n: convert every n-th case starting at i (for parallel workers)")
     parser.add_argument("--label", help="name for this process in logs and its crash marker (defaults to the shard)")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--out", default=str(OUTPUT), help="folder for the per-config outputs (default: output/)")
     parser.add_argument("cases", nargs="*", help="case ids to run; all when omitted")
     args = parser.parse_args()
 
-    out_dir = OUTPUT / args.config
+    out_dir = Path(args.out) / args.config
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = sample_files(args.cases)
     label = args.label or args.shard

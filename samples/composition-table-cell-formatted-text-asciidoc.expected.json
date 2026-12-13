@@ -3,7 +3,7 @@
   "feature": "composition",
   "axis": "table-cell",
   "level": "formatted-text",
-  "rank": 0,
+  "rank": 1,
   "format": "asciidoc",
   "elements": [
     {

@@ -42,6 +42,8 @@ JOB_CONSTANTS = {
     "EXPECTED_FINGERPRINT": 'EXPECTED_FINGERPRINT = os.environ.get("JOB_EXPECTED_FINGERPRINT", "")',
     "DOCLING_VERSION": 'DOCLING_VERSION = os.environ.get("JOB_DOCLING_VERSION", "")',
     "RERUN_CONFIGS": 'RERUN_CONFIGS = os.environ.get("JOB_CONFIGS", "")',
+    "ONLY_CASES": 'ONLY_CASES = [case for case in os.environ.get("JOB_CASES", "").split(",") if case]',
+    "RUN_TYPE": 'RUN_TYPE = os.environ.get("JOB_RUN_TYPE", "evaluation")',
 }
 
 
@@ -195,7 +197,7 @@ def job_notebook(job: str) -> dict:
     }
 
 
-def stage_kernel(commit: str, fingerprint: str, docling: str = "", configs: str = "") -> Path:
+def stage_kernel(commit: str, fingerprint: str, docling: str = "", configs: str = "", cases: list[str] | None = None, run_type: str = "evaluation") -> Path:
     target = BUILD / "kernel"
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
@@ -207,6 +209,8 @@ def stage_kernel(commit: str, fingerprint: str, docling: str = "", configs: str 
     job = job.replace(JOB_CONSTANTS["EXPECTED_FINGERPRINT"], f'EXPECTED_FINGERPRINT = "{fingerprint}"')
     job = job.replace(JOB_CONSTANTS["DOCLING_VERSION"], f'DOCLING_VERSION = "{docling}"')
     job = job.replace(JOB_CONSTANTS["RERUN_CONFIGS"], f'RERUN_CONFIGS = "{configs}"')
+    job = job.replace(JOB_CONSTANTS["ONLY_CASES"], f"ONLY_CASES = {json.dumps(cases or [])}")
+    job = job.replace(JOB_CONSTANTS["RUN_TYPE"], f'RUN_TYPE = "{run_type}"')
     (target / KERNEL_FILE).write_text(json.dumps(job_notebook(job), indent=1), encoding="utf-8")
     metadata = {
         "id": f"{OWNER}/{KERNEL_SLUG}",
@@ -244,13 +248,48 @@ def validate_run_choice(docling: str, configs: str) -> None:
         raise SystemExit(f"--configs takes re-run configs from {choices}; not {unknown}")
 
 
-def push(docling: str = "", configs: str = "") -> None:
+BASELINE_TAG_PREFIX = "baseline/"
+GRADING_PATHS = ["check.py", "generator", "samples/manifest.json", "samples/skipped.json", "samples/*.expected.json"]
+
+
+def baseline_tag(fingerprint: str) -> str:
+    return f"{BASELINE_TAG_PREFIX}{fingerprint}"
+
+
+def require_settled_baseline(fingerprint: str) -> str:
+    tag = baseline_tag(fingerprint)
+    remote = git("ls-remote", "--tags", "origin", tag)
+    if not remote:
+        raise SystemExit(f"No settled baseline for test set {fingerprint}: tag {tag} is not on GitHub. Review BASELINE.md, then tag the settled commit: git tag {tag} <commit> && git push origin {tag}")
+    tagged = remote.split()[0]
+    subprocess.run(["git", "fetch", "-q", "origin", "tag", tag], cwd=ROOT, check=True)
+    changed = subprocess.run(["git", "diff", "--name-only", tagged, "HEAD", "--", *GRADING_PATHS], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    if changed:
+        raise SystemExit(f"The grader or test set changed since {tag}: {changed[:5]}. Settle a new baseline before evaluating.")
+    return tag
+
+
+def baseline_layout_cases() -> list[str]:
+    sys.path.insert(0, str(ROOT))
+    from generator.baseline import baseline_cases
+
+    return [case for case in baseline_cases(ROOT / "samples") if case.rsplit("-", 1)[1] in {"pdf", "image"}]
+
+
+def push(docling: str = "", configs: str = "", baseline: bool = False) -> None:
     validate_run_choice(docling, configs)
     commit = require_published_commit()
     fingerprint = test_set_fingerprint()
+    if baseline:
+        cases = baseline_layout_cases()
+        publish_test_set(fingerprint, commit)
+        print(kaggle("kernels", "push", "-p", str(stage_kernel(commit, fingerprint, docling, "none", cases, "baseline")), "--accelerator", "NvidiaTeslaT4").stdout)
+        print(f"baseline run started: commit {commit[:7]}, test set {fingerprint}, {len(cases)} PDF and image baseline cases, default settings")
+        return
+    tag = require_settled_baseline(fingerprint)
     publish_test_set(fingerprint, commit)
     print(kaggle("kernels", "push", "-p", str(stage_kernel(commit, fingerprint, docling, configs)), "--accelerator", "NvidiaTeslaT4").stdout)
-    print(f"notebook started: commit {commit[:7]}, test set {fingerprint}, docling {docling or 'as locked'}, re-run configs {configs or 'default set'}")
+    print(f"evaluation started: commit {commit[:7]}, test set {fingerprint} (settled at {tag}), docling {docling or 'as locked'}, re-run configs {configs or 'default set'}")
 
 
 def status() -> None:
@@ -332,6 +371,13 @@ def pull() -> None:
     download.mkdir(parents=True)
     download_outputs(download)
     results = download / "results"
+    if "\nrun type baseline" in (results / "environment.txt").read_text(encoding="utf-8"):
+        target = ROOT / "output-baseline" / "default"
+        target.mkdir(parents=True, exist_ok=True)
+        for path in (results / "output" / "default").iterdir():
+            shutil.copy(path, target / path.name)
+        print(f"pulled the baseline run into {target}; run baseline.py report")
+        return
     target = ROOT / "output"
     target.mkdir(exist_ok=True)
     configs = [path for path in (results / "output").iterdir() if path.is_dir()]
@@ -406,6 +452,28 @@ def archive(run_id: str) -> None:
     print(f"archived {run_id} as {OWNER}/{RESULTS_SLUG} version {version}; commit kaggle/runs.json")
 
 
+def release(run_id: str) -> None:
+    record = recorded_runs().get(run_id)
+    if not record or not (ROOT / "docs" / "data" / f"{run_id}.json").exists():
+        raise SystemExit(f"{run_id} is not published yet; run results_page.py {run_id} first")
+    tag = f"evaluation/{run_id}"
+    data = json.loads((ROOT / "docs" / "data" / f"{run_id}.json").read_text(encoding="utf-8"))
+    totals = {severity: sum(row["severity"] == severity for row in data["results"]["default"]) for severity in ["PASS", "DEGRADED", "FAIL"]}
+    notes = "\n".join([
+        f"Evaluation run {run_id}: Docling {record['docling']}, test set `{record['test_set']}`, settled at tag `{baseline_tag(record['test_set'])}`.",
+        "",
+        f"Default configuration: {totals['PASS']} PASS, {totals['DEGRADED']} DEGRADED, {totals['FAIL']} FAIL of {sum(totals.values())} cases.",
+        "",
+        f"Results page: https://varvay.github.io/docling-evaluation/#{run_id}",
+        f"Raw Docling output: https://www.kaggle.com/datasets/{OWNER}/{RESULTS_SLUG}" + (f"/versions/{record['results_version']}" if record.get("results_version") else ""),
+        "",
+        "Assets: the verdicts as JSON and CSV, RESULTS.md and FINDINGS.md at the time of release.",
+    ])
+    assets = [str(ROOT / "docs" / "data" / f"{run_id}.json"), str(ROOT / "docs" / "data" / f"{run_id}.csv"), str(ROOT / "RESULTS.md"), str(ROOT / "FINDINGS.md")]
+    subprocess.run(["gh", "release", "create", tag, *assets, "--target", git("rev-parse", "HEAD"), "--title", f"Evaluation {run_id}: Docling {record['docling']}", "--notes", notes], cwd=ROOT, check=True)
+    print(f"released {tag}")
+
+
 def fetch_run(run_id: str) -> None:
     record = recorded_runs().get(run_id)
     if not record or not record.get("results_version"):
@@ -451,9 +519,10 @@ def fetch(version: int | None, fingerprint: str | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook, and fetch published test sets.")
-    parser.add_argument("action", choices=["push", "publish", "status", "pull", "archive", "fetch", "fetch-run", "describe"])
+    parser.add_argument("action", choices=["push", "publish", "status", "pull", "archive", "release", "fetch", "fetch-run", "describe"])
     parser.add_argument("run", nargs="?", help="run id for archive and fetch-run, such as kaggle-v7")
     parser.add_argument("--docling", default="", help="Docling release to run, such as 2.158.0 (the locked version when omitted)")
+    parser.add_argument("--baseline", action="store_true", help="run only the PDF and image baseline cases, default settings")
     parser.add_argument("--configs", default="", help="comma-separated re-run configs, such as vlm,vlm-v2-500m (the default set when omitted)")
     parser.add_argument("--version", type=int, help="dataset version for fetch (latest when omitted)")
     parser.add_argument("--fingerprint", help="test-set fingerprint for fetch, looked up in kaggle/test-sets.json")
@@ -462,15 +531,15 @@ def main() -> None:
     if args.action == "push":
         if not args.skip_tests:
             run_tests()
-        push(args.docling, args.configs)
+        push(args.docling, args.configs, args.baseline)
     elif args.action == "publish":
         publish_test_set(test_set_fingerprint(), require_published_commit())
     elif args.action == "fetch":
         fetch(args.version, args.fingerprint)
-    elif args.action in {"archive", "fetch-run"}:
+    elif args.action in {"archive", "fetch-run", "release"}:
         if not args.run:
             raise SystemExit(f"{args.action} needs a run id, such as kaggle-v7")
-        (archive if args.action == "archive" else fetch_run)(args.run)
+        {"archive": archive, "fetch-run": fetch_run, "release": release}[args.action](args.run)
     else:
         {"status": status, "pull": pull, "describe": describe}[args.action]()
 

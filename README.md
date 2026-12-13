@@ -15,7 +15,21 @@ Every test document is synthetic and built by code, so the correct extraction is
    - Pairwise combinations cover how difficulties interact. Composition cases cover elements nested inside other elements.
    - The same code that writes a document also writes its expected result (`samples/<case>.expected.json`).
 2. **Convert.** `run.py` runs Docling on every case and saves its `DoclingDocument` JSON. Optional configurations switch on OCR, accurate table mode, enrichment or the vision-model pipeline.
-3. **Grade.** `check.py` compares each output with its expected result. A verdict is a severity (`PASS`, `DEGRADED`, `FAIL`) plus the kinds of error found: `text`, `structure`, `role`, `inline`, `nesting`, `split`, `merged`, `order` or `missing`. `INVALID` marks a case the checker could not grade (it raised an exception).
+3. **Grade.** `check.py` compares each output with its expected result. Expected results describe the ideal output in DoclingDocument's own terms, as recorded in [SCHEMA.md](SCHEMA.md). A verdict is a severity (`PASS`, `DEGRADED`, `FAIL`) plus the kinds of error found: `text`, `structure`, `role`, `inline`, `nesting`, `split`, `merged`, `order` or `missing`. `INVALID` marks a case the checker could not grade (it raised an exception).
+
+## Baseline, then evaluation
+
+Every test set goes through two kinds of run:
+
+1. **Baseline.** The lowest level of every axis in every format, plus one known-answer case per grading rule (`generator/baseline.py`). It checks our own understanding of Docling's output (the expectations, the generator and the grader), and is iterated until every non-pass is explained.
+   ```sh
+   uv run baseline.py local                      # markup formats, on this machine, in seconds (no models)
+   uv run kaggle/remote.py push --baseline       # PDF and image baseline cases on Kaggle, default settings
+   uv run kaggle/remote.py pull                  # baseline outputs go to output-baseline/
+   uv run baseline.py report                     # writes BASELINE.md for review
+   ```
+   When the baseline is agreed, the commit is marked settled with a tag: `git tag baseline/<fingerprint> <commit> && git push origin baseline/<fingerprint>`.
+2. **Evaluation.** The full test set, run once per settled baseline. `push` refuses to start it unless the `baseline/<fingerprint>` tag for the current test set is on GitHub and nothing that affects grading (the grader, the generator or the expected results) has changed since. Its results are published as a GitHub release (`remote.py release <run>`).
 
 ## Quick start
 
@@ -54,7 +68,7 @@ The full test set runs on a Kaggle GPU notebook. The notebook clones this reposi
 ```sh
 uv run kaggle auth login                      # once
 git push                                      # the notebook clones the commit from GitHub
-uv run kaggle/remote.py push                  # runs the tests, uploads the test set if it is new, starts the notebook
+uv run kaggle/remote.py push                  # an evaluation: runs the tests, checks the baseline tag, uploads the test set if new, starts the notebook
 uv run kaggle/remote.py status
 uv run kaggle/remote.py pull                  # downloads the outputs into output/ and runs/<run>; then run check.py
 uv run kaggle/remote.py describe              # updates the dataset's Kaggle page from kaggle/dataset-description.md
@@ -70,6 +84,7 @@ Each pulled run is kept in `runs/<run>` (for example `runs/kaggle-v7`) and recor
 
 ```sh
 uv run kaggle/remote.py archive kaggle-v7     # uploads the run's outputs as a version of the results dataset
+uv run kaggle/remote.py release kaggle-v7     # publishes the run's results as a GitHub release, tag evaluation/kaggle-v7
 uv run kaggle/remote.py fetch-run kaggle-v6   # downloads an archived run into runs/
 uv run releases.py kaggle-v6 kaggle-v7        # regrades both runs with the current grader; writes RELEASES.md
 ```
@@ -102,6 +117,7 @@ They can be read straight from GitHub, for example `https://raw.githubuserconten
 | `run.py` | runs Docling on samples, one worker process per batch, tolerant of crashes |
 | `check.py` | grades outputs against expected results and writes `RESULTS.md` |
 | `releases.py` | compares two runs, regraded with the same grader, and writes `RELEASES.md` |
+| `baseline.py` | runs the baseline and writes `BASELINE.md` for review |
 | `results_page.py` | grades every run in `runs/` and publishes the results page and its data under `docs/` |
 | `kaggle/` | the Kaggle job, push, pull, archive and fetch helpers, and the records of test sets (`test-sets.json`) and runs (`runs.json`) |
 | `tests/` | unit tests and an end-to-end test of the Kaggle job with Docling mocked |

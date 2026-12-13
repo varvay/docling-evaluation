@@ -28,6 +28,7 @@ EXPECTED_FINGERPRINT = os.environ.get("JOB_EXPECTED_FINGERPRINT", "")
 INPUT = Path(os.environ.get("JOB_INPUT", "/kaggle/input"))
 WORKING = Path(os.environ.get("JOB_WORKING", "/kaggle/working"))
 ONLY_CASES = [case for case in os.environ.get("JOB_CASES", "").split(",") if case]
+RUN_TYPE = os.environ.get("JOB_RUN_TYPE", "evaluation")
 SKIP_INSTALL = os.environ.get("JOB_SKIP_INSTALL") == "1"
 REPO = WORKING / "repo"
 RESULTS = WORKING / "results"
@@ -145,6 +146,8 @@ def not_passing(config: str) -> list[str]:
 
 
 def rerun_configs() -> list[str]:
+    if RERUN_CONFIGS.strip() == "none":
+        return []
     return [config.strip() for config in RERUN_CONFIGS.split(",") if config.strip()] or DEFAULT_RERUN_CONFIGS
 
 
@@ -156,7 +159,7 @@ def install_docling(configs: list[str]) -> None:
 
 
 def record_environment(workers: int, gpus: int, configs: list[str]) -> None:
-    lines = [f"repository {REPO_URL} at {COMMIT}", f"test set {fingerprint(REPO / 'samples' / 'manifest.json')}", f"gpus {gpus}, default workers {workers}", f"re-run configs {','.join(configs)}"]
+    lines = [f"repository {REPO_URL} at {COMMIT}", f"test set {fingerprint(REPO / 'samples' / 'manifest.json')}", f"gpus {gpus}, default workers {workers}", f"re-run configs {','.join(configs)}", f"run type {RUN_TYPE}"]
     for command in [["nvidia-smi", "-L"], [sys.executable, "-m", "pip", "show", "docling", "docling-core", "torch", "transformers"]]:
         if shutil.which(command[0]) is None:
             lines.append(f"$ {command[0]}: not available")
