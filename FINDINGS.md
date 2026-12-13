@@ -2,6 +2,8 @@
 
 Where Docling's extraction works, where it breaks, and why. Each finding names the cases in [RESULTS.md](RESULTS.md) that support it. Verdicts follow [SCENARIOS.md](SCENARIOS.md) §6: a severity (`PASS`, `DEGRADED`, `FAIL`) plus the kinds of error found. The same results are browsable at https://varvay.github.io/docling-evaluation/.
 
+> These findings come from an evaluation run made before the baseline process and the schema-grounded grading rules (SCHEMA.md). They will be replaced by the first evaluation of a settled baseline.
+
 **What these results cover:**
 - **Docling:** 2.158.0, on Kaggle (2 × Tesla T4).
 - **Test set:** version 1 on Kaggle, fingerprint `723d7619e0aa`, 1,744 cases in 9 formats.

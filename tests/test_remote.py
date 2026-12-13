@@ -81,14 +81,14 @@ def test_outputs_download_into_their_folders(tmp_path, monkeypatch):
     (source / "output" / "default" / "case.json").write_text("{}", encoding="utf-8")
     (source / "environment.txt").write_text("test set abc", encoding="utf-8")
     files = [("results/output/default/case.json", (source / "output" / "default" / "case.json").as_uri()), ("results/environment.txt", (source / "environment.txt").as_uri())]
-    monkeypatch.setattr(remote, "output_files", lambda: files)
+    monkeypatch.setattr(remote, "output_files", lambda *slug: files)
     remote.download_outputs(tmp_path / "download")
     assert (tmp_path / "download" / "results" / "output" / "default" / "case.json").read_text(encoding="utf-8") == "{}"
     assert (tmp_path / "download" / "results" / "environment.txt").exists()
 
 
 def test_a_failed_download_stops_the_pull(tmp_path, monkeypatch):
-    monkeypatch.setattr(remote, "output_files", lambda: [("results/missing.json", (tmp_path / "nowhere.json").as_uri())])
+    monkeypatch.setattr(remote, "output_files", lambda *slug: [("results/missing.json", (tmp_path / "nowhere.json").as_uri())])
     with pytest.raises(SystemExit):
         remote.download_outputs(tmp_path / "download")
 
@@ -104,3 +104,9 @@ def test_evaluation_needs_a_settled_baseline_tag(monkeypatch):
     monkeypatch.setattr(remote, "git", lambda *args: "")
     with pytest.raises(SystemExit, match="baseline/feedfacecafe"):
         remote.require_settled_baseline("feedfacecafe")
+
+
+def test_baselines_and_evaluations_use_separate_notebooks():
+    baseline = json.loads((remote.stage_kernel("0" * 16, "feedfacecafe", "", "none", ["baseline-none-0-pdf"], "baseline") / "kernel-metadata.json").read_text(encoding="utf-8"))
+    evaluation = json.loads((remote.stage_kernel("0" * 16, "feedfacecafe") / "kernel-metadata.json").read_text(encoding="utf-8"))
+    assert baseline["id"].endswith("/docling-evaluation-baseline") and evaluation["id"].endswith("/docling-evaluation-run")

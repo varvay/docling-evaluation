@@ -19,8 +19,11 @@ BUILD = ROOT / "build" / "kaggle"
 OWNER = "varvay"
 DATASET_SLUG = "docling-evaluation-test-set"
 DATASET_ARCHIVE = "test-set.zip"
-KERNEL_SLUG = "docling-evaluation-run"
-KERNEL_TITLE = "Docling Evaluation Run"
+KERNELS = {
+    "evaluation": ("docling-evaluation-run", "Docling Evaluation Run"),
+    "baseline": ("docling-evaluation-baseline", "Docling Evaluation Baseline"),
+}
+KERNEL_SLUG, KERNEL_TITLE = KERNELS["evaluation"]
 KERNEL_FILE = "job.ipynb"
 KERNEL_KEYWORDS = ["nlp", "gpu"]
 TEST_SETS = ROOT / "kaggle" / "test-sets.json"
@@ -178,9 +181,9 @@ def publish_test_set(fingerprint: str, commit: str) -> None:
     print(f"recorded test set {fingerprint} as dataset version {version} in {TEST_SETS.relative_to(ROOT)}; commit that file")
 
 
-def job_notebook(job: str) -> dict:
+def job_notebook(job: str, title: str = KERNEL_TITLE) -> dict:
     docstring = re.match(r'"""(.*?)"""\n', job, re.DOTALL)
-    intro = docstring.group(1).strip() if docstring else KERNEL_TITLE
+    intro = docstring.group(1).strip() if docstring else title
     code = job[docstring.end():] if docstring else job
 
     def cell(kind: str, source: str) -> dict:
@@ -190,7 +193,7 @@ def job_notebook(job: str) -> dict:
         return {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": lines}
 
     return {
-        "cells": [cell("markdown", f"# {KERNEL_TITLE}\n\n{intro}\n"), cell("code", code)],
+        "cells": [cell("markdown", f"# {title}\n\n{intro}\n"), cell("code", code)],
         "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python"}},
         "nbformat": 4,
         "nbformat_minor": 5,
@@ -211,10 +214,11 @@ def stage_kernel(commit: str, fingerprint: str, docling: str = "", configs: str 
     job = job.replace(JOB_CONSTANTS["RERUN_CONFIGS"], f'RERUN_CONFIGS = "{configs}"')
     job = job.replace(JOB_CONSTANTS["ONLY_CASES"], f"ONLY_CASES = {json.dumps(cases or [])}")
     job = job.replace(JOB_CONSTANTS["RUN_TYPE"], f'RUN_TYPE = "{run_type}"')
-    (target / KERNEL_FILE).write_text(json.dumps(job_notebook(job), indent=1), encoding="utf-8")
+    slug, title = KERNELS[run_type]
+    (target / KERNEL_FILE).write_text(json.dumps(job_notebook(job, title), indent=1), encoding="utf-8")
     metadata = {
-        "id": f"{OWNER}/{KERNEL_SLUG}",
-        "title": KERNEL_TITLE,
+        "id": f"{OWNER}/{slug}",
+        "title": title,
         "keywords": KERNEL_KEYWORDS,
         "code_file": KERNEL_FILE,
         "language": "python",
@@ -292,16 +296,16 @@ def push(docling: str = "", configs: str = "", baseline: bool = False) -> None:
     print(f"evaluation started: commit {commit[:7]}, test set {fingerprint} (settled at {tag}), docling {docling or 'as locked'}, re-run configs {configs or 'default set'}")
 
 
-def status() -> None:
-    print(kaggle("kernels", "status", f"{OWNER}/{KERNEL_SLUG}").stdout)
+def status(run_type: str = "evaluation") -> None:
+    print(kaggle("kernels", "status", f"{OWNER}/{KERNELS[run_type][0]}").stdout)
 
 
-def kernel_version() -> int:
+def kernel_version(slug: str = KERNEL_SLUG) -> int:
     from kaggle import api
     from kagglesdk.kernels.types.kernels_api_service import ApiGetKernelRequest
 
     request = ApiGetKernelRequest()
-    request.user_name, request.kernel_slug = OWNER, KERNEL_SLUG
+    request.user_name, request.kernel_slug = OWNER, slug
     with api.build_kaggle_client() as client:
         return client.kernels.kernels_api_client.get_kernel(request).metadata.current_version_number
 
@@ -324,7 +328,7 @@ def recorded_runs() -> dict[str, dict]:
     return json.loads(RUNS.read_text(encoding="utf-8")) if RUNS.exists() else {}
 
 
-def output_files() -> list[tuple[str, str]]:
+def output_files(slug: str = KERNEL_SLUG) -> list[tuple[str, str]]:
     from kaggle import api
     from kagglesdk.kernels.types.kernels_api_service import ApiListKernelSessionOutputRequest
 
@@ -332,7 +336,7 @@ def output_files() -> list[tuple[str, str]]:
     with api.build_kaggle_client() as client:
         while True:
             request = ApiListKernelSessionOutputRequest()
-            request.user_name, request.kernel_slug = OWNER, KERNEL_SLUG
+            request.user_name, request.kernel_slug = OWNER, slug
             if token:
                 request.page_token = token
             response = client.kernels.kernels_api_client.list_kernel_session_output(request)
@@ -356,8 +360,8 @@ def download_file(target: Path, name: str, url: str) -> str | None:
     return f"{name}: {error}"
 
 
-def download_outputs(target: Path) -> None:
-    files = output_files()
+def download_outputs(target: Path, slug: str = KERNEL_SLUG) -> None:
+    files = output_files(slug)
     with ThreadPoolExecutor(DOWNLOAD_THREADS) as pool:
         failures = [failure for failure in pool.map(lambda item: download_file(target, *item), files) if failure]
     if failures:
@@ -365,11 +369,11 @@ def download_outputs(target: Path) -> None:
     print(f"downloaded {len(files)} output files")
 
 
-def pull() -> None:
+def pull(run_type: str = "evaluation") -> None:
     download = BUILD / "output"
     shutil.rmtree(download, ignore_errors=True)
     download.mkdir(parents=True)
-    download_outputs(download)
+    download_outputs(download, KERNELS[run_type][0])
     results = download / "results"
     if "\nrun type baseline" in (results / "environment.txt").read_text(encoding="utf-8"):
         target = ROOT / "output-baseline" / "default"
@@ -522,7 +526,7 @@ def main() -> None:
     parser.add_argument("action", choices=["push", "publish", "status", "pull", "archive", "release", "fetch", "fetch-run", "describe"])
     parser.add_argument("run", nargs="?", help="run id for archive and fetch-run, such as kaggle-v7")
     parser.add_argument("--docling", default="", help="Docling release to run, such as 2.158.0 (the locked version when omitted)")
-    parser.add_argument("--baseline", action="store_true", help="run only the PDF and image baseline cases, default settings")
+    parser.add_argument("--baseline", action="store_true", help="the baseline notebook: push runs only the PDF and image baseline cases with default settings; status and pull read the baseline notebook")
     parser.add_argument("--configs", default="", help="comma-separated re-run configs, such as vlm,vlm-v2-500m (the default set when omitted)")
     parser.add_argument("--version", type=int, help="dataset version for fetch (latest when omitted)")
     parser.add_argument("--fingerprint", help="test-set fingerprint for fetch, looked up in kaggle/test-sets.json")
@@ -541,7 +545,11 @@ def main() -> None:
             raise SystemExit(f"{args.action} needs a run id, such as kaggle-v7")
         {"archive": archive, "fetch-run": fetch_run, "release": release}[args.action](args.run)
     else:
-        {"status": status, "pull": pull, "describe": describe}[args.action]()
+        run_type = "baseline" if args.baseline else "evaluation"
+        if args.action == "describe":
+            describe()
+        else:
+            {"status": status, "pull": pull}[args.action](run_type)
 
 
 if __name__ == "__main__":
