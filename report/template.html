@@ -62,7 +62,7 @@ h2 { font-size: 21px; margin: 0 0 6px; }
 .bigbar { display: flex; gap: 2px; height: 18px; margin: 8px 0 14px; }
 .bigbar i { display: block; height: 100%; }
 .bigbar i:first-child { border-radius: 5px 0 0 5px; } .bigbar i:last-child { border-radius: 0 5px 5px 0; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
 .stat .num { font-size: 28px; font-weight: 700; line-height: 1.1; }
 .stat .lab { display: flex; gap: 6px; align-items: center; font-weight: 600; }
 .stat .cnt { color: var(--ink-2); font-size: 13px; }
@@ -138,7 +138,7 @@ footer { color: var(--ink-2); font-size: 14px; padding: 36px 0 48px; }
 @media (max-width: 760px) {
   h1 { font-size: 24px; } .lede { font-size: 16px; }
   .summary, .two { grid-template-columns: 1fr; }
-  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
   .stat .num { font-size: 22px; }
   .runbar select, .controls select, .controls input { width: 100%; }
   .controls label { flex: 1 1 100%; }
@@ -187,11 +187,12 @@ footer { color: var(--ink-2); font-size: 14px; padding: 36px 0 48px; }
     <h2 id="h-method">How to read this</h2>
     <dl class="glossary">
       <div><dt>Case</dt><dd>One generated document, in one format, with its expected content written alongside it.</dd></div>
-      <div><dt>Feature</dt><dd>What a case tests: tables, lists, headings, formulas, forms, pages (scan quality), and more.</dd></div>
+      <div><dt>Feature</dt><dd>What a case tests: tables, lists, headings, formulas, forms, pages (scan quality), and more. <b>Atoms</b> (one element alone) and <b>pairs</b> (two elements together) are the baseline at the bottom; every other case builds on them.</dd></div>
       <div><dt>Difficulty axis and level</dt><dd>Each feature has axes such as "merged cells", with levels from easy to hard. One axis changes at a time, so the level where a case first fails shows where the feature breaks.</dd></div>
       <div><dt>Combined cases</dt><dd>Cases that change two or more axes at once, chosen so every pair of levels appears together, to catch difficulties that only fail together.</dd></div>
-      <div><dt>Configuration</dt><dd>The Docling settings used. <code>default</code> runs on every case; the others re-run the PDF and image cases that did not pass.</dd></div>
-      <div><dt>Kinds of error</dt><dd>What went wrong: <code>text</code>, <code>structure</code>, <code>role</code> (wrong label), <code>inline</code> (formatting), <code>nesting</code>, <code>split</code>, <code>merged</code>, <code>order</code>, <code>missing</code>.</dd></div>
+      <div><dt>Fail-fast climb</dt><dd>Each case builds on simpler ones (its parents). A case runs only if every parent held; when a parent fails, the cases above it are <b>not run</b>, so a feature's line is drawn where it first breaks.</dd></div>
+      <div><dt>Configuration</dt><dd>The Docling settings used. <code>default</code> climbs the whole pyramid; the others re-run the PDF and image cases that ran and did not pass.</dd></div>
+      <div><dt>Kinds of error</dt><dd>What went wrong: <code>text</code>, <code>structure</code>, <code>role</code> (wrong label), <code>inline</code> (formatting), <code>nesting</code>, <code>split</code>, <code>merged</code>, <code>order</code>, <code>missing</code>, <code>extra</code> (an item with no counterpart in the source).</dd></div>
     </dl>
     <p class="muted">The full method, grading rules and every difficulty axis are in the <a href="https://github.com/varvay/docling-evaluation/blob/master/SCENARIOS.md">scenario design</a>; the written findings are in <a href="https://github.com/varvay/docling-evaluation/blob/master/FINDINGS.md">FINDINGS.md</a>.</p>
   </section>
@@ -272,7 +273,7 @@ const ICON = { PASS: "✓", DEGRADED: "!", FAIL: "✕", INVALID: "?", NOT_RUN: "
 const FORMATS = ["pdf", "image", "docx", "pptx", "xlsx", "html", "md", "asciidoc", "csv"];
 const FORMAT_NAMES = { pdf: "PDF", image: "Image", docx: "DOCX", pptx: "PPTX", xlsx: "XLSX", html: "HTML", md: "Markdown", asciidoc: "AsciiDoc", csv: "CSV" };
 const FEATURES = {
-  baseline: "a plain report page", table: "rows, columns, merges, headers", text: "paragraphs and inline formatting",
+  atom: "one element alone (baseline)", pair: "two elements together (baseline)", baseline: "a plain report page", table: "rows, columns, merges, headers", text: "paragraphs and inline formatting",
   list: "bullets, numbering, nesting", heading: "titles and heading levels", formula: "maths, inline and display",
   code: "code blocks", form: "key-value fields, checkboxes", picture: "images, charts, captions",
   references: "footnotes, contents, bibliography", "reading-order": "columns, sidebars, floats",
@@ -333,7 +334,7 @@ function renderSummary() {
   $("summarySub").textContent = `${total.toLocaleString()} cases across ${new Set(rows.map((r) => r.format)).size} formats, with Docling's default settings.`;
   $("bigbar").innerHTML = SEVERITIES.filter((s) => c[s]).map((s) => `<i class="s-${s}" style="flex:${c[s]}"></i>`).join("");
   $("bigbar").setAttribute("aria-label", SEVERITIES.filter((s) => c[s]).map((s) => `${c[s]} ${title(s).toLowerCase()}`).join(", "));
-  $("stats").innerHTML = ["PASS", "DEGRADED", "FAIL"].map((s) =>
+  $("stats").innerHTML = ["PASS", "DEGRADED", "FAIL"].concat(c.NOT_RUN ? ["NOT_RUN"] : []).map((s) =>
     `<div class="stat"><div class="lab">${badge(s)}${title(s)}</div><div class="num">${pct(c[s], total)}%</div><div class="cnt">${c[s].toLocaleString()} cases</div></div>`).join("");
 }
 
@@ -449,7 +450,7 @@ async function loadRun(runId, config, cell) {
 }
 
 async function init() {
-  $("legend").innerHTML = ["PASS", "DEGRADED", "FAIL"].map((s) => `<span>${badge(s)}${title(s)}</span>`).join("") + "<span>The number is the share that pass; the bar splits all three.</span>";
+  $("legend").innerHTML = SEVERITIES.filter((s) => s !== "INVALID").map((s) => `<span>${badge(s)}${title(s)}</span>`).join("") + "<span>The number is the share that pass; the bar splits the rest.</span>";
   try { INDEX = await (await fetch("data/index.json")).json(); }
   catch (error) { $("runmeta").innerHTML = `Could not load <code>data/index.json</code>. Open this page through a web server, for example <code>python -m http.server -d docs</code>.`; return; }
   if (!INDEX.runs.length) { $("runmeta").textContent = "No runs published yet."; $("run").hidden = true; return; }

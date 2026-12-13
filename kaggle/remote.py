@@ -475,9 +475,9 @@ def release(run_id: str) -> None:
         f"Results page: https://varvay.github.io/docling-evaluation/#{run_id}",
         f"Raw Docling output: https://www.kaggle.com/datasets/{OWNER}/{RESULTS_SLUG}" + (f"/versions/{record['results_version']}" if record.get("results_version") else ""),
         "",
-        "Assets: the verdicts as JSON and CSV, RESULTS.md and FINDINGS.md at the time of release.",
+        "Assets: the verdicts as JSON and CSV (cases the fail-fast climb skipped are NOT_RUN), RESULTS.md, LINES.md (the pass and degradation lines) and FINDINGS.md at the time of release.",
     ])
-    assets = [str(ROOT / "docs" / "data" / f"{run_id}.json"), str(ROOT / "docs" / "data" / f"{run_id}.csv"), str(ROOT / "RESULTS.md"), str(ROOT / "FINDINGS.md")]
+    assets = [str(ROOT / "docs" / "data" / f"{run_id}.json"), str(ROOT / "docs" / "data" / f"{run_id}.csv"), str(ROOT / "RESULTS.md"), str(ROOT / "LINES.md"), str(ROOT / "FINDINGS.md")]
     subprocess.run(["gh", "release", "create", tag, *assets, "--target", git("rev-parse", "HEAD"), "--title", f"Evaluation {run_id}: Docling {record['docling']}", "--notes", notes], cwd=ROOT, check=True)
     print(f"released {tag}")
 
