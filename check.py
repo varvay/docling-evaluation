@@ -441,7 +441,7 @@ def judge_text(expected: dict, actual: ActualItem, result: ElementResult, contex
     if not same_label(actual.label, expected["label"]):
         result.add(label_severity(actual.label, expected["label"]), "role", f"label {actual.label}, expected {expected['label']}")
     judge_layer(expected, actual, result)
-    if "level" in expected and actual.label == expected["label"] and actual.level != expected["level"]:
+    if "level" in expected and actual.label == expected["label"] and actual.level is not None and actual.level - context.get("level_offset", 0) != expected["level"]:
         result.add("DEGRADED", "structure", f"level {actual.level}, expected {expected['level']}")
     if "runs" in expected:
         judge_runs(expected["runs"], actual.runs, result)
@@ -598,6 +598,10 @@ def picture_classes(picture: PictureItem) -> list[str]:
     return classes
 
 
+def is_chart_class(name: str) -> bool:
+    return name in CHART_CLASSES or name.endswith(("_chart", "_plot"))
+
+
 def contains_words(phrase: str, text: str) -> bool:
     return re.search(rf"(?<!\w){re.escape(normalise(phrase).lower())}(?!\w)", text.lower()) is not None
 
@@ -607,7 +611,7 @@ def judge_picture(expected: dict, actual: ActualItem, actual_items: list[ActualI
         result.add("DEGRADED", "role", f"label {actual.label}, expected picture")
     if expected.get("chart") is not None:
         classes = picture_classes(actual.picture)
-        if classes and classes[0] not in CHART_CLASSES:
+        if classes and not is_chart_class(classes[0]):
             result.add("DEGRADED", "role", f"classified as {classes[0]}, expected a chart class")
     if expected["check"] == "detected":
         return
@@ -992,11 +996,20 @@ def describe(result: ElementResult) -> str:
     return f"{element_name(result.expected)}: {'; '.join(finding.reason for finding in result.findings)}"
 
 
+def heading_level_offset(expected_elements: list[dict], matches: list[int | None], actual_items: list[ActualItem]) -> int:
+    pairs = [(element["level"], actual_items[index].level) for element, index in zip(expected_elements, matches)
+             if index is not None and element["label"] == "section_header" and actual_items[index].label == "section_header" and actual_items[index].level is not None]
+    if not pairs:
+        return 0
+    return max(0, min(actual for _, actual in pairs) - min(expected for expected, _ in pairs))
+
+
 def judge_case(spec: dict, document: DoclingDocument, config: str = "default") -> CaseResult:
     context = {"format": spec.get("format"), "config": config}
     actual_items = flatten(document)
     expected_elements = spec["elements"]
     matches = align(expected_elements, actual_items)
+    context["level_offset"] = heading_level_offset(expected_elements, matches, actual_items)
     ordered_matches = [None if expected.get("order_free") else index for expected, index in zip(expected_elements, matches)]
     ordered = in_order_positions(ordered_matches)
     claimed = {index for index in matches if index is not None}

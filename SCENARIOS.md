@@ -366,7 +366,7 @@ Each finding sets a severity and adds a kind. An element's severity is the worst
 | label wrong but adjacent (title↔section_header, list_item↔text) | `DEGRADED` | `role` |
 | label wrong and not adjacent | `FAIL` | `role` |
 | wrong content layer (body ↔ furniture) | `FAIL` | `role` |
-| heading level wrong (judged only when the label is right) | `DEGRADED` | `structure` |
+| heading level wrong (judged only when the label is right, and relative to the document's top heading level, so a uniform shift that keeps the hierarchy is accepted) | `DEGRADED` | `structure` |
 | outside the longest in-order subsequence | `DEGRADED` | `order` |
 | a formatted run or link not kept with its formatting or target | `DEGRADED` | `inline` |
 | a paragraph split into consecutive items whose joined text matches (similarity ≥ 0.95) | `DEGRADED` | `split` |

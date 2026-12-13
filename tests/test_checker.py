@@ -412,3 +412,21 @@ def test_key_value_area_counts_as_structure():
     document.add_text(label=DocItemLabel.TEXT, text="Jane Doe", parent=area)
     form = {"label": "form", "pairs": [["Name", "Jane Doe"]], "under_test": True, "order_free": True}
     assert judge(spec(title(), form), document).severity == "PASS"
+
+
+def test_heading_levels_shifted_uniformly_keep_their_hierarchy():
+    document = DoclingDocument(name="unit")
+    document.add_title(text=TITLE)
+    document.add_heading(text="Overview", level=2)
+    document.add_heading(text="Details", level=3)
+    expected = [{"label": "section_header", "text": "Overview", "level": 1, "under_test": True}, {"label": "section_header", "text": "Details", "level": 2, "under_test": True}]
+    assert judge(spec(title(), *expected), document).severity == "PASS"
+    flat = DoclingDocument(name="unit")
+    flat.add_title(text=TITLE)
+    flat.add_heading(text="Overview", level=1)
+    flat.add_heading(text="Details", level=1)
+    assert "structure" in judge(spec(title(), *expected), flat).kinds
+
+
+def test_any_chart_or_plot_class_counts_as_a_chart():
+    assert check.is_chart_class("scatter_chart") and check.is_chart_class("box_plot") and not check.is_chart_class("photograph")
