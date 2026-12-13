@@ -211,6 +211,25 @@ def build_table(table: Table, styles: Styles, width: float | None = None) -> Pdf
     return PdfTable(grid, colWidths=widths, style=TableStyle(commands), repeatRows=repeat)
 
 
+CODE_SHADE = colors.HexColor("#e6e6e6")
+CODE_PADDING = 6
+
+
+def code_box(block: CodeBlock, styles: "Styles") -> PdfTable:
+    lines = block.code.expandtabs(4).split("\n")
+    box = TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), CODE_SHADE),
+        ("LEFTPADDING", (0, 0), (-1, -1), CODE_PADDING),
+        ("RIGHTPADDING", (0, 0), (-1, -1), CODE_PADDING),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, 0), CODE_PADDING),
+        ("BOTTOMPADDING", (0, -1), (-1, -1), CODE_PADDING),
+    ])
+    rows = [[Preformatted(line or " ", styles.code)] for line in lines]
+    return PdfTable(rows, colWidths=[FRAME_WIDTH], style=box, hAlign="LEFT")
+
+
 def run_markup(run: Run, styles: "Styles") -> str:
     if run.formula is not None:
         image, ratio = styles.temporary_png(math.png(run.formula, size=styles.size))
@@ -363,7 +382,7 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         markup = f'{html.escape(block.before)} <img src="{image[0]}" width="{width:.1f}" height="{height:.1f}" valign="middle"/> {html.escape(block.after)}'
         return [PdfParagraph(markup, styles.body)]
     if isinstance(block, CodeBlock):
-        return [Preformatted(block.code.expandtabs(4), styles.code), Spacer(0, 6)]
+        return [code_box(block, styles), Spacer(0, 6)]
     if isinstance(block, Form):
         return [form_flowable(block, styles), Spacer(0, 8)]
     if isinstance(block, FormRegion):

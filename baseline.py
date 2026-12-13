@@ -13,7 +13,8 @@ ROOT = Path(__file__).parent
 OUTPUT = ROOT / "output-baseline"
 REPORT = ROOT / "BASELINE.md"
 NOTES = ROOT / "baseline-notes.json"
-NOTE_KINDS = {"docling-limit": "Confirmed Docling limit", "expectation-fixed": "Expectation or generator fixed", "open": "Open: needs a decision"}
+NOTE_KINDS = {"docling-limit": "Confirmed Docling limit", "docling-choice": "Deliberate Docling choice (DOCLING-CHOICES.md)", "expectation-fixed": "Expectation or generator fixed", "open": "Open: needs a decision"}
+EXPLAINED_KINDS = {"docling-limit", "docling-choice"}
 LAYOUT_FORMATS = {"pdf", "image"}
 SHOWN_ITEMS = 12
 SHOWN_TEXT = 90
@@ -70,7 +71,7 @@ def report() -> None:
     missing = [case for case in wanted if case not in graded]
     failing = [graded[case] for case in wanted if case in graded and graded[case]["severity"] != "PASS"]
     notes = json.loads(NOTES.read_text(encoding="utf-8")) if NOTES.exists() else {}
-    unexplained = [row["case"] for row in failing if notes.get(row["case"], {}).get("kind") not in {"docling-limit"}]
+    unexplained = [row["case"] for row in failing if notes.get(row["case"], {}).get("kind") not in EXPLAINED_KINDS]
     passing = [case for case in wanted if case in graded and graded[case]["severity"] == "PASS"]
     lines = [
         "# Baseline",
@@ -80,7 +81,7 @@ def report() -> None:
         f"Test set fingerprint: `{check.test_set_fingerprint_of_samples()}`. Grader commit: `{check.grader_commit()}`.",
         "",
         f"{len(wanted)} baseline cases: {len(passing)} pass, {len(failing)} do not, {len(missing)} not run yet. "
-        f"{len(failing) - len(unexplained)} of the {len(failing)} non-passes are explained as confirmed Docling limits; {len(unexplained)} still need a decision.",
+        f"{len(failing) - len(unexplained)} of the {len(failing)} non-passes are explained as confirmed Docling limits or deliberate Docling choices; {len(unexplained)} still need a decision.",
         "",
         "## Not passing",
         "",

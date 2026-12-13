@@ -73,7 +73,7 @@
   },
   "atom-table-0-docx": {
     "kind": "open",
-    "note": "Docling's DOCX reader treats a one-cell table as a layout box by design (\"a table of only 1 cell, we consider it furniture\") and outputs its text as a paragraph. The file declares a table; Word users also use one-cell tables as boxes. Decide: expect a table, or accept a paragraph for a one-cell DOCX table."
+    "note": "C2 (open): Docling's DOCX reader treats a one-cell table as a layout box by design (\"a table of only 1 cell, we consider it furniture\") and outputs its text as a paragraph. The file declares a table; Word users also use one-cell tables as boxes. Decide: expect a table, or accept a paragraph for a one-cell DOCX table."
   },
   "atom-table-0-pptx": {
     "kind": "docling-limit",
@@ -89,7 +89,7 @@
   },
   "pair-cell-list-item-1-docx": {
     "kind": "open",
-    "note": "Same one-cell rule: the cell is dropped and its list item is placed in the body."
+    "note": "C2 (open): Same one-cell rule: the cell is dropped and its list item is placed in the body."
   },
   "pair-cell-list-item-1-html": {
     "kind": "docling-limit",
@@ -197,7 +197,7 @@
   },
   "pair-text-table-1-docx": {
     "kind": "open",
-    "note": "Same as atom-table-0-docx: the one-cell table becomes a paragraph."
+    "note": "C2 (open): Same as atom-table-0-docx: the one-cell table becomes a paragraph."
   },
   "pair-text-table-1-image": {
     "kind": "docling-limit",
@@ -216,11 +216,11 @@
     "note": "Two short paragraphs on an otherwise empty page are merged into one region, though each passes alone. This is the merging behaviour (baseline-review.md, pattern 1) in its smallest form."
   },
   "pair-title-text-1-image": {
-    "kind": "docling-limit",
-    "note": "The title is labelled section_header; OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+    "kind": "docling-choice",
+    "note": "C1: Docling remaps every title to section_header in PDF and image, by design and without a recorded reason (issue #3957). OCR also reads the sentence-final full stop as a colon."
   },
   "pair-title-text-1-pdf": {
-    "kind": "docling-limit",
-    "note": "The title is labelled section_header: with only a paragraph beside it, Docling does not recognise it as the title."
+    "kind": "docling-choice",
+    "note": "C1: Docling remaps every title to section_header in PDF and image, by design and without a recorded reason (issue #3957)."
   }
 }

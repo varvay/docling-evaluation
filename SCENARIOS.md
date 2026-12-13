@@ -69,7 +69,7 @@ Everything not named by a case stays the same: the same text, typeface, size, sp
 |---|---|---|
 | paragraph of text | all except CSV, XLSX | body-size text in a left-aligned block |
 | list item | all except CSV, XLSX | a bullet glyph and a hanging indent |
-| code block | all except CSV, XLSX, PPTX | a monospaced font on a shaded box |
+| code block | all except CSV, XLSX, PPTX | a monospaced font on a visibly shaded box with no border |
 | formula | PDF, image, DOCX, HTML, Markdown | centred mathematical notation, drawn as a formula |
 | picture | all except CSV | an image region |
 | 1×1 table | all | a cell **with a border**; a bare box of text without borders is text, and no table is expected |
@@ -82,7 +82,7 @@ Everything not named by a case stays the same: the same text, typeface, size, sp
 
 | Pair | What it isolates |
 |---|---|
-| text + text | two paragraphs kept apart |
+| text + text | two paragraphs kept apart. In PDF and image they are separated only by the shared paragraph spacing (the second line starts about 1.6× the normal line distance below the first): a deliberately borderline cue, kept as decided in review. |
 | title + text | a title recognised as the title |
 | heading + text | a heading recognised, at its level |
 | text + list item | the list kept apart from the paragraph |

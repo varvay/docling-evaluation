@@ -1496,14 +1496,6 @@
     "reason": "A CSV file holds exactly one table"
   },
   {
-    "case": "pair-text-furniture-1-xlsx",
-    "reason": "XLSX cases hold only tables"
-  },
-  {
-    "case": "pair-text-furniture-1-csv",
-    "reason": "A CSV file holds exactly one table"
-  },
-  {
     "case": "pair-cell-list-item-1-pptx",
     "reason": "PPTX table cells hold text only"
   },
