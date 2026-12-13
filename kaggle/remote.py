@@ -175,6 +175,7 @@ def publish_test_set(fingerprint: str, commit: str) -> None:
     else:
         print(kaggle("datasets", "create", "-p", str(dataset), "--public").stdout)
     wait_for_new_version(started)
+    describe()
     version = current_dataset_version(DATASET_SLUG)
     test_sets[fingerprint] = {"version": version, "commit": commit}
     TEST_SETS.write_text(json.dumps(test_sets, indent=2) + "\n", encoding="utf-8")
