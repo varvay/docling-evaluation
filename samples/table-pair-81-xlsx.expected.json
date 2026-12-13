@@ -1419,5 +1419,12 @@
     "font-size": "11",
     "font-style": "serif",
     "contrast": "black-on-white"
-  }
+  },
+  "parents": [
+    "table-colspan-4-xlsx",
+    "table-header-rows-3-xlsx",
+    "table-rowspan-4-xlsx",
+    "table-size-10x15-xlsx"
+  ],
+  "tier": 5
 }

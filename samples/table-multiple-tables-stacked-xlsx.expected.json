@@ -354,5 +354,9 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [
+    "table-multiple-tables-one-xlsx"
+  ],
+  "tier": 2
 }

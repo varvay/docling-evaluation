@@ -334,5 +334,9 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [
+    "table-rowspan-1-xlsx"
+  ],
+  "tier": 2
 }

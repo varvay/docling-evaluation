@@ -4,12 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from generator import catalog
+from generator import catalog, links
 from generator.model import expected_spec
 
 SAMPLES = Path(__file__).parent.parent / "samples"
 MANIFEST = SAMPLES / "manifest.json"
+SKIPPED = {entry["case"] for entry in json.loads((SAMPLES / "skipped.json").read_text(encoding="utf-8"))} if (SAMPLES / "skipped.json").exists() else set()
 CASES = catalog.all_cases()
+LINKED = {case.case_id: case for case in links.link([case for case in CASES if case.case_id not in SKIPPED])}
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.case_id)
@@ -19,7 +21,7 @@ def test_committed_spec_matches_generator(case):
         skipped = {entry["case"] for entry in json.loads((SAMPLES / "skipped.json").read_text(encoding="utf-8"))}
         assert case.case_id in skipped, "a case that is not skipped must have a committed expected spec"
         return
-    assert json.loads(committed.read_text(encoding="utf-8")) == expected_spec(case)
+    assert json.loads(committed.read_text(encoding="utf-8")) == expected_spec(LINKED[case.case_id])
 
 
 def test_local_samples_match_manifest():

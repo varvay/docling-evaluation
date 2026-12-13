@@ -7,16 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "picture",
       "kind": "diagram",
       "check": "detected",
@@ -26,7 +16,7 @@
       "label": "caption",
       "text": "Figure 1: Example diagram for the quarterly report.",
       "under_test": true,
-      "caption_of": 2
+      "caption_of": 0
     }
   ],
   "factors": {
@@ -39,5 +29,13 @@
     "font-size": "6",
     "font-style": "serif",
     "contrast": "text-on-photo"
-  }
+  },
+  "parents": [
+    "page-contrast-text-on-photo-pdf",
+    "page-font-size-6-pdf",
+    "page-skew-10-pdf",
+    "page-source-scanned-100-pdf",
+    "picture-kind-diagram-pdf"
+  ],
+  "tier": 6
 }

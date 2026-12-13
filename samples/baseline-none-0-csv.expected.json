@@ -147,5 +147,7 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [],
+  "tier": 2
 }

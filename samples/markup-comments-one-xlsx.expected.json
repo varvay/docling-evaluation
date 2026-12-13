@@ -12,5 +12,9 @@
       "under_test": true,
       "order_free": true
     }
-  ]
+  ],
+  "parents": [
+    "atom-table-0-xlsx"
+  ],
+  "tier": 1
 }

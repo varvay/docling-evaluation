@@ -167,5 +167,13 @@
         }
       ]
     }
-  ]
+  ],
+  "parents": [
+    "pair-title-text-1-docx",
+    "pair-text-text-1-docx",
+    "pair-text-table-1-docx",
+    "pair-text-list-item-1-docx",
+    "atom-table-0-docx"
+  ],
+  "tier": 2
 }

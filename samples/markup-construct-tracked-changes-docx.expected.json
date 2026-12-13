@@ -7,14 +7,13 @@
   "format": "docx",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "text",
       "text": "The budget was approved on 14 March by the committee.",
       "under_test": true
     }
-  ]
+  ],
+  "parents": [
+    "atom-text-0-docx"
+  ],
+  "tier": 1
 }

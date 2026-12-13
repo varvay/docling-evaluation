@@ -7,45 +7,38 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Employee Onboarding Form",
-      "under_test": false
+      "label": "text",
+      "text": "Name: Jane Doe",
+      "under_test": true
     },
     {
       "label": "text",
-      "text": "Complete every field below and return the form to the regional office.",
-      "under_test": false
+      "text": "Employee ID:",
+      "under_test": true
     },
     {
-      "label": "form",
-      "pairs": [
-        [
-          "Full name",
-          "Jane Doe"
-        ],
-        [
-          "Employee ID",
-          ""
-        ],
-        [
-          "Department",
-          "Logistics"
-        ],
-        [
-          "Start date",
-          ""
-        ],
-        [
-          "Office",
-          "Northern Hub"
-        ],
-        [
-          "Phone",
-          ""
-        ]
-      ],
-      "under_test": true,
-      "order_free": true
+      "label": "text",
+      "text": "Department: Logistics",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Start date:",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Office: Northern Hub",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Phone:",
+      "under_test": true
     }
-  ]
+  ],
+  "parents": [
+    "form-empty-fields-all-filled-image"
+  ],
+  "tier": 2
 }

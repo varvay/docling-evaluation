@@ -312,5 +312,9 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [
+    "table-rowspan-3-xlsx"
+  ],
+  "tier": 4
 }

@@ -2,18 +2,19 @@ from collections.abc import Callable
 
 from generator.common import REPORT_INTRO, REPORT_TITLE
 from generator.model import Bibliography, Block, Case, Contents, ContentsEntry, Furniture, Heading, Notes, Text, Title
+from generator.pyramid import NOTE as PAIR_NOTE, TEXT as PAIR_TEXT
 from generator.text import SENTENCES, prose
 
 FEATURE = "references"
 PAGED_FORMATS = ["pdf", "image", "docx"]
 
 BODY = [
-    "Operating costs fell in every region during the quarter",
+    PAIR_TEXT,  # the footnote pair's paragraph and note: the one-footnote step is that pair
     "Two warehouses were consolidated into the new northern hub",
     "Customer satisfaction rose for the third quarter in a row",
 ]
 NOTES = [
-    "Figures are unaudited and may change after the year-end review.",
+    PAIR_NOTE,
     "The consolidation was completed on 14 March.",
     "Survey response rate was 41 percent across all offices.",
 ]
@@ -46,11 +47,13 @@ def footnote_kind_axis() -> list[Case]:
 
 
 def furniture_axis() -> list[Case]:
-    body = [Text(prose(1000), under_test=False)]
-    modes = ["page-number", "text-and-number", "odd-even", "first-page"]
+    # One-page modes are the furniture pair's page (its paragraph, one page); odd/even and first-page need several pages.
+    one_page = [Text(PAIR_TEXT, under_test=True)]
+    several = [Text(prose(1000), under_test=False)]
+    modes = [("page-number", one_page, 1), ("text-and-number", one_page, 1), ("odd-even", several, 3), ("first-page", several, 3)]
     return [
-        Case(FEATURE, "header-footer", mode, rank, fmt, [Title(REPORT_TITLE)] + body, furniture=Furniture(mode=mode))
-        for rank, mode in enumerate(modes)
+        Case(FEATURE, "header-footer", mode, rank, fmt, list(body), furniture=Furniture(mode=mode, pages=pages))
+        for rank, (mode, body, pages) in enumerate(modes)
         for fmt in PAGED_FORMATS
     ]
 

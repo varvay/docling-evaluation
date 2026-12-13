@@ -7,11 +7,6 @@
   "format": "docx",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "section_header",
       "text": "Contents",
       "level": 1,
@@ -39,5 +34,9 @@
       "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
       "under_test": false
     }
-  ]
+  ],
+  "parents": [
+    "references-contents-flat-docx"
+  ],
+  "tier": 3
 }

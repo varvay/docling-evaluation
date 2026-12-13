@@ -7,11 +7,6 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "text",
       "text": "Which documents did you attach?",
       "under_test": false
@@ -49,5 +44,12 @@
     "font-size": "8",
     "font-style": "sans",
     "contrast": "black-on-white"
-  }
+  },
+  "parents": [
+    "form-checkbox-drawn-image",
+    "page-font-size-8-image",
+    "page-font-style-sans-image",
+    "page-source-scanned-300-image"
+  ],
+  "tier": 3
 }

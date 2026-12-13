@@ -619,6 +619,20 @@ def number_footnotes(elements: list[dict]) -> list[dict]:
     return elements
 
 
+def printed_form_blocks(form: "Form") -> list[Block]:
+    """A printed key-value form is expected as it reads on the page (baseline review, pattern 8): a printed
+    line is text, not a form field; a bordered grid is a table (the 1x1-table convention)."""
+    if form.layout == "inline":
+        return [Text(f"{key}: {value}".strip(), under_test=True) for key, value in form.pairs]
+    if form.layout == "above":
+        return [Text(text, under_test=True) for key, value in form.pairs for text in [key, value] if text]
+    if form.layout == "boxed-grid":
+        cells = [Cell(index // 2, index % 2, [line for line in [key, value] if line]) for index, (key, value) in enumerate(form.pairs)]
+        return [Table((len(form.pairs) + 1) // 2, 2, cells, under_test=True)]
+    cells = [cell for row, (key, value) in enumerate(form.pairs) for cell in [Cell(row, 0, [key]), Cell(row, 1, [value] if value else [])]]
+    return [Table(len(form.pairs), 2, cells, under_test=True)]
+
+
 def block_elements(blocks: list[Block]) -> list[dict]:
     elements: list[dict] = []
     for block in blocks:
@@ -695,7 +709,7 @@ def block_elements(blocks: list[Block]) -> list[dict]:
         elif isinstance(block, FormFields):
             elements.append({"label": "form", "pairs": [list(pair) for pair in block.fields], "under_test": True, "order_free": True})
         elif isinstance(block, Form):
-            elements.append({"label": "form", "pairs": [list(pair) for pair in block.pairs], "under_test": True, "order_free": True})
+            elements += block_elements(printed_form_blocks(block))
         elif isinstance(block, Checklist):
             if block.question:
                 elements.append({"label": "text", "text": block.question, "under_test": False})

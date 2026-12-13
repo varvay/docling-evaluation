@@ -7,11 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "section_header",
       "text": "Level 1 Overview",
       "level": 1,
@@ -33,5 +28,14 @@
     "font-size": "8",
     "font-style": "decorative",
     "contrast": "black-on-white"
-  }
+  },
+  "parents": [
+    "heading-cue-size-pdf",
+    "page-font-size-8-pdf",
+    "page-font-style-decorative-pdf",
+    "page-noise-jpeg-30-pdf",
+    "page-skew-5-pdf",
+    "page-source-scanned-100-pdf"
+  ],
+  "tier": 6
 }

@@ -7,16 +7,6 @@
   "format": "pptx",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "table",
       "under_test": true,
       "num_rows": 10,
@@ -1674,5 +1664,9 @@
         }
       ]
     }
-  ]
+  ],
+  "parents": [
+    "table-size-3x3-pptx"
+  ],
+  "tier": 2
 }

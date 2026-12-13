@@ -7,16 +7,6 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "list_item",
       "text": "Prepare the quarterly figures",
       "under_test": true,
@@ -40,7 +30,7 @@
       "depth": 2,
       "list": "chain",
       "container": {
-        "element": 3,
+        "element": 1,
         "kind": "list_item"
       },
       "order_free": true
@@ -53,7 +43,7 @@
       "depth": 2,
       "list": "chain",
       "container": {
-        "element": 3,
+        "element": 1,
         "kind": "list_item"
       },
       "order_free": true
@@ -64,7 +54,7 @@
       "language": null,
       "under_test": true,
       "container": {
-        "element": 5,
+        "element": 3,
         "kind": "list_item"
       },
       "order_free": true
@@ -77,7 +67,7 @@
       "depth": 2,
       "list": "chain",
       "container": {
-        "element": 3,
+        "element": 1,
         "kind": "list_item"
       },
       "order_free": true
@@ -90,5 +80,9 @@
       "depth": 1,
       "list": "outer"
     }
-  ]
+  ],
+  "parents": [
+    "composition-list-item-code-image"
+  ],
+  "tier": 2
 }

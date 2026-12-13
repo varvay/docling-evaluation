@@ -167,5 +167,11 @@
         }
       ]
     }
-  ]
+  ],
+  "parents": [
+    "pair-title-text-1-md",
+    "pair-text-text-1-md",
+    "pair-text-list-item-1-md"
+  ],
+  "tier": 2
 }

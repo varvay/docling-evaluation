@@ -235,5 +235,9 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [
+    "markup-xlsx-cells-values-xlsx"
+  ],
+  "tier": 2
 }

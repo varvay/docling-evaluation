@@ -7,16 +7,6 @@
   "format": "docx",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "picture",
       "kind": "diagram",
       "check": "detected",
@@ -28,5 +18,10 @@
       "under_test": true,
       "order_free": true
     }
-  ]
+  ],
+  "parents": [
+    "atom-formula-0-docx",
+    "pair-picture-caption-1-docx"
+  ],
+  "tier": 2
 }

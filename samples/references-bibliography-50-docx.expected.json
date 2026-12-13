@@ -7,16 +7,6 @@
   "format": "docx",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "section_header",
       "text": "References",
       "level": 1,
@@ -272,5 +262,9 @@
       "text": "Jansen, A. and Chen, B. (2024). Training programmes for operational supervisors, volume 50. Journal of Operations Studies, 59(2), 443-455.",
       "under_test": true
     }
-  ]
+  ],
+  "parents": [
+    "references-bibliography-5-docx"
+  ],
+  "tier": 3
 }

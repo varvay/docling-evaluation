@@ -1,0 +1,19 @@
+{
+  "case": "page-script-latin-diacritics-pptx",
+  "feature": "page",
+  "axis": "script",
+  "level": "latin-diacritics",
+  "rank": 1,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "text",
+      "text": "Chaque r\u00e9gion a transmis ses chiffres selon la proc\u00e9dure habituelle avant l'\u00e9ch\u00e9ance.",
+      "under_test": true
+    }
+  ],
+  "parents": [
+    "page-script-latin-pptx"
+  ],
+  "tier": 2
+}

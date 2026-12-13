@@ -167,5 +167,13 @@
         }
       ]
     }
-  ]
+  ],
+  "parents": [
+    "pair-title-text-1-asciidoc",
+    "pair-text-text-1-asciidoc",
+    "pair-text-table-1-asciidoc",
+    "pair-text-list-item-1-asciidoc",
+    "atom-table-0-asciidoc"
+  ],
+  "tier": 2
 }

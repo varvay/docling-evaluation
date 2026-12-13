@@ -7,16 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "list_item",
       "text": "Prepare the quarterly figures",
       "under_test": true,
@@ -46,5 +36,10 @@
       "depth": 1,
       "list": "outer"
     }
-  ]
+  ],
+  "parents": [
+    "atom-list-item-0-pdf",
+    "pair-text-footnote-1-pdf"
+  ],
+  "tier": 2
 }

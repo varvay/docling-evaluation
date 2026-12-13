@@ -1331,5 +1331,13 @@
     "font-size": "11",
     "font-style": "serif",
     "contrast": "black-on-white"
-  }
+  },
+  "parents": [
+    "table-cell-content-codes-xlsx",
+    "table-colspan-2-xlsx",
+    "table-empty-cells-10-xlsx",
+    "table-rowspan-2-xlsx",
+    "table-size-20x6-xlsx"
+  ],
+  "tier": 3
 }

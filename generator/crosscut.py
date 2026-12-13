@@ -50,21 +50,19 @@ SCRIPT_TEXT = {
 }
 
 
+def page_sentence(script: str) -> str:
+    """The text atom's sentence in Latin (so a page condition's first step is that atom plus one change); a sentence in the script otherwise."""
+    from generator.pyramid import TEXT
+
+    return TEXT if script == "latin" else SCRIPT_TEXT[script][3]
+
+
 def page_blocks(fmt: str, script: str = "latin") -> list[Block]:
-    title, intro, heading, detail = SCRIPT_TEXT[script]
+    """The text atom (one paragraph) under a page condition; in table-only formats, a one-cell table holding it."""
+    sentence = page_sentence(script)
     if fmt in TABLE_ONLY_FORMATS:
-        rows = [("Title", title), ("Summary", intro), ("Section", heading), ("Detail", detail)]
-        cells = [Cell(0, 0, ["Field"], column_header=True), Cell(0, 1, ["Value"], column_header=True)]
-        for row, (field, value) in enumerate(rows, start=1):
-            cells += [Cell(row, 0, [field]), Cell(row, 1, [value])]
-        return [Table(len(rows) + 1, 2, cells, under_test=True)]
-    return [
-        Title(title),
-        Text(intro, under_test=True),
-        Heading(heading, level=1, under_test=True),
-        Text(detail, under_test=True),
-        region_table(),
-    ]
+        return [Table(1, 1, [Cell(0, 0, [sentence])], under_test=True)]
+    return [Text(sentence, under_test=True)]
 
 
 REGION_ROWS = [["Region", "Revenue", "Staff"], ["North", "1,240", "41"], ["South", "980", "58"], ["East", "1,105", "33"]]

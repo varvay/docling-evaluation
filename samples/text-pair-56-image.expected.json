@@ -7,11 +7,6 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "text",
       "text": "Detailed figures are published on the operations portal every quarter.",
       "under_test": true
@@ -26,5 +21,15 @@
     "font-size": "8",
     "font-style": "sans",
     "contrast": "grey-on-white"
-  }
+  },
+  "parents": [
+    "page-contrast-grey-on-white-image",
+    "page-font-size-8-image",
+    "page-font-style-sans-image",
+    "page-noise-heavy-image",
+    "page-skew-3-image",
+    "page-source-scanned-150-image",
+    "text-inline-hyperlink-image"
+  ],
+  "tier": 5
 }

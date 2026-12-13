@@ -1665,5 +1665,9 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [
+    "table-size-100x8-csv"
+  ],
+  "tier": 5
 }

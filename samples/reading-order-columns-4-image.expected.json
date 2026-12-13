@@ -7,11 +7,6 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "text",
       "text": "Paragraph 1. Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
       "under_test": true
@@ -91,5 +86,9 @@
       "text": "Paragraph 16. Infrastructure maintenance was rescheduled to minimise disruption during the seasonal peak in transportation demand.",
       "under_test": true
     }
-  ]
+  ],
+  "parents": [
+    "reading-order-columns-3-image"
+  ],
+  "tier": 5
 }

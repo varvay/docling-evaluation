@@ -27,5 +27,10 @@
         }
       ]
     }
-  ]
+  ],
+  "parents": [
+    "atom-formatted-text-0-pptx",
+    "atom-text-0-pptx"
+  ],
+  "tier": 1
 }

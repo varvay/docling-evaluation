@@ -1,3 +1,4 @@
+from dataclasses import replace
 from collections.abc import Callable
 
 from generator import chartdata
@@ -58,24 +59,21 @@ def chart_data_axis() -> list[Case]:
 
 
 def caption_position_axis() -> list[Case]:
-    caption = "Figure 1: Order approval process across the regional offices."
-    levels = [(position, lambda fmt, position=position: Picture("diagram", under_test=True, caption=caption, caption_position=position)) for position in ["below", "above", "beside"]]
+    from generator.pyramid import CAPTION, picture
+
+    # "below" is the caption pair itself; each other position moves its caption.
+    levels = [(position, lambda fmt, position=position: replace(picture(CAPTION), caption_position=position)) for position in ["below", "above", "beside"]]
     return cases("caption-position", levels, CAPTION_FORMATS)
 
 
 def caption_linkage_axis() -> list[Case]:
-    one = ("one", lambda fmt: [Title(REPORT_TITLE), Text(REPORT_INTRO), Picture("diagram", under_test=True, caption="Figure 1: Order approval process across the regional offices."), Text(AFTER)])
+    from generator.pyramid import CAPTION, picture
+
+    # "one" is the caption pair itself; "two-side-by-side" sets a second captioned picture beside it.
+    one = ("one", lambda fmt: [picture(CAPTION)])
     pair = (
         "two-side-by-side",
-        lambda fmt: [
-            Title(REPORT_TITLE),
-            Text(REPORT_INTRO),
-            FigureRow([
-                Picture("diagram", under_test=True, caption="Figure 1: Order approval process."),
-                Picture("photo", under_test=True, caption="Figure 2: Northern distribution site."),
-            ]),
-            Text(AFTER),
-        ],
+        lambda fmt: [FigureRow([picture(CAPTION), Picture("diagram", under_test=True, caption="Figure 2: Order approval process.")])],
     )
     return [Case(FEATURE, "caption-linkage", level, rank, fmt, build(fmt)) for rank, (level, build) in enumerate([one, pair]) for fmt in CAPTION_FORMATS]
 

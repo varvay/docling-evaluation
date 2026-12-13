@@ -144,5 +144,9 @@
         ]
       }
     }
-  ]
+  ],
+  "parents": [
+    "picture-chart-data-title-axes-xlsx"
+  ],
+  "tier": 3
 }

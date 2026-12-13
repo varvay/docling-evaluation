@@ -7,16 +7,6 @@
   "format": "docx",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "list_item",
       "text": "Level 1 item 1: Confirm the revised delivery schedule with every regional warehouse manager.",
       "under_test": true,
@@ -74,7 +64,7 @@
       "label": "text",
       "text": "This step also requires a short written summary for the leadership committee.",
       "under_test": true,
-      "parent_item": 7
+      "parent_item": 5
     },
     {
       "label": "list_item",
@@ -97,5 +87,11 @@
     "font-size": "11",
     "font-style": "serif",
     "contrast": "black-on-white"
-  }
+  },
+  "parents": [
+    "list-item-body-multi-paragraph-docx",
+    "list-marker-mixed-docx",
+    "list-nesting-3-docx"
+  ],
+  "tier": 7
 }

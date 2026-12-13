@@ -144,5 +144,9 @@
         ]
       }
     }
-  ]
+  ],
+  "parents": [
+    "picture-chart-data-detected-xlsx"
+  ],
+  "tier": 2
 }

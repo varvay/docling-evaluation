@@ -7,16 +7,6 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "Which documents did you attach?",
-      "under_test": false
-    },
-    {
       "label": "checkbox_group",
       "options": [
         {
@@ -39,5 +29,9 @@
       "under_test": true,
       "order_free": true
     }
-  ]
+  ],
+  "parents": [
+    "atom-checkbox-0-image"
+  ],
+  "tier": 1
 }

@@ -49,5 +49,9 @@
       "depth": 1,
       "list": "slide-4"
     }
-  ]
+  ],
+  "parents": [
+    "markup-pptx-structure-title-body-pptx"
+  ],
+  "tier": 2
 }

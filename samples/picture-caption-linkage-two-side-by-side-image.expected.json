@@ -7,14 +7,16 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
+      "label": "picture",
+      "kind": "photo",
+      "check": "detected",
+      "under_test": true
     },
     {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
+      "label": "caption",
+      "text": "Figure 1: Regional office locations.",
+      "under_test": true,
+      "caption_of": 0
     },
     {
       "label": "picture",
@@ -24,26 +26,13 @@
     },
     {
       "label": "caption",
-      "text": "Figure 1: Order approval process.",
+      "text": "Figure 2: Order approval process.",
       "under_test": true,
       "caption_of": 2
-    },
-    {
-      "label": "picture",
-      "kind": "photo",
-      "check": "detected",
-      "under_test": true
-    },
-    {
-      "label": "caption",
-      "text": "Figure 2: Northern distribution site.",
-      "under_test": true,
-      "caption_of": 4
-    },
-    {
-      "label": "text",
-      "text": "The figures above summarise the main operational results for the quarter.",
-      "under_test": false
     }
-  ]
+  ],
+  "parents": [
+    "picture-caption-linkage-one-image"
+  ],
+  "tier": 3
 }

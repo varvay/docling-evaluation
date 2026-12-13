@@ -7,11 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "text",
       "text": "The quarterly figures show that operating costs fell across every region this year.",
       "under_test": true,
@@ -27,5 +22,11 @@
     "font-size": "8",
     "font-style": "mono",
     "contrast": "text-on-photo"
-  }
+  },
+  "parents": [
+    "page-contrast-text-on-photo-pdf",
+    "page-font-size-8-pdf",
+    "page-font-style-mono-pdf"
+  ],
+  "tier": 3
 }

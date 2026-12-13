@@ -7,16 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "formula",
       "text": "\\frac{a + b}{c}",
       "under_test": true
@@ -32,5 +22,14 @@
     "font-size": "6",
     "font-style": "serif",
     "contrast": "text-on-photo"
-  }
+  },
+  "parents": [
+    "formula-complexity-fraction-pdf",
+    "page-contrast-text-on-photo-pdf",
+    "page-font-size-6-pdf",
+    "page-noise-light-pdf",
+    "page-skew-1-pdf",
+    "page-source-scanned-300-pdf"
+  ],
+  "tier": 4
 }

@@ -7,11 +7,6 @@
   "format": "docx",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "text",
       "text": "Paragraph 1. Operational expenditure across the northern region declined after the consolidation of two distribution centres. The administration team completed the documentation of every outstanding procurement responsibility before the audit.",
       "under_test": true
@@ -56,5 +51,9 @@
       "text": "Paragraph 9. Regional managers reported that recruitment difficulties persisted in specialised engineering and laboratory positions. Environmental compliance inspections confirmed that all manufacturing facilities met the applicable regulatory thresholds.",
       "under_test": true
     }
-  ]
+  ],
+  "parents": [
+    "reading-order-column-balance-even-docx"
+  ],
+  "tier": 3
 }

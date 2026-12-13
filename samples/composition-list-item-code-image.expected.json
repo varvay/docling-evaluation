@@ -7,16 +7,6 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "list_item",
       "text": "Prepare the quarterly figures",
       "under_test": true,
@@ -38,7 +28,7 @@
       "language": null,
       "under_test": true,
       "container": {
-        "element": 3,
+        "element": 1,
         "kind": "list_item"
       },
       "order_free": true
@@ -51,5 +41,10 @@
       "depth": 1,
       "list": "outer"
     }
-  ]
+  ],
+  "parents": [
+    "atom-code-0-image",
+    "atom-list-item-0-image"
+  ],
+  "tier": 1
 }

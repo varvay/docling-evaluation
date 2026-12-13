@@ -422,5 +422,9 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [
+    "table-header-rows-1-xlsx"
+  ],
+  "tier": 3
 }

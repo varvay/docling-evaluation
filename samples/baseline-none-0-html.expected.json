@@ -167,5 +167,13 @@
         }
       ]
     }
-  ]
+  ],
+  "parents": [
+    "pair-title-text-1-html",
+    "pair-text-text-1-html",
+    "pair-text-table-1-html",
+    "pair-text-list-item-1-html",
+    "atom-table-0-html"
+  ],
+  "tier": 2
 }

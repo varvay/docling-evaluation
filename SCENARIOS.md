@@ -101,6 +101,27 @@ Everything not named by a case stays the same: the same text, typeface, size, sp
 | table cell + list item | a cell holding a list (a rich cell) |
 | list item + nested list item | a nested list kept under its item |
 
+### Above the baseline: how every case hangs off the one below
+
+Every case above the atoms and pairs is reduced to what it tests and names its parents in its expected result (`generator/links.py`; checked by `tests/test_links.py` and `audit_steps.py`):
+
+- **No filler.** The report title and introduction, and the sentences around a formula, code block or picture, are removed. A case keeps only its feature and the context its axis needs: a sentence between two lists, padding that pushes content across a page, the body text under each heading.
+- **The first step of an axis is its anchor plus one change.** The anchor is the atom or pair holding the feature, and the change is the axis's own subject. Examples:
+  - a page condition applies to the text atom itself
+  - the colspan axis starts from a plain table one step from the one-cell atom
+  - the list axes add one item to the two-item list pair
+  - the caption, footnote, page-number and heading axes start from their pair exactly
+  - printed forms start from the key-value atom with more pairs
+- **Then one change per step.** On an ordered axis each step hangs off the one before; on a categorical axis (kinds, not increasing difficulty) each kind hangs off the first. The heading-cue kinds each hang off the heading pair.
+- **Groups.** Some axes need several elements by nature, and hang off the smallest group that holds them:
+  - reading order (a page of paragraphs)
+  - contents and bibliography (headings and entries)
+  - PPTX slide structure, comments, hidden content and other markup constructs
+  - charts (a chart, not a photo)
+  - Markdown tables (Markdown cannot write a table without a header row, so it has no one-cell table atom)
+- **Combinations and compositions.** A combination hangs off the single-axis cases of the levels it combines. A composition hangs off the anchors of its container and content, and a chain off its two links.
+- **Printed forms** are expected as they read on the page (baseline review, pattern 8): an inline or stacked layout as text lines, a bordered grid or table as a table.
+
 ### Two lines, and where the climb stops
 
 Each feature gets two lines, per format:

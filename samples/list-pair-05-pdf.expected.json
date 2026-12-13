@@ -7,16 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "list_item",
       "text": "Level 1 item 1: Confirm the revised delivery schedule with each regional warehouse manager, including the temporary arrangements for public holidays and the fallback carriers for the northern territory.",
       "under_test": true,
@@ -52,5 +42,13 @@
     "font-size": "4",
     "font-style": "mono",
     "contrast": "black-on-white"
-  }
+  },
+  "parents": [
+    "list-item-body-multi-line-pdf",
+    "list-marker-custom-pdf",
+    "page-font-size-4-pdf",
+    "page-font-style-mono-pdf",
+    "page-source-scanned-100-pdf"
+  ],
+  "tier": 6
 }

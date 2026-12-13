@@ -19,5 +19,9 @@
       "depth": 1,
       "list": "slide-0"
     }
-  ]
+  ],
+  "parents": [
+    "atom-text-0-pptx"
+  ],
+  "tier": 1
 }

@@ -25,7 +25,13 @@ LONG_ITEMS = [
 EXTRA_PARAGRAPH = "This step also requires a short written summary for the leadership committee."
 
 
+BASE_ITEMS = ["Review supplier contracts", "Confirm delivery schedule", "Update the risk register"]  # the list pair's two items (generator/pyramid.py) plus one
+
+
 def item_text(depth: int, index: int) -> str:
+    """Top-level items extend the list pair, so a list axis's first step is that pair plus one item; deeper items name their level."""
+    if depth == 1 and index < len(BASE_ITEMS):
+        return BASE_ITEMS[index]
     return f"Level {depth} item {index + 1}: {ITEMS[(depth + index) % len(ITEMS)]}"
 
 
@@ -61,13 +67,13 @@ def marker_axis() -> list[Case]:
 
 def item_body_axis() -> list[Case]:
     def one_line() -> list[Block]:
-        return [ListBlock([ListEntry(text) for text in ITEMS[:3]], style="decimal")]
+        return [ListBlock([ListEntry(item_text(1, index)) for index in range(3)], style="decimal")]
 
     def multi_line() -> list[Block]:
         return [ListBlock([ListEntry(text) for text in LONG_ITEMS], style="decimal")]
 
     def multi_paragraph() -> list[Block]:
-        entries = [ListEntry(text) for text in ITEMS[:3]]
+        entries = [ListEntry(item_text(1, index)) for index in range(3)]
         entries[1].extra_paragraphs = [EXTRA_PARAGRAPH]
         return [ListBlock(entries, style="decimal")]
 
@@ -77,7 +83,7 @@ def item_body_axis() -> list[Case]:
 
 def page_break_axis() -> list[Case]:
     def long_list(count: int) -> Callable[[], list[Block]]:
-        return lambda: [ListBlock([ListEntry(f"Checklist item {index + 1}: {ITEMS[index % len(ITEMS)]}") for index in range(count)], style="decimal")]
+        return lambda: [ListBlock([ListEntry(item_text(1, index)) for index in range(count)], style="decimal")]
 
     levels = [("none", framed(long_list(6))), ("crosses-1", framed(long_list(45)))]
     return cases("page-break", levels, PAGED_FORMATS)
@@ -87,16 +93,16 @@ def numbering_axis() -> list[Case]:
     between = Text("The following steps apply after the regional review has been approved.", under_test=False)
 
     def continuous() -> list[Block]:
-        return [ListBlock([ListEntry(text) for text in ITEMS[:4]], style="decimal")]
+        return [ListBlock([ListEntry(item_text(1, index)) for index in range(4)], style="decimal")]
 
     def restarts() -> list[Block]:
-        first = ListBlock([ListEntry(text) for text in ITEMS[:2]], style="decimal", list_id="list-1")
-        second = ListBlock([ListEntry(text) for text in ITEMS[2:4]], style="decimal", list_id="list-2")
+        first = ListBlock([ListEntry(item_text(1, index)) for index in range(2)], style="decimal", list_id="list-1")
+        second = ListBlock([ListEntry(item_text(1, index)) for index in range(2, 4)], style="decimal", list_id="list-2")
         return [first, between, second]
 
     def continues() -> list[Block]:
-        first = ListBlock([ListEntry(text) for text in ITEMS[:2]], style="decimal", list_id="list-1")
-        second = ListBlock([ListEntry(text) for text in ITEMS[2:4]], style="decimal", start=3, list_id="list-2", keep_numbering_of="list-1")
+        first = ListBlock([ListEntry(item_text(1, index)) for index in range(2)], style="decimal", list_id="list-1")
+        second = ListBlock([ListEntry(item_text(1, index)) for index in range(2, 4)], style="decimal", start=3, list_id="list-2", keep_numbering_of="list-1")
         return [first, between, second]
 
     levels = [("continuous", framed(continuous)), ("restarts", framed(restarts)), ("continues", framed(continues))]

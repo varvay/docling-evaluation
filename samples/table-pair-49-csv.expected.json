@@ -8833,5 +8833,11 @@
     "font-size": "11",
     "font-style": "serif",
     "contrast": "black-on-white"
-  }
+  },
+  "parents": [
+    "table-cell-content-numbers-csv",
+    "table-empty-cells-10-csv",
+    "table-size-100x8-csv"
+  ],
+  "tier": 5
 }

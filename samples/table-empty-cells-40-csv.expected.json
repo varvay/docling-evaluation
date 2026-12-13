@@ -620,5 +620,9 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [
+    "table-empty-cells-10-csv"
+  ],
+  "tier": 4
 }

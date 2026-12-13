@@ -7,11 +7,6 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "text",
       "text": "The quarterly figures show that operating costs fell across every region this year.",
       "under_test": true,
@@ -27,5 +22,9 @@
         }
       ]
     }
-  ]
+  ],
+  "parents": [
+    "text-inline-plain-image"
+  ],
+  "tier": 2
 }

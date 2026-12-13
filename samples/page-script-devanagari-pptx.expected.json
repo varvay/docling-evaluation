@@ -1,0 +1,19 @@
+{
+  "case": "page-script-devanagari-pptx",
+  "feature": "page",
+  "axis": "script",
+  "level": "devanagari",
+  "rank": 6,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "text",
+      "text": "\u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u0915\u094d\u0937\u0947\u0924\u094d\u0930 \u0928\u0947 \u0938\u092e\u092f \u0938\u0940\u092e\u093e \u0938\u0947 \u092a\u0939\u0932\u0947 \u092e\u093e\u0928\u0915 \u092a\u094d\u0930\u0915\u094d\u0930\u093f\u092f\u093e \u0915\u0947 \u092e\u093e\u0927\u094d\u092f\u092e \u0938\u0947 \u0905\u092a\u0928\u0947 \u0906\u0902\u0915\u0921\u093c\u0947 \u091c\u092e\u093e \u0915\u093f\u090f\u0964",
+      "under_test": true
+    }
+  ],
+  "parents": [
+    "page-script-latin-pptx"
+  ],
+  "tier": 2
+}

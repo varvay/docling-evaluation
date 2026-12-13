@@ -203,5 +203,9 @@
         ]
       }
     }
-  ]
+  ],
+  "parents": [
+    "picture-chart-type-bar-xlsx"
+  ],
+  "tier": 2
 }

@@ -7,16 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "table",
       "under_test": true,
       "num_rows": 3,
@@ -131,7 +121,7 @@
       "depth": 1,
       "list": "chain",
       "container": {
-        "element": 2,
+        "element": 0,
         "kind": "cell",
         "row": 1,
         "col": 1
@@ -146,7 +136,7 @@
       "depth": 1,
       "list": "chain",
       "container": {
-        "element": 2,
+        "element": 0,
         "kind": "cell",
         "row": 1,
         "col": 1
@@ -158,7 +148,7 @@
       "text": "Attached documents:",
       "under_test": false,
       "container": {
-        "element": 4,
+        "element": 2,
         "kind": "list_item"
       },
       "order_free": true
@@ -178,7 +168,7 @@
       "under_test": true,
       "order_free": true,
       "container": {
-        "element": 4,
+        "element": 2,
         "kind": "list_item"
       }
     },
@@ -190,12 +180,17 @@
       "depth": 1,
       "list": "chain",
       "container": {
-        "element": 2,
+        "element": 0,
         "kind": "cell",
         "row": 1,
         "col": 1
       },
       "order_free": true
     }
-  ]
+  ],
+  "parents": [
+    "composition-table-cell-list-pdf",
+    "composition-list-item-checkbox-pdf"
+  ],
+  "tier": 3
 }

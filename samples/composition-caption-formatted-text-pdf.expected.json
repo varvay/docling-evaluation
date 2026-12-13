@@ -7,16 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "picture",
       "kind": "diagram",
       "check": "detected",
@@ -26,7 +16,7 @@
       "label": "caption",
       "text": "Costs fell sharply this quarter.",
       "under_test": true,
-      "caption_of": 2,
+      "caption_of": 0,
       "runs": [
         {
           "text": "fell sharply",
@@ -39,5 +29,10 @@
         }
       ]
     }
-  ]
+  ],
+  "parents": [
+    "atom-formatted-text-0-pdf",
+    "pair-picture-caption-1-pdf"
+  ],
+  "tier": 2
 }

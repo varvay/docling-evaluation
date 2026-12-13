@@ -16,6 +16,7 @@ from pathlib import Path
 
 import check
 import climb
+from generator.links import ORDERED_AXES
 
 ROOT = Path(__file__).parent
 OUTPUT = ROOT / "output"
@@ -89,7 +90,7 @@ def build(output: Path = OUTPUT, samples: Path | None = None) -> str:
         for (owner, axis), by_format in sorted(axes.items()):
             if owner != feature:
                 continue
-            ordered = (feature, axis) in climb.ORDERED_AXES
+            ordered = (feature, axis) in ORDERED_AXES
             for fmt in [fmt for fmt in FORMATS if fmt in by_format]:
                 steps = sorted(by_format[fmt], key=lambda spec: spec["rank"])
                 pass_line, degradation_line, symbols = axis_lines(steps, results, ordered)

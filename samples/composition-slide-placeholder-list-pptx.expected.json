@@ -35,5 +35,10 @@
       "depth": 1,
       "list": "inner"
     }
-  ]
+  ],
+  "parents": [
+    "atom-list-item-0-pptx",
+    "atom-text-0-pptx"
+  ],
+  "tier": 1
 }

@@ -7,18 +7,8 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "list_item",
-      "text": "Review the supplier contracts that expire before the end of the financial year.",
+      "text": "Review supplier contracts",
       "under_test": true,
       "enumerated": true,
       "depth": 1,
@@ -27,7 +17,7 @@
     },
     {
       "label": "list_item",
-      "text": "Confirm the revised delivery schedule with every regional warehouse manager.",
+      "text": "Confirm delivery schedule",
       "under_test": true,
       "enumerated": true,
       "depth": 1,
@@ -36,12 +26,16 @@
     },
     {
       "label": "list_item",
-      "text": "Update the risk register with the findings from the latest internal audit.",
+      "text": "Update the risk register",
       "under_test": true,
       "enumerated": true,
       "depth": 1,
       "list": "list-1",
       "marker": "3."
     }
-  ]
+  ],
+  "parents": [
+    "list-marker-decimal-pdf"
+  ],
+  "tier": 4
 }

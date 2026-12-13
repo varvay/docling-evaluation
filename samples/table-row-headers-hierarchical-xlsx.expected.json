@@ -323,5 +323,9 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [
+    "table-row-headers-column-xlsx"
+  ],
+  "tier": 3
 }

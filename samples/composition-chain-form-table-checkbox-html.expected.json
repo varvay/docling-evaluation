@@ -7,16 +7,6 @@
   "format": "html",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "text",
       "text": "Applicant details",
       "under_test": false
@@ -128,5 +118,10 @@
         "col": 1
       }
     }
-  ]
+  ],
+  "parents": [
+    "composition-form-region-table-html",
+    "composition-table-cell-checkbox-html"
+  ],
+  "tier": 2
 }

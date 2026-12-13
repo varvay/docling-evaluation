@@ -7,16 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "table",
       "under_test": true,
       "num_rows": 3,
@@ -141,5 +131,15 @@
     "font-size": "8",
     "font-style": "serif",
     "contrast": "text-on-photo"
-  }
+  },
+  "parents": [
+    "page-contrast-text-on-photo-pdf",
+    "page-font-size-8-pdf",
+    "page-noise-heavy-pdf",
+    "page-skew-3-pdf",
+    "page-source-scanned-300-pdf",
+    "table-borders-none-pdf",
+    "table-header-rows-1-pdf"
+  ],
+  "tier": 4
 }

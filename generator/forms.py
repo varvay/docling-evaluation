@@ -5,7 +5,7 @@ FEATURE = "form"
 LAYOUT_FORMATS = ["pdf", "image"]
 CHECKBOX_FORMATS = ["pdf", "image", "docx", "html", "md"]
 PAIRS = [
-    ("Full name", "Jane Doe"),
+    ("Name", "Jane Doe"),  # the printed key-value atom's pair: a layout's first step is that atom plus more pairs
     ("Employee ID", "48213"),
     ("Department", "Logistics"),
     ("Start date", "14 March 2026"),
@@ -39,7 +39,7 @@ def checkbox_axis() -> list[Case]:
     for rank, style in enumerate(styles):
         options = [(text, index == 1) for index, (text, _) in enumerate(OPTIONS)] if style == "radio" else OPTIONS
         for fmt in CHECKBOX_FORMATS:
-            result.append(Case(FEATURE, "checkbox", style, rank, fmt, [Title(REPORT_TITLE), Checklist(QUESTION, options, style=style)]))
+            result.append(Case(FEATURE, "checkbox", style, rank, fmt, [Checklist("", options, style=style)]))  # no question: one change from the checkbox atom (more options)
     return result
 
 

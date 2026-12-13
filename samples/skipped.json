@@ -72,24 +72,24 @@
     "reason": "AsciiDoc has no side-by-side layout"
   },
   {
-    "case": "page-script-latin-pptx",
-    "reason": "PPTX cases hold a title, text and tables"
+    "case": "page-script-latin-csv",
+    "reason": "CSV tables have exactly one header row and no layout"
   },
   {
-    "case": "page-script-latin-diacritics-pptx",
-    "reason": "PPTX cases hold a title, text and tables"
+    "case": "page-script-latin-diacritics-csv",
+    "reason": "CSV tables have exactly one header row and no layout"
   },
   {
-    "case": "page-script-cyrillic-pptx",
-    "reason": "PPTX cases hold a title, text and tables"
+    "case": "page-script-cyrillic-csv",
+    "reason": "CSV tables have exactly one header row and no layout"
   },
   {
-    "case": "page-script-greek-pptx",
-    "reason": "PPTX cases hold a title, text and tables"
+    "case": "page-script-greek-csv",
+    "reason": "CSV tables have exactly one header row and no layout"
   },
   {
-    "case": "page-script-cjk-pptx",
-    "reason": "PPTX cases hold a title, text and tables"
+    "case": "page-script-cjk-csv",
+    "reason": "CSV tables have exactly one header row and no layout"
   },
   {
     "case": "page-script-arabic-pdf",
@@ -100,8 +100,8 @@
     "reason": "arabic needs text shaping that the PDF generator can't do (deferred)"
   },
   {
-    "case": "page-script-arabic-pptx",
-    "reason": "PPTX cases hold a title, text and tables"
+    "case": "page-script-arabic-csv",
+    "reason": "CSV tables have exactly one header row and no layout"
   },
   {
     "case": "page-script-devanagari-pdf",
@@ -112,8 +112,8 @@
     "reason": "devanagari needs text shaping that the PDF generator can't do (deferred)"
   },
   {
-    "case": "page-script-devanagari-pptx",
-    "reason": "PPTX cases hold a title, text and tables"
+    "case": "page-script-devanagari-csv",
+    "reason": "CSV tables have exactly one header row and no layout"
   },
   {
     "case": "heading-depth-6-html",
@@ -248,16 +248,12 @@
     "reason": "reportlab cannot write annotation replies"
   },
   {
-    "case": "composition-table-cell-plain-text-xlsx",
-    "reason": "XLSX cases hold only tables"
-  },
-  {
     "case": "composition-table-cell-formatted-text-pptx",
     "reason": "PPTX table cells hold text only"
   },
   {
     "case": "composition-table-cell-formatted-text-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cells hold plain values only"
   },
   {
     "case": "composition-table-cell-formatted-text-csv",
@@ -269,7 +265,7 @@
   },
   {
     "case": "composition-table-cell-hyperlink-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cells hold plain values only"
   },
   {
     "case": "composition-table-cell-hyperlink-csv",
@@ -281,7 +277,7 @@
   },
   {
     "case": "composition-table-cell-list-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cells hold plain values only"
   },
   {
     "case": "composition-table-cell-list-md",
@@ -297,7 +293,7 @@
   },
   {
     "case": "composition-table-cell-checkbox-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cells hold plain values only"
   },
   {
     "case": "composition-table-cell-checkbox-md",
@@ -317,7 +313,7 @@
   },
   {
     "case": "composition-table-cell-picture-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cells hold plain values only"
   },
   {
     "case": "composition-table-cell-picture-md",
@@ -337,7 +333,7 @@
   },
   {
     "case": "composition-table-cell-formula-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cells hold plain values only"
   },
   {
     "case": "composition-table-cell-formula-md",
@@ -357,7 +353,7 @@
   },
   {
     "case": "composition-table-cell-code-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cells hold plain values only"
   },
   {
     "case": "composition-table-cell-code-md",
@@ -373,7 +369,7 @@
   },
   {
     "case": "composition-table-cell-footnote-ref-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cells hold plain values only"
   },
   {
     "case": "composition-table-cell-footnote-ref-html",
@@ -809,7 +805,7 @@
   },
   {
     "case": "composition-caption-plain-text-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cases hold charts, not pictures"
   },
   {
     "case": "composition-caption-plain-text-md",
@@ -825,7 +821,7 @@
   },
   {
     "case": "composition-caption-formatted-text-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cases hold charts, not pictures"
   },
   {
     "case": "composition-caption-formatted-text-md",
@@ -841,7 +837,7 @@
   },
   {
     "case": "composition-caption-hyperlink-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cases hold charts, not pictures"
   },
   {
     "case": "composition-caption-hyperlink-md",
@@ -857,7 +853,7 @@
   },
   {
     "case": "composition-caption-formula-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cases hold charts, not pictures"
   },
   {
     "case": "composition-caption-formula-md",
@@ -873,7 +869,7 @@
   },
   {
     "case": "composition-caption-footnote-ref-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cases hold charts, not pictures"
   },
   {
     "case": "composition-caption-footnote-ref-html",
@@ -1085,7 +1081,7 @@
   },
   {
     "case": "composition-chain-cell-list-checkbox-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cells hold plain values only"
   },
   {
     "case": "composition-chain-cell-list-checkbox-md",
@@ -1105,7 +1101,7 @@
   },
   {
     "case": "composition-chain-cell-list-hyperlink-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cells hold plain values only"
   },
   {
     "case": "composition-chain-cell-list-hyperlink-md",
@@ -1121,7 +1117,7 @@
   },
   {
     "case": "composition-chain-cell-table-checkbox-xlsx",
-    "reason": "XLSX cases hold only tables"
+    "reason": "XLSX cells hold plain values only"
   },
   {
     "case": "composition-chain-cell-table-checkbox-md",

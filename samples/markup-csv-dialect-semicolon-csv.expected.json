@@ -180,5 +180,9 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [
+    "markup-csv-dialect-comma-csv"
+  ],
+  "tier": 3
 }

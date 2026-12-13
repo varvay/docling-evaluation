@@ -1,0 +1,19 @@
+{
+  "case": "page-script-latin-pptx",
+  "feature": "page",
+  "axis": "script",
+  "level": "latin",
+  "rank": 0,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "text",
+      "text": "Costs fell in every region this quarter.",
+      "under_test": true
+    }
+  ],
+  "parents": [
+    "atom-text-0-pptx"
+  ],
+  "tier": 1
+}

@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path
 
 from generator.formats import asciidoc, csv, docx, html, image, md, pdf, pptx, xlsx
+from generator import links
 from generator.model import Unsupported, expected_spec
 from generator import catalog
 
@@ -66,8 +67,9 @@ def generate() -> None:
         except Unsupported as reason:
             skipped.append({"case": case.case_id, "reason": str(reason)})
             continue
+        generated.append(case)
+    for case in links.link(generated):
         (SAMPLES / f"{case.case_id}.expected.json").write_text(json.dumps(expected_spec(case), indent=2), encoding="utf-8")
-        generated.append(case.case_id)
     (SAMPLES / "skipped.json").write_text(json.dumps(skipped, indent=2), encoding="utf-8")
     print(f"generated {len(generated)} cases, skipped {len(skipped)} (see samples/skipped.json)")
 

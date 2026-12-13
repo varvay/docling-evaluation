@@ -235,5 +235,9 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [
+    "table-row-headers-none-xlsx"
+  ],
+  "tier": 2
 }

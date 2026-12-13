@@ -7,16 +7,6 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "table",
       "under_test": true,
       "num_rows": 3,
@@ -175,7 +165,7 @@
         }
       ],
       "parent": {
-        "element": 2,
+        "element": 0,
         "row": 1,
         "col": 1
       }
@@ -232,7 +222,7 @@
         }
       ],
       "parent": {
-        "element": 3,
+        "element": 1,
         "row": 1,
         "col": 1
       }
@@ -289,10 +279,14 @@
         }
       ],
       "parent": {
-        "element": 4,
+        "element": 2,
         "row": 1,
         "col": 1
       }
     }
-  ]
+  ],
+  "parents": [
+    "table-nesting-2-image"
+  ],
+  "tier": 4
 }

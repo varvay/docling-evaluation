@@ -7,16 +7,6 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "text",
       "text": "Operational expenditure across the northern region declined after the consolidation of two distribution centres.",
       "under_test": true
@@ -82,5 +72,10 @@
       "list": "chain",
       "order_free": true
     }
-  ]
+  ],
+  "parents": [
+    "composition-sidebar-list-image",
+    "composition-list-item-checkbox-image"
+  ],
+  "tier": 2
 }

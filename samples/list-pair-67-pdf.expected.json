@@ -7,16 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "list_item",
       "text": "Level 1 item 1: Confirm the revised delivery schedule with every regional warehouse manager.",
       "under_test": true,
@@ -84,5 +74,13 @@
     "font-size": "6",
     "font-style": "sans",
     "contrast": "grey-on-white"
-  }
+  },
+  "parents": [
+    "list-nesting-3-pdf",
+    "page-contrast-grey-on-white-pdf",
+    "page-font-size-6-pdf",
+    "page-font-style-sans-pdf",
+    "page-source-scanned-150-pdf"
+  ],
+  "tier": 5
 }

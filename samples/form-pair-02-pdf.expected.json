@@ -7,45 +7,34 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
+      "label": "text",
+      "text": "Name",
+      "under_test": true
     },
     {
       "label": "text",
-      "text": "Complete every field below and return the form to the regional office.",
-      "under_test": false
+      "text": "Employee ID",
+      "under_test": true
     },
     {
-      "label": "form",
-      "pairs": [
-        [
-          "Full name",
-          ""
-        ],
-        [
-          "Employee ID",
-          ""
-        ],
-        [
-          "Department",
-          ""
-        ],
-        [
-          "Start date",
-          ""
-        ],
-        [
-          "Office",
-          ""
-        ],
-        [
-          "Phone",
-          ""
-        ]
-      ],
-      "under_test": true,
-      "order_free": true
+      "label": "text",
+      "text": "Department",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Start date",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Office",
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Phone",
+      "under_test": true
     }
   ],
   "factors": {
@@ -58,5 +47,14 @@
     "font-size": "8",
     "font-style": "sans",
     "contrast": "grey-on-white"
-  }
+  },
+  "parents": [
+    "form-empty-fields-all-empty-pdf",
+    "form-key-value-layout-above-pdf",
+    "page-contrast-grey-on-white-pdf",
+    "page-font-size-8-pdf",
+    "page-font-style-sans-pdf",
+    "page-source-scanned-300-pdf"
+  ],
+  "tier": 4
 }

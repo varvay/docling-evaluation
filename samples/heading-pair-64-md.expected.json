@@ -7,11 +7,6 @@
   "format": "md",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "section_header",
       "text": "1 Level 1 Overview",
       "level": 1,
@@ -44,5 +39,9 @@
     "font-size": "11",
     "font-style": "serif",
     "contrast": "black-on-white"
-  }
+  },
+  "parents": [
+    "heading-depth-2-md"
+  ],
+  "tier": 4
 }

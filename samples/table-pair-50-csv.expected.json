@@ -1683,5 +1683,11 @@
     "font-size": "11",
     "font-style": "serif",
     "contrast": "black-on-white"
-  }
+  },
+  "parents": [
+    "table-cell-content-codes-csv",
+    "table-empty-cells-40-csv",
+    "table-size-10x15-csv"
+  ],
+  "tier": 6
 }

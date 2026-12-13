@@ -7,18 +7,8 @@
   "format": "html",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "list_item",
-      "text": "Level 1 item 1: Confirm the revised delivery schedule with every regional warehouse manager.",
+      "text": "Review supplier contracts",
       "under_test": true,
       "enumerated": true,
       "depth": 1,
@@ -63,7 +53,7 @@
     },
     {
       "label": "list_item",
-      "text": "Level 1 item 2: Update the risk register with the findings from the latest internal audit.",
+      "text": "Confirm delivery schedule",
       "under_test": true,
       "enumerated": true,
       "depth": 1,
@@ -72,12 +62,16 @@
     },
     {
       "label": "list_item",
-      "text": "Level 1 item 3: Prepare the training plan for the new inventory management system rollout.",
+      "text": "Update the risk register",
       "under_test": true,
       "enumerated": true,
       "depth": 1,
       "list": "list-1",
       "marker": "3."
     }
-  ]
+  ],
+  "parents": [
+    "list-marker-bullet-html"
+  ],
+  "tier": 3
 }

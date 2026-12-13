@@ -7,23 +7,13 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "Operating costs fell in every region during the quarter",
+      "text": "Costs fell in every region this quarter.",
       "under_test": false
     },
     {
       "label": "footnote",
-      "text": "1 Figures are unaudited and may change after the year-end review.",
+      "text": "1 Figures are unaudited.",
       "under_test": true,
       "order_free": true
     }
@@ -38,5 +28,9 @@
     "font-size": "8",
     "font-style": "serif",
     "contrast": "black-on-white"
-  }
+  },
+  "parents": [
+    "page-font-size-8-pdf"
+  ],
+  "tier": 3
 }

@@ -31,5 +31,9 @@
       "under_test": true,
       "order_free": true
     }
-  ]
+  ],
+  "parents": [
+    "markup-pptx-structure-title-body-pptx"
+  ],
+  "tier": 2
 }

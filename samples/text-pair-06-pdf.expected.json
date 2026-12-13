@@ -7,11 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
       "label": "text",
       "text": "The new warehouse covers 1200 m2 of storage space this year.",
       "under_test": true,
@@ -37,5 +32,12 @@
     "font-size": "4",
     "font-style": "sans",
     "contrast": "grey-on-white"
-  }
+  },
+  "parents": [
+    "page-contrast-grey-on-white-pdf",
+    "page-font-size-4-pdf",
+    "page-font-style-sans-pdf",
+    "text-inline-superscript-pdf"
+  ],
+  "tier": 5
 }

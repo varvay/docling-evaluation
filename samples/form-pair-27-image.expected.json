@@ -7,45 +7,78 @@
   "format": "image",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "Complete every field below and return the form to the regional office.",
-      "under_test": false
-    },
-    {
-      "label": "form",
-      "pairs": [
-        [
-          "Full name",
-          "Jane Doe"
-        ],
-        [
-          "Employee ID",
-          "48213"
-        ],
-        [
-          "Department",
-          "Logistics"
-        ],
-        [
-          "Start date",
-          "14 March 2026"
-        ],
-        [
-          "Office",
-          "Northern Hub"
-        ],
-        [
-          "Phone",
-          "+44 20 7946 0123"
-        ]
-      ],
+      "label": "table",
       "under_test": true,
-      "order_free": true
+      "num_rows": 3,
+      "num_cols": 2,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "text": "Name Jane Doe",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "text": "Employee ID 48213",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "text": "Department Logistics",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "text": "Start date 14 March 2026",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "text": "Office Northern Hub",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "text": "Phone +44 20 7946 0123",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        }
+      ]
     }
   ],
   "factors": {
@@ -58,5 +91,15 @@
     "font-size": "4",
     "font-style": "sans",
     "contrast": "text-on-photo"
-  }
+  },
+  "parents": [
+    "form-key-value-layout-boxed-grid-image",
+    "page-contrast-text-on-photo-image",
+    "page-font-size-4-image",
+    "page-font-style-sans-image",
+    "page-noise-heavy-image",
+    "page-skew-3-image",
+    "page-source-scanned-300-image"
+  ],
+  "tier": 5
 }

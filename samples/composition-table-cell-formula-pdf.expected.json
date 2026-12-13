@@ -7,16 +7,6 @@
   "format": "pdf",
   "elements": [
     {
-      "label": "title",
-      "text": "Quarterly Operations Report",
-      "under_test": false
-    },
-    {
-      "label": "text",
-      "text": "This report summarises the operational figures collected during the last quarter across all regional offices.",
-      "under_test": false
-    },
-    {
       "label": "table",
       "under_test": true,
       "num_rows": 3,
@@ -128,12 +118,17 @@
       "text": "\\frac{a + b}{c}",
       "under_test": true,
       "container": {
-        "element": 2,
+        "element": 0,
         "kind": "cell",
         "row": 1,
         "col": 1
       },
       "order_free": true
     }
-  ]
+  ],
+  "parents": [
+    "atom-formula-0-pdf",
+    "atom-table-0-pdf"
+  ],
+  "tier": 1
 }

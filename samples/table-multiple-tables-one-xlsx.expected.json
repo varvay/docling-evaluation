@@ -180,5 +180,9 @@
       ],
       "judge_flags": false
     }
-  ]
+  ],
+  "parents": [
+    "atom-table-0-xlsx"
+  ],
+  "tier": 1
 }

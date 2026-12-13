@@ -46,12 +46,17 @@ def cases(feature: str, axis: str, levels: list[tuple[str, Callable[[str], list[
 
 
 def heading_depth_axis() -> list[Case]:
+    from generator.pyramid import HEADING as PAIR_HEADING, TEXT as PAIR_TEXT
+
     names = ["Overview", "Regions", "Offices", "Teams", "Projects", "Tasks"]
 
     def depth(levels: int) -> Callable[[str], list[Block]]:
         def build(fmt: str) -> list[Block]:
             blocks: list[Block] = [Title(REPORT_TITLE)]
             for level in range(1, levels + 1):
+                if level == 1:
+                    blocks += [Heading(PAIR_HEADING, level=1, under_test=True), Text(PAIR_TEXT)]  # the heading pair: depth 1 is that pair
+                    continue
                 blocks.append(Heading(f"Level {level} {names[level - 1]}", level=level, under_test=True))
                 blocks.append(Text(SENTENCES[level - 1]))
             return blocks
@@ -62,9 +67,11 @@ def heading_depth_axis() -> list[Case]:
 
 
 def heading_cue_axis() -> list[Case]:
+    from generator.pyramid import HEADING as PAIR_HEADING, TEXT as PAIR_TEXT
+
     def cue(style: str) -> Callable[[str], list[Block]]:
-        text = "2 Regional Summary" if style.startswith("numbered") else "Regional Summary"
-        return lambda fmt: [Title(REPORT_TITLE), Text(REPORT_INTRO), Heading(text, level=1, under_test=True, cue=style), Text(SENTENCES[0])]
+        text = f"2 {PAIR_HEADING}" if style.startswith("numbered") else PAIR_HEADING
+        return lambda fmt: [Heading(text, level=1, under_test=True, cue=style), Text(PAIR_TEXT)]
 
     levels = [(style, cue(style)) for style in ["numbered-bold-large", "bold", "size", "numbered"]]
     return cases("heading", "cue", levels, LAYOUT_FORMATS)
