@@ -13,11 +13,11 @@
   },
   "atom-code-0-image": {
     "kind": "docling-limit",
-    "note": "The one-line code block is labelled text, and OCR alters its characters."
+    "note": "Short, plain-looking code is not recognised by the layout model (pattern 5): alone it is labelled text, under a paragraph the shaded box is read as a one-cell table. Recognised code in the earlier run was symbol-heavy or long."
   },
   "atom-code-0-pdf": {
     "kind": "docling-limit",
-    "note": "The one-line code block on a shaded box is labelled text, not code."
+    "note": "Short, plain-looking code is not recognised by the layout model (pattern 5): alone it is labelled text, under a paragraph the shaded box is read as a one-cell table. Recognised code in the earlier run was symbol-heavy or long."
   },
   "atom-formatted-text-0-image": {
     "kind": "docling-limit",
@@ -109,11 +109,11 @@
   },
   "pair-text-code-1-image": {
     "kind": "docling-limit",
-    "note": "The code block is merged into the paragraph, with OCR errors."
+    "note": "Short, plain-looking code is not recognised by the layout model (pattern 5): alone it is labelled text, under a paragraph the shaded box is read as a one-cell table. Recognised code in the earlier run was symbol-heavy or long."
   },
   "pair-text-code-1-pdf": {
     "kind": "docling-limit",
-    "note": "The code block is merged into the paragraph: each passes or degrades only alone, so the merge is caused by placing code next to text."
+    "note": "Short, plain-looking code is not recognised by the layout model (pattern 5): alone it is labelled text, under a paragraph the shaded box is read as a one-cell table. Recognised code in the earlier run was symbol-heavy or long."
   },
   "pair-text-footnote-1-image": {
     "kind": "docling-limit",

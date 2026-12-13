@@ -29,6 +29,13 @@ Decisions per pattern. Fixes found during the review are applied to the test set
 - **PDF and image (consistent):** Docling never outputs bold or italic. Its PDF pipeline sets formatting only for super- and subscript (the script-position step); it reads font weight from PDF font names but uses it only to rank heading levels. A missing capability, not a deliberate choice. Images cannot carry font weight through OCR.
 - **PPTX (inconsistent):** formatting and links were added in issue #4442 just before 2.158.0; runs inside longer text keep them, a wholly bold paragraph or a lone link does not. Listed as U1 to report upstream.
 
+### 5. Code blocks (`atom-code`, `pair-text-code`, PDF and image) — includes the re-check of pattern 1
+
+- With the shaded box fixed, the code no longer merges into the paragraph. Alone it is labelled `text`; under a paragraph the shaded bar is read as a one-cell table (image: "=" also lost).
+- Docling's docs: in PDF and image, code is found only by the layout model (`docling-layout-heron`, class "Code"); code enrichment only processes blocks already labelled code. No documented rule for what makes a region code.
+- Earlier run: 4 of 13 code cases recognised, identical in PDF and image: shell, Java, a 60-line block, and 3-line Python with `+=` in a list item. Not recognised: plain-looking Python, SQL, simple assignments, our one-line atom. Reading: the model recognises symbol-heavy (`{ } ; $ # +=`) or long code, not the font or the box.
+- **Agreed:** Docling limits; keep the shaded box as the code convention; add a code-style axis later (symbol-heavy vs plain, short vs long).
+
 ### 6. Formulas (`atom-formula`, `pair-text-formula`, PDF, image, HTML, Markdown)
 
 - PDF and image: no formula item is produced; the formula comes out as plain text ("a + b"). DOCX in the same baseline yields formula items, so Docling can label formulas when the source declares them. **Agreed: Docling limit.**

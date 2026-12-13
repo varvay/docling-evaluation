@@ -63,6 +63,9 @@ Everything not named by a case stays the same: the same text, typeface, size, sp
 
 ### Atoms and pairs
 
+> Planned (baseline review, pattern 5): a code-style difficulty axis — symbol-heavy vs plain-looking, short vs long — to measure what makes Docling's layout model recognise code.
+
+
 **Atoms** (level 0), each alone in a document:
 
 | Atom | Formats | In PDF and image, it looks like |
