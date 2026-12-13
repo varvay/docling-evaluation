@@ -1,0 +1,49 @@
+{
+  "case": "pair-cell-list-item-1-html",
+  "feature": "pair",
+  "axis": "cell-list-item",
+  "level": "1",
+  "rank": 12,
+  "format": "html",
+  "elements": [
+    {
+      "label": "table",
+      "under_test": true,
+      "num_rows": 1,
+      "num_cols": 1,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "text": "",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": true
+        }
+      ]
+    },
+    {
+      "label": "list_item",
+      "text": "Review supplier contracts",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "items",
+      "container": {
+        "element": 0,
+        "kind": "cell",
+        "row": 0,
+        "col": 0
+      },
+      "order_free": true
+    }
+  ],
+  "parents": [
+    "atom-table-0-html",
+    "atom-list-item-0-html"
+  ],
+  "tier": 1
+}

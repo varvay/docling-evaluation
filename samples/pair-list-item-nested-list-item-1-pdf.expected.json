@@ -1,0 +1,30 @@
+{
+  "case": "pair-list-item-nested-list-item-1-pdf",
+  "feature": "pair",
+  "axis": "list-item-nested-list-item",
+  "level": "1",
+  "rank": 13,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "list_item",
+      "text": "Review supplier contracts",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "items"
+    },
+    {
+      "label": "list_item",
+      "text": "Check the renewal dates",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 2,
+      "list": "nested"
+    }
+  ],
+  "parents": [
+    "atom-list-item-0-pdf"
+  ],
+  "tier": 1
+}

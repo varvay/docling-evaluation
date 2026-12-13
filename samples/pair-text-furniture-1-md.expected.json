@@ -1,0 +1,26 @@
+{
+  "case": "pair-text-furniture-1-md",
+  "feature": "pair",
+  "axis": "text-furniture",
+  "level": "1",
+  "rank": 11,
+  "format": "md",
+  "elements": [
+    {
+      "label": "text",
+      "text": "Costs fell in every region this quarter.",
+      "under_test": true
+    },
+    {
+      "label": "page_footer",
+      "text": "1",
+      "under_test": true,
+      "layer": "furniture",
+      "order_free": true
+    }
+  ],
+  "parents": [
+    "atom-text-0-md"
+  ],
+  "tier": 1
+}

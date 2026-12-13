@@ -347,7 +347,8 @@ def add_block(document, numbering: "Numbering", block, target=None) -> None:
     elif isinstance(block, Checklist):
         if block.style not in CHECK_GLYPHS:
             raise Unsupported("DOCX checklists are written with glyph characters here")
-        target.add_paragraph(block.question)
+        if block.question:
+            target.add_paragraph(block.question)
         checked_glyph, empty_glyph = CHECK_GLYPHS[block.style]
         for text, checked in block.options:
             target.add_paragraph(f"{checked_glyph if checked else empty_glyph} {text}")

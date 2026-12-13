@@ -1,0 +1,28 @@
+{
+  "case": "atom-formatted-text-0-asciidoc",
+  "feature": "atom",
+  "axis": "formatted-text",
+  "level": "0",
+  "rank": 8,
+  "format": "asciidoc",
+  "elements": [
+    {
+      "label": "text",
+      "text": "Costs fell in every region this quarter.",
+      "under_test": true,
+      "runs": [
+        {
+          "text": "Costs fell in every region this quarter.",
+          "bold": true,
+          "italic": false,
+          "underline": false,
+          "strikethrough": false,
+          "script": "baseline",
+          "link": null
+        }
+      ]
+    }
+  ],
+  "parents": [],
+  "tier": 0
+}

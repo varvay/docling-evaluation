@@ -1,0 +1,18 @@
+{
+  "case": "atom-code-0-image",
+  "feature": "atom",
+  "axis": "code",
+  "level": "0",
+  "rank": 2,
+  "format": "image",
+  "elements": [
+    {
+      "label": "code",
+      "text": "total = sum(costs)",
+      "language": null,
+      "under_test": true
+    }
+  ],
+  "parents": [],
+  "tier": 0
+}

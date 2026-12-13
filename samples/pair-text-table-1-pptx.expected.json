@@ -1,0 +1,39 @@
+{
+  "case": "pair-text-table-1-pptx",
+  "feature": "pair",
+  "axis": "text-table",
+  "level": "1",
+  "rank": 8,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "text",
+      "text": "Costs fell in every region this quarter.",
+      "under_test": true
+    },
+    {
+      "label": "table",
+      "under_test": true,
+      "num_rows": 1,
+      "num_cols": 1,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "text": "North 117",
+          "row_span": 1,
+          "col_span": 1,
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "nested": false
+        }
+      ]
+    }
+  ],
+  "parents": [
+    "atom-text-0-pptx",
+    "atom-table-0-pptx"
+  ],
+  "tier": 1
+}

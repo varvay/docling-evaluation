@@ -1,0 +1,18 @@
+{
+  "case": "atom-code-0-asciidoc",
+  "feature": "atom",
+  "axis": "code",
+  "level": "0",
+  "rank": 2,
+  "format": "asciidoc",
+  "elements": [
+    {
+      "label": "code",
+      "text": "total = sum(costs)",
+      "language": "python",
+      "under_test": true
+    }
+  ],
+  "parents": [],
+  "tier": 0
+}

@@ -131,7 +131,8 @@ def block_markup(block) -> str:
     elif isinstance(block, DefinitionList):
         parts.append("<dl>" + "".join(f"<dt>{html.escape(term)}</dt><dd>{html.escape(definition)}</dd>" for term, definition in block.pairs) + "</dl>")
     elif isinstance(block, Checklist):
-        parts.append(f"<p>{html.escape(block.question)}</p>")
+        if block.question:
+            parts.append(f"<p>{html.escape(block.question)}</p>")
         for index, (text, checked) in enumerate(block.options):
             if block.style == "glyphs":
                 parts.append(f"<p>{'☑' if checked else '☐'} {html.escape(text)}</p>")

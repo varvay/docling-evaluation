@@ -1,0 +1,17 @@
+{
+  "case": "atom-formula-0-pdf",
+  "feature": "atom",
+  "axis": "formula",
+  "level": "0",
+  "rank": 3,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "formula",
+      "text": "\\frac{a + b}{c}",
+      "under_test": true
+    }
+  ],
+  "parents": [],
+  "tier": 0
+}

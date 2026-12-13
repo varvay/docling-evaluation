@@ -1,0 +1,17 @@
+{
+  "case": "atom-text-0-html",
+  "feature": "atom",
+  "axis": "text",
+  "level": "0",
+  "rank": 0,
+  "format": "html",
+  "elements": [
+    {
+      "label": "text",
+      "text": "Costs fell in every region this quarter.",
+      "under_test": true
+    }
+  ],
+  "parents": [],
+  "tier": 0
+}

@@ -856,10 +856,6 @@
     "reason": "A CSV file holds exactly one table"
   },
   {
-    "case": "composition-caption-formula-pptx",
-    "reason": "PPTX text runs hold no formulas or footnotes"
-  },
-  {
     "case": "composition-caption-formula-xlsx",
     "reason": "XLSX cases hold only tables"
   },
@@ -874,10 +870,6 @@
   {
     "case": "composition-caption-formula-csv",
     "reason": "A CSV file holds exactly one table"
-  },
-  {
-    "case": "composition-caption-footnote-ref-pptx",
-    "reason": "PPTX text runs hold no formulas or footnotes"
   },
   {
     "case": "composition-caption-footnote-ref-xlsx",
@@ -1245,6 +1237,294 @@
   },
   {
     "case": "composition-chain-form-table-checkbox-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "atom-text-0-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "atom-text-0-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "atom-list-item-0-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "atom-list-item-0-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "atom-code-0-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "atom-code-0-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "atom-code-0-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "atom-formula-0-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "atom-formula-0-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "atom-formula-0-asciidoc",
+    "reason": "AsciiDoc has no rendering for Formula"
+  },
+  {
+    "case": "atom-formula-0-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "atom-picture-0-xlsx",
+    "reason": "XLSX cases hold charts, not pictures"
+  },
+  {
+    "case": "atom-picture-0-asciidoc",
+    "reason": "AsciiDoc has no rendering for Picture"
+  },
+  {
+    "case": "atom-picture-0-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "atom-table-0-md",
+    "reason": "Markdown tables have exactly one header row"
+  },
+  {
+    "case": "atom-table-0-csv",
+    "reason": "CSV tables have exactly one header row and no layout"
+  },
+  {
+    "case": "atom-checkbox-0-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "atom-checkbox-0-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "atom-checkbox-0-asciidoc",
+    "reason": "AsciiDoc has no rendering for Checklist"
+  },
+  {
+    "case": "atom-checkbox-0-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "atom-link-0-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "atom-link-0-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "atom-formatted-text-0-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "atom-formatted-text-0-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "atom-key-value-0-docx",
+    "reason": "DOCX has no rendering for Form"
+  },
+  {
+    "case": "atom-key-value-0-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "atom-key-value-0-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "atom-key-value-0-html",
+    "reason": "HTML has no rendering for Form"
+  },
+  {
+    "case": "atom-key-value-0-md",
+    "reason": "Markdown has no rendering for Form"
+  },
+  {
+    "case": "atom-key-value-0-asciidoc",
+    "reason": "AsciiDoc has no rendering for Form"
+  },
+  {
+    "case": "atom-key-value-0-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-text-text-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-text-text-1-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-title-text-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-title-text-1-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-heading-text-1-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "pair-heading-text-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-heading-text-1-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-text-list-item-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-text-list-item-1-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-list-item-list-item-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-list-item-list-item-1-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-text-code-1-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "pair-text-code-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-text-code-1-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-text-formula-1-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "pair-text-formula-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-text-formula-1-asciidoc",
+    "reason": "AsciiDoc has no rendering for Formula"
+  },
+  {
+    "case": "pair-text-formula-1-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-text-inline-formula-1-pptx",
+    "reason": "PPTX text runs hold no formulas or footnotes"
+  },
+  {
+    "case": "pair-text-inline-formula-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-text-inline-formula-1-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-text-table-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-text-table-1-md",
+    "reason": "Markdown tables have exactly one header row"
+  },
+  {
+    "case": "pair-text-table-1-csv",
+    "reason": "CSV tables have exactly one header row and no layout"
+  },
+  {
+    "case": "pair-picture-caption-1-xlsx",
+    "reason": "XLSX cases hold charts, not pictures"
+  },
+  {
+    "case": "pair-picture-caption-1-md",
+    "reason": "Markdown pictures have no caption and are raster only"
+  },
+  {
+    "case": "pair-picture-caption-1-asciidoc",
+    "reason": "AsciiDoc has no rendering for Picture"
+  },
+  {
+    "case": "pair-picture-caption-1-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-text-footnote-1-pptx",
+    "reason": "PPTX cases hold a title, text and tables"
+  },
+  {
+    "case": "pair-text-footnote-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-text-footnote-1-html",
+    "reason": "HTML has no rendering for Notes"
+  },
+  {
+    "case": "pair-text-footnote-1-asciidoc",
+    "reason": "AsciiDoc has no rendering for Notes"
+  },
+  {
+    "case": "pair-text-footnote-1-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-text-furniture-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-text-furniture-1-csv",
+    "reason": "A CSV file holds exactly one table"
+  },
+  {
+    "case": "pair-cell-list-item-1-pptx",
+    "reason": "PPTX table cells hold text only"
+  },
+  {
+    "case": "pair-cell-list-item-1-xlsx",
+    "reason": "XLSX cells hold plain values only"
+  },
+  {
+    "case": "pair-cell-list-item-1-md",
+    "reason": "Markdown tables have exactly one header row"
+  },
+  {
+    "case": "pair-cell-list-item-1-csv",
+    "reason": "CSV has no spans, nesting, row headers or multi-line cells here"
+  },
+  {
+    "case": "pair-list-item-nested-list-item-1-xlsx",
+    "reason": "XLSX cases hold only tables"
+  },
+  {
+    "case": "pair-list-item-nested-list-item-1-csv",
     "reason": "A CSV file holds exactly one table"
   }
 ]

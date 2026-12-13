@@ -446,6 +446,8 @@ class Case:
     expected_blocks: list[Block] | None = None
     furniture: Furniture = field(default_factory=Furniture)
     factors: dict[str, str] | None = None
+    parents: list[str] | None = None
+    tier: int | None = None
 
     @property
     def case_id(self) -> str:
@@ -572,6 +574,7 @@ def expected_spec(case: Case) -> dict:
         "format": case.fmt,
         "elements": format_conventions(number_footnotes(block_elements(case.expected_blocks if case.expected_blocks is not None else case.blocks)) + furniture_elements(case), case.fmt),
         **({"factors": case.factors} if case.factors is not None else {}),
+        **({"parents": case.parents, "tier": case.tier} if case.tier is not None else {}),
     }
 
 
@@ -683,7 +686,8 @@ def block_elements(blocks: list[Block]) -> list[dict]:
         elif isinstance(block, Form):
             elements.append({"label": "form", "pairs": [list(pair) for pair in block.pairs], "under_test": True, "order_free": True})
         elif isinstance(block, Checklist):
-            elements.append({"label": "text", "text": block.question, "under_test": False})
+            if block.question:
+                elements.append({"label": "text", "text": block.question, "under_test": False})
             elements.append({"label": "checkbox_group", "options": [{"text": text, "checked": checked} for text, checked in block.options], "under_test": True, "order_free": True})
         elif isinstance(block, Formula):
             elements.append({"label": "formula", "text": block.latex, "under_test": block.under_test})

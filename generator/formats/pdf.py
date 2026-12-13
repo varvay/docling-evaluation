@@ -381,7 +381,8 @@ def block_flowables(block, styles: Styles) -> list[Flowable]:
         rows = [[PdfParagraph(html.escape(f"{name}:"), styles.body), TextField(name.replace(" ", "_").lower(), value, 220, 16)] for name, value in block.fields]
         return [PdfTable(rows, colWidths=[120, 240], style=TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")])), Spacer(0, 8)]
     if isinstance(block, Checklist):
-        return [PdfParagraph(html.escape(block.question), styles.body), checklist_table(block, styles), Spacer(0, 8)]
+        question = [PdfParagraph(html.escape(block.question), styles.body)] if block.question else []
+        return question + [checklist_table(block, styles), Spacer(0, 8)]
     if isinstance(block, Notes):
         return notes_flowables(block, styles)
     if isinstance(block, Contents):

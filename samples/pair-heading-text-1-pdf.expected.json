@@ -1,0 +1,25 @@
+{
+  "case": "pair-heading-text-1-pdf",
+  "feature": "pair",
+  "axis": "heading-text",
+  "level": "1",
+  "rank": 2,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "section_header",
+      "text": "Regional results",
+      "level": 1,
+      "under_test": true
+    },
+    {
+      "label": "text",
+      "text": "Costs fell in every region this quarter.",
+      "under_test": true
+    }
+  ],
+  "parents": [
+    "atom-text-0-pdf"
+  ],
+  "tier": 1
+}

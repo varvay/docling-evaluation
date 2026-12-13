@@ -1,0 +1,21 @@
+{
+  "case": "pair-text-inline-formula-1-pdf",
+  "feature": "pair",
+  "axis": "text-inline-formula",
+  "level": "1",
+  "rank": 7,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "formula",
+      "text": "\\frac{a + b}{c}",
+      "under_test": true,
+      "order_free": true
+    }
+  ],
+  "parents": [
+    "atom-text-0-pdf",
+    "atom-formula-0-pdf"
+  ],
+  "tier": 1
+}

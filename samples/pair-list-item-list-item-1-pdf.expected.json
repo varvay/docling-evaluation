@@ -1,0 +1,30 @@
+{
+  "case": "pair-list-item-list-item-1-pdf",
+  "feature": "pair",
+  "axis": "list-item-list-item",
+  "level": "1",
+  "rank": 4,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "list_item",
+      "text": "Review supplier contracts",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "items"
+    },
+    {
+      "label": "list_item",
+      "text": "Confirm delivery schedule",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "items"
+    }
+  ],
+  "parents": [
+    "atom-list-item-0-pdf"
+  ],
+  "tier": 1
+}

@@ -1,0 +1,20 @@
+{
+  "case": "atom-list-item-0-image",
+  "feature": "atom",
+  "axis": "list-item",
+  "level": "0",
+  "rank": 1,
+  "format": "image",
+  "elements": [
+    {
+      "label": "list_item",
+      "text": "Review supplier contracts",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "items"
+    }
+  ],
+  "parents": [],
+  "tier": 0
+}

@@ -1,0 +1,18 @@
+{
+  "case": "atom-code-0-pdf",
+  "feature": "atom",
+  "axis": "code",
+  "level": "0",
+  "rank": 2,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "code",
+      "text": "total = sum(costs)",
+      "language": null,
+      "under_test": true
+    }
+  ],
+  "parents": [],
+  "tier": 0
+}

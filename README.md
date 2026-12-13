@@ -21,7 +21,7 @@ Every test document is synthetic and built by code, so the correct extraction is
 
 Every test set goes through two kinds of run:
 
-1. **Baseline.** The lowest level of every axis in every format, plus one known-answer case per grading rule (`generator/baseline.py`). It checks our own understanding of Docling's output (the expectations, the generator and the grader), and is iterated until every non-pass is explained.
+1. **Baseline.** The bottom of the pyramid (SCENARIOS.md, Structure): every atom (one element alone in a document) and every pair (two atoms, or an atom with its context), in every format (`generator/pyramid.py`). Each pair is compared with its parent atoms. The baseline checks our own understanding of Docling's output (the expectations, the generator and the grader), and is iterated until every non-pass is explained.
    ```sh
    uv run baseline.py local                      # markup formats, on this machine, in seconds (no models)
    uv run kaggle/remote.py push --baseline       # PDF and image baseline cases on Kaggle, default settings

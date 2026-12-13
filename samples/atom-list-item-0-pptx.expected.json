@@ -1,0 +1,20 @@
+{
+  "case": "atom-list-item-0-pptx",
+  "feature": "atom",
+  "axis": "list-item",
+  "level": "0",
+  "rank": 1,
+  "format": "pptx",
+  "elements": [
+    {
+      "label": "list_item",
+      "text": "Review supplier contracts",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "items"
+    }
+  ],
+  "parents": [],
+  "tier": 0
+}

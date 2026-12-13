@@ -1,0 +1,23 @@
+{
+  "case": "atom-checkbox-0-docx",
+  "feature": "atom",
+  "axis": "checkbox",
+  "level": "0",
+  "rank": 6,
+  "format": "docx",
+  "elements": [
+    {
+      "label": "checkbox_group",
+      "options": [
+        {
+          "text": "Signed contract",
+          "checked": true
+        }
+      ],
+      "under_test": true,
+      "order_free": true
+    }
+  ],
+  "parents": [],
+  "tier": 0
+}

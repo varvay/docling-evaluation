@@ -1,0 +1,28 @@
+{
+  "case": "atom-link-0-md",
+  "feature": "atom",
+  "axis": "link",
+  "level": "0",
+  "rank": 7,
+  "format": "md",
+  "elements": [
+    {
+      "label": "text",
+      "text": "operations portal",
+      "under_test": true,
+      "runs": [
+        {
+          "text": "operations portal",
+          "bold": false,
+          "italic": false,
+          "underline": false,
+          "strikethrough": false,
+          "script": "baseline",
+          "link": "https://example.com/operations"
+        }
+      ]
+    }
+  ],
+  "parents": [],
+  "tier": 0
+}

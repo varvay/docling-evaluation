@@ -1,0 +1,20 @@
+{
+  "case": "atom-list-item-0-asciidoc",
+  "feature": "atom",
+  "axis": "list-item",
+  "level": "0",
+  "rank": 1,
+  "format": "asciidoc",
+  "elements": [
+    {
+      "label": "list_item",
+      "text": "Review supplier contracts",
+      "under_test": true,
+      "enumerated": false,
+      "depth": 1,
+      "list": "items"
+    }
+  ],
+  "parents": [],
+  "tier": 0
+}

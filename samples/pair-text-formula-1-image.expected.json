@@ -1,0 +1,25 @@
+{
+  "case": "pair-text-formula-1-image",
+  "feature": "pair",
+  "axis": "text-formula",
+  "level": "1",
+  "rank": 6,
+  "format": "image",
+  "elements": [
+    {
+      "label": "text",
+      "text": "Costs fell in every region this quarter.",
+      "under_test": true
+    },
+    {
+      "label": "formula",
+      "text": "\\frac{a + b}{c}",
+      "under_test": true
+    }
+  ],
+  "parents": [
+    "atom-text-0-image",
+    "atom-formula-0-image"
+  ],
+  "tier": 1
+}

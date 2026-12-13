@@ -1,0 +1,26 @@
+{
+  "case": "pair-text-code-1-pdf",
+  "feature": "pair",
+  "axis": "text-code",
+  "level": "1",
+  "rank": 5,
+  "format": "pdf",
+  "elements": [
+    {
+      "label": "text",
+      "text": "Costs fell in every region this quarter.",
+      "under_test": true
+    },
+    {
+      "label": "code",
+      "text": "total = sum(costs)",
+      "language": null,
+      "under_test": true
+    }
+  ],
+  "parents": [
+    "atom-text-0-pdf",
+    "atom-code-0-pdf"
+  ],
+  "tier": 1
+}

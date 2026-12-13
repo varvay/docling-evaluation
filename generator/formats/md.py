@@ -96,7 +96,7 @@ def block_lines(block) -> list[str]:
     elif isinstance(block, Checklist):
         if block.style != "glyphs":
             raise Unsupported("Markdown checklists are task lists only")
-        lines += [block.question, ""] + [f"- [{'x' if checked else ' '}] {text}" for text, checked in block.options] + [""]
+        lines += ([block.question, ""] if block.question else []) + [f"- [{'x' if checked else ' '}] {text}" for text, checked in block.options] + [""]
     elif isinstance(block, CodeBlock):
         lines += [f"```{block.language or ''}"] + block.code.split("\n") + ["```", ""]
     elif isinstance(block, Notes):

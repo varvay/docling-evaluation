@@ -1,0 +1,21 @@
+{
+  "case": "pair-text-inline-formula-1-html",
+  "feature": "pair",
+  "axis": "text-inline-formula",
+  "level": "1",
+  "rank": 7,
+  "format": "html",
+  "elements": [
+    {
+      "label": "formula",
+      "text": "\\frac{a + b}{c}",
+      "under_test": true,
+      "order_free": true
+    }
+  ],
+  "parents": [
+    "atom-text-0-html",
+    "atom-formula-0-html"
+  ],
+  "tier": 1
+}

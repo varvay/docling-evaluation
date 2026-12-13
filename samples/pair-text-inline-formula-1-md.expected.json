@@ -1,0 +1,21 @@
+{
+  "case": "pair-text-inline-formula-1-md",
+  "feature": "pair",
+  "axis": "text-inline-formula",
+  "level": "1",
+  "rank": 7,
+  "format": "md",
+  "elements": [
+    {
+      "label": "formula",
+      "text": "\\frac{a + b}{c}",
+      "under_test": true,
+      "order_free": true
+    }
+  ],
+  "parents": [
+    "atom-text-0-md",
+    "atom-formula-0-md"
+  ],
+  "tier": 1
+}
