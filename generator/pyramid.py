@@ -91,6 +91,7 @@ PAIRS: dict[str, tuple[Callable[[], list[Block]], list[str]]] = {
 }
 
 FURNITURE_PAIRS = {"text-furniture": Furniture(mode="page-number", pages=1)}
+PAIR_FORMATS = {"text-furniture": {"pdf", "image", "docx"}, "picture-caption": set(ALL_FORMATS) - {"pptx"}}
 
 
 def case_id(tier: str, name: str, fmt: str) -> str:
@@ -103,7 +104,7 @@ def all_cases() -> list[Case]:
         for fmt in ALL_FORMATS:
             cases.append(Case(ATOM, name, "0", rank, fmt, build(), parents=[], tier=0))
     for rank, (name, (build, atoms)) in enumerate(PAIRS.items()):
-        for fmt in ALL_FORMATS:
+        for fmt in [fmt for fmt in ALL_FORMATS if fmt in PAIR_FORMATS.get(name, set(ALL_FORMATS))]:
             parents = [case_id(ATOM, atom, fmt) for atom in atoms]
             furniture = FURNITURE_PAIRS.get(name, Furniture())
             cases.append(Case(PAIR, name, "1", rank, fmt, build(), furniture=furniture, parents=parents, tier=1))

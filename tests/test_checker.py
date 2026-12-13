@@ -461,3 +461,11 @@ def test_content_merged_with_ocr_noise_is_still_reported_as_merged():
     code = {"label": "code", "text": "def audit(regions):\n    for region in regions:\n        report(region)", "language": None, "under_test": True}
     result = judge(spec(title(), text(INTRO, under_test=False), code), document)
     assert "merged" in result.kinds, result.reasons
+
+
+def test_a_table_whose_only_cell_holds_content_is_matched_by_shape():
+    document = document_with()
+    document.add_table(data=grid([["x"]]))
+    table = expected_table([["x"]])
+    table["cells"][0]["text"], table["cells"][0]["nested"] = "", True
+    assert check.table_match_score(table, check.flatten(document)[-1]) == 1.0

@@ -1,458 +1,98 @@
 {
-  "baseline-none-0-image": {
+  "atom-checkbox-0-docx": {
     "kind": "docling-limit",
-    "note": "The title is labelled section_header in PDF and image."
+    "note": "The ☑ glyph stays inside text; no checkbox_selected label."
   },
-  "baseline-none-0-pdf": {
+  "atom-checkbox-0-html": {
     "kind": "docling-limit",
-    "note": "The title is labelled section_header in PDF and image."
+    "note": "The ☑ glyph stays inside text; no checkbox_selected label."
   },
-  "code-indentation-flat-image": {
+  "atom-checkbox-0-md": {
     "kind": "docling-limit",
-    "note": "On the scan the code block is merged into the paragraph above it, with OCR errors."
+    "note": "The task-list item's checked state ([x]) is lost."
   },
-  "code-indentation-flat-pdf": {
+  "atom-formatted-text-0-pptx": {
     "kind": "docling-limit",
-    "note": "On the PDF page, Docling's layout model merges this block into a neighbouring region (FINDINGS: Fonts change the layout)."
+    "note": "The bold run in the slide comes out without bold formatting."
   },
-  "code-language-python-image": {
+  "atom-formula-0-html": {
     "kind": "docling-limit",
-    "note": "On the scan the code block is merged into the paragraph above it, with OCR errors."
+    "note": "MathML is not read: the formula is lost."
   },
-  "code-language-python-pdf": {
+  "atom-formula-0-md": {
     "kind": "docling-limit",
-    "note": "On the PDF page, Docling's layout model merges this block into a neighbouring region (FINDINGS: Fonts change the layout)."
+    "note": "The $$…$$ formula comes out as text, not a formula item."
   },
-  "code-length-5-lines-image": {
+  "atom-link-0-pptx": {
     "kind": "docling-limit",
-    "note": "On the scan the code block is merged into the paragraph above it, with OCR errors."
+    "note": "The hyperlink on the slide text is not kept."
   },
-  "code-length-5-lines-pdf": {
+  "atom-table-0-asciidoc": {
     "kind": "docling-limit",
-    "note": "On the PDF page, Docling's layout model merges this block into a neighbouring region (FINDINGS: Fonts change the layout)."
+    "note": "The single cell is flagged as a column header although the table declares no header row."
   },
-  "composition-caption-plain-text-docx": {
-    "kind": "docling-limit",
-    "note": "The DOCX paragraph uses Word's Caption style, so the source declares a caption. Docling labels it text and does not link it from the picture's captions (SCHEMA.md: caption, floating item captions)."
-  },
-  "composition-caption-plain-text-image": {
-    "kind": "docling-limit",
-    "note": "On the scan the picture is not detected, and its caption is labelled section_header."
-  },
-  "composition-caption-plain-text-pdf": {
-    "kind": "docling-limit",
-    "note": "The caption is not labelled caption or not linked from its picture."
-  },
-  "composition-chain-cell-list-checkbox-docx": {
-    "kind": "docling-limit",
-    "note": "The checkbox glyphs stay inside text; Docling does not emit checkbox_selected/checkbox_unselected for them."
-  },
-  "composition-chain-cell-list-checkbox-html": {
-    "kind": "docling-limit",
-    "note": "The list inside the cell is merged into the cell text instead of being held by a rich cell's ref; the checkbox glyphs stay inside text."
-  },
-  "composition-chain-cell-list-checkbox-image": {
-    "kind": "docling-limit",
-    "note": "The nested list is flattened into the cell text, and on the scan the checkbox options are lost."
-  },
-  "composition-chain-cell-list-checkbox-pdf": {
-    "kind": "docling-limit",
-    "note": "The nested list is flattened into the cell text; checkbox states stay as glyphs inside text."
-  },
-  "composition-chain-cell-list-hyperlink-asciidoc": {
-    "kind": "docling-limit",
-    "note": "The source uses an AsciiDoc rich cell (a|) holding a list; Docling flattens it into the cell text. It has no rich-cell support for AsciiDoc."
-  },
-  "composition-chain-item-list-code-md": {
-    "kind": "docling-limit",
-    "note": "The fenced code block is indented inside the list item (valid CommonMark); Docling places it beside the item instead of as the item's child."
-  },
-  "composition-footnote-plain-text-image": {
-    "kind": "docling-limit",
-    "note": "On the scan the footnote at the page bottom is not extracted."
-  },
-  "composition-footnote-plain-text-md": {
-    "kind": "docling-limit",
-    "note": "Markdown [^1] footnote definitions come out as text, not footnote."
-  },
-  "composition-footnote-plain-text-pdf": {
-    "kind": "docling-limit",
-    "note": "Footnotes on PDF and image pages are labelled text, not footnote."
-  },
-  "composition-form-region-plain-text-image": {
-    "kind": "docling-limit",
-    "note": "The framed region is read as a table, so its content sits inside table cells."
-  },
-  "composition-form-region-plain-text-pdf": {
-    "kind": "docling-limit",
-    "note": "The framed region is read as a table, so its content sits inside table cells."
-  },
-  "composition-heading-plain-text-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
-  },
-  "composition-list-item-plain-text-asciidoc": {
-    "kind": "docling-limit",
-    "note": "The paragraph is attached with an AsciiDoc list continuation (+); Docling ends the list there, so the paragraph is not the item's child and the list is split."
-  },
-  "composition-list-item-plain-text-docx": {
-    "kind": "docling-limit",
-    "note": "The paragraph is an indented List Paragraph without numbering under the item; Docling ends the list there instead of attaching it to the item."
-  },
-  "composition-list-item-plain-text-html": {
-    "kind": "docling-limit",
-    "note": "The <p> inside the <li> is merged into the item's own text instead of becoming a child of the item."
-  },
-  "composition-list-item-plain-text-image": {
-    "kind": "docling-limit",
-    "note": "The paragraph under the item ends the list instead of being the item's child, and OCR adds text errors."
-  },
-  "composition-list-item-plain-text-md": {
-    "kind": "docling-limit",
-    "note": "The indented paragraph of a loose list item (valid CommonMark) is placed beside the item, not as its child."
-  },
-  "composition-list-item-plain-text-pdf": {
-    "kind": "docling-limit",
-    "note": "The paragraph under the item ends the list instead of being the item's child."
-  },
-  "composition-sidebar-plain-text-image": {
-    "kind": "docling-limit",
-    "note": "On the scanned page, the block is merged into a neighbouring region and OCR adds text errors."
-  },
-  "composition-sidebar-plain-text-pdf": {
-    "kind": "docling-limit",
-    "note": "On the PDF page, Docling's layout model merges this block into a neighbouring region (FINDINGS: Fonts change the layout)."
-  },
-  "composition-table-cell-plain-text-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
-  },
-  "form-checkbox-glyphs-docx": {
-    "kind": "docling-limit",
-    "note": "The ☑/☐ glyphs stay inside text; no checkbox labels."
-  },
-  "form-checkbox-glyphs-html": {
-    "kind": "docling-limit",
-    "note": "The ☑/☐ glyphs stay inside text; no checkbox labels."
-  },
-  "form-checkbox-glyphs-image": {
-    "kind": "docling-limit",
-    "note": "On the scan the ☑/☐ glyphs are not read, so every checked state is lost."
-  },
-  "form-checkbox-glyphs-md": {
-    "kind": "docling-limit",
-    "note": "GitHub task-list items ([x], [ ]) lose their checked state."
-  },
-  "form-checkbox-glyphs-pdf": {
-    "kind": "docling-limit",
-    "note": "Checkbox states stay as glyphs inside text; nested content is flattened into its container."
-  },
-  "form-empty-fields-all-filled-image": {
-    "kind": "docling-limit",
-    "note": "Every key and value is extracted, but only as text: no key-value graph."
-  },
-  "form-empty-fields-all-filled-pdf": {
-    "kind": "docling-limit",
-    "note": "Every key and value is extracted, but only as text: no key-value graph."
-  },
-  "form-key-value-layout-inline-image": {
-    "kind": "docling-limit",
-    "note": "Every key and value is extracted, but only as text: no key-value graph."
-  },
-  "form-key-value-layout-inline-pdf": {
-    "kind": "docling-limit",
-    "note": "Every key and value is extracted, but only as text: no key-value graph."
-  },
-  "formula-complexity-a-plus-b-html": {
-    "kind": "docling-limit",
-    "note": "MathML is split into one text item per token; Docling does not read MathML as a formula."
-  },
-  "formula-complexity-a-plus-b-image": {
-    "kind": "docling-limit",
-    "note": "The formula comes out as text, not a formula item."
-  },
-  "formula-complexity-a-plus-b-md": {
-    "kind": "docling-limit",
-    "note": "The $…$ formula stays as LaTeX inside the text instead of a formula item."
-  },
-  "formula-complexity-a-plus-b-pdf": {
-    "kind": "docling-limit",
-    "note": "The formula comes out as text, not a formula item."
-  },
-  "formula-placement-display-html": {
-    "kind": "docling-limit",
-    "note": "Display MathML is lost entirely."
-  },
-  "formula-placement-display-image": {
-    "kind": "docling-limit",
-    "note": "The display formula comes out as partial text 'a + b' instead of a formula."
-  },
-  "formula-placement-display-md": {
-    "kind": "docling-limit",
-    "note": "The $$…$$ display formula comes out as text, not formula."
-  },
-  "formula-placement-display-pdf": {
-    "kind": "docling-limit",
-    "note": "The display formula, drawn as an image, comes out as partial text 'a + b' instead of a formula."
-  },
-  "heading-depth-3-pdf": {
-    "kind": "docling-limit",
-    "note": "Heading levels are flat (all level 1) under default settings; the structure configuration restores them."
-  },
-  "list-item-body-multi-paragraph-md": {
-    "kind": "docling-limit",
-    "note": "The second paragraph of a loose list item is not attached to the item."
-  },
-  "list-item-body-one-line-asciidoc": {
-    "kind": "docling-limit",
-    "note": "The numbered list's markers are empty; the schema's marker is the item's marker as the source shows it (1., 2., 3.)."
-  },
-  "list-item-body-one-line-html": {
-    "kind": "docling-limit",
-    "note": "The <ol> items' markers are empty; the schema's marker is the item's marker as the source shows it (1., 2., 3.)."
-  },
-  "list-item-body-one-line-image": {
-    "kind": "docling-limit",
-    "note": "OCR text errors, and the numbered list's markers are empty."
-  },
-  "list-marker-bullet-image": {
-    "kind": "docling-limit",
-    "note": "On the scan the list items are merged into neighbouring text or lost, with OCR errors."
+  "atom-table-0-docx": {
+    "kind": "open",
+    "note": "Docling's DOCX reader treats a one-cell table as a layout box by design (\"a table of only 1 cell, we consider it furniture\") and outputs its text as a paragraph. The file declares a table; Word users also use one-cell tables as boxes. Decide: expect a table, or accept a paragraph for a one-cell DOCX table."
   },
-  "list-marker-bullet-pdf": {
+  "atom-table-0-pptx": {
     "kind": "docling-limit",
-    "note": "On the PDF page, Docling's layout model merges this block into a neighbouring region (FINDINGS: Fonts change the layout)."
+    "note": "The single cell is flagged as a column header although the table declares no header row."
   },
-  "list-nesting-1-image": {
+  "pair-cell-list-item-1-asciidoc": {
     "kind": "docling-limit",
-    "note": "On the scan the list items are merged into neighbouring text or lost, with OCR errors."
+    "note": "The list in the a| cell is flattened into the cell text (no rich cell), and the single cell is flagged as a header."
   },
-  "list-nesting-1-pdf": {
-    "kind": "docling-limit",
-    "note": "On the PDF page, Docling's layout model merges this block into a neighbouring region (FINDINGS: Fonts change the layout)."
-  },
-  "list-numbering-continuous-asciidoc": {
-    "kind": "docling-limit",
-    "note": "The numbered list's markers are empty."
-  },
-  "list-numbering-continuous-html": {
-    "kind": "docling-limit",
-    "note": "The <ol> items' markers are empty."
-  },
-  "list-numbering-continuous-image": {
-    "kind": "docling-limit",
-    "note": "OCR text errors, and the numbered list's markers are empty."
-  },
-  "list-page-break-none-image": {
-    "kind": "docling-limit",
-    "note": "OCR text errors, and the numbered list's markers are empty."
-  },
-  "markup-comments-one-pdf": {
-    "kind": "docling-limit",
-    "note": "PDF comment annotations are not extracted."
-  },
-  "markup-construct-admonition-asciidoc": {
-    "kind": "docling-limit",
-    "note": "The NOTE: admonition syntax is kept literally in the text."
-  },
-  "markup-construct-form-fields-pdf": {
-    "kind": "docling-limit",
-    "note": "Every key and value is extracted, but only as text: no key-value graph."
-  },
-  "markup-xlsx-cells-hidden-rows-xlsx": {
-    "kind": "docling-limit",
-    "note": "A row hidden in the sheet is included in the table; the schema has no per-row hidden layer, so the ideal table leaves it out."
-  },
-  "page-contrast-black-on-white-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
-  },
-  "page-font-size-11-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
-  },
-  "page-font-style-serif-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
-  },
-  "page-noise-none-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
-  },
-  "page-page-rotation-0-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
-  },
-  "page-script-latin-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
-  },
-  "page-skew-0-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
+  "pair-cell-list-item-1-docx": {
+    "kind": "open",
+    "note": "Same one-cell rule: the cell is dropped and its list item is placed in the body."
   },
-  "page-source-born-digital-image": {
+  "pair-cell-list-item-1-html": {
     "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
+    "note": "The list in the cell is flattened into the cell text instead of a rich cell holding a list."
   },
-  "picture-caption-linkage-one-docx": {
+  "pair-picture-caption-1-docx": {
     "kind": "docling-limit",
     "note": "The Caption-style paragraph is labelled text and not linked from the picture."
   },
-  "picture-caption-linkage-one-image": {
+  "pair-text-footnote-1-md": {
     "kind": "docling-limit",
-    "note": "On the scan the picture is not detected, and its caption is labelled section_header."
+    "note": "The Markdown [^1] footnote definition comes out as text, not footnote."
   },
-  "picture-caption-linkage-one-pdf": {
+  "pair-text-formula-1-html": {
     "kind": "docling-limit",
-    "note": "The caption is not labelled caption or not linked from its picture."
+    "note": "MathML is not read: the formula is lost (as in atom-formula-0-html)."
   },
-  "picture-caption-position-below-docx": {
+  "pair-text-formula-1-md": {
     "kind": "docling-limit",
-    "note": "The Caption-style paragraph is labelled text and not linked from the picture."
+    "note": "The $$…$$ formula comes out as text (as in atom-formula-0-md)."
   },
-  "picture-caption-position-below-image": {
+  "pair-text-furniture-1-docx": {
     "kind": "docling-limit",
-    "note": "On the scan the picture is not detected, and its caption is labelled section_header."
+    "note": "The footer's page number is in the furniture layer but labelled text, not page_footer."
   },
-  "picture-caption-position-below-pdf": {
+  "pair-text-inline-formula-1-asciidoc": {
     "kind": "docling-limit",
-    "note": "The caption is not labelled caption or not linked from its picture."
+    "note": "The inline formula stays as markup inside the text."
   },
-  "picture-chart-data-detected-image": {
+  "pair-text-inline-formula-1-html": {
     "kind": "docling-limit",
-    "note": "Under default settings Docling does not classify pictures, so the chart is not classified as one (picture classification is part of enrich)."
+    "note": "Inline MathML is not read: the formula is lost."
   },
-  "picture-chart-data-detected-pdf": {
+  "pair-text-inline-formula-1-md": {
     "kind": "docling-limit",
-    "note": "Under default settings Docling does not classify pictures, so the chart is not classified as one (picture classification is part of enrich)."
+    "note": "The inline $…$ formula stays as LaTeX inside the text."
   },
-  "picture-chart-type-bar-image": {
+  "pair-text-table-1-asciidoc": {
     "kind": "docling-limit",
-    "note": "Under default settings Docling does not classify pictures, so the chart is not classified as one (picture classification is part of enrich)."
+    "note": "Inherited from atom-table-0-asciidoc: the cell is flagged as a header."
   },
-  "picture-chart-type-bar-pdf": {
-    "kind": "docling-limit",
-    "note": "Under default settings Docling does not classify pictures, so the chart is not classified as one (picture classification is part of enrich)."
+  "pair-text-table-1-docx": {
+    "kind": "open",
+    "note": "Same as atom-table-0-docx: the one-cell table becomes a paragraph."
   },
-  "picture-encoding-raster-pdf": {
+  "pair-text-table-1-pptx": {
     "kind": "docling-limit",
-    "note": "Under default settings Docling does not classify pictures, so the chart is not classified as one (picture classification is part of enrich)."
-  },
-  "reading-order-column-balance-even-image": {
-    "kind": "docling-limit",
-    "note": "On the scan, OCR adds text errors and the two columns are read out of order."
-  },
-  "reading-order-columns-1-image": {
-    "kind": "docling-limit",
-    "note": "On the scanned page, the block is merged into a neighbouring region and OCR adds text errors."
-  },
-  "reading-order-columns-1-pdf": {
-    "kind": "docling-limit",
-    "note": "On the PDF page, Docling's layout model merges this block into a neighbouring region (FINDINGS: Fonts change the layout)."
-  },
-  "reading-order-floats-none-image": {
-    "kind": "docling-limit",
-    "note": "On the scanned page, the block is merged into a neighbouring region and OCR adds text errors."
-  },
-  "reading-order-floats-none-pdf": {
-    "kind": "docling-limit",
-    "note": "On the PDF page, Docling's layout model merges this block into a neighbouring region (FINDINGS: Fonts change the layout)."
-  },
-  "references-bibliography-5-docx": {
-    "kind": "docling-limit",
-    "note": "Bibliography entries are labelled text, not reference."
-  },
-  "references-bibliography-5-image": {
-    "kind": "docling-limit",
-    "note": "On the scanned page, the block is merged into a neighbouring region and OCR adds text errors."
-  },
-  "references-bibliography-5-pdf": {
-    "kind": "docling-limit",
-    "note": "On the PDF page, Docling's layout model merges this block into a neighbouring region (FINDINGS: Fonts change the layout)."
-  },
-  "references-contents-flat-docx": {
-    "kind": "docling-limit",
-    "note": "The table of contents comes out as text, not a document_index table."
-  },
-  "references-contents-flat-image": {
-    "kind": "docling-limit",
-    "note": "The table of contents comes out as text, not a document_index table."
-  },
-  "references-contents-flat-pdf": {
-    "kind": "docling-limit",
-    "note": "The table of contents comes out as text, not a document_index table."
-  },
-  "references-footnote-count-1-image": {
-    "kind": "docling-limit",
-    "note": "Footnotes on PDF and image pages are labelled text, not footnote."
-  },
-  "references-footnote-count-1-pdf": {
-    "kind": "docling-limit",
-    "note": "Footnotes on PDF and image pages are labelled text, not footnote."
-  },
-  "references-footnote-kind-footnote-md": {
-    "kind": "docling-limit",
-    "note": "Markdown footnote definitions come out as text, not footnote."
-  },
-  "references-footnote-kind-footnote-pdf": {
-    "kind": "docling-limit",
-    "note": "Footnotes on PDF and image pages are labelled text, not footnote."
-  },
-  "references-header-footer-page-number-docx": {
-    "kind": "docling-limit",
-    "note": "The DOCX footer is in the furniture layer but labelled text, not page_footer."
-  },
-  "references-header-footer-page-number-image": {
-    "kind": "docling-limit",
-    "note": "Page numbers in the footer are not extracted."
-  },
-  "references-header-footer-page-number-pdf": {
-    "kind": "docling-limit",
-    "note": "Page numbers in the footer are not extracted."
-  },
-  "table-cell-content-codes-image": {
-    "kind": "docling-limit",
-    "note": "OCR misreads alphanumeric codes with look-alike characters in a scanned table."
-  },
-  "table-header-rows-0-asciidoc": {
-    "kind": "docling-limit",
-    "note": "The table declares no header row, but Docling flags the first row as column headers."
-  },
-  "table-header-rows-0-docx": {
-    "kind": "docling-limit",
-    "note": "The table declares no header row (no tblHeader, table look firstRow 0), but Docling flags the first row as column headers."
-  },
-  "table-header-rows-0-pptx": {
-    "kind": "docling-limit",
-    "note": "The table declares no header row, but Docling flags the first row as column headers."
-  },
-  "table-multiple-tables-side-by-side-pdf": {
-    "kind": "docling-limit",
-    "note": "On the PDF page, Docling's layout model merges this block into a neighbouring region (FINDINGS: Fonts change the layout)."
-  },
-  "table-page-break-crosses-1-pdf": {
-    "kind": "docling-limit",
-    "note": "The table crossing a page break comes out as one table per page and is not stitched back together."
-  },
-  "table-row-headers-hierarchical-html": {
-    "kind": "docling-limit",
-    "note": "The section rows (Assets, Liabilities) are not flagged row_section."
-  },
-  "table-size-10x15-pdf": {
-    "kind": "docling-limit",
-    "note": "The table region swallows the intro paragraph above it as an extra first row (11x15)."
-  },
-  "text-hyphenation-none-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
-  },
-  "text-inline-plain-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
-  },
-  "text-special-chars-none-image": {
-    "kind": "docling-limit",
-    "note": "OCR introduces small text errors on a clean 300 dpi scan."
+    "note": "Inherited from atom-table-0-pptx: the cell is flagged as a header."
   }
 }

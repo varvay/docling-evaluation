@@ -8263,14 +8263,6 @@
   "bytes": 1054011,
   "sha256": "d82705681cc994c7081d11e0e9ec12db072ff66094cfbaf955254cc98aac3c53"
  },
- "pair-picture-caption-1-pptx.expected.json": {
-  "bytes": 476,
-  "sha256": "e738a7f5b05ca4b4c33e9800a6450132b1665c333ae6a069c3f7af86846066fc"
- },
- "pair-picture-caption-1-pptx.pptx": {
-  "bytes": 539645,
-  "sha256": "b9781cc33a43f40fae1e327ef853463ea8167925216caabdd33ce1aeec719c1b"
- },
  "pair-text-code-1-asciidoc.adoc": {
   "bytes": 87,
   "sha256": "c4b86c5cfe011ed1301ce09eaa7accc2da3182b5ea603a402d5642af4683a531"
@@ -8391,14 +8383,6 @@
   "bytes": 25433,
   "sha256": "5bab8f165b5de31f0dd8d3b4004261048dec479091ac627152c31bbf55a64b92"
  },
- "pair-text-furniture-1-asciidoc.adoc": {
-  "bytes": 41,
-  "sha256": "61e62e55da913512f993d49c640d11f949214cf4770c5c9496f390dcd605b5a8"
- },
- "pair-text-furniture-1-asciidoc.expected.json": {
-  "bytes": 489,
-  "sha256": "c606bc9785052b91ca04557750a29d9bed46767a08db068f7ec4a74027df9f1b"
- },
  "pair-text-furniture-1-docx.docx": {
   "bytes": 37258,
   "sha256": "24153722919c89b5fb75b915934b0301ccf3e247923d347a2107c4a0b59706f4"
@@ -8406,14 +8390,6 @@
  "pair-text-furniture-1-docx.expected.json": {
   "bytes": 477,
   "sha256": "780158df08ae334be99f71370aef9e09240459661813182077d72af575a06c04"
- },
- "pair-text-furniture-1-html.expected.json": {
-  "bytes": 477,
-  "sha256": "6e653e03c067b59deb7aee1f82c769c6ee5fcdf6307c516bdb0318f89140a283"
- },
- "pair-text-furniture-1-html.html": {
-  "bytes": 126,
-  "sha256": "d9ad22d2062c74fd3620874576381afa79dbb676d91145be18198bdc27d19377"
  },
  "pair-text-furniture-1-image.expected.json": {
   "bytes": 480,
@@ -8423,14 +8399,6 @@
   "bytes": 49122,
   "sha256": "72c0a51717d77eea7840b500bf1bbe716e9e71600c491765592fa859eb017f37"
  },
- "pair-text-furniture-1-md.expected.json": {
-  "bytes": 471,
-  "sha256": "532811d3eeeca738bb20e019d5954746c5b8c8c45dcfe9decc65ae75ef215fa0"
- },
- "pair-text-furniture-1-md.md": {
-  "bytes": 41,
-  "sha256": "61e62e55da913512f993d49c640d11f949214cf4770c5c9496f390dcd605b5a8"
- },
  "pair-text-furniture-1-pdf.expected.json": {
   "bytes": 474,
   "sha256": "5a2909ec3f50f4780fc8a6c9c8d48dadc69145f9249c8bad8d2766ec551deb90"
@@ -8438,14 +8406,6 @@
  "pair-text-furniture-1-pdf.pdf": {
   "bytes": 23033,
   "sha256": "2acff7f81f153f6e623ac576ad6dfcecae6bd506dbdafa98fedc53bfcd5b80f3"
- },
- "pair-text-furniture-1-pptx.expected.json": {
-  "bytes": 477,
-  "sha256": "96346b023b4fd6a7a14718e2d32159b3c163a527dc89e67f92ea2129db766ce0"
- },
- "pair-text-furniture-1-pptx.pptx": {
-  "bytes": 28356,
-  "sha256": "fd4e665577cd5d528d1e9f344c5e78eae1d9ebf2a8c1295c44e1b627981a2269"
  },
  "pair-text-inline-formula-1-asciidoc.adoc": {
   "bytes": 45,

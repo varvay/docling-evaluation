@@ -240,6 +240,8 @@ def table_match_score(expected: dict, actual: ActualItem) -> float:
         return 0.0
     actual_texts = {normalise(cell.text) for cell in actual.table.data.table_cells}
     expected_texts = [normalise(cell["text"]) for cell in text_cells(expected)]
+    if not expected_texts:
+        return 1.0 if (actual.table.data.num_rows, actual.table.data.num_cols) == (expected["num_rows"], expected["num_cols"]) else 0.0
     return sum(text in actual_texts for text in expected_texts) / len(expected_texts)
 
 
@@ -248,6 +250,8 @@ def positional_score(expected: dict, actual: TableItem) -> float:
         return 0.0
     anchored = {(cell.start_row_offset_idx, cell.start_col_offset_idx): cell.text for cell in actual.data.table_cells}
     cells = text_cells(expected)
+    if not cells:
+        return 1.0
     close = sum(similarity(cell["text"], anchored.get((cell["row"], cell["col"]), "")) >= MATCH_THRESHOLD for cell in cells)
     return close / len(cells)
 
@@ -545,7 +549,7 @@ def judge_table(expected: dict, actual: ActualItem, others: list[dict], result: 
         for flag in ["column_header", "row_header", "row_section"]:
             if expected.get("judge_flags", True) and not flag_matches(cell, found, flag):
                 role_errors.append(f"{flag} {getattr(found, flag)} at {position}")
-    ratio = exact_text / len(countable)
+    ratio = exact_text / len(countable) if countable else 1.0
     if ratio < TABLE_CELL_PASS_RATIO:
         result.add("FAIL", "text", f"{ratio:.0%} cells exact")
     elif ratio < 1.0:
