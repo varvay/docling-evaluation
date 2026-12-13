@@ -798,9 +798,17 @@ def is_ancestor_match(expected: dict, actual_index: int, expected_elements: list
 
 
 GARBLED_FLOOR = 0.5
+CONTAINED_COVERAGE = 0.8
 
 
-def judge_missing_text(expected: dict, actual_items: list[ActualItem], result: ElementResult) -> None:
+def contained_in(target: str, holder: str) -> bool:
+    if target in holder:
+        return True
+    matcher = SequenceMatcher(None, target, holder, autojunk=False)
+    return sum(block.size for block in matcher.get_matching_blocks()) / len(target) >= CONTAINED_COVERAGE
+
+
+def judge_missing_text(expected: dict, actual_items: list[ActualItem], result: ElementResult, claimed: set[int] | None = None) -> None:
     textual = [item for item in actual_items if item.table is None and item.picture is None]
     split = find_split(expected, actual_items)
     if split is not None:
@@ -821,11 +829,12 @@ def judge_missing_text(expected: dict, actual_items: list[ActualItem], result: E
         if item.table is not None and any(similarity(comparable(expected, expected["text"]), cell.text) >= TEXT_FAIL_THRESHOLD for cell in item.table.data.table_cells):
             result.add("DEGRADED", "nesting", "found inside a table cell")
             return
-    holder = next((item for item in textual if target and target in normalise(item.text).lower() and len(normalise(item.text)) > len(target)), None)
+    holder = next((item for item in textual if target and len(normalise(item.text)) > len(target) and contained_in(target, normalise(item.text).lower())), None)
     if holder is not None:
         result.add("FAIL", "merged", f"merged into a longer {holder.label} with neighbouring content")
         return
-    closest = closest_text(expected["text"], textual)
+    unclaimed = [item for index, item in enumerate(actual_items) if item.table is None and item.picture is None and index not in (claimed or set())]
+    closest = closest_text(expected["text"], unclaimed)
     if closest and closest[0] >= GARBLED_FLOOR:
         score, item = closest
         result.add("FAIL", "text", f"found only garbled; closest {item.label} {item.text[:40]!r} at similarity {score_text(score)}")
@@ -1007,7 +1016,7 @@ def judge_case(spec: dict, document: DoclingDocument, config: str = "default") -
             elif expected["label"] == "table":
                 judge_missing_table(expected, actual_items, claimed, expected_elements, result)
             else:
-                judge_missing_text(expected, actual_items, result)
+                judge_missing_text(expected, actual_items, result, claimed)
         elif expected["label"] == "document_index":
             judge_contents(expected, actual_items[index], result)
         elif expected["label"] in PICTURE_LABELS:

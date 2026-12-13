@@ -447,3 +447,17 @@ def test_checkbox_options_out_of_order_are_degraded_order():
 def test_paragraph_counts_as_text_when_judging_adjacent_labels():
     assert check.label_severity("paragraph", "caption") == "DEGRADED"
     assert check.label_severity("paragraph", "title") == "FAIL"
+
+
+def test_a_missing_element_is_not_called_garbled_after_a_matched_neighbour():
+    document = document_with(INTRO)
+    code = {"label": "code", "text": "def audit(regions):\n    return regions", "language": None, "under_test": True}
+    result = judge(spec(title(), text(INTRO, under_test=False), code), document)
+    assert result.kinds == ["missing"], result.reasons
+
+
+def test_content_merged_with_ocr_noise_is_still_reported_as_merged():
+    document = document_with(INTRO + " def audit(regions) : for region in Regions: report(region)")
+    code = {"label": "code", "text": "def audit(regions):\n    for region in regions:\n        report(region)", "language": None, "under_test": True}
+    result = judge(spec(title(), text(INTRO, under_test=False), code), document)
+    assert "merged" in result.kinds, result.reasons
