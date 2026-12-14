@@ -76,5 +76,5 @@ Questions found after a run that change how the next test set grades. Each must 
   2. the row-header axis in PDF and image: plain cells instead of row headers;
   3. the forced first-row header in AsciiDoc, PPTX and DOCX: expected, reversing pattern 9 (now graded as a Docling limit).
 - **Effect on published results:** none. The key-value table is `DEGRADED` under either expectation, because Docling marks its first row as a header.
-- **Decision:** open, to be investigated and decided before the next run.
+- **Decision (user):** no automatic rule. Consistent Docling behaviour does not set the expectation by itself: each case needs a human judgement, made in review as for the baseline patterns. The expectations already judged stand: pattern 9 (the forced first-row header is a Docling limit) and the row-header axis (a visually marked first column is expected as row headers). The key column of the printed key-value table keeps its current expectation (plain cells) and goes to the next review for a judgement.
 
