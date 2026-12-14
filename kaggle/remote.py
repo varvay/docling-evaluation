@@ -47,7 +47,9 @@ JOB_CONSTANTS = {
     "RERUN_CONFIGS": 'RERUN_CONFIGS = os.environ.get("JOB_CONFIGS", "")',
     "ONLY_CASES": 'ONLY_CASES = [case for case in os.environ.get("JOB_CASES", "").split(",") if case]',
     "RUN_TYPE": 'RUN_TYPE = os.environ.get("JOB_RUN_TYPE", "evaluation")',
+    "CLIMB": 'CLIMB = os.environ.get("JOB_CLIMB", "fail-fast")',
 }
+CLIMB_MODES = {"fail-fast", "full"}
 
 
 def kaggle(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -201,7 +203,7 @@ def job_notebook(job: str, title: str = KERNEL_TITLE) -> dict:
     }
 
 
-def stage_kernel(commit: str, fingerprint: str, docling: str = "", configs: str = "", cases: list[str] | None = None, run_type: str = "evaluation") -> Path:
+def stage_kernel(commit: str, fingerprint: str, docling: str = "", configs: str = "", cases: list[str] | None = None, run_type: str = "evaluation", climb: str = "fail-fast") -> Path:
     target = BUILD / "kernel"
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
@@ -215,6 +217,7 @@ def stage_kernel(commit: str, fingerprint: str, docling: str = "", configs: str 
     job = job.replace(JOB_CONSTANTS["RERUN_CONFIGS"], f'RERUN_CONFIGS = "{configs}"')
     job = job.replace(JOB_CONSTANTS["ONLY_CASES"], f"ONLY_CASES = {json.dumps(cases or [])}")
     job = job.replace(JOB_CONSTANTS["RUN_TYPE"], f'RUN_TYPE = "{run_type}"')
+    job = job.replace(JOB_CONSTANTS["CLIMB"], f'CLIMB = "{climb}"')
     slug, title = KERNELS[run_type]
     (target / KERNEL_FILE).write_text(json.dumps(job_notebook(job, title), indent=1), encoding="utf-8")
     metadata = {
@@ -254,23 +257,31 @@ def validate_run_choice(docling: str, configs: str) -> None:
 
 
 BASELINE_TAG_PREFIX = "baseline/"
-GRADING_PATHS = ["check.py", "generator", "samples/manifest.json", "samples/skipped.json", "samples/*.expected.json"]
+GRADING_PATHS = ["check.py", "judgements.py", "judgements.json", "generator", "samples/manifest.json", "samples/skipped.json", "samples/*.expected.json"]
 
 
 def baseline_tag(fingerprint: str) -> str:
     return f"{BASELINE_TAG_PREFIX}{fingerprint}"
 
 
+def settled_tag(fingerprint: str) -> str | None:
+    """The latest settle of this test set on GitHub: baseline/<fp>, re-settled as baseline/<fp>.2, .3, … when grading changes."""
+    base = baseline_tag(fingerprint)
+    names = [line.split("refs/tags/")[-1] for line in git("ls-remote", "--tags", "origin", f"{base}*").splitlines() if not line.endswith("^{}")]
+    numbered = [(1 if name == base else int(name.rsplit(".", 1)[1]), name) for name in names if name == base or (name.startswith(base + ".") and name.rsplit(".", 1)[1].isdigit())]
+    return max(numbered)[1] if numbered else None
+
+
 def require_settled_baseline(fingerprint: str) -> str:
-    tag = baseline_tag(fingerprint)
-    remote = git("ls-remote", "--tags", "origin", tag)
-    if not remote:
+    tag = settled_tag(fingerprint)
+    if tag is None:
+        tag = baseline_tag(fingerprint)
         raise SystemExit(f"No settled baseline for test set {fingerprint}: tag {tag} is not on GitHub. Review BASELINE.md, then tag the settled commit: git tag {tag} <commit> && git push origin {tag}")
-    tagged = remote.split()[0]
+    tagged = git("ls-remote", "--tags", "origin", tag).split()[0]
     subprocess.run(["git", "fetch", "-q", "origin", "tag", tag], cwd=ROOT, check=True)
     changed = subprocess.run(["git", "diff", "--name-only", tagged, "HEAD", "--", *GRADING_PATHS], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
     if changed:
-        raise SystemExit(f"The grader or test set changed since {tag}: {changed[:5]}. Settle a new baseline before evaluating.")
+        raise SystemExit(f"The grader or test set changed since {tag}: {changed[:5]}. Review the baseline under the new grading, then re-settle it (the next tag in the series {baseline_tag(fingerprint)}.N) before evaluating.")
     return tag
 
 
@@ -281,8 +292,10 @@ def baseline_layout_cases() -> list[str]:
     return [case for case in baseline_cases(ROOT / "samples") if case.rsplit("-", 1)[1] in {"pdf", "image"}]
 
 
-def push(docling: str = "", configs: str = "", baseline: bool = False) -> None:
+def push(docling: str = "", configs: str = "", baseline: bool = False, climb: str = "fail-fast") -> None:
     validate_run_choice(docling, configs)
+    if climb not in CLIMB_MODES:
+        raise SystemExit(f"Unknown climb mode {climb!r}: choose {sorted(CLIMB_MODES)}")
     if not baseline and not docling:
         raise SystemExit("Name the Docling release for an evaluation: push --docling X.Y.Z (the lock file's version is not used silently).")
     print(f"Docling {docling or 'as locked in uv.lock'} will be installed for this {'baseline' if baseline else 'evaluation'} run")
@@ -301,8 +314,8 @@ def push(docling: str = "", configs: str = "", baseline: bool = False) -> None:
         return
     tag = require_settled_baseline(fingerprint)
     publish_test_set(fingerprint, commit)
-    print(kaggle("kernels", "push", "-p", str(stage_kernel(commit, fingerprint, docling, configs)), "--accelerator", "NvidiaTeslaT4").stdout)
-    print(f"evaluation started: commit {commit[:7]}, test set {fingerprint} (settled at {tag}), docling {docling or 'as locked'}, re-run configs {configs or 'default set'}")
+    print(kaggle("kernels", "push", "-p", str(stage_kernel(commit, fingerprint, docling, configs, climb=climb)), "--accelerator", "NvidiaTeslaT4").stdout)
+    print(f"evaluation started: commit {commit[:7]}, test set {fingerprint} (settled at {tag}), docling {docling or 'as locked'}, climb {climb}, re-run configs {configs or 'default set'}")
 
 
 def status(run_type: str = "evaluation") -> None:
@@ -543,11 +556,12 @@ def main() -> None:
     parser.add_argument("--version", type=int, help="dataset version for fetch (latest when omitted)")
     parser.add_argument("--fingerprint", help="test-set fingerprint for fetch, looked up in kaggle/test-sets.json")
     parser.add_argument("--skip-tests", action="store_true", help="push without running the test suite first")
+    parser.add_argument("--climb", default="fail-fast", choices=sorted(CLIMB_MODES), help="evaluation mode: fail-fast (default) or full (every case runs, to measure fail-fast)")
     args = parser.parse_args()
     if args.action == "push":
         if not args.skip_tests:
             run_tests()
-        push(args.docling, args.configs, args.baseline)
+        push(args.docling, args.configs, args.baseline, args.climb)
     elif args.action == "publish":
         publish_test_set(test_set_fingerprint(), require_published_commit())
     elif args.action == "fetch":

@@ -454,7 +454,7 @@ async function init() {
   try { INDEX = await (await fetch("data/index.json")).json(); }
   catch (error) { $("runmeta").innerHTML = `Could not load <code>data/index.json</code>. Open this page through a web server, for example <code>python -m http.server -d docs</code>.`; return; }
   if (!INDEX.runs.length) { $("runmeta").textContent = "No runs published yet."; $("run").hidden = true; return; }
-  $("run").innerHTML = INDEX.runs.map((r, i) => `<option value="${esc(r.run)}">Docling ${esc(r.docling)}, ${esc(testSetText(r.test_set))}, ${esc(dateText(r.finished))}${i === 0 ? " (latest)" : ""}</option>`).join("");
+  $("run").innerHTML = INDEX.runs.map((r, i) => `<option value="${esc(r.run)}">Docling ${esc(r.docling)}, ${esc(testSetText(r.test_set))}, ${esc(r.climb === "full" ? "full run" : "fail-fast")}, ${esc(dateText(r.finished))}${i === 0 ? " (latest)" : ""}</option>`).join("");
   $("run").addEventListener("change", () => loadRun($("run").value));
   ["config", "kind"].forEach((id) => $(id).addEventListener("change", render));
   $("search").addEventListener("input", render);

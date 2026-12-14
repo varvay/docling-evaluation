@@ -117,3 +117,30 @@ def test_evaluation_push_requires_a_named_docling_release():
 
     with pytest.raises(SystemExit, match="Name the Docling release"):
         remote.push(docling="", configs="")
+
+
+def test_staged_job_pins_the_climb_mode():
+    full = notebook_code(remote.stage_kernel("0123456789abcdef0123456789abcdef01234567", "abcdef012345", "2.158.0", "", climb="full"))
+    assert 'CLIMB = "full"' in full and 'os.environ.get("JOB_CLIMB"' not in full
+    default = notebook_code(remote.stage_kernel("0123456789abcdef0123456789abcdef01234567", "abcdef012345", "2.158.0", ""))
+    assert 'CLIMB = "fail-fast"' in default
+
+
+def test_unknown_climb_mode_is_refused():
+    import pytest
+
+    with pytest.raises(SystemExit, match="Unknown climb mode"):
+        remote.push(docling="2.158.0", climb="half")
+
+
+def test_judgements_count_as_grading_input():
+    assert "judgements.json" in remote.GRADING_PATHS and "judgements.py" in remote.GRADING_PATHS
+
+
+def test_settled_tag_takes_the_latest_resettle(monkeypatch):
+    listing = "\n".join([
+        "aaa\trefs/tags/baseline/abc123456789", "bbb\trefs/tags/baseline/abc123456789^{}",
+        "ccc\trefs/tags/baseline/abc123456789.2", "ddd\trefs/tags/baseline/abc123456789.10", "eee\trefs/tags/baseline/abc1234567890",
+    ])
+    monkeypatch.setattr(remote, "git", lambda *args: listing)
+    assert remote.settled_tag("abc123456789") == "baseline/abc123456789.10"

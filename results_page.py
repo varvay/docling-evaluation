@@ -125,7 +125,7 @@ def publish(run_ids: list[str] | None = None) -> None:
         results = run_results(run_id, runs[run_id])
         (DATA / f"{run_id}.json").write_text(json.dumps(results, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (DATA / f"{run_id}.csv").write_text(run_csv(results), encoding="utf-8")
-        entries[run_id] = {key: results[key] for key in ["run", "docling", "test_set", "code_commit", "grader_commit", "graded", "finished", "configs"]} | {
+        entries[run_id] = {key: results[key] for key in ["run", "docling", "test_set", "code_commit", "grader_commit", "graded", "finished", "configs", "climb"]} | {
             "default_summary": summary(results),
             "json": f"data/{run_id}.json",
             "csv": f"data/{run_id}.csv",

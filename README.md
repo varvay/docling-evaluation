@@ -32,6 +32,7 @@ Every test set goes through two kinds of run:
 2. **Evaluation.** The rest of the pyramid, run once per settled baseline. `push` refuses to start it unless the `baseline/<fingerprint>` tag for the current test set is on GitHub and nothing that affects grading (the grader, the generator or the expected results) has changed since. The run **climbs fail-fast** (`climb.py`): every case has parents one step simpler (the previous difficulty step, the factor levels it combines, or the container and content it holds, down to the atoms and pairs), and the job runs the pyramid depth by depth, running a case only when every parent held (did not fail). Cases it skips are reported as *not run*, naming the parent that broke. `JOB_CLIMB=full` runs every case instead, to measure how often fail-fast stopped a branch that would have held. After the run:
    ```sh
    uv run kaggle/remote.py push --docling X.Y.Z   # starts the evaluation; the Docling release must be named
+   uv run kaggle/remote.py push --docling X.Y.Z --climb full   # every case runs, to measure fail-fast (climb_accuracy.py)
    uv run kaggle/remote.py pull      # outputs and climb.json into output/ and runs/<run>/
    uv run check.py                   # RESULTS.md
    uv run lines.py                   # LINES.md: pass line and degradation line per axis and format
@@ -131,6 +132,7 @@ They can be read straight from GitHub, for example `https://raw.githubuserconten
 | `preflight.py` | checks run by `push` before anything is published: baseline unchanged since its tag, parent links, open decisions, GPU quota, and the climb simulated against the last run |
 | `climb.py` | every case's parents and depth in the pyramid, read from the expected results; the fail-fast rule |
 | `lines.py` | writes `LINES.md`: where each feature stops passing and stops being usable, per axis and format |
+| `climb_accuracy.py` | for a full run (`push --climb full`, every case runs): replays fail-fast on its real verdicts and writes `CLIMB-ACCURACY.md` (how many pruned cases would have held, interactions, agreement with the fail-fast run) |
 | `results_page.py` | grades every run in `runs/` and publishes the results page and its data under `docs/` |
 | `kaggle/` | the Kaggle job, push, pull, archive and fetch helpers, and the records of test sets (`test-sets.json`) and runs (`runs.json`) |
 | `tests/` | unit tests and an end-to-end test of the Kaggle job with Docling mocked |

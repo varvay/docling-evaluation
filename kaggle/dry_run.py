@@ -66,7 +66,7 @@ def prepare(cases: list[str]) -> str:
     return commit
 
 
-def run_job(cases: list[str], commit: str, real: bool = False, fingerprint: str | None = None, workers: int = 2) -> None:
+def run_job(cases: list[str], commit: str, real: bool = False, fingerprint: str | None = None, workers: int = 2, climb: str = "fail-fast") -> None:
     WORKING.mkdir(parents=True, exist_ok=True)
     environment = os.environ | {
         "JOB_REPO_URL": str(SOURCE),
@@ -77,21 +77,27 @@ def run_job(cases: list[str], commit: str, real: bool = False, fingerprint: str 
         "JOB_SKIP_INSTALL": "1",
         "JOB_EXPECTED_FINGERPRINT": fingerprint or current_fingerprint(),
         "JOB_WORKERS": str(workers),
+        "JOB_CLIMB": climb,
     }
     if not real:
         environment["RUN_FAKE_CONVERT"] = "1"
     subprocess.run([sys.executable, str(ROOT / "kaggle" / "job.py")], env=environment, check=True)
 
 
-def verify(cases: list[str], real: bool) -> list[str]:
+def verify(cases: list[str], real: bool, climb: str = "fail-fast") -> list[str]:
     results = WORKING / "results"
     problems = []
     for required in [results / "RESULTS.md", results / "environment.txt"]:
         if not required.exists():
             problems.append(f"missing {required.relative_to(WORKING)}")
     climb_file = results / "climb.json"
+    if climb == "full":
+        if climb_file.exists():
+            problems.append("a full run wrote climb.json")
+        problems += [f"full run: no default output for {case}" for case in cases if not (results / "output" / "default" / f"{case}.json").exists()]
+        cases = []
     verdicts = json.loads(climb_file.read_text(encoding="utf-8"))["verdicts"] if climb_file.exists() else {}
-    if not climb_file.exists():
+    if climb != "full" and not climb_file.exists():
         problems.append("missing climb.json")
     for case in cases:
         verdict = verdicts.get(case)
@@ -114,10 +120,11 @@ def verify(cases: list[str], real: bool) -> list[str]:
 
 def main() -> int:
     real = "--real" in sys.argv
+    climb = "full" if "--full" in sys.argv else "fail-fast"
     cases = REAL_CASES if real else CASES
     commit = prepare(cases)
-    run_job(cases, commit, real, workers=1 if real else 2)
-    problems = verify(cases, real)
+    run_job(cases, commit, real, workers=1 if real else 2, climb=climb)
+    problems = verify(cases, real, climb)
     for problem in problems:
         print(f"DRY RUN PROBLEM: {problem}")
     print("DRY RUN PASSED" if not problems else "DRY RUN FAILED")

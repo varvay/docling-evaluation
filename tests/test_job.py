@@ -81,3 +81,9 @@ def test_fail_fast_climb_skips_cases_whose_parent_broke(tmp_path, monkeypatch):
     assert verdicts["page-skew-0-pdf"] == "PASS"
     assert "table-colspan-1-pdf" not in [case for group in ran for case in group]
     assert json.loads((tmp_path / "climb.json").read_text())["mode"] == "fail-fast"
+
+
+def test_kaggle_job_full_mode_runs_every_case_with_docling_mocked():
+    completed = subprocess.run([sys.executable, str(ROOT / "kaggle" / "dry_run.py"), "--full"], capture_output=True, text=True)
+    assert completed.returncode == 0, completed.stdout[-3000:] + completed.stderr[-3000:]
+    assert "DRY RUN PASSED" in completed.stdout
