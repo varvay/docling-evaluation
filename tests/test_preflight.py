@@ -38,6 +38,3 @@ def test_open_decisions_block_a_run(tmp_path, monkeypatch):
     monkeypatch.setattr(preflight, "ROOT", tmp_path)
     assert len(preflight.open_decisions()) == 2
 
-
-def test_the_repository_has_no_open_decisions():
-    assert preflight.open_decisions() == []

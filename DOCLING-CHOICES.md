@@ -53,3 +53,28 @@ Docling limits found by this evaluation that look like bugs or gaps in a recent 
 - **Why it looks like a gap:** the reader already recognises caption styles (it excludes them from code detection), but only chart titles are added as captions.
 - **Case:** `pair-picture-caption-1-docx`.
 
+# Open questions
+
+Questions found after a run that change how the next test set grades. Each must be investigated and decided before the next run; `preflight.py` refuses to start a run while any is open.
+
+## Q1. Does Docling's consistent behaviour set the expectation for table headers?
+
+- **Raised by:** the printed key-value table (`form-key-value-layout-table`, PDF and image), evaluation run `kaggle-v1`.
+- **The rule proposed:** the expectation follows how Docling consistently recognises a construct; only where Docling is inconsistent does the expectation fall back to the schema's ideal (as for titles, C1).
+- **Evidence (run `kaggle-v1`):**
+
+  | Case | Source declares row headers? | Docling marks the first column as row headers |
+  |---|---|---|
+  | `table-row-headers-column`, HTML | yes (`<th scope="row">`) | 4 of 4 |
+  | `table-row-headers-column`, DOCX, PPTX, AsciiDoc, XLSX | no explicit row-header markup | 0 of 4 each |
+  | `table-row-headers-column`, PDF / image (bold, shaded first column) | visually only | 0 of 3 / 0 of 4 |
+  | `form-key-value-layout-table`, PDF / image (shaded key column) | visually only | 0 of 5 / 0 of 5 |
+
+  Docling marks row headers only where markup declares them. Separately, it marks the first table row as a column header in every AsciiDoc, PPTX and DOCX table, declared or not (46 of 46, 32 of 32 and 75 of 75 in an earlier full run; baseline review, pattern 9).
+- **What the rule would change, if applied everywhere Docling is consistent:**
+  1. the key column of a printed key-value table: plain cells (the current expectation, unchanged);
+  2. the row-header axis in PDF and image: plain cells instead of row headers;
+  3. the forced first-row header in AsciiDoc, PPTX and DOCX: expected, reversing pattern 9 (now graded as a Docling limit).
+- **Effect on published results:** none. The key-value table is `DEGRADED` under either expectation, because Docling marks its first row as a header.
+- **Decision:** open, to be investigated and decided before the next run.
+
