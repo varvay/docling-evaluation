@@ -28,3 +28,16 @@ def test_kaggle_durations_parse_including_the_double_dot_form():
     assert preflight.duration_seconds("21600s") == 21600
     assert preflight.duration_seconds("67236.413.0s") == 67236.413
     assert preflight.duration_seconds(None) == 0
+
+
+def test_open_decisions_block_a_run(tmp_path, monkeypatch):
+    import json
+
+    (tmp_path / "baseline-notes.json").write_text(json.dumps({"a-pdf": {"kind": "open", "note": "x"}, "b-pdf": {"kind": "docling-limit", "note": "y"}}))
+    (tmp_path / "DOCLING-CHOICES.md").write_text("## C9. Something\n- **Decision:** open, to be decided.\n")
+    monkeypatch.setattr(preflight, "ROOT", tmp_path)
+    assert len(preflight.open_decisions()) == 2
+
+
+def test_the_repository_has_no_open_decisions():
+    assert preflight.open_decisions() == []

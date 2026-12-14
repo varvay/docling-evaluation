@@ -95,6 +95,18 @@ def last_run_verdicts() -> dict[str, str]:
     return json.loads(runs[-1].read_text(encoding="utf-8"))["verdicts"] if runs else {}
 
 
+def open_decisions() -> list[str]:
+    """Decisions still recorded as open: a run must not start until every one is settled."""
+    found = []
+    notes = ROOT / "baseline-notes.json"
+    if notes.exists():
+        found += [f"baseline note {case}" for case, note in json.loads(notes.read_text(encoding="utf-8")).items() if note.get("kind") == "open"]
+    choices = ROOT / "DOCLING-CHOICES.md"
+    if choices.exists():
+        found += [f"DOCLING-CHOICES.md: {line.strip()[:80]}" for line in choices.read_text(encoding="utf-8").splitlines() if line.strip().lower().startswith("- **decision:** open")]
+    return found
+
+
 def check(evaluation: bool = True) -> list[str]:
     """Problems that must stop the push; prints the climb simulation."""
     problems = []
@@ -105,6 +117,9 @@ def check(evaluation: bool = True) -> list[str]:
         if differences and evaluation:
             problems.append(f"{len(differences)} baseline files differ from {tag} (e.g. {differences[:3]}): review the baseline before an evaluation")
         print(f"preflight: baseline vs {tag}: {'identical' if not differences else f'{len(differences)} differ'}")
+    undecided = open_decisions()
+    if undecided:
+        problems.append(f"{len(undecided)} decision(s) still open: settle them before a run ({undecided[:3]})")
     bad = parent_problems(specs)
     if bad:
         problems.append(f"{len(bad)} parent links break the pyramid (e.g. {bad[:3]})")
