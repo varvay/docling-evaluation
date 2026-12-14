@@ -483,3 +483,35 @@ def test_one_cell_table_kept_as_text_is_degraded_role():
     table = {"label": "table", "under_test": True, "num_rows": 1, "num_cols": 1, "cells": [cell]}
     result = judge(spec(title(), table), document_with("North 117"))
     assert (result.severity, result.kinds) == ("DEGRADED", ["role"])
+
+
+def test_accepted_kind_is_dropped_and_reported(monkeypatch):
+    import judgements
+
+    document = document_with(INTRO)
+    document.add_text(label=DocItemLabel.TEXT, text="")
+    case_spec = spec(title(), text(INTRO))
+    monkeypatch.setattr(judgements, "accepted", lambda case: {"extra": "the empty paragraph Word needs after a table"})
+    result = judge(case_spec, document)
+    assert (result.severity, result.kinds) == ("PASS", [])
+    assert any(reason.startswith("accepted extra:") for reason in result.reasons)
+
+
+def test_acceptance_keeps_other_findings(monkeypatch):
+    import judgements
+
+    document = DoclingDocument(name="unit")
+    document.add_heading(text=TITLE, level=1)
+    document.add_text(label=DocItemLabel.TEXT, text=INTRO)
+    document.add_text(label=DocItemLabel.TEXT, text="")
+    monkeypatch.setattr(judgements, "accepted", lambda case: {"extra": "faithful"})
+    result = judge(spec(title(under_test=True), text(INTRO)), document)
+    assert (result.severity, result.kinds) == ("DEGRADED", ["role"])
+
+
+def test_unused_acceptance_is_reported(monkeypatch):
+    import judgements
+
+    monkeypatch.setattr(judgements, "accepted", lambda case: {"extra": "faithful"})
+    result = judge(spec(title(), text(INTRO)), document_with(INTRO))
+    assert result.severity == "PASS" and "acceptance unused: extra (the finding did not occur)" in result.reasons

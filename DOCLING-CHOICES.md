@@ -1,6 +1,6 @@
 # Deliberate Docling choices
 
-Behaviour Docling produces on purpose that departs from the ideal output in DoclingDocument's terms (SCHEMA.md). Each entry records the evidence, its status upstream, the cases it affects, and our decision. Expectations stay the schema's ideal unless an entry says otherwise; the affected non-passes are explained as `docling-choice` in `baseline-notes.json`.
+Behaviour Docling produces on purpose that departs from the ideal output in DoclingDocument's terms (SCHEMA.md). Each entry records the evidence, its status upstream, the cases it affects, and our decision. Expectations stay the schema's ideal unless an entry says otherwise; the affected non-passes are explained as `docling-choice` in `judgements.json`.
 
 | Status | Meaning |
 |---|---|

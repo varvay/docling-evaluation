@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy
 from scipy.optimize import linear_sum_assignment
+
+import judgements
 from docling_core.types.doc import CodeItem, ContentLayer, DoclingDocument, GroupItem, GroupLabel, ListItem, PictureItem, SectionHeaderItem, TableItem, TextItem
 
 ROOT = Path(__file__).parent
@@ -1068,20 +1070,32 @@ def judge_case(spec: dict, document: DoclingDocument, config: str = "default") -
     filler_notes = [f"note: filler {describe(r)}" for r in results if not r.expected["under_test"] and "missing" in r.kinds]
 
     under_test = [r for r in results if r.expected["under_test"]]
+    accepted = judgements.accepted(spec["case"])  # overrides for this case only (judgements.json)
+    used: set[str] = set()
+    for result in under_test:
+        used |= {finding.kind for finding in result.findings if finding.kind in accepted}
+        result.findings = [finding for finding in result.findings if finding.kind not in accepted]
     severity = worst(r.severity for r in under_test)
     kinds = set().union(*(r.kinds for r in under_test))
     reasons = [describe(r) for r in under_test if r.findings] + filler_notes
     empty = sum(1 for item in actual_items if item.table is None and item.picture is None and item.layer == "body" and not normalise(item.text or ""))
-    if empty:
+    if empty and "extra" in accepted:
+        used.add("extra")
+    elif empty:
         severity = worst([severity, "DEGRADED"])
         kinds.add("extra")
         reasons.append(f"{empty} empty item{'s' if empty > 1 else ''} with no counterpart in the source")
     matched_count = sum(index is not None for index in ordered_matches)
     displaced = matched_count - len(ordered)
     if matched_count and displaced >= MIN_DISPLACED_TO_FAIL and len(ordered) / matched_count < ORDER_PASS_RATIO:
-        severity = "FAIL"
-        kinds.add("order")
-        reasons.append(f"reading order: {len(ordered)} of {matched_count} matched elements in order")
+        if "order" in accepted:
+            used.add("order")
+        else:
+            severity = "FAIL"
+            kinds.add("order")
+            reasons.append(f"reading order: {len(ordered)} of {matched_count} matched elements in order")
+    reasons += [f"accepted {kind}: {accepted[kind]}" for kind in sorted(used)]
+    reasons += [f"acceptance unused: {kind} (the finding did not occur)" for kind in sorted(set(accepted) - used)]
     return CaseResult(severity, ordered_kinds(kinds), reasons)
 
 

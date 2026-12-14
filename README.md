@@ -127,6 +127,8 @@ They can be read straight from GitHub, for example `https://raw.githubuserconten
 | `check.py` | grades outputs against expected results and writes `RESULTS.md` |
 | `releases.py` | compares two runs, regraded with the same grader, and writes `RELEASES.md` |
 | `baseline.py` | runs the baseline and writes `BASELINE.md` for review |
+| `judgements.json` | our judgement on individual cases in one file: why a case does not pass (a Docling limit, a deliberate Docling choice, an expectation fixed, an open question), and overrides (`accept`) for findings where Docling's output is faithful to the source. The checker applies overrides case by case and names them in the reasons; an override that no longer occurs is reported as unused (`judgements.py`) |
+| `preflight.py` | checks run by `push` before anything is published: baseline unchanged since its tag, parent links, open decisions, GPU quota, and the climb simulated against the last run |
 | `climb.py` | every case's parents and depth in the pyramid, read from the expected results; the fail-fast rule |
 | `lines.py` | writes `LINES.md`: where each feature stops passing and stops being usable, per axis and format |
 | `results_page.py` | grades every run in `runs/` and publishes the results page and its data under `docs/` |

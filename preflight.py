@@ -98,9 +98,9 @@ def last_run_verdicts() -> dict[str, str]:
 def open_decisions() -> list[str]:
     """Decisions still recorded as open: a run must not start until every one is settled."""
     found = []
-    notes = ROOT / "baseline-notes.json"
+    notes = ROOT / "judgements.json"
     if notes.exists():
-        found += [f"baseline note {case}" for case, note in json.loads(notes.read_text(encoding="utf-8")).items() if note.get("kind") == "open"]
+        found += [f"judgement {case}" for case, note in json.loads(notes.read_text(encoding="utf-8")).get("cases", {}).items() if note.get("kind") == "open"]
     choices = ROOT / "DOCLING-CHOICES.md"
     if choices.exists():
         found += [f"DOCLING-CHOICES.md: {line.strip()[:80]}" for line in choices.read_text(encoding="utf-8").splitlines() if line.strip().lower().startswith("- **decision:** open")]

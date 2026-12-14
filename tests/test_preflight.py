@@ -33,7 +33,7 @@ def test_kaggle_durations_parse_including_the_double_dot_form():
 def test_open_decisions_block_a_run(tmp_path, monkeypatch):
     import json
 
-    (tmp_path / "baseline-notes.json").write_text(json.dumps({"a-pdf": {"kind": "open", "note": "x"}, "b-pdf": {"kind": "docling-limit", "note": "y"}}))
+    (tmp_path / "judgements.json").write_text(json.dumps({"cases": {"a-pdf": {"kind": "open", "note": "x"}, "b-pdf": {"kind": "docling-limit", "note": "y"}}}))
     (tmp_path / "DOCLING-CHOICES.md").write_text("## C9. Something\n- **Decision:** open, to be decided.\n")
     monkeypatch.setattr(preflight, "ROOT", tmp_path)
     assert len(preflight.open_decisions()) == 2

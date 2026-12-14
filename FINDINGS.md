@@ -2,6 +2,8 @@
 
 Docling **2.158.0**, test set `7a3962cd7df3` (Kaggle dataset version 1), code commit `f9ae6e6`, run `kaggle-v1` on 2 × Tesla T4 (14 Dec 2026). The baseline was settled at `baseline/7a3962cd7df3`. Raw outputs: Kaggle results dataset version 1. Every case and verdict: the [results page](https://varvay.github.io/docling-evaluation/) and `docs/data/kaggle-v1.json`. Where each feature stops working: [LINES.md](LINES.md).
 
+> **Correction (regrade, no new Docling run):** the first publication counted, as an error, the empty text item Docling emits for the empty paragraph Word requires after a table. That paragraph is in the source, so the item is faithful. The 66 DOCX cases affected now carry an override in [judgements.json](judgements.json), checked case by case against the source. 47 of them pass, and default settings now give 880 pass, 414 degraded and 161 fail (previously 833, 461 and 161). DOCX tables pass 32 of 43 (previously 0).
+
 ## How to read this
 
 The test set is a pyramid ([SCENARIOS.md](SCENARIOS.md), Structure):
@@ -14,7 +16,7 @@ The run **climbs fail-fast**: a case runs only if every case it builds on held (
 
 - **Markup formats are reliable; PDF and image are where Docling breaks.** Of the cases that ran:
   - PPTX passes 103 of 118, XLSX 56 of 59, CSV 23 of 23 and HTML 148 of 184
-  - Markdown passes 100 of 147, DOCX 133 of 247 and AsciiDoc 89 of 132
+  - DOCX passes 180 of 247, Markdown 100 of 147 and AsciiDoc 89 of 132
   - PDF passes only 134 of 354 and image 47 of 191, and another 294 PDF and 136 image cases were not run because a simpler case failed
 - **The weakest point in PDF and image is the simplest one: neighbouring blocks merge.** Two short paragraphs come out as one, so everything built on paragraph pairs is not run: all reading-order, contents and bibliography cases in PDF and image.
 - **Tables hold up well in PDF and image up to a point:**

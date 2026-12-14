@@ -188,10 +188,10 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 |---|---|---|---|---|---|
 | column-balance (kinds) | pdf | even – uneven – full-width-between – | none | none | pair-text-text-1-pdf broke |
 | column-balance (kinds) | image | even – uneven – full-width-between – | none | none | pair-text-text-1-image broke |
-| column-balance (kinds) | docx | even ! uneven ! full-width-between ! | none | even, uneven, full-width-between |  |
+| column-balance (kinds) | docx | even ✓ uneven ✓ full-width-between ✓ | even, uneven, full-width-between | even, uneven, full-width-between |  |
 | columns | pdf | 1 – 2 – 3 – 4 – | below the first step | below the first step | pair-text-text-1-pdf broke |
 | columns | image | 1 – 2 – 3 – 4 – | below the first step | below the first step | pair-text-text-1-image broke |
-| columns | docx | 1 ✓ 2 ! 3 ! 4 ! | 1 | 4 |  |
+| columns | docx | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | floats (kinds) | pdf | none – sidebar – pull-quote – figure-interrupts – | none | none | pair-text-text-1-pdf broke |
 | floats (kinds) | image | none – sidebar – pull-quote – figure-interrupts – | none | none | pair-text-text-1-image broke |
 | floats (kinds) | docx | none ✓ sidebar ✓ pull-quote ✓ | none, sidebar, pull-quote | none, sidebar, pull-quote |  |
@@ -210,7 +210,7 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | contents | docx | flat ! 2-levels ! 3-levels-leaders ! | below the first step | 3-levels-leaders |  |
 | footnote-count | pdf | 1 ! 3 ! 3-in-2-columns ✕ | below the first step | 3 | references-footnote-count-3-in-2-columns-pdf failed |
 | footnote-count | image | 1 – 3 – 3-in-2-columns – | below the first step | below the first step | pair-text-footnote-1-image broke |
-| footnote-count | docx | 1 ✓ 3 ✓ 3-in-2-columns ! | 3 | 3-in-2-columns |  |
+| footnote-count | docx | 1 ✓ 3 ✓ 3-in-2-columns ✓ | 3-in-2-columns | 3-in-2-columns |  |
 | footnote-kind (kinds) | pdf | footnote ! endnote ✕ | none | footnote | references-footnote-kind-endnote-pdf failed |
 | footnote-kind (kinds) | docx | footnote ✓ endnote ✓ | footnote, endnote | footnote, endnote |  |
 | footnote-kind (kinds) | md | footnote ! | none | footnote |  |
@@ -226,7 +226,7 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | borders (kinds) | image | grid ✓ horizontal ✓ none ✕ | grid, horizontal | grid, horizontal | table-borders-none-image failed |
 | cell-content (kinds) | pdf | words ✓ numbers ✓ codes ✓ | words, numbers, codes | words, numbers, codes |  |
 | cell-content (kinds) | image | words ✓ numbers ! codes ✕ | words | words, numbers | table-cell-content-codes-image failed |
-| cell-content (kinds) | docx | words ! numbers ! codes ! | none | words, numbers, codes |  |
+| cell-content (kinds) | docx | words ✓ numbers ✓ codes ✓ | words, numbers, codes | words, numbers, codes |  |
 | cell-content (kinds) | pptx | words ✓ numbers ✓ codes ✓ | words, numbers, codes | words, numbers, codes |  |
 | cell-content (kinds) | xlsx | words ✓ numbers ✓ codes ✓ | words, numbers, codes | words, numbers, codes |  |
 | cell-content (kinds) | html | words ✓ numbers ✓ codes ✓ | words, numbers, codes | words, numbers, codes |  |
@@ -235,7 +235,7 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | cell-content (kinds) | csv | words ✓ numbers ✓ codes ✓ | words, numbers, codes | words, numbers, codes |  |
 | cell-text | pdf | single ✓ multi-line ✓ | multi-line | multi-line |  |
 | cell-text | image | single ✓ multi-line ✓ | multi-line | multi-line |  |
-| cell-text | docx | single ! multi-line ! | below the first step | multi-line |  |
+| cell-text | docx | single ✓ multi-line ✓ | multi-line | multi-line |  |
 | cell-text | pptx | single ✓ multi-line ✓ | multi-line | multi-line |  |
 | cell-text | xlsx | single ✓ multi-line ✓ | multi-line | multi-line |  |
 | cell-text | html | single ✓ multi-line ✓ | multi-line | multi-line |  |
@@ -243,14 +243,14 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | cell-text | asciidoc | single ✓ multi-line ✕ | single | single | table-cell-text-multi-line-asciidoc failed |
 | colspan | pdf | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | colspan | image | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
-| colspan | docx | 1 ! 2 ! 3 ! 4 ! | below the first step | 4 |  |
+| colspan | docx | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | colspan | pptx | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | colspan | xlsx | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | colspan | html | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | colspan | asciidoc | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | empty-cells | pdf | 0 ✓ 10 ✓ 40 ✓ | 40 | 40 |  |
 | empty-cells | image | 0 ✓ 10 ✓ 40 ✓ | 40 | 40 |  |
-| empty-cells | docx | 0 ! 10 ! 40 ! | below the first step | 40 |  |
+| empty-cells | docx | 0 ✓ 10 ✓ 40 ✓ | 40 | 40 |  |
 | empty-cells | pptx | 0 ✓ 10 ✓ 40 ✓ | 40 | 40 |  |
 | empty-cells | xlsx | 0 ✓ 10 ✓ 40 ✕ | 10 | 10 | table-empty-cells-40-xlsx failed |
 | empty-cells | html | 0 ✓ 10 ✓ 40 ✓ | 40 | 40 |  |
@@ -259,7 +259,7 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | empty-cells | csv | 0 ✓ 10 ✓ 40 ✓ | 40 | 40 |  |
 | header-rows | pdf | 0 ✓ 1 ✓ 2 ✓ 3 ! | 2 | 3 |  |
 | header-rows | image | 0 ✓ 1 ✓ 2 ✓ 3 ! | 2 | 3 |  |
-| header-rows | docx | 0 ! 1 ! 2 ! 3 ! | below the first step | 3 |  |
+| header-rows | docx | 0 ! 1 ✓ 2 ! 3 ! | below the first step | 3 |  |
 | header-rows | pptx | 0 ! 1 ✓ | below the first step | 1 |  |
 | header-rows | xlsx | 0 ✓ 1 ✓ 2 ✓ 3 ✓ | 3 | 3 |  |
 | header-rows | html | 0 ✓ 1 ✓ 2 ✓ 3 ✓ | 3 | 3 |  |
@@ -267,7 +267,7 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | header-rows | asciidoc | 0 ! 1 ✓ | below the first step | 1 |  |
 | multiple-tables (kinds) | pdf | one ✓ side-by-side ✕ stacked ✕ | one | one | table-multiple-tables-side-by-side-pdf failed |
 | multiple-tables (kinds) | image | one ✓ side-by-side ✕ stacked ✕ | one | one | table-multiple-tables-side-by-side-image failed |
-| multiple-tables (kinds) | docx | one ! stacked ! | none | one, stacked |  |
+| multiple-tables (kinds) | docx | one ✓ stacked ✓ | one, stacked | one, stacked |  |
 | multiple-tables (kinds) | pptx | one ✓ side-by-side ✓ stacked ✓ | one, side-by-side, stacked | one, side-by-side, stacked |  |
 | multiple-tables (kinds) | xlsx | one ✓ side-by-side ✓ stacked ✕ | one, side-by-side | one, side-by-side | table-multiple-tables-stacked-xlsx failed |
 | multiple-tables (kinds) | html | one ✓ stacked ✓ | one, stacked | one, stacked |  |
@@ -275,16 +275,16 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | multiple-tables (kinds) | asciidoc | one ✓ stacked ✓ | one, stacked | one, stacked |  |
 | nesting | pdf | 0 ✓ 1 ✕ 2 – 3 – | 0 | 0 | table-nesting-1-pdf failed |
 | nesting | image | 0 ✓ 1 ✕ 2 – 3 – | 0 | 0 | table-nesting-1-image failed |
-| nesting | docx | 0 ! 1 ! 2 ! 3 ! | below the first step | 3 |  |
+| nesting | docx | 0 ✓ 1 ! 2 ! 3 ! | 0 | 3 |  |
 | nesting | html | 0 ✓ 1 ✓ 2 ✓ 3 ✓ | 3 | 3 |  |
 | page-break | pdf | fits ✓ crosses-1 ✕ repeated-header – spans-3 – | fits | fits | table-page-break-crosses-1-pdf failed |
 | page-break | image | fits ! crosses-1 ✕ repeated-header – spans-3 – | below the first step | fits | table-page-break-crosses-1-image failed |
-| page-break | docx | fits ! crosses-1 ! repeated-header ! spans-3 ! | below the first step | spans-3 |  |
+| page-break | docx | fits ✓ crosses-1 ✓ repeated-header ✓ spans-3 ✓ | spans-3 | spans-3 |  |
 | rotation | pdf | 0 ✓ 90 ✕ | 0 | 0 | table-rotation-90-pdf failed |
 | rotation | image | 0 ✓ 90 ✕ | 0 | 0 | table-rotation-90-image failed |
 | row-headers | pdf | none ✓ column ✕ hierarchical – | none | none | table-row-headers-column-pdf failed |
 | row-headers | image | none ✓ column ! hierarchical ✕ | none | column | table-row-headers-hierarchical-image failed |
-| row-headers | docx | none ! column ! hierarchical ! | below the first step | hierarchical |  |
+| row-headers | docx | none ✓ column ! hierarchical ! | none | hierarchical |  |
 | row-headers | pptx | none ✓ column ! | none | column |  |
 | row-headers | xlsx | none ✓ column ✓ hierarchical ✓ | hierarchical | hierarchical |  |
 | row-headers | html | none ✓ column ✓ hierarchical ! | column | hierarchical |  |
@@ -292,14 +292,14 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | row-headers | asciidoc | none ✓ column ! | none | column |  |
 | rowspan | pdf | 1 ✓ 2 ! 3 ! 4 ! | 1 | 4 |  |
 | rowspan | image | 1 ✓ 2 ! 3 ! 4 ! | 1 | 4 |  |
-| rowspan | docx | 1 ! 2 ! 3 ! 4 ! | below the first step | 4 |  |
+| rowspan | docx | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | rowspan | pptx | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | rowspan | xlsx | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | rowspan | html | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | rowspan | asciidoc | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | size | pdf | 3x3 ✓ 20x6 ✓ 100x8 ✕ 10x15 – | 20x6 | 20x6 | table-size-100x8-pdf failed |
 | size | image | 3x3 ✓ 20x6 ✓ 100x8 ✕ 10x15 – | 20x6 | 20x6 | table-size-100x8-image failed |
-| size | docx | 3x3 ! 20x6 ! 100x8 ! 10x15 ! | below the first step | 10x15 |  |
+| size | docx | 3x3 ✓ 20x6 ✓ 100x8 ✓ 10x15 ✓ | 10x15 | 10x15 |  |
 | size | pptx | 3x3 ✓ 10x15 ✓ | 10x15 | 10x15 |  |
 | size | xlsx | 3x3 ✓ 20x6 ✓ 100x8 ✓ 10x15 ✓ | 10x15 | 10x15 |  |
 | size | html | 3x3 ✓ 20x6 ✓ 100x8 ✓ 10x15 ✓ | 10x15 | 10x15 |  |

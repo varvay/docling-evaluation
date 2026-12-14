@@ -12,9 +12,10 @@ from generator.baseline import baseline_cases
 ROOT = Path(__file__).parent
 OUTPUT = ROOT / "output-baseline"
 REPORT = ROOT / "BASELINE.md"
-NOTES = ROOT / "baseline-notes.json"
-NOTE_KINDS = {"docling-limit": "Confirmed Docling limit", "docling-choice": "Deliberate Docling choice (DOCLING-CHOICES.md)", "expectation-fixed": "Expectation or generator fixed", "open": "Open: needs a decision"}
-EXPLAINED_KINDS = {"docling-limit", "docling-choice"}
+import judgements
+
+NOTE_KINDS = judgements.KINDS
+EXPLAINED_KINDS = {"docling-limit", "docling-choice", "accepted"}
 LAYOUT_FORMATS = {"pdf", "image"}
 SHOWN_ITEMS = 12
 SHOWN_TEXT = 90
@@ -70,7 +71,7 @@ def report() -> None:
     wanted = selected("all")
     missing = [case for case in wanted if case not in graded]
     failing = [graded[case] for case in wanted if case in graded and graded[case]["severity"] != "PASS"]
-    notes = json.loads(NOTES.read_text(encoding="utf-8")) if NOTES.exists() else {}
+    notes = judgements.cases()
     unexplained = [row["case"] for row in failing if notes.get(row["case"], {}).get("kind") not in EXPLAINED_KINDS]
     passing = [case for case in wanted if case in graded and graded[case]["severity"] == "PASS"]
     lines = [

@@ -64,7 +64,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | atom | picture | pdf | passes up to 0 | holds up to 0 |
 | atom | picture | pptx | passes up to 0 | holds up to 0 |
 | atom | table | asciidoc | level 0: `DEGRADED` [role] | holds up to 0 |
-| atom | table | docx | level 0: `DEGRADED` [role, extra] | level 0: `DEGRADED` [role, extra] |
+| atom | table | docx | level 0: `DEGRADED` [role] | holds up to 0 |
 | atom | table | html | passes up to 0 | holds up to 0 |
 | atom | table | image | passes up to 0 | holds up to 0 |
 | atom | table | pdf | passes up to 0 | holds up to 0 |
@@ -79,7 +79,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | atom | text | pptx | passes up to 0 | holds up to 0 |
 | baseline | none | asciidoc | passes up to 0 | holds up to 0 |
 | baseline | none | csv | passes up to 0 | holds up to 0 |
-| baseline | none | docx | level 0: `DEGRADED` [extra] | level 0: `DEGRADED` [extra] |
+| baseline | none | docx | passes up to 0 | holds up to 0 |
 | baseline | none | html | passes up to 0 | holds up to 0 |
 | baseline | none | md | passes up to 0 | holds up to 0 |
 | baseline | none | xlsx | passes up to 0 | holds up to 0 |
@@ -103,7 +103,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | composition | caption | image | level plain-text: `DEGRADED` [text, role, nesting] | level plain-text: `DEGRADED` [text, role, nesting] |
 | composition | caption | pdf | level plain-text: `DEGRADED` [role, nesting] | level plain-text: `DEGRADED` [role, nesting] |
 | composition | chain | asciidoc | level cell-list-hyperlink: `FAIL` [nesting, missing] | level cell-list-hyperlink: `FAIL` [nesting, missing] |
-| composition | chain | docx | level cell-table-checkbox: `DEGRADED` [role, extra] | level cell-table-checkbox: `DEGRADED` [role, extra] |
+| composition | chain | docx | level cell-table-checkbox: `DEGRADED` [role] | level item-table-formula: `DEGRADED` [nesting, split] |
 | composition | chain | html | level cell-list-hyperlink: `DEGRADED` [inline, nesting] | level cell-list-hyperlink: `DEGRADED` [inline, nesting] |
 | composition | chain | md | level item-list-code: `DEGRADED` [nesting] | level item-list-code: `DEGRADED` [nesting] |
 | composition | footnote | docx | level formatted-text: `DEGRADED` [inline] | level formatted-text: `DEGRADED` [inline] |
@@ -130,7 +130,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | composition | slide-placeholder | pptx | passes up to list | holds up to list |
 | composition | table-cell | asciidoc | level formatted-text: `FAIL` [missing] | level formatted-text: `FAIL` [missing] |
 | composition | table-cell | csv | passes up to plain-text | holds up to plain-text |
-| composition | table-cell | docx | level plain-text: `DEGRADED` [extra] | level plain-text: `DEGRADED` [extra] |
+| composition | table-cell | docx | level checkbox: `DEGRADED` [role] | holds up to footnote-ref |
 | composition | table-cell | html | level checkbox: `DEGRADED` [role] | holds up to code |
 | composition | table-cell | image | level plain-text: `FAIL` [text] | level plain-text: `FAIL` [text] |
 | composition | table-cell | md | level footnote-ref: `DEGRADED` [role] | holds up to footnote-ref |
@@ -220,7 +220,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | page | source | image | level born-digital: `DEGRADED` [text] | level born-digital: `DEGRADED` [text] |
 | page | source | pdf | level scanned-300: `DEGRADED` [text] | level scanned-300: `DEGRADED` [text] |
 | pair | cell-list-item | asciidoc | level 1: `DEGRADED` [role, nesting] | level 1: `DEGRADED` [role, nesting] |
-| pair | cell-list-item | docx | level 1: `FAIL` [nesting, missing, extra] | level 1: `FAIL` [nesting, missing, extra] |
+| pair | cell-list-item | docx | level 1: `FAIL` [nesting, missing] | level 1: `FAIL` [nesting, missing] |
 | pair | cell-list-item | html | level 1: `DEGRADED` [nesting] | level 1: `DEGRADED` [nesting] |
 | pair | cell-list-item | image | level 1: `DEGRADED` [nesting] | level 1: `DEGRADED` [nesting] |
 | pair | cell-list-item | pdf | level 1: `FAIL` [nesting, missing] | level 1: `FAIL` [nesting, missing] |
@@ -274,7 +274,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | pair | text-list-item | pdf | passes up to 1 | holds up to 1 |
 | pair | text-list-item | pptx | passes up to 1 | holds up to 1 |
 | pair | text-table | asciidoc | level 1: `DEGRADED` [role] | holds up to 1 |
-| pair | text-table | docx | level 1: `DEGRADED` [role, extra] | level 1: `DEGRADED` [role, extra] |
+| pair | text-table | docx | level 1: `DEGRADED` [role] | holds up to 1 |
 | pair | text-table | html | passes up to 1 | holds up to 1 |
 | pair | text-table | image | level 1: `DEGRADED` [text] | level 1: `DEGRADED` [text] |
 | pair | text-table | pdf | passes up to 1 | holds up to 1 |
@@ -316,14 +316,14 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | picture | kind | md | passes up to icon | holds up to icon |
 | picture | kind | pdf | passes up to icon | holds up to icon |
 | picture | kind | pptx | passes up to icon | holds up to icon |
-| reading-order | column-balance | docx | level even: `DEGRADED` [extra] | level even: `DEGRADED` [extra] |
-| reading-order | columns | docx | level 2: `DEGRADED` [extra] | level 2: `DEGRADED` [extra] |
+| reading-order | column-balance | docx | passes up to full-width-between | holds up to full-width-between |
+| reading-order | columns | docx | passes up to 4 | holds up to 4 |
 | reading-order | floats | docx | passes up to pull-quote | holds up to pull-quote |
 | reading-order | text-boxes | docx | passes up to 3 | holds up to 3 |
 | reading-order | text-boxes | pptx | passes up to 3 | holds up to 3 |
 | references | bibliography | docx | level 5: `DEGRADED` [role] | holds up to numbered |
 | references | contents | docx | level flat: `DEGRADED` [role] | holds up to 3-levels-leaders |
-| references | footnote-count | docx | level 3-in-2-columns: `DEGRADED` [extra] | level 3-in-2-columns: `DEGRADED` [extra] |
+| references | footnote-count | docx | passes up to 3-in-2-columns | holds up to 3-in-2-columns |
 | references | footnote-count | pdf | level 1: `DEGRADED` [role] | level 3-in-2-columns: `FAIL` [text, role, merged] |
 | references | footnote-kind | docx | passes up to endnote | holds up to endnote |
 | references | footnote-kind | md | level footnote: `DEGRADED` [role] | holds up to footnote |
@@ -334,7 +334,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | borders | pdf | level none: `FAIL` [structure] | level none: `FAIL` [structure] |
 | table | cell-content | asciidoc | passes up to codes | holds up to codes |
 | table | cell-content | csv | passes up to codes | holds up to codes |
-| table | cell-content | docx | level words: `DEGRADED` [extra] | level words: `DEGRADED` [extra] |
+| table | cell-content | docx | passes up to codes | holds up to codes |
 | table | cell-content | html | passes up to codes | holds up to codes |
 | table | cell-content | image | level numbers: `DEGRADED` [text, structure] | level numbers: `DEGRADED` [text, structure] |
 | table | cell-content | md | passes up to codes | holds up to codes |
@@ -342,7 +342,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | cell-content | pptx | passes up to codes | holds up to codes |
 | table | cell-content | xlsx | passes up to codes | holds up to codes |
 | table | cell-text | asciidoc | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
-| table | cell-text | docx | level single: `DEGRADED` [extra] | level single: `DEGRADED` [extra] |
+| table | cell-text | docx | passes up to multi-line | holds up to multi-line |
 | table | cell-text | html | passes up to multi-line | holds up to multi-line |
 | table | cell-text | image | passes up to multi-line | holds up to multi-line |
 | table | cell-text | md | level multi-line: `FAIL` [text] | level multi-line: `FAIL` [text] |
@@ -350,7 +350,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | cell-text | pptx | passes up to multi-line | holds up to multi-line |
 | table | cell-text | xlsx | passes up to multi-line | holds up to multi-line |
 | table | colspan | asciidoc | passes up to 4 | holds up to 4 |
-| table | colspan | docx | level 1: `DEGRADED` [extra] | level 1: `DEGRADED` [extra] |
+| table | colspan | docx | passes up to 4 | holds up to 4 |
 | table | colspan | html | passes up to 4 | holds up to 4 |
 | table | colspan | image | passes up to 4 | holds up to 4 |
 | table | colspan | pdf | passes up to 4 | holds up to 4 |
@@ -358,7 +358,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | colspan | xlsx | passes up to 4 | holds up to 4 |
 | table | empty-cells | asciidoc | passes up to 40 | holds up to 40 |
 | table | empty-cells | csv | passes up to 40 | holds up to 40 |
-| table | empty-cells | docx | level 0: `DEGRADED` [extra] | level 0: `DEGRADED` [extra] |
+| table | empty-cells | docx | passes up to 40 | holds up to 40 |
 | table | empty-cells | html | passes up to 40 | holds up to 40 |
 | table | empty-cells | image | passes up to 40 | holds up to 40 |
 | table | empty-cells | md | passes up to 40 | holds up to 40 |
@@ -366,7 +366,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | empty-cells | pptx | passes up to 40 | holds up to 40 |
 | table | empty-cells | xlsx | level 40: `FAIL` [split] | level 40: `FAIL` [split] |
 | table | header-rows | asciidoc | level 0: `DEGRADED` [role] | holds up to 1 |
-| table | header-rows | docx | level 0: `DEGRADED` [role, extra] | level 0: `DEGRADED` [role, extra] |
+| table | header-rows | docx | level 0: `DEGRADED` [role] | holds up to 3 |
 | table | header-rows | html | passes up to 3 | holds up to 3 |
 | table | header-rows | image | level 3: `DEGRADED` [structure] | level 3: `DEGRADED` [structure] |
 | table | header-rows | md | passes up to 1 | holds up to 1 |
@@ -374,24 +374,24 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | header-rows | pptx | level 0: `DEGRADED` [role] | holds up to 1 |
 | table | header-rows | xlsx | passes up to 3 | holds up to 3 |
 | table | multiple-tables | asciidoc | passes up to stacked | holds up to stacked |
-| table | multiple-tables | docx | level one: `DEGRADED` [extra] | level one: `DEGRADED` [extra] |
+| table | multiple-tables | docx | passes up to stacked | holds up to stacked |
 | table | multiple-tables | html | passes up to stacked | holds up to stacked |
 | table | multiple-tables | image | level side-by-side: `FAIL` [merged] | level side-by-side: `FAIL` [merged] |
 | table | multiple-tables | md | passes up to stacked | holds up to stacked |
 | table | multiple-tables | pdf | level side-by-side: `FAIL` [merged] | level side-by-side: `FAIL` [merged] |
 | table | multiple-tables | pptx | passes up to stacked | holds up to stacked |
 | table | multiple-tables | xlsx | level stacked: `FAIL` [merged] | level stacked: `FAIL` [merged] |
-| table | nesting | docx | level 0: `DEGRADED` [extra] | level 0: `DEGRADED` [extra] |
+| table | nesting | docx | level 1: `DEGRADED` [role] | holds up to 3 |
 | table | nesting | html | passes up to 3 | holds up to 3 |
 | table | nesting | image | level 1: `FAIL` [structure, missing] | level 1: `FAIL` [structure, missing] |
 | table | nesting | pdf | level 1: `FAIL` [nesting, merged] | level 1: `FAIL` [nesting, merged] |
-| table | page-break | docx | level fits: `DEGRADED` [extra] | level fits: `DEGRADED` [extra] |
+| table | page-break | docx | passes up to spans-3 | holds up to spans-3 |
 | table | page-break | image | level fits: `DEGRADED` [text, structure] | level fits: `DEGRADED` [text, structure] |
 | table | page-break | pdf | level crosses-1: `FAIL` [split] | level crosses-1: `FAIL` [split] |
 | table | rotation | image | level 90: `FAIL` [missing] | level 90: `FAIL` [missing] |
 | table | rotation | pdf | level 90: `FAIL` [missing] | level 90: `FAIL` [missing] |
 | table | row-headers | asciidoc | level column: `DEGRADED` [role] | holds up to column |
-| table | row-headers | docx | level none: `DEGRADED` [extra] | level none: `DEGRADED` [extra] |
+| table | row-headers | docx | level column: `DEGRADED` [role] | holds up to hierarchical |
 | table | row-headers | html | level hierarchical: `DEGRADED` [role] | holds up to hierarchical |
 | table | row-headers | image | level column: `DEGRADED` [role] | level hierarchical: `FAIL` [text, structure, role] |
 | table | row-headers | md | passes up to none | holds up to none |
@@ -399,7 +399,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | row-headers | pptx | level column: `DEGRADED` [role] | holds up to column |
 | table | row-headers | xlsx | passes up to hierarchical | holds up to hierarchical |
 | table | rowspan | asciidoc | passes up to 4 | holds up to 4 |
-| table | rowspan | docx | level 1: `DEGRADED` [extra] | level 1: `DEGRADED` [extra] |
+| table | rowspan | docx | passes up to 4 | holds up to 4 |
 | table | rowspan | html | passes up to 4 | holds up to 4 |
 | table | rowspan | image | level 2: `DEGRADED` [text, structure, role] | level 2: `DEGRADED` [text, structure, role] |
 | table | rowspan | pdf | level 2: `DEGRADED` [structure, role] | level 2: `DEGRADED` [structure, role] |
@@ -407,7 +407,7 @@ The line is the first level that isn't `PASS`. The content line is the first lev
 | table | rowspan | xlsx | passes up to 4 | holds up to 4 |
 | table | size | asciidoc | passes up to 10x15 | holds up to 10x15 |
 | table | size | csv | passes up to 10x15 | holds up to 10x15 |
-| table | size | docx | level 3x3: `DEGRADED` [extra] | level 3x3: `DEGRADED` [extra] |
+| table | size | docx | passes up to 10x15 | holds up to 10x15 |
 | table | size | html | passes up to 10x15 | holds up to 10x15 |
 | table | size | image | level 100x8: `FAIL` [split] | level 100x8: `FAIL` [split] |
 | table | size | md | passes up to 10x15 | holds up to 10x15 |
@@ -534,7 +534,6 @@ A candidate interaction varies at least two levels and fails worse than every on
 | references-pair-23-pdf | `DEGRADED` [role] | no | contrast=grey-on-white: PASS |
 | references-pair-24-pdf | `DEGRADED` [role] | no | contrast=text-on-photo: PASS |
 | references-pair-25-pdf | `DEGRADED` [role] | no | footnote-count=3: DEGRADED<br>font-size=8: PASS |
-| references-pair-38-docx | `DEGRADED` [extra] | no | footnote-count=3-in-2-columns: DEGRADED |
 | references-pair-39-image | `FAIL` [text] | no |  |
 | references-pair-44-md | `DEGRADED` [role] | no |  |
 | references-pair-45-md | `DEGRADED` [role] | no | footnote-count=3: not run |
@@ -549,12 +548,9 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-pair-40-pdf | `DEGRADED` [role] | no | size=20x6: PASS<br>colspan=4: PASS<br>cell-content=words: PASS<br>font-size=8: PASS |
 | table-pair-41-pdf | `DEGRADED` [role] | no | cell-content=words: PASS<br>font-style=decorative: PASS<br>contrast=white-on-dark: PASS |
 | table-pair-44-asciidoc | `DEGRADED` [role] | no | size=20x6: PASS<br>colspan=2: PASS<br>rowspan=2: PASS<br>header-rows=0: DEGRADED<br>empty-cells=10: PASS<br>cell-content=codes: PASS |
-| table-pair-51-docx | `DEGRADED` [extra] | no | cell-content=words: DEGRADED |
-| table-pair-52-docx | `DEGRADED` [role, extra] | no | size=20x6: DEGRADED<br>colspan=2: DEGRADED<br>rowspan=2: DEGRADED<br>header-rows=0: DEGRADED<br>empty-cells=10: DEGRADED<br>cell-content=codes: DEGRADED |
-| table-pair-53-docx | `DEGRADED` [role, extra] | no | size=100x8: DEGRADED<br>colspan=2: DEGRADED<br>rowspan=2: DEGRADED<br>header-rows=3: DEGRADED<br>empty-cells=40: DEGRADED<br>cell-text=multi-line: DEGRADED<br>cell-content=numbers: DEGRADED |
-| table-pair-54-docx | `DEGRADED` [role, extra] | no | size=10x15: DEGRADED<br>colspan=3: DEGRADED<br>rowspan=2: DEGRADED<br>header-rows=2: DEGRADED<br>empty-cells=10: DEGRADED<br>cell-content=words: DEGRADED |
-| table-pair-55-docx | `DEGRADED` [extra] | no | size=20x6: DEGRADED<br>colspan=4: DEGRADED<br>rowspan=3: DEGRADED<br>cell-content=words: DEGRADED |
-| table-pair-56-docx | `DEGRADED` [extra] | no | size=20x6: DEGRADED<br>rowspan=4: DEGRADED<br>cell-content=words: DEGRADED |
+| table-pair-52-docx | `DEGRADED` [role] | no | size=20x6: PASS<br>colspan=2: PASS<br>rowspan=2: PASS<br>header-rows=0: DEGRADED<br>empty-cells=10: PASS<br>cell-content=codes: PASS |
+| table-pair-53-docx | `DEGRADED` [role] | no | size=100x8: PASS<br>colspan=2: PASS<br>rowspan=2: PASS<br>header-rows=3: DEGRADED<br>empty-cells=40: PASS<br>cell-text=multi-line: PASS<br>cell-content=numbers: PASS |
+| table-pair-54-docx | `DEGRADED` [role] | no | size=10x15: PASS<br>colspan=3: PASS<br>rowspan=2: PASS<br>header-rows=2: DEGRADED<br>empty-cells=10: PASS<br>cell-content=words: PASS |
 | table-pair-68-image | `FAIL` [text] | yes | cell-content=words: PASS<br>source=scanned-100: DEGRADED |
 | table-pair-74-pptx | `DEGRADED` [role] | no | size=10x15: PASS<br>colspan=2: PASS<br>rowspan=2: PASS<br>header-rows=0: DEGRADED<br>empty-cells=10: PASS<br>cell-text=multi-line: PASS<br>cell-content=codes: PASS |
 | table-pair-88-pdf | `FAIL` [missing] | yes | size=20x6: PASS<br>rowspan=4: DEGRADED<br>cell-content=words: PASS<br>font-style=mono: PASS<br>contrast=white-on-dark: PASS |
@@ -639,7 +635,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | atom-picture-0-pdf | `PASS` |  |
 | atom-picture-0-pptx | `PASS` |  |
 | atom-table-0-asciidoc | `DEGRADED` [role] | table[0]: column_header True at (0, 0) |
-| atom-table-0-docx | `DEGRADED` [role, extra] | table[0]: one-cell table unwrapped: its text is kept, the table is not<br>1 empty item with no counterpart in the source |
+| atom-table-0-docx | `DEGRADED` [role] | table[0]: one-cell table unwrapped: its text is kept, the table is not<br>accepted extra: C2: a one-cell Word table is unwrapped into body text by design; the extra empty text item is graded 'extra' (pattern 10). The empty text item mirrors an empty paragraph in the source (accepted). |
 | atom-table-0-html | `PASS` |  |
 | atom-table-0-image | `PASS` |  |
 | atom-table-0-pdf | `PASS` |  |
@@ -654,7 +650,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | atom-text-0-pptx | `PASS` |  |
 | baseline-none-0-asciidoc | `PASS` |  |
 | baseline-none-0-csv | `PASS` |  |
-| baseline-none-0-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| baseline-none-0-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | baseline-none-0-html | `PASS` |  |
 | baseline-none-0-md | `PASS` |  |
 | baseline-none-0-xlsx | `PASS` |  |
@@ -725,13 +721,13 @@ A candidate interaction varies at least two levels and fails worse than every on
 | composition-caption-plain-text-pdf | `DEGRADED` [role, nesting] | caption[1]: label text, expected caption; caption not linked to its picture |
 | composition-chain-cell-list-hyperlink-asciidoc | `FAIL` [nesting, missing] | list_item[1]: flattened into its container's text<br>list_item[2]: flattened into its container's text<br>text[3]: not found; no text detected<br>list_item[4]: flattened into its container's text |
 | composition-chain-cell-list-hyperlink-html | `DEGRADED` [inline, nesting] | list_item[2]: flattened into its container's text; its nested content merged into its text<br>text[3]: flattened into its container's text; formatting lost when flattened |
-| composition-chain-cell-table-checkbox-docx | `DEGRADED` [role, extra] | checkbox_group[2]: 2 of 2 states only readable from a glyph in the text<br>5 empty items with no counterpart in the source |
+| composition-chain-cell-table-checkbox-docx | `DEGRADED` [role] | checkbox_group[2]: 2 of 2 states only readable from a glyph in the text<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | composition-chain-cell-table-checkbox-html | `DEGRADED` [role] | checkbox_group[2]: 2 of 2 states only readable from a glyph in the text |
 | composition-chain-form-table-checkbox-html | `DEGRADED` [role] | checkbox_group[2]: 2 of 2 states only readable from a glyph in the text |
 | composition-chain-item-list-code-docx | `DEGRADED` [structure, nesting, split] | list_item[0]: list outer split into 2 list groups<br>list_item[1]: list outer split into 2 list groups<br>list_item[2]: list depth 1, expected 2; not inside its container (list_item)<br>list_item[3]: list depth 1, expected 2; not inside its container (list_item)<br>code[4]: not inside its container (list_item)<br>list_item[5]: list depth 1, expected 2; not inside its container (list_item)<br>list_item[6]: list outer split into 2 list groups |
 | composition-chain-item-list-code-html | `DEGRADED` [nesting] | list_item[3]: flattened into its container's text; its nested content merged into its text<br>code[4]: flattened into its container's text |
 | composition-chain-item-list-code-md | `DEGRADED` [nesting] | code[4]: not inside its container (list_item) |
-| composition-chain-item-table-formula-docx | `DEGRADED` [nesting, split, extra] | list_item[0]: list outer split into 2 list groups<br>list_item[1]: list outer split into 2 list groups<br>table[2]: not inside its container (list_item)<br>list_item[4]: list outer split into 2 list groups<br>2 empty items with no counterpart in the source |
+| composition-chain-item-table-formula-docx | `DEGRADED` [nesting, split] | list_item[0]: list outer split into 2 list groups<br>list_item[1]: list outer split into 2 list groups<br>table[2]: not inside its container (list_item)<br>list_item[4]: list outer split into 2 list groups<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | composition-footnote-formatted-text-docx | `DEGRADED` [inline] | footnote[1]: run 'fell sharply' not kept as its own formatted run |
 | composition-footnote-formatted-text-md | `DEGRADED` [role] | footnote[1]: label text, expected footnote |
 | composition-footnote-formatted-text-pdf | `DEGRADED` [role, inline] | footnote[1]: label text, expected footnote; run 'fell sharply' not kept as its own formatted run |
@@ -817,7 +813,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | composition-list-item-plain-text-md | `DEGRADED` [nesting] | text[2]: not inside its container (list_item) |
 | composition-list-item-plain-text-pdf | `DEGRADED` [nesting, split] | list_item[0]: list outer split into 2 list groups<br>list_item[1]: list outer split into 2 list groups<br>text[2]: not inside its container (list_item)<br>list_item[3]: list outer split into 2 list groups |
 | composition-list-item-table-asciidoc | `DEGRADED` [nesting, split] | list_item[0]: list outer split into 2 list groups<br>list_item[1]: list outer split into 2 list groups<br>table[2]: not inside its container (list_item)<br>list_item[3]: list outer split into 2 list groups |
-| composition-list-item-table-docx | `DEGRADED` [nesting, split, extra] | list_item[0]: list outer split into 2 list groups<br>list_item[1]: list outer split into 2 list groups<br>table[2]: not inside its container (list_item)<br>list_item[3]: list outer split into 2 list groups<br>1 empty item with no counterpart in the source |
+| composition-list-item-table-docx | `DEGRADED` [nesting, split] | list_item[0]: list outer split into 2 list groups<br>list_item[1]: list outer split into 2 list groups<br>table[2]: not inside its container (list_item)<br>list_item[3]: list outer split into 2 list groups<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | composition-list-item-table-html | `PASS` |  |
 | composition-list-item-table-image | `FAIL` [text, nesting] | table[2]: 83% cells exact; not inside its container (list_item) |
 | composition-list-item-table-md | `DEGRADED` [nesting] | table[2]: not inside its container (list_item) |
@@ -844,25 +840,25 @@ A candidate interaction varies at least two levels and fails worse than every on
 | composition-slide-placeholder-hyperlink-pptx | `PASS` |  |
 | composition-slide-placeholder-list-pptx | `PASS` |  |
 | composition-slide-placeholder-plain-text-pptx | `PASS` |  |
-| composition-table-cell-checkbox-docx | `DEGRADED` [role, extra] | checkbox_group[1]: 2 of 2 states only readable from a glyph in the text<br>2 empty items with no counterpart in the source |
+| composition-table-cell-checkbox-docx | `DEGRADED` [role] | checkbox_group[1]: 2 of 2 states only readable from a glyph in the text<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | composition-table-cell-checkbox-html | `DEGRADED` [role] | checkbox_group[1]: 2 of 2 states only readable from a glyph in the text |
 | composition-table-cell-checkbox-pdf | `FAIL` [structure, role] | table[0]: shape 4x3, expected 3x3<br>checkbox_group[1]: 2 of 2 states only readable from a glyph in the text |
 | composition-table-cell-code-asciidoc | `DEGRADED` [nesting] | code[1]: not inside its container (cell) |
-| composition-table-cell-code-docx | `DEGRADED` [role, extra] | code[1]: label text, expected code<br>2 empty items with no counterpart in the source |
+| composition-table-cell-code-docx | `DEGRADED` [role] | code[1]: label text, expected code<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | composition-table-cell-code-html | `PASS` |  |
 | composition-table-cell-code-pdf | `DEGRADED` [nesting] | code[1]: found inside a table cell; flattened into its container's text |
-| composition-table-cell-footnote-ref-docx | `DEGRADED` [extra] | 2 empty items with no counterpart in the source |
+| composition-table-cell-footnote-ref-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | composition-table-cell-footnote-ref-md | `DEGRADED` [role] | footnote[1]: label text, expected footnote |
 | composition-table-cell-footnote-ref-pdf | `DEGRADED` [role] | footnote[1]: label text, expected footnote |
 | composition-table-cell-formatted-text-asciidoc | `FAIL` [missing] | text[1]: not found; no text detected |
-| composition-table-cell-formatted-text-docx | `DEGRADED` [extra] | 2 empty items with no counterpart in the source |
+| composition-table-cell-formatted-text-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | composition-table-cell-formatted-text-html | `PASS` |  |
 | composition-table-cell-formatted-text-image | `DEGRADED` [nesting] | text[1]: found inside a table cell |
 | composition-table-cell-formatted-text-md | `PASS` |  |
 | composition-table-cell-formatted-text-pdf | `DEGRADED` [inline, nesting] | text[1]: found inside a table cell; flattened into its container's text; formatting lost when flattened |
-| composition-table-cell-formula-docx | `DEGRADED` [extra] | 2 empty items with no counterpart in the source |
+| composition-table-cell-formula-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | composition-table-cell-hyperlink-asciidoc | `FAIL` [missing] | text[1]: not found; no text detected |
-| composition-table-cell-hyperlink-docx | `DEGRADED` [extra] | 2 empty items with no counterpart in the source |
+| composition-table-cell-hyperlink-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | composition-table-cell-hyperlink-html | `PASS` |  |
 | composition-table-cell-hyperlink-image | `DEGRADED` [nesting] | text[1]: found inside a table cell; flattened into its container's text |
 | composition-table-cell-hyperlink-md | `PASS` |  |
@@ -870,13 +866,13 @@ A candidate interaction varies at least two levels and fails worse than every on
 | composition-table-cell-list-asciidoc | `DEGRADED` [nesting] | list_item[1]: flattened into its container's text<br>list_item[2]: flattened into its container's text<br>list_item[3]: flattened into its container's text |
 | composition-table-cell-list-html | `PASS` |  |
 | composition-table-cell-list-image | `DEGRADED` [nesting] | list_item[1]: flattened into its container's text<br>list_item[2]: flattened into its container's text<br>list_item[3]: flattened into its container's text |
-| composition-table-cell-picture-docx | `DEGRADED` [extra] | 2 empty items with no counterpart in the source |
+| composition-table-cell-picture-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | composition-table-cell-picture-html | `PASS` |  |
 | composition-table-cell-picture-image | `FAIL` [missing] | picture[1]: not found; no picture detected |
 | composition-table-cell-picture-pdf | `FAIL` [missing] | picture[1]: not found; no picture detected |
 | composition-table-cell-plain-text-asciidoc | `PASS` |  |
 | composition-table-cell-plain-text-csv | `PASS` |  |
-| composition-table-cell-plain-text-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| composition-table-cell-plain-text-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | composition-table-cell-plain-text-html | `PASS` |  |
 | composition-table-cell-plain-text-image | `FAIL` [text] | table[0]: 89% cells exact |
 | composition-table-cell-plain-text-md | `PASS` |  |
@@ -1321,7 +1317,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | page-source-scanned-300-image | `DEGRADED` [text] | text[0]: text similarity 0.97 |
 | page-source-scanned-300-pdf | `DEGRADED` [text] | text[0]: text similarity 0.97 |
 | pair-cell-list-item-1-asciidoc | `DEGRADED` [role, nesting] | table[0]: column_header True at (0, 0)<br>list_item[1]: found inside a table cell; flattened into its container's text |
-| pair-cell-list-item-1-docx | `FAIL` [nesting, missing, extra] | table[0]: not found; no table holds its cell texts<br>list_item[1]: not inside its container (cell)<br>2 empty items with no counterpart in the source |
+| pair-cell-list-item-1-docx | `FAIL` [nesting, missing] | table[0]: not found; no table holds its cell texts<br>list_item[1]: not inside its container (cell)<br>accepted extra: C2: the one-cell table is unwrapped, so the list is no longer in a cell; empty items graded 'extra' (patterns 10, 11). The empty text item mirrors an empty paragraph in the source (accepted). |
 | pair-cell-list-item-1-html | `DEGRADED` [nesting] | list_item[1]: found inside a table cell; flattened into its container's text |
 | pair-cell-list-item-1-image | `DEGRADED` [nesting] | list_item[1]: found inside a table cell; flattened into its container's text |
 | pair-cell-list-item-1-pdf | `FAIL` [nesting, missing] | table[0]: not found; no table holds its cell texts<br>list_item[1]: found inside a table cell |
@@ -1375,7 +1371,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | pair-text-list-item-1-pdf | `PASS` |  |
 | pair-text-list-item-1-pptx | `PASS` |  |
 | pair-text-table-1-asciidoc | `DEGRADED` [role] | table[1]: column_header True at (0, 0) |
-| pair-text-table-1-docx | `DEGRADED` [role, extra] | table[1]: one-cell table unwrapped: its text is kept, the table is not<br>1 empty item with no counterpart in the source |
+| pair-text-table-1-docx | `DEGRADED` [role] | table[1]: one-cell table unwrapped: its text is kept, the table is not<br>accepted extra: C2: a one-cell Word table is unwrapped into body text by design; the extra empty text item is graded 'extra' (pattern 10). The empty text item mirrors an empty paragraph in the source (accepted). |
 | pair-text-table-1-html | `PASS` |  |
 | pair-text-table-1-image | `DEGRADED` [text] | text[0]: text similarity 0.97 |
 | pair-text-table-1-pdf | `PASS` |  |
@@ -1494,13 +1490,13 @@ A candidate interaction varies at least two levels and fails worse than every on
 | picture-pair-31-html | `PASS` |  |
 | picture-pair-32-html | `PASS` |  |
 | picture-pair-46-pdf | `DEGRADED` [text, role, nesting] | caption[1]: text similarity 0.98; label text, expected caption; caption not linked to its picture |
-| reading-order-column-balance-even-docx | `DEGRADED` [extra] | 2 empty items with no counterpart in the source |
-| reading-order-column-balance-full-width-between-docx | `DEGRADED` [extra] | 4 empty items with no counterpart in the source |
-| reading-order-column-balance-uneven-docx | `DEGRADED` [extra] | 2 empty items with no counterpart in the source |
+| reading-order-column-balance-even-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
+| reading-order-column-balance-full-width-between-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
+| reading-order-column-balance-uneven-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | reading-order-columns-1-docx | `PASS` |  |
-| reading-order-columns-2-docx | `DEGRADED` [extra] | 2 empty items with no counterpart in the source |
-| reading-order-columns-3-docx | `DEGRADED` [extra] | 2 empty items with no counterpart in the source |
-| reading-order-columns-4-docx | `DEGRADED` [extra] | 2 empty items with no counterpart in the source |
+| reading-order-columns-2-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
+| reading-order-columns-3-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
+| reading-order-columns-4-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | reading-order-floats-none-docx | `PASS` |  |
 | reading-order-floats-pull-quote-docx | `PASS` |  |
 | reading-order-floats-sidebar-docx | `PASS` |  |
@@ -1519,7 +1515,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | references-footnote-count-1-docx | `PASS` |  |
 | references-footnote-count-1-pdf | `DEGRADED` [role] | footnote[1]: label text, expected footnote |
 | references-footnote-count-3-docx | `PASS` |  |
-| references-footnote-count-3-in-2-columns-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| references-footnote-count-3-in-2-columns-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | references-footnote-count-3-in-2-columns-pdf | `FAIL` [text, role, merged] | footnote[3]: merged into a longer page_footer with neighbouring content<br>footnote[4]: label text, expected footnote<br>footnote[5]: text similarity 0.81; label page_footer, expected footnote |
 | references-footnote-count-3-pdf | `DEGRADED` [role] | footnote[3]: label text, expected footnote<br>footnote[4]: label text, expected footnote<br>footnote[5]: label text, expected footnote |
 | references-footnote-kind-endnote-docx | `PASS` |  |
@@ -1556,7 +1552,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | references-pair-25-pdf | `DEGRADED` [role] | footnote[3]: label text, expected footnote<br>footnote[4]: label text, expected footnote<br>footnote[5]: label text, expected footnote |
 | references-pair-36-docx | `PASS` |  |
 | references-pair-37-docx | `PASS` |  |
-| references-pair-38-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| references-pair-38-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | references-pair-39-image | `FAIL` [text] | footnote[1]: found only garbled; closest text 're unaudited.' at similarity 0.70 |
 | references-pair-44-md | `DEGRADED` [role] | footnote[1]: label text, expected footnote |
 | references-pair-45-md | `DEGRADED` [role] | footnote[3]: label text, expected footnote<br>footnote[4]: label text, expected footnote<br>footnote[5]: label text, expected footnote |
@@ -1570,7 +1566,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-borders-none-pdf | `FAIL` [structure] | table[0]: shape 5x4, expected 6x4 |
 | table-cell-content-codes-asciidoc | `PASS` |  |
 | table-cell-content-codes-csv | `PASS` |  |
-| table-cell-content-codes-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-cell-content-codes-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-cell-content-codes-html | `PASS` |  |
 | table-cell-content-codes-image | `FAIL` [missing] | table[0]: not found; closest table 6x4 has 17% of expected cell texts |
 | table-cell-content-codes-md | `PASS` |  |
@@ -1579,7 +1575,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-cell-content-codes-xlsx | `PASS` |  |
 | table-cell-content-numbers-asciidoc | `PASS` |  |
 | table-cell-content-numbers-csv | `PASS` |  |
-| table-cell-content-numbers-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-cell-content-numbers-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-cell-content-numbers-html | `PASS` |  |
 | table-cell-content-numbers-image | `DEGRADED` [text, structure] | table[0]: 96% cells exact; no cell at (3, 0) |
 | table-cell-content-numbers-md | `PASS` |  |
@@ -1588,7 +1584,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-cell-content-numbers-xlsx | `PASS` |  |
 | table-cell-content-words-asciidoc | `PASS` |  |
 | table-cell-content-words-csv | `PASS` |  |
-| table-cell-content-words-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-cell-content-words-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-cell-content-words-html | `PASS` |  |
 | table-cell-content-words-image | `PASS` |  |
 | table-cell-content-words-md | `PASS` |  |
@@ -1596,7 +1592,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-cell-content-words-pptx | `PASS` |  |
 | table-cell-content-words-xlsx | `PASS` |  |
 | table-cell-text-multi-line-asciidoc | `FAIL` [text] | table[0]: 20% cells exact |
-| table-cell-text-multi-line-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-cell-text-multi-line-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-cell-text-multi-line-html | `PASS` |  |
 | table-cell-text-multi-line-image | `PASS` |  |
 | table-cell-text-multi-line-md | `FAIL` [text] | table[0]: 20% cells exact |
@@ -1604,7 +1600,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-cell-text-multi-line-pptx | `PASS` |  |
 | table-cell-text-multi-line-xlsx | `PASS` |  |
 | table-cell-text-single-asciidoc | `PASS` |  |
-| table-cell-text-single-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-cell-text-single-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-cell-text-single-html | `PASS` |  |
 | table-cell-text-single-image | `PASS` |  |
 | table-cell-text-single-md | `PASS` |  |
@@ -1612,28 +1608,28 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-cell-text-single-pptx | `PASS` |  |
 | table-cell-text-single-xlsx | `PASS` |  |
 | table-colspan-1-asciidoc | `PASS` |  |
-| table-colspan-1-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-colspan-1-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-colspan-1-html | `PASS` |  |
 | table-colspan-1-image | `PASS` |  |
 | table-colspan-1-pdf | `PASS` |  |
 | table-colspan-1-pptx | `PASS` |  |
 | table-colspan-1-xlsx | `PASS` |  |
 | table-colspan-2-asciidoc | `PASS` |  |
-| table-colspan-2-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-colspan-2-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-colspan-2-html | `PASS` |  |
 | table-colspan-2-image | `PASS` |  |
 | table-colspan-2-pdf | `PASS` |  |
 | table-colspan-2-pptx | `PASS` |  |
 | table-colspan-2-xlsx | `PASS` |  |
 | table-colspan-3-asciidoc | `PASS` |  |
-| table-colspan-3-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-colspan-3-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-colspan-3-html | `PASS` |  |
 | table-colspan-3-image | `PASS` |  |
 | table-colspan-3-pdf | `PASS` |  |
 | table-colspan-3-pptx | `PASS` |  |
 | table-colspan-3-xlsx | `PASS` |  |
 | table-colspan-4-asciidoc | `PASS` |  |
-| table-colspan-4-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-colspan-4-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-colspan-4-html | `PASS` |  |
 | table-colspan-4-image | `PASS` |  |
 | table-colspan-4-pdf | `PASS` |  |
@@ -1641,7 +1637,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-colspan-4-xlsx | `PASS` |  |
 | table-empty-cells-0-asciidoc | `PASS` |  |
 | table-empty-cells-0-csv | `PASS` |  |
-| table-empty-cells-0-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-empty-cells-0-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-empty-cells-0-html | `PASS` |  |
 | table-empty-cells-0-image | `PASS` |  |
 | table-empty-cells-0-md | `PASS` |  |
@@ -1650,7 +1646,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-empty-cells-0-xlsx | `PASS` |  |
 | table-empty-cells-10-asciidoc | `PASS` |  |
 | table-empty-cells-10-csv | `PASS` |  |
-| table-empty-cells-10-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-empty-cells-10-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-empty-cells-10-html | `PASS` |  |
 | table-empty-cells-10-image | `PASS` |  |
 | table-empty-cells-10-md | `PASS` |  |
@@ -1659,7 +1655,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-empty-cells-10-xlsx | `PASS` |  |
 | table-empty-cells-40-asciidoc | `PASS` |  |
 | table-empty-cells-40-csv | `PASS` |  |
-| table-empty-cells-40-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-empty-cells-40-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-empty-cells-40-html | `PASS` |  |
 | table-empty-cells-40-image | `PASS` |  |
 | table-empty-cells-40-md | `PASS` |  |
@@ -1667,32 +1663,32 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-empty-cells-40-pptx | `PASS` |  |
 | table-empty-cells-40-xlsx | `FAIL` [split] | table[0]: split into 4 tables (2x5, 3x5, 4x5, 3x5) |
 | table-header-rows-0-asciidoc | `DEGRADED` [role] | table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
-| table-header-rows-0-docx | `DEGRADED` [role, extra] | table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6)<br>1 empty item with no counterpart in the source |
+| table-header-rows-0-docx | `DEGRADED` [role] | table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6)<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-header-rows-0-html | `PASS` |  |
 | table-header-rows-0-image | `PASS` |  |
 | table-header-rows-0-pdf | `PASS` |  |
 | table-header-rows-0-pptx | `DEGRADED` [role] | table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) |
 | table-header-rows-0-xlsx | `PASS` |  |
 | table-header-rows-1-asciidoc | `PASS` |  |
-| table-header-rows-1-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-header-rows-1-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-header-rows-1-html | `PASS` |  |
 | table-header-rows-1-image | `PASS` |  |
 | table-header-rows-1-md | `PASS` |  |
 | table-header-rows-1-pdf | `PASS` |  |
 | table-header-rows-1-pptx | `PASS` |  |
 | table-header-rows-1-xlsx | `PASS` |  |
-| table-header-rows-2-docx | `DEGRADED` [role, extra] | table[0]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6)<br>1 empty item with no counterpart in the source |
+| table-header-rows-2-docx | `DEGRADED` [role] | table[0]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6)<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-header-rows-2-html | `PASS` |  |
 | table-header-rows-2-image | `PASS` |  |
 | table-header-rows-2-pdf | `PASS` |  |
 | table-header-rows-2-xlsx | `PASS` |  |
-| table-header-rows-3-docx | `DEGRADED` [role, extra] | table[0]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6)<br>1 empty item with no counterpart in the source |
+| table-header-rows-3-docx | `DEGRADED` [role] | table[0]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6)<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-header-rows-3-html | `PASS` |  |
 | table-header-rows-3-image | `DEGRADED` [structure] | table[0]: span 1x1 at (0, 0), expected 3x1 |
 | table-header-rows-3-pdf | `DEGRADED` [structure] | table[0]: span 1x1 at (0, 0), expected 3x1 |
 | table-header-rows-3-xlsx | `PASS` |  |
 | table-multiple-tables-one-asciidoc | `PASS` |  |
-| table-multiple-tables-one-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-multiple-tables-one-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-multiple-tables-one-html | `PASS` |  |
 | table-multiple-tables-one-image | `PASS` |  |
 | table-multiple-tables-one-md | `PASS` |  |
@@ -1704,33 +1700,33 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-multiple-tables-side-by-side-pptx | `PASS` |  |
 | table-multiple-tables-side-by-side-xlsx | `PASS` |  |
 | table-multiple-tables-stacked-asciidoc | `PASS` |  |
-| table-multiple-tables-stacked-docx | `DEGRADED` [extra] | 2 empty items with no counterpart in the source |
+| table-multiple-tables-stacked-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-multiple-tables-stacked-html | `PASS` |  |
 | table-multiple-tables-stacked-image | `FAIL` [merged] | table[0]: shape 10x3, expected 5x3<br>table[1]: cells absorbed into the output table matched to another expected table |
 | table-multiple-tables-stacked-md | `PASS` |  |
 | table-multiple-tables-stacked-pdf | `FAIL` [merged] | table[0]: shape 10x3, expected 5x3<br>table[1]: cells absorbed into the output table matched to another expected table |
 | table-multiple-tables-stacked-pptx | `PASS` |  |
 | table-multiple-tables-stacked-xlsx | `FAIL` [merged] | table[0]: shape 10x3, expected 5x3<br>table[1]: cells absorbed into the output table matched to another expected table |
-| table-nesting-0-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-nesting-0-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-nesting-0-html | `PASS` |  |
 | table-nesting-0-image | `PASS` |  |
 | table-nesting-0-pdf | `PASS` |  |
-| table-nesting-1-docx | `DEGRADED` [role, extra] | table[1]: column_header True at (0, 0); column_header True at (0, 1)<br>3 empty items with no counterpart in the source |
+| table-nesting-1-docx | `DEGRADED` [role] | table[1]: column_header True at (0, 0); column_header True at (0, 1)<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-nesting-1-html | `PASS` |  |
 | table-nesting-1-image | `FAIL` [structure, missing] | table[0]: shape 4x4, expected 3x3<br>table[1]: not found; closest table 4x4 has 25% of expected cell texts |
 | table-nesting-1-pdf | `FAIL` [nesting, merged] | table[0]: shape 4x4, expected 3x3<br>table[1]: cells absorbed into the output table matched to another expected table |
-| table-nesting-2-docx | `DEGRADED` [role, extra] | table[1]: column_header True at (0, 0); column_header True at (0, 1)<br>table[2]: column_header True at (0, 0); column_header True at (0, 1)<br>5 empty items with no counterpart in the source |
+| table-nesting-2-docx | `DEGRADED` [role] | table[1]: column_header True at (0, 0); column_header True at (0, 1)<br>table[2]: column_header True at (0, 0); column_header True at (0, 1)<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-nesting-2-html | `PASS` |  |
-| table-nesting-3-docx | `DEGRADED` [role, extra] | table[1]: column_header True at (0, 0); column_header True at (0, 1)<br>table[2]: column_header True at (0, 0); column_header True at (0, 1)<br>table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>7 empty items with no counterpart in the source |
+| table-nesting-3-docx | `DEGRADED` [role] | table[1]: column_header True at (0, 0); column_header True at (0, 1)<br>table[2]: column_header True at (0, 0); column_header True at (0, 1)<br>table[3]: column_header True at (0, 0); column_header True at (0, 1)<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-nesting-3-html | `PASS` |  |
-| table-page-break-crosses-1-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-page-break-crosses-1-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-page-break-crosses-1-image | `FAIL` [split] | table[0]: split into 2 tables (33x4, 25x4) |
 | table-page-break-crosses-1-pdf | `FAIL` [split] | table[0]: split into 2 tables (34x4, 25x4) |
-| table-page-break-fits-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-page-break-fits-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-page-break-fits-image | `DEGRADED` [text, structure] | table[0]: 98% cells exact; no cell at (7, 2) |
 | table-page-break-fits-pdf | `PASS` |  |
-| table-page-break-repeated-header-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
-| table-page-break-spans-3-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-page-break-repeated-header-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
+| table-page-break-spans-3-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-pair-01-pdf | `PASS` |  |
 | table-pair-10-pdf | `FAIL` [text, structure] | table[0]: 89% cells exact; no cell at (0, 2) |
 | table-pair-11-pdf | `DEGRADED` [role] | table[0]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2) |
@@ -1751,12 +1747,12 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-pair-48-csv | `PASS` |  |
 | table-pair-49-csv | `PASS` |  |
 | table-pair-50-csv | `PASS` |  |
-| table-pair-51-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
-| table-pair-52-docx | `DEGRADED` [role, extra] | table[0]: column_header True at (0, 0); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5)<br>1 empty item with no counterpart in the source |
-| table-pair-53-docx | `DEGRADED` [role, extra] | table[0]: column_header False at (1, 0); column_header False at (1, 2); column_header False at (1, 4); column_header False at (1, 6); column_header False at (2, 0); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6); column_header False at (2, 7)<br>1 empty item with no counterpart in the source |
-| table-pair-54-docx | `DEGRADED` [role, extra] | table[0]: column_header False at (1, 0); column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6); column_header False at (1, 7); column_header False at (1, 8); column_header False at (1, 9); column_header False at (1, 10); column_header False at (1, 11); column_header False at (1, 12); column_header False at (1, 13); column_header False at (1, 14)<br>1 empty item with no counterpart in the source |
-| table-pair-55-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
-| table-pair-56-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-pair-51-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
+| table-pair-52-docx | `DEGRADED` [role] | table[0]: column_header True at (0, 0); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5)<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
+| table-pair-53-docx | `DEGRADED` [role] | table[0]: column_header False at (1, 0); column_header False at (1, 2); column_header False at (1, 4); column_header False at (1, 6); column_header False at (2, 0); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6); column_header False at (2, 7)<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
+| table-pair-54-docx | `DEGRADED` [role] | table[0]: column_header False at (1, 0); column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6); column_header False at (1, 7); column_header False at (1, 8); column_header False at (1, 9); column_header False at (1, 10); column_header False at (1, 11); column_header False at (1, 12); column_header False at (1, 13); column_header False at (1, 14)<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
+| table-pair-55-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
+| table-pair-56-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-pair-57-html | `PASS` |  |
 | table-pair-58-html | `PASS` |  |
 | table-pair-59-html | `PASS` |  |
@@ -1782,18 +1778,18 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-rotation-90-image | `FAIL` [missing] | table[0]: not found; no table holds its cell texts |
 | table-rotation-90-pdf | `FAIL` [missing] | table[0]: not found; closest table 6x7 has 71% of expected cell texts |
 | table-row-headers-column-asciidoc | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
-| table-row-headers-column-docx | `DEGRADED` [role, extra] | table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0)<br>1 empty item with no counterpart in the source |
+| table-row-headers-column-docx | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0)<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-row-headers-column-html | `PASS` |  |
 | table-row-headers-column-image | `DEGRADED` [role] | table[0]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
 | table-row-headers-column-pdf | `FAIL` [missing] | table[0]: not found; closest table 5x4 has 70% of expected cell texts |
 | table-row-headers-column-pptx | `DEGRADED` [role] | table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) |
 | table-row-headers-column-xlsx | `PASS` |  |
-| table-row-headers-hierarchical-docx | `DEGRADED` [role, extra] | table[0]: row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0)<br>1 empty item with no counterpart in the source |
+| table-row-headers-hierarchical-docx | `DEGRADED` [role] | table[0]: row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0)<br>accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-row-headers-hierarchical-html | `DEGRADED` [role] | table[0]: row_section False at (1, 0); row_section False at (4, 0) |
 | table-row-headers-hierarchical-image | `FAIL` [text, structure, role] | table[0]: 17% cells exact; no cell at (1, 0); no cell at (4, 0); no cell at (6, 1); row_section True at (1, 3); row_header False at (2, 0); row_header False at (3, 0); row_section True at (4, 3); row_header False at (5, 0); row_header False at (6, 0) |
 | table-row-headers-hierarchical-xlsx | `PASS` |  |
 | table-row-headers-none-asciidoc | `PASS` |  |
-| table-row-headers-none-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-row-headers-none-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-row-headers-none-html | `PASS` |  |
 | table-row-headers-none-image | `PASS` |  |
 | table-row-headers-none-md | `PASS` |  |
@@ -1801,28 +1797,28 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-row-headers-none-pptx | `PASS` |  |
 | table-row-headers-none-xlsx | `PASS` |  |
 | table-rowspan-1-asciidoc | `PASS` |  |
-| table-rowspan-1-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-rowspan-1-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-rowspan-1-html | `PASS` |  |
 | table-rowspan-1-image | `PASS` |  |
 | table-rowspan-1-pdf | `PASS` |  |
 | table-rowspan-1-pptx | `PASS` |  |
 | table-rowspan-1-xlsx | `PASS` |  |
 | table-rowspan-2-asciidoc | `PASS` |  |
-| table-rowspan-2-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-rowspan-2-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-rowspan-2-html | `PASS` |  |
 | table-rowspan-2-image | `DEGRADED` [text, structure, role] | table[0]: 97% cells exact; span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0) |
 | table-rowspan-2-pdf | `DEGRADED` [structure, role] | table[0]: span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0) |
 | table-rowspan-2-pptx | `PASS` |  |
 | table-rowspan-2-xlsx | `PASS` |  |
 | table-rowspan-3-asciidoc | `PASS` |  |
-| table-rowspan-3-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-rowspan-3-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-rowspan-3-html | `PASS` |  |
 | table-rowspan-3-image | `DEGRADED` [role] | table[0]: row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0) |
 | table-rowspan-3-pdf | `DEGRADED` [role] | table[0]: row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0) |
 | table-rowspan-3-pptx | `PASS` |  |
 | table-rowspan-3-xlsx | `PASS` |  |
 | table-rowspan-4-asciidoc | `PASS` |  |
-| table-rowspan-4-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-rowspan-4-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-rowspan-4-html | `PASS` |  |
 | table-rowspan-4-image | `DEGRADED` [role] | table[0]: row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1) |
 | table-rowspan-4-pdf | `DEGRADED` [role] | table[0]: row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1) |
@@ -1830,7 +1826,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-rowspan-4-xlsx | `PASS` |  |
 | table-size-100x8-asciidoc | `PASS` |  |
 | table-size-100x8-csv | `PASS` |  |
-| table-size-100x8-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-size-100x8-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-size-100x8-html | `PASS` |  |
 | table-size-100x8-image | `FAIL` [split] | table[0]: split into 5 tables (21x8, 21x8, 21x8, 21x8, 16x8) |
 | table-size-100x8-md | `PASS` |  |
@@ -1838,14 +1834,14 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-size-100x8-xlsx | `PASS` |  |
 | table-size-10x15-asciidoc | `PASS` |  |
 | table-size-10x15-csv | `PASS` |  |
-| table-size-10x15-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-size-10x15-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-size-10x15-html | `PASS` |  |
 | table-size-10x15-md | `PASS` |  |
 | table-size-10x15-pptx | `PASS` |  |
 | table-size-10x15-xlsx | `PASS` |  |
 | table-size-20x6-asciidoc | `PASS` |  |
 | table-size-20x6-csv | `PASS` |  |
-| table-size-20x6-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-size-20x6-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-size-20x6-html | `PASS` |  |
 | table-size-20x6-image | `PASS` |  |
 | table-size-20x6-md | `PASS` |  |
@@ -1853,7 +1849,7 @@ A candidate interaction varies at least two levels and fails worse than every on
 | table-size-20x6-xlsx | `PASS` |  |
 | table-size-3x3-asciidoc | `PASS` |  |
 | table-size-3x3-csv | `PASS` |  |
-| table-size-3x3-docx | `DEGRADED` [extra] | 1 empty item with no counterpart in the source |
+| table-size-3x3-docx | `PASS` | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1). |
 | table-size-3x3-html | `PASS` |  |
 | table-size-3x3-image | `PASS` |  |
 | table-size-3x3-md | `PASS` |  |

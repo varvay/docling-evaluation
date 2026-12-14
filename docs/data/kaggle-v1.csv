@@ -49,7 +49,7 @@ atom-picture-0-md,default,atom,picture,0,4,md,False,PASS,,
 atom-picture-0-pdf,default,atom,picture,0,4,pdf,False,PASS,,
 atom-picture-0-pptx,default,atom,picture,0,4,pptx,False,PASS,,
 atom-table-0-asciidoc,default,atom,table,0,5,asciidoc,False,DEGRADED,role,"table[0]: column_header True at (0, 0)"
-atom-table-0-docx,default,atom,table,0,5,docx,False,DEGRADED,role;extra,"table[0]: one-cell table unwrapped: its text is kept, the table is not | 1 empty item with no counterpart in the source"
+atom-table-0-docx,default,atom,table,0,5,docx,False,DEGRADED,role,"table[0]: one-cell table unwrapped: its text is kept, the table is not | accepted extra: C2: a one-cell Word table is unwrapped into body text by design; the extra empty text item is graded 'extra' (pattern 10). The empty text item mirrors an empty paragraph in the source (accepted)."
 atom-table-0-html,default,atom,table,0,5,html,False,PASS,,
 atom-table-0-image,default,atom,table,0,5,image,False,PASS,,
 atom-table-0-pdf,default,atom,table,0,5,pdf,False,PASS,,
@@ -64,7 +64,7 @@ atom-text-0-pdf,default,atom,text,0,0,pdf,False,PASS,,
 atom-text-0-pptx,default,atom,text,0,0,pptx,False,PASS,,
 baseline-none-0-asciidoc,default,baseline,none,0,0,asciidoc,False,PASS,,
 baseline-none-0-csv,default,baseline,none,0,0,csv,False,PASS,,
-baseline-none-0-docx,default,baseline,none,0,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+baseline-none-0-docx,default,baseline,none,0,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 baseline-none-0-html,default,baseline,none,0,0,html,False,PASS,,
 baseline-none-0-md,default,baseline,none,0,0,md,False,PASS,,
 baseline-none-0-xlsx,default,baseline,none,0,0,xlsx,False,PASS,,
@@ -135,13 +135,13 @@ composition-caption-plain-text-image,default,composition,caption,plain-text,32,i
 composition-caption-plain-text-pdf,default,composition,caption,plain-text,32,pdf,False,DEGRADED,role;nesting,"caption[1]: label text, expected caption; caption not linked to its picture"
 composition-chain-cell-list-hyperlink-asciidoc,default,composition,chain,cell-list-hyperlink,1,asciidoc,False,FAIL,nesting;missing,list_item[1]: flattened into its container's text | list_item[2]: flattened into its container's text | text[3]: not found; no text detected | list_item[4]: flattened into its container's text
 composition-chain-cell-list-hyperlink-html,default,composition,chain,cell-list-hyperlink,1,html,False,DEGRADED,inline;nesting,list_item[2]: flattened into its container's text; its nested content merged into its text | text[3]: flattened into its container's text; formatting lost when flattened
-composition-chain-cell-table-checkbox-docx,default,composition,chain,cell-table-checkbox,2,docx,False,DEGRADED,role;extra,checkbox_group[2]: 2 of 2 states only readable from a glyph in the text | 5 empty items with no counterpart in the source
+composition-chain-cell-table-checkbox-docx,default,composition,chain,cell-table-checkbox,2,docx,False,DEGRADED,role,"checkbox_group[2]: 2 of 2 states only readable from a glyph in the text | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 composition-chain-cell-table-checkbox-html,default,composition,chain,cell-table-checkbox,2,html,False,DEGRADED,role,checkbox_group[2]: 2 of 2 states only readable from a glyph in the text
 composition-chain-form-table-checkbox-html,default,composition,chain,form-table-checkbox,6,html,False,DEGRADED,role,checkbox_group[2]: 2 of 2 states only readable from a glyph in the text
 composition-chain-item-list-code-docx,default,composition,chain,item-list-code,4,docx,False,DEGRADED,structure;nesting;split,"list_item[0]: list outer split into 2 list groups | list_item[1]: list outer split into 2 list groups | list_item[2]: list depth 1, expected 2; not inside its container (list_item) | list_item[3]: list depth 1, expected 2; not inside its container (list_item) | code[4]: not inside its container (list_item) | list_item[5]: list depth 1, expected 2; not inside its container (list_item) | list_item[6]: list outer split into 2 list groups"
 composition-chain-item-list-code-html,default,composition,chain,item-list-code,4,html,False,DEGRADED,nesting,list_item[3]: flattened into its container's text; its nested content merged into its text | code[4]: flattened into its container's text
 composition-chain-item-list-code-md,default,composition,chain,item-list-code,4,md,False,DEGRADED,nesting,code[4]: not inside its container (list_item)
-composition-chain-item-table-formula-docx,default,composition,chain,item-table-formula,3,docx,False,DEGRADED,nesting;split;extra,list_item[0]: list outer split into 2 list groups | list_item[1]: list outer split into 2 list groups | table[2]: not inside its container (list_item) | list_item[4]: list outer split into 2 list groups | 2 empty items with no counterpart in the source
+composition-chain-item-table-formula-docx,default,composition,chain,item-table-formula,3,docx,False,DEGRADED,nesting;split,"list_item[0]: list outer split into 2 list groups | list_item[1]: list outer split into 2 list groups | table[2]: not inside its container (list_item) | list_item[4]: list outer split into 2 list groups | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 composition-footnote-formatted-text-docx,default,composition,footnote,formatted-text,38,docx,False,DEGRADED,inline,footnote[1]: run 'fell sharply' not kept as its own formatted run
 composition-footnote-formatted-text-md,default,composition,footnote,formatted-text,38,md,False,DEGRADED,role,"footnote[1]: label text, expected footnote"
 composition-footnote-formatted-text-pdf,default,composition,footnote,formatted-text,38,pdf,False,DEGRADED,role;inline,"footnote[1]: label text, expected footnote; run 'fell sharply' not kept as its own formatted run"
@@ -227,7 +227,7 @@ composition-list-item-plain-text-image,default,composition,list-item,plain-text,
 composition-list-item-plain-text-md,default,composition,list-item,plain-text,9,md,False,DEGRADED,nesting,text[2]: not inside its container (list_item)
 composition-list-item-plain-text-pdf,default,composition,list-item,plain-text,9,pdf,False,DEGRADED,nesting;split,list_item[0]: list outer split into 2 list groups | list_item[1]: list outer split into 2 list groups | text[2]: not inside its container (list_item) | list_item[3]: list outer split into 2 list groups
 composition-list-item-table-asciidoc,default,composition,list-item,table,13,asciidoc,False,DEGRADED,nesting;split,list_item[0]: list outer split into 2 list groups | list_item[1]: list outer split into 2 list groups | table[2]: not inside its container (list_item) | list_item[3]: list outer split into 2 list groups
-composition-list-item-table-docx,default,composition,list-item,table,13,docx,False,DEGRADED,nesting;split;extra,list_item[0]: list outer split into 2 list groups | list_item[1]: list outer split into 2 list groups | table[2]: not inside its container (list_item) | list_item[3]: list outer split into 2 list groups | 1 empty item with no counterpart in the source
+composition-list-item-table-docx,default,composition,list-item,table,13,docx,False,DEGRADED,nesting;split,"list_item[0]: list outer split into 2 list groups | list_item[1]: list outer split into 2 list groups | table[2]: not inside its container (list_item) | list_item[3]: list outer split into 2 list groups | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 composition-list-item-table-html,default,composition,list-item,table,13,html,False,PASS,,
 composition-list-item-table-image,default,composition,list-item,table,13,image,False,FAIL,text;nesting,table[2]: 83% cells exact; not inside its container (list_item)
 composition-list-item-table-md,default,composition,list-item,table,13,md,False,DEGRADED,nesting,table[2]: not inside its container (list_item)
@@ -254,25 +254,25 @@ composition-slide-placeholder-formatted-text-pptx,default,composition,slide-plac
 composition-slide-placeholder-hyperlink-pptx,default,composition,slide-placeholder,hyperlink,48,pptx,False,PASS,,
 composition-slide-placeholder-list-pptx,default,composition,slide-placeholder,list,49,pptx,False,PASS,,
 composition-slide-placeholder-plain-text-pptx,default,composition,slide-placeholder,plain-text,46,pptx,False,PASS,,
-composition-table-cell-checkbox-docx,default,composition,table-cell,checkbox,4,docx,False,DEGRADED,role;extra,checkbox_group[1]: 2 of 2 states only readable from a glyph in the text | 2 empty items with no counterpart in the source
+composition-table-cell-checkbox-docx,default,composition,table-cell,checkbox,4,docx,False,DEGRADED,role,"checkbox_group[1]: 2 of 2 states only readable from a glyph in the text | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 composition-table-cell-checkbox-html,default,composition,table-cell,checkbox,4,html,False,DEGRADED,role,checkbox_group[1]: 2 of 2 states only readable from a glyph in the text
 composition-table-cell-checkbox-pdf,default,composition,table-cell,checkbox,4,pdf,False,FAIL,structure;role,"table[0]: shape 4x3, expected 3x3 | checkbox_group[1]: 2 of 2 states only readable from a glyph in the text"
 composition-table-cell-code-asciidoc,default,composition,table-cell,code,7,asciidoc,False,DEGRADED,nesting,code[1]: not inside its container (cell)
-composition-table-cell-code-docx,default,composition,table-cell,code,7,docx,False,DEGRADED,role;extra,"code[1]: label text, expected code | 2 empty items with no counterpart in the source"
+composition-table-cell-code-docx,default,composition,table-cell,code,7,docx,False,DEGRADED,role,"code[1]: label text, expected code | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 composition-table-cell-code-html,default,composition,table-cell,code,7,html,False,PASS,,
 composition-table-cell-code-pdf,default,composition,table-cell,code,7,pdf,False,DEGRADED,nesting,code[1]: found inside a table cell; flattened into its container's text
-composition-table-cell-footnote-ref-docx,default,composition,table-cell,footnote-ref,8,docx,False,DEGRADED,extra,2 empty items with no counterpart in the source
+composition-table-cell-footnote-ref-docx,default,composition,table-cell,footnote-ref,8,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 composition-table-cell-footnote-ref-md,default,composition,table-cell,footnote-ref,8,md,False,DEGRADED,role,"footnote[1]: label text, expected footnote"
 composition-table-cell-footnote-ref-pdf,default,composition,table-cell,footnote-ref,8,pdf,False,DEGRADED,role,"footnote[1]: label text, expected footnote"
 composition-table-cell-formatted-text-asciidoc,default,composition,table-cell,formatted-text,1,asciidoc,False,FAIL,missing,text[1]: not found; no text detected
-composition-table-cell-formatted-text-docx,default,composition,table-cell,formatted-text,1,docx,False,DEGRADED,extra,2 empty items with no counterpart in the source
+composition-table-cell-formatted-text-docx,default,composition,table-cell,formatted-text,1,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 composition-table-cell-formatted-text-html,default,composition,table-cell,formatted-text,1,html,False,PASS,,
 composition-table-cell-formatted-text-image,default,composition,table-cell,formatted-text,1,image,False,DEGRADED,nesting,text[1]: found inside a table cell
 composition-table-cell-formatted-text-md,default,composition,table-cell,formatted-text,1,md,False,PASS,,
 composition-table-cell-formatted-text-pdf,default,composition,table-cell,formatted-text,1,pdf,False,DEGRADED,inline;nesting,text[1]: found inside a table cell; flattened into its container's text; formatting lost when flattened
-composition-table-cell-formula-docx,default,composition,table-cell,formula,6,docx,False,DEGRADED,extra,2 empty items with no counterpart in the source
+composition-table-cell-formula-docx,default,composition,table-cell,formula,6,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 composition-table-cell-hyperlink-asciidoc,default,composition,table-cell,hyperlink,2,asciidoc,False,FAIL,missing,text[1]: not found; no text detected
-composition-table-cell-hyperlink-docx,default,composition,table-cell,hyperlink,2,docx,False,DEGRADED,extra,2 empty items with no counterpart in the source
+composition-table-cell-hyperlink-docx,default,composition,table-cell,hyperlink,2,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 composition-table-cell-hyperlink-html,default,composition,table-cell,hyperlink,2,html,False,PASS,,
 composition-table-cell-hyperlink-image,default,composition,table-cell,hyperlink,2,image,False,DEGRADED,nesting,text[1]: found inside a table cell; flattened into its container's text
 composition-table-cell-hyperlink-md,default,composition,table-cell,hyperlink,2,md,False,PASS,,
@@ -280,13 +280,13 @@ composition-table-cell-hyperlink-pdf,default,composition,table-cell,hyperlink,2,
 composition-table-cell-list-asciidoc,default,composition,table-cell,list,3,asciidoc,False,DEGRADED,nesting,list_item[1]: flattened into its container's text | list_item[2]: flattened into its container's text | list_item[3]: flattened into its container's text
 composition-table-cell-list-html,default,composition,table-cell,list,3,html,False,PASS,,
 composition-table-cell-list-image,default,composition,table-cell,list,3,image,False,DEGRADED,nesting,list_item[1]: flattened into its container's text | list_item[2]: flattened into its container's text | list_item[3]: flattened into its container's text
-composition-table-cell-picture-docx,default,composition,table-cell,picture,5,docx,False,DEGRADED,extra,2 empty items with no counterpart in the source
+composition-table-cell-picture-docx,default,composition,table-cell,picture,5,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 composition-table-cell-picture-html,default,composition,table-cell,picture,5,html,False,PASS,,
 composition-table-cell-picture-image,default,composition,table-cell,picture,5,image,False,FAIL,missing,picture[1]: not found; no picture detected
 composition-table-cell-picture-pdf,default,composition,table-cell,picture,5,pdf,False,FAIL,missing,picture[1]: not found; no picture detected
 composition-table-cell-plain-text-asciidoc,default,composition,table-cell,plain-text,0,asciidoc,False,PASS,,
 composition-table-cell-plain-text-csv,default,composition,table-cell,plain-text,0,csv,False,PASS,,
-composition-table-cell-plain-text-docx,default,composition,table-cell,plain-text,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+composition-table-cell-plain-text-docx,default,composition,table-cell,plain-text,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 composition-table-cell-plain-text-html,default,composition,table-cell,plain-text,0,html,False,PASS,,
 composition-table-cell-plain-text-image,default,composition,table-cell,plain-text,0,image,False,FAIL,text,table[0]: 89% cells exact
 composition-table-cell-plain-text-md,default,composition,table-cell,plain-text,0,md,False,PASS,,
@@ -731,7 +731,7 @@ page-source-scanned-200-pdf,default,page,source,scanned-200,2,pdf,False,FAIL,tex
 page-source-scanned-300-image,default,page,source,scanned-300,1,image,False,DEGRADED,text,text[0]: text similarity 0.97
 page-source-scanned-300-pdf,default,page,source,scanned-300,1,pdf,False,DEGRADED,text,text[0]: text similarity 0.97
 pair-cell-list-item-1-asciidoc,default,pair,cell-list-item,1,12,asciidoc,False,DEGRADED,role;nesting,"table[0]: column_header True at (0, 0) | list_item[1]: found inside a table cell; flattened into its container's text"
-pair-cell-list-item-1-docx,default,pair,cell-list-item,1,12,docx,False,FAIL,nesting;missing;extra,table[0]: not found; no table holds its cell texts | list_item[1]: not inside its container (cell) | 2 empty items with no counterpart in the source
+pair-cell-list-item-1-docx,default,pair,cell-list-item,1,12,docx,False,FAIL,nesting;missing,"table[0]: not found; no table holds its cell texts | list_item[1]: not inside its container (cell) | accepted extra: C2: the one-cell table is unwrapped, so the list is no longer in a cell; empty items graded 'extra' (patterns 10, 11). The empty text item mirrors an empty paragraph in the source (accepted)."
 pair-cell-list-item-1-html,default,pair,cell-list-item,1,12,html,False,DEGRADED,nesting,list_item[1]: found inside a table cell; flattened into its container's text
 pair-cell-list-item-1-image,default,pair,cell-list-item,1,12,image,False,DEGRADED,nesting,list_item[1]: found inside a table cell; flattened into its container's text
 pair-cell-list-item-1-pdf,default,pair,cell-list-item,1,12,pdf,False,FAIL,nesting;missing,table[0]: not found; no table holds its cell texts | list_item[1]: found inside a table cell
@@ -785,7 +785,7 @@ pair-text-list-item-1-md,default,pair,text-list-item,1,3,md,False,PASS,,
 pair-text-list-item-1-pdf,default,pair,text-list-item,1,3,pdf,False,PASS,,
 pair-text-list-item-1-pptx,default,pair,text-list-item,1,3,pptx,False,PASS,,
 pair-text-table-1-asciidoc,default,pair,text-table,1,8,asciidoc,False,DEGRADED,role,"table[1]: column_header True at (0, 0)"
-pair-text-table-1-docx,default,pair,text-table,1,8,docx,False,DEGRADED,role;extra,"table[1]: one-cell table unwrapped: its text is kept, the table is not | 1 empty item with no counterpart in the source"
+pair-text-table-1-docx,default,pair,text-table,1,8,docx,False,DEGRADED,role,"table[1]: one-cell table unwrapped: its text is kept, the table is not | accepted extra: C2: a one-cell Word table is unwrapped into body text by design; the extra empty text item is graded 'extra' (pattern 10). The empty text item mirrors an empty paragraph in the source (accepted)."
 pair-text-table-1-html,default,pair,text-table,1,8,html,False,PASS,,
 pair-text-table-1-image,default,pair,text-table,1,8,image,False,DEGRADED,text,text[0]: text similarity 0.97
 pair-text-table-1-pdf,default,pair,text-table,1,8,pdf,False,PASS,,
@@ -904,13 +904,13 @@ picture-pair-30-html,default,picture,pair,30,0,html,True,PASS,,
 picture-pair-31-html,default,picture,pair,31,0,html,True,PASS,,
 picture-pair-32-html,default,picture,pair,32,0,html,True,PASS,,
 picture-pair-46-pdf,default,picture,pair,46,0,pdf,True,DEGRADED,text;role;nesting,"caption[1]: text similarity 0.98; label text, expected caption; caption not linked to its picture"
-reading-order-column-balance-even-docx,default,reading-order,column-balance,even,0,docx,False,DEGRADED,extra,2 empty items with no counterpart in the source
-reading-order-column-balance-full-width-between-docx,default,reading-order,column-balance,full-width-between,2,docx,False,DEGRADED,extra,4 empty items with no counterpart in the source
-reading-order-column-balance-uneven-docx,default,reading-order,column-balance,uneven,1,docx,False,DEGRADED,extra,2 empty items with no counterpart in the source
+reading-order-column-balance-even-docx,default,reading-order,column-balance,even,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
+reading-order-column-balance-full-width-between-docx,default,reading-order,column-balance,full-width-between,2,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
+reading-order-column-balance-uneven-docx,default,reading-order,column-balance,uneven,1,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 reading-order-columns-1-docx,default,reading-order,columns,1,0,docx,False,PASS,,
-reading-order-columns-2-docx,default,reading-order,columns,2,1,docx,False,DEGRADED,extra,2 empty items with no counterpart in the source
-reading-order-columns-3-docx,default,reading-order,columns,3,2,docx,False,DEGRADED,extra,2 empty items with no counterpart in the source
-reading-order-columns-4-docx,default,reading-order,columns,4,3,docx,False,DEGRADED,extra,2 empty items with no counterpart in the source
+reading-order-columns-2-docx,default,reading-order,columns,2,1,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
+reading-order-columns-3-docx,default,reading-order,columns,3,2,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
+reading-order-columns-4-docx,default,reading-order,columns,4,3,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 reading-order-floats-none-docx,default,reading-order,floats,none,0,docx,False,PASS,,
 reading-order-floats-pull-quote-docx,default,reading-order,floats,pull-quote,2,docx,False,PASS,,
 reading-order-floats-sidebar-docx,default,reading-order,floats,sidebar,1,docx,False,PASS,,
@@ -929,7 +929,7 @@ references-contents-flat-docx,default,references,contents,flat,0,docx,False,DEGR
 references-footnote-count-1-docx,default,references,footnote-count,1,0,docx,False,PASS,,
 references-footnote-count-1-pdf,default,references,footnote-count,1,0,pdf,False,DEGRADED,role,"footnote[1]: label text, expected footnote"
 references-footnote-count-3-docx,default,references,footnote-count,3,1,docx,False,PASS,,
-references-footnote-count-3-in-2-columns-docx,default,references,footnote-count,3-in-2-columns,2,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+references-footnote-count-3-in-2-columns-docx,default,references,footnote-count,3-in-2-columns,2,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 references-footnote-count-3-in-2-columns-pdf,default,references,footnote-count,3-in-2-columns,2,pdf,False,FAIL,text;role;merged,"footnote[3]: merged into a longer page_footer with neighbouring content | footnote[4]: label text, expected footnote | footnote[5]: text similarity 0.81; label page_footer, expected footnote"
 references-footnote-count-3-pdf,default,references,footnote-count,3,1,pdf,False,DEGRADED,role,"footnote[3]: label text, expected footnote | footnote[4]: label text, expected footnote | footnote[5]: label text, expected footnote"
 references-footnote-kind-endnote-docx,default,references,footnote-kind,endnote,1,docx,False,PASS,,
@@ -966,7 +966,7 @@ references-pair-24-pdf,default,references,pair,24,0,pdf,True,DEGRADED,role,"foot
 references-pair-25-pdf,default,references,pair,25,0,pdf,True,DEGRADED,role,"footnote[3]: label text, expected footnote | footnote[4]: label text, expected footnote | footnote[5]: label text, expected footnote"
 references-pair-36-docx,default,references,pair,36,0,docx,True,PASS,,
 references-pair-37-docx,default,references,pair,37,0,docx,True,PASS,,
-references-pair-38-docx,default,references,pair,38,0,docx,True,DEGRADED,extra,1 empty item with no counterpart in the source
+references-pair-38-docx,default,references,pair,38,0,docx,True,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 references-pair-39-image,default,references,pair,39,0,image,True,FAIL,text,footnote[1]: found only garbled; closest text 're unaudited.' at similarity 0.70
 references-pair-44-md,default,references,pair,44,0,md,True,DEGRADED,role,"footnote[1]: label text, expected footnote"
 references-pair-45-md,default,references,pair,45,0,md,True,DEGRADED,role,"footnote[3]: label text, expected footnote | footnote[4]: label text, expected footnote | footnote[5]: label text, expected footnote"
@@ -980,7 +980,7 @@ table-borders-none-image,default,table,borders,none,2,image,False,FAIL,structure
 table-borders-none-pdf,default,table,borders,none,2,pdf,False,FAIL,structure,"table[0]: shape 5x4, expected 6x4"
 table-cell-content-codes-asciidoc,default,table,cell-content,codes,2,asciidoc,False,PASS,,
 table-cell-content-codes-csv,default,table,cell-content,codes,2,csv,False,PASS,,
-table-cell-content-codes-docx,default,table,cell-content,codes,2,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-cell-content-codes-docx,default,table,cell-content,codes,2,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-cell-content-codes-html,default,table,cell-content,codes,2,html,False,PASS,,
 table-cell-content-codes-image,default,table,cell-content,codes,2,image,False,FAIL,missing,table[0]: not found; closest table 6x4 has 17% of expected cell texts
 table-cell-content-codes-md,default,table,cell-content,codes,2,md,False,PASS,,
@@ -989,7 +989,7 @@ table-cell-content-codes-pptx,default,table,cell-content,codes,2,pptx,False,PASS
 table-cell-content-codes-xlsx,default,table,cell-content,codes,2,xlsx,False,PASS,,
 table-cell-content-numbers-asciidoc,default,table,cell-content,numbers,1,asciidoc,False,PASS,,
 table-cell-content-numbers-csv,default,table,cell-content,numbers,1,csv,False,PASS,,
-table-cell-content-numbers-docx,default,table,cell-content,numbers,1,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-cell-content-numbers-docx,default,table,cell-content,numbers,1,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-cell-content-numbers-html,default,table,cell-content,numbers,1,html,False,PASS,,
 table-cell-content-numbers-image,default,table,cell-content,numbers,1,image,False,DEGRADED,text;structure,"table[0]: 96% cells exact; no cell at (3, 0)"
 table-cell-content-numbers-md,default,table,cell-content,numbers,1,md,False,PASS,,
@@ -998,7 +998,7 @@ table-cell-content-numbers-pptx,default,table,cell-content,numbers,1,pptx,False,
 table-cell-content-numbers-xlsx,default,table,cell-content,numbers,1,xlsx,False,PASS,,
 table-cell-content-words-asciidoc,default,table,cell-content,words,0,asciidoc,False,PASS,,
 table-cell-content-words-csv,default,table,cell-content,words,0,csv,False,PASS,,
-table-cell-content-words-docx,default,table,cell-content,words,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-cell-content-words-docx,default,table,cell-content,words,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-cell-content-words-html,default,table,cell-content,words,0,html,False,PASS,,
 table-cell-content-words-image,default,table,cell-content,words,0,image,False,PASS,,
 table-cell-content-words-md,default,table,cell-content,words,0,md,False,PASS,,
@@ -1006,7 +1006,7 @@ table-cell-content-words-pdf,default,table,cell-content,words,0,pdf,False,PASS,,
 table-cell-content-words-pptx,default,table,cell-content,words,0,pptx,False,PASS,,
 table-cell-content-words-xlsx,default,table,cell-content,words,0,xlsx,False,PASS,,
 table-cell-text-multi-line-asciidoc,default,table,cell-text,multi-line,1,asciidoc,False,FAIL,text,table[0]: 20% cells exact
-table-cell-text-multi-line-docx,default,table,cell-text,multi-line,1,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-cell-text-multi-line-docx,default,table,cell-text,multi-line,1,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-cell-text-multi-line-html,default,table,cell-text,multi-line,1,html,False,PASS,,
 table-cell-text-multi-line-image,default,table,cell-text,multi-line,1,image,False,PASS,,
 table-cell-text-multi-line-md,default,table,cell-text,multi-line,1,md,False,FAIL,text,table[0]: 20% cells exact
@@ -1014,7 +1014,7 @@ table-cell-text-multi-line-pdf,default,table,cell-text,multi-line,1,pdf,False,PA
 table-cell-text-multi-line-pptx,default,table,cell-text,multi-line,1,pptx,False,PASS,,
 table-cell-text-multi-line-xlsx,default,table,cell-text,multi-line,1,xlsx,False,PASS,,
 table-cell-text-single-asciidoc,default,table,cell-text,single,0,asciidoc,False,PASS,,
-table-cell-text-single-docx,default,table,cell-text,single,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-cell-text-single-docx,default,table,cell-text,single,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-cell-text-single-html,default,table,cell-text,single,0,html,False,PASS,,
 table-cell-text-single-image,default,table,cell-text,single,0,image,False,PASS,,
 table-cell-text-single-md,default,table,cell-text,single,0,md,False,PASS,,
@@ -1022,28 +1022,28 @@ table-cell-text-single-pdf,default,table,cell-text,single,0,pdf,False,PASS,,
 table-cell-text-single-pptx,default,table,cell-text,single,0,pptx,False,PASS,,
 table-cell-text-single-xlsx,default,table,cell-text,single,0,xlsx,False,PASS,,
 table-colspan-1-asciidoc,default,table,colspan,1,0,asciidoc,False,PASS,,
-table-colspan-1-docx,default,table,colspan,1,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-colspan-1-docx,default,table,colspan,1,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-colspan-1-html,default,table,colspan,1,0,html,False,PASS,,
 table-colspan-1-image,default,table,colspan,1,0,image,False,PASS,,
 table-colspan-1-pdf,default,table,colspan,1,0,pdf,False,PASS,,
 table-colspan-1-pptx,default,table,colspan,1,0,pptx,False,PASS,,
 table-colspan-1-xlsx,default,table,colspan,1,0,xlsx,False,PASS,,
 table-colspan-2-asciidoc,default,table,colspan,2,1,asciidoc,False,PASS,,
-table-colspan-2-docx,default,table,colspan,2,1,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-colspan-2-docx,default,table,colspan,2,1,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-colspan-2-html,default,table,colspan,2,1,html,False,PASS,,
 table-colspan-2-image,default,table,colspan,2,1,image,False,PASS,,
 table-colspan-2-pdf,default,table,colspan,2,1,pdf,False,PASS,,
 table-colspan-2-pptx,default,table,colspan,2,1,pptx,False,PASS,,
 table-colspan-2-xlsx,default,table,colspan,2,1,xlsx,False,PASS,,
 table-colspan-3-asciidoc,default,table,colspan,3,2,asciidoc,False,PASS,,
-table-colspan-3-docx,default,table,colspan,3,2,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-colspan-3-docx,default,table,colspan,3,2,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-colspan-3-html,default,table,colspan,3,2,html,False,PASS,,
 table-colspan-3-image,default,table,colspan,3,2,image,False,PASS,,
 table-colspan-3-pdf,default,table,colspan,3,2,pdf,False,PASS,,
 table-colspan-3-pptx,default,table,colspan,3,2,pptx,False,PASS,,
 table-colspan-3-xlsx,default,table,colspan,3,2,xlsx,False,PASS,,
 table-colspan-4-asciidoc,default,table,colspan,4,3,asciidoc,False,PASS,,
-table-colspan-4-docx,default,table,colspan,4,3,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-colspan-4-docx,default,table,colspan,4,3,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-colspan-4-html,default,table,colspan,4,3,html,False,PASS,,
 table-colspan-4-image,default,table,colspan,4,3,image,False,PASS,,
 table-colspan-4-pdf,default,table,colspan,4,3,pdf,False,PASS,,
@@ -1051,7 +1051,7 @@ table-colspan-4-pptx,default,table,colspan,4,3,pptx,False,PASS,,
 table-colspan-4-xlsx,default,table,colspan,4,3,xlsx,False,PASS,,
 table-empty-cells-0-asciidoc,default,table,empty-cells,0,0,asciidoc,False,PASS,,
 table-empty-cells-0-csv,default,table,empty-cells,0,0,csv,False,PASS,,
-table-empty-cells-0-docx,default,table,empty-cells,0,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-empty-cells-0-docx,default,table,empty-cells,0,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-empty-cells-0-html,default,table,empty-cells,0,0,html,False,PASS,,
 table-empty-cells-0-image,default,table,empty-cells,0,0,image,False,PASS,,
 table-empty-cells-0-md,default,table,empty-cells,0,0,md,False,PASS,,
@@ -1060,7 +1060,7 @@ table-empty-cells-0-pptx,default,table,empty-cells,0,0,pptx,False,PASS,,
 table-empty-cells-0-xlsx,default,table,empty-cells,0,0,xlsx,False,PASS,,
 table-empty-cells-10-asciidoc,default,table,empty-cells,10,1,asciidoc,False,PASS,,
 table-empty-cells-10-csv,default,table,empty-cells,10,1,csv,False,PASS,,
-table-empty-cells-10-docx,default,table,empty-cells,10,1,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-empty-cells-10-docx,default,table,empty-cells,10,1,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-empty-cells-10-html,default,table,empty-cells,10,1,html,False,PASS,,
 table-empty-cells-10-image,default,table,empty-cells,10,1,image,False,PASS,,
 table-empty-cells-10-md,default,table,empty-cells,10,1,md,False,PASS,,
@@ -1069,7 +1069,7 @@ table-empty-cells-10-pptx,default,table,empty-cells,10,1,pptx,False,PASS,,
 table-empty-cells-10-xlsx,default,table,empty-cells,10,1,xlsx,False,PASS,,
 table-empty-cells-40-asciidoc,default,table,empty-cells,40,2,asciidoc,False,PASS,,
 table-empty-cells-40-csv,default,table,empty-cells,40,2,csv,False,PASS,,
-table-empty-cells-40-docx,default,table,empty-cells,40,2,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-empty-cells-40-docx,default,table,empty-cells,40,2,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-empty-cells-40-html,default,table,empty-cells,40,2,html,False,PASS,,
 table-empty-cells-40-image,default,table,empty-cells,40,2,image,False,PASS,,
 table-empty-cells-40-md,default,table,empty-cells,40,2,md,False,PASS,,
@@ -1077,32 +1077,32 @@ table-empty-cells-40-pdf,default,table,empty-cells,40,2,pdf,False,PASS,,
 table-empty-cells-40-pptx,default,table,empty-cells,40,2,pptx,False,PASS,,
 table-empty-cells-40-xlsx,default,table,empty-cells,40,2,xlsx,False,FAIL,split,"table[0]: split into 4 tables (2x5, 3x5, 4x5, 3x5)"
 table-header-rows-0-asciidoc,default,table,header-rows,0,0,asciidoc,False,DEGRADED,role,"table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6)"
-table-header-rows-0-docx,default,table,header-rows,0,0,docx,False,DEGRADED,role;extra,"table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) | 1 empty item with no counterpart in the source"
+table-header-rows-0-docx,default,table,header-rows,0,0,docx,False,DEGRADED,role,"table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6) | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-header-rows-0-html,default,table,header-rows,0,0,html,False,PASS,,
 table-header-rows-0-image,default,table,header-rows,0,0,image,False,PASS,,
 table-header-rows-0-pdf,default,table,header-rows,0,0,pdf,False,PASS,,
 table-header-rows-0-pptx,default,table,header-rows,0,0,pptx,False,DEGRADED,role,"table[0]: column_header True at (0, 0); column_header True at (0, 1); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5); column_header True at (0, 6)"
 table-header-rows-0-xlsx,default,table,header-rows,0,0,xlsx,False,PASS,,
 table-header-rows-1-asciidoc,default,table,header-rows,1,1,asciidoc,False,PASS,,
-table-header-rows-1-docx,default,table,header-rows,1,1,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-header-rows-1-docx,default,table,header-rows,1,1,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-header-rows-1-html,default,table,header-rows,1,1,html,False,PASS,,
 table-header-rows-1-image,default,table,header-rows,1,1,image,False,PASS,,
 table-header-rows-1-md,default,table,header-rows,1,1,md,False,PASS,,
 table-header-rows-1-pdf,default,table,header-rows,1,1,pdf,False,PASS,,
 table-header-rows-1-pptx,default,table,header-rows,1,1,pptx,False,PASS,,
 table-header-rows-1-xlsx,default,table,header-rows,1,1,xlsx,False,PASS,,
-table-header-rows-2-docx,default,table,header-rows,2,2,docx,False,DEGRADED,role;extra,"table[0]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6) | 1 empty item with no counterpart in the source"
+table-header-rows-2-docx,default,table,header-rows,2,2,docx,False,DEGRADED,role,"table[0]: column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6) | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-header-rows-2-html,default,table,header-rows,2,2,html,False,PASS,,
 table-header-rows-2-image,default,table,header-rows,2,2,image,False,PASS,,
 table-header-rows-2-pdf,default,table,header-rows,2,2,pdf,False,PASS,,
 table-header-rows-2-xlsx,default,table,header-rows,2,2,xlsx,False,PASS,,
-table-header-rows-3-docx,default,table,header-rows,3,3,docx,False,DEGRADED,role;extra,"table[0]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6) | 1 empty item with no counterpart in the source"
+table-header-rows-3-docx,default,table,header-rows,3,3,docx,False,DEGRADED,role,"table[0]: column_header False at (1, 1); column_header False at (1, 4); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6) | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-header-rows-3-html,default,table,header-rows,3,3,html,False,PASS,,
 table-header-rows-3-image,default,table,header-rows,3,3,image,False,DEGRADED,structure,"table[0]: span 1x1 at (0, 0), expected 3x1"
 table-header-rows-3-pdf,default,table,header-rows,3,3,pdf,False,DEGRADED,structure,"table[0]: span 1x1 at (0, 0), expected 3x1"
 table-header-rows-3-xlsx,default,table,header-rows,3,3,xlsx,False,PASS,,
 table-multiple-tables-one-asciidoc,default,table,multiple-tables,one,0,asciidoc,False,PASS,,
-table-multiple-tables-one-docx,default,table,multiple-tables,one,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-multiple-tables-one-docx,default,table,multiple-tables,one,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-multiple-tables-one-html,default,table,multiple-tables,one,0,html,False,PASS,,
 table-multiple-tables-one-image,default,table,multiple-tables,one,0,image,False,PASS,,
 table-multiple-tables-one-md,default,table,multiple-tables,one,0,md,False,PASS,,
@@ -1114,33 +1114,33 @@ table-multiple-tables-side-by-side-pdf,default,table,multiple-tables,side-by-sid
 table-multiple-tables-side-by-side-pptx,default,table,multiple-tables,side-by-side,1,pptx,False,PASS,,
 table-multiple-tables-side-by-side-xlsx,default,table,multiple-tables,side-by-side,1,xlsx,False,PASS,,
 table-multiple-tables-stacked-asciidoc,default,table,multiple-tables,stacked,2,asciidoc,False,PASS,,
-table-multiple-tables-stacked-docx,default,table,multiple-tables,stacked,2,docx,False,DEGRADED,extra,2 empty items with no counterpart in the source
+table-multiple-tables-stacked-docx,default,table,multiple-tables,stacked,2,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-multiple-tables-stacked-html,default,table,multiple-tables,stacked,2,html,False,PASS,,
 table-multiple-tables-stacked-image,default,table,multiple-tables,stacked,2,image,False,FAIL,merged,"table[0]: shape 10x3, expected 5x3 | table[1]: cells absorbed into the output table matched to another expected table"
 table-multiple-tables-stacked-md,default,table,multiple-tables,stacked,2,md,False,PASS,,
 table-multiple-tables-stacked-pdf,default,table,multiple-tables,stacked,2,pdf,False,FAIL,merged,"table[0]: shape 10x3, expected 5x3 | table[1]: cells absorbed into the output table matched to another expected table"
 table-multiple-tables-stacked-pptx,default,table,multiple-tables,stacked,2,pptx,False,PASS,,
 table-multiple-tables-stacked-xlsx,default,table,multiple-tables,stacked,2,xlsx,False,FAIL,merged,"table[0]: shape 10x3, expected 5x3 | table[1]: cells absorbed into the output table matched to another expected table"
-table-nesting-0-docx,default,table,nesting,0,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-nesting-0-docx,default,table,nesting,0,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-nesting-0-html,default,table,nesting,0,0,html,False,PASS,,
 table-nesting-0-image,default,table,nesting,0,0,image,False,PASS,,
 table-nesting-0-pdf,default,table,nesting,0,0,pdf,False,PASS,,
-table-nesting-1-docx,default,table,nesting,1,1,docx,False,DEGRADED,role;extra,"table[1]: column_header True at (0, 0); column_header True at (0, 1) | 3 empty items with no counterpart in the source"
+table-nesting-1-docx,default,table,nesting,1,1,docx,False,DEGRADED,role,"table[1]: column_header True at (0, 0); column_header True at (0, 1) | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-nesting-1-html,default,table,nesting,1,1,html,False,PASS,,
 table-nesting-1-image,default,table,nesting,1,1,image,False,FAIL,structure;missing,"table[0]: shape 4x4, expected 3x3 | table[1]: not found; closest table 4x4 has 25% of expected cell texts"
 table-nesting-1-pdf,default,table,nesting,1,1,pdf,False,FAIL,nesting;merged,"table[0]: shape 4x4, expected 3x3 | table[1]: cells absorbed into the output table matched to another expected table"
-table-nesting-2-docx,default,table,nesting,2,2,docx,False,DEGRADED,role;extra,"table[1]: column_header True at (0, 0); column_header True at (0, 1) | table[2]: column_header True at (0, 0); column_header True at (0, 1) | 5 empty items with no counterpart in the source"
+table-nesting-2-docx,default,table,nesting,2,2,docx,False,DEGRADED,role,"table[1]: column_header True at (0, 0); column_header True at (0, 1) | table[2]: column_header True at (0, 0); column_header True at (0, 1) | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-nesting-2-html,default,table,nesting,2,2,html,False,PASS,,
-table-nesting-3-docx,default,table,nesting,3,3,docx,False,DEGRADED,role;extra,"table[1]: column_header True at (0, 0); column_header True at (0, 1) | table[2]: column_header True at (0, 0); column_header True at (0, 1) | table[3]: column_header True at (0, 0); column_header True at (0, 1) | 7 empty items with no counterpart in the source"
+table-nesting-3-docx,default,table,nesting,3,3,docx,False,DEGRADED,role,"table[1]: column_header True at (0, 0); column_header True at (0, 1) | table[2]: column_header True at (0, 0); column_header True at (0, 1) | table[3]: column_header True at (0, 0); column_header True at (0, 1) | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-nesting-3-html,default,table,nesting,3,3,html,False,PASS,,
-table-page-break-crosses-1-docx,default,table,page-break,crosses-1,1,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-page-break-crosses-1-docx,default,table,page-break,crosses-1,1,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-page-break-crosses-1-image,default,table,page-break,crosses-1,1,image,False,FAIL,split,"table[0]: split into 2 tables (33x4, 25x4)"
 table-page-break-crosses-1-pdf,default,table,page-break,crosses-1,1,pdf,False,FAIL,split,"table[0]: split into 2 tables (34x4, 25x4)"
-table-page-break-fits-docx,default,table,page-break,fits,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-page-break-fits-docx,default,table,page-break,fits,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-page-break-fits-image,default,table,page-break,fits,0,image,False,DEGRADED,text;structure,"table[0]: 98% cells exact; no cell at (7, 2)"
 table-page-break-fits-pdf,default,table,page-break,fits,0,pdf,False,PASS,,
-table-page-break-repeated-header-docx,default,table,page-break,repeated-header,2,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
-table-page-break-spans-3-docx,default,table,page-break,spans-3,3,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-page-break-repeated-header-docx,default,table,page-break,repeated-header,2,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
+table-page-break-spans-3-docx,default,table,page-break,spans-3,3,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-pair-01-pdf,default,table,pair,01,0,pdf,True,PASS,,
 table-pair-10-pdf,default,table,pair,10,0,pdf,True,FAIL,text;structure,"table[0]: 89% cells exact; no cell at (0, 2)"
 table-pair-11-pdf,default,table,pair,11,0,pdf,True,DEGRADED,role,"table[0]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2)"
@@ -1161,12 +1161,12 @@ table-pair-47-csv,default,table,pair,47,0,csv,True,PASS,,
 table-pair-48-csv,default,table,pair,48,0,csv,True,PASS,,
 table-pair-49-csv,default,table,pair,49,0,csv,True,PASS,,
 table-pair-50-csv,default,table,pair,50,0,csv,True,PASS,,
-table-pair-51-docx,default,table,pair,51,0,docx,True,DEGRADED,extra,1 empty item with no counterpart in the source
-table-pair-52-docx,default,table,pair,52,0,docx,True,DEGRADED,role;extra,"table[0]: column_header True at (0, 0); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5) | 1 empty item with no counterpart in the source"
-table-pair-53-docx,default,table,pair,53,0,docx,True,DEGRADED,role;extra,"table[0]: column_header False at (1, 0); column_header False at (1, 2); column_header False at (1, 4); column_header False at (1, 6); column_header False at (2, 0); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6); column_header False at (2, 7) | 1 empty item with no counterpart in the source"
-table-pair-54-docx,default,table,pair,54,0,docx,True,DEGRADED,role;extra,"table[0]: column_header False at (1, 0); column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6); column_header False at (1, 7); column_header False at (1, 8); column_header False at (1, 9); column_header False at (1, 10); column_header False at (1, 11); column_header False at (1, 12); column_header False at (1, 13); column_header False at (1, 14) | 1 empty item with no counterpart in the source"
-table-pair-55-docx,default,table,pair,55,0,docx,True,DEGRADED,extra,1 empty item with no counterpart in the source
-table-pair-56-docx,default,table,pair,56,0,docx,True,DEGRADED,extra,1 empty item with no counterpart in the source
+table-pair-51-docx,default,table,pair,51,0,docx,True,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
+table-pair-52-docx,default,table,pair,52,0,docx,True,DEGRADED,role,"table[0]: column_header True at (0, 0); column_header True at (0, 2); column_header True at (0, 3); column_header True at (0, 4); column_header True at (0, 5) | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
+table-pair-53-docx,default,table,pair,53,0,docx,True,DEGRADED,role,"table[0]: column_header False at (1, 0); column_header False at (1, 2); column_header False at (1, 4); column_header False at (1, 6); column_header False at (2, 0); column_header False at (2, 1); column_header False at (2, 2); column_header False at (2, 3); column_header False at (2, 4); column_header False at (2, 5); column_header False at (2, 6); column_header False at (2, 7) | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
+table-pair-54-docx,default,table,pair,54,0,docx,True,DEGRADED,role,"table[0]: column_header False at (1, 0); column_header False at (1, 1); column_header False at (1, 2); column_header False at (1, 3); column_header False at (1, 4); column_header False at (1, 5); column_header False at (1, 6); column_header False at (1, 7); column_header False at (1, 8); column_header False at (1, 9); column_header False at (1, 10); column_header False at (1, 11); column_header False at (1, 12); column_header False at (1, 13); column_header False at (1, 14) | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
+table-pair-55-docx,default,table,pair,55,0,docx,True,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
+table-pair-56-docx,default,table,pair,56,0,docx,True,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-pair-57-html,default,table,pair,57,0,html,True,PASS,,
 table-pair-58-html,default,table,pair,58,0,html,True,PASS,,
 table-pair-59-html,default,table,pair,59,0,html,True,PASS,,
@@ -1192,18 +1192,18 @@ table-rotation-0-pdf,default,table,rotation,0,0,pdf,False,PASS,,
 table-rotation-90-image,default,table,rotation,90,1,image,False,FAIL,missing,table[0]: not found; no table holds its cell texts
 table-rotation-90-pdf,default,table,rotation,90,1,pdf,False,FAIL,missing,table[0]: not found; closest table 6x7 has 71% of expected cell texts
 table-row-headers-column-asciidoc,default,table,row-headers,column,1,asciidoc,False,DEGRADED,role,"table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0)"
-table-row-headers-column-docx,default,table,row-headers,column,1,docx,False,DEGRADED,role;extra,"table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) | 1 empty item with no counterpart in the source"
+table-row-headers-column-docx,default,table,row-headers,column,1,docx,False,DEGRADED,role,"table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0) | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-row-headers-column-html,default,table,row-headers,column,1,html,False,PASS,,
 table-row-headers-column-image,default,table,row-headers,column,1,image,False,DEGRADED,role,"table[0]: column_header False at (0, 0); column_header False at (0, 1); column_header False at (0, 2); column_header False at (0, 3); row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0)"
 table-row-headers-column-pdf,default,table,row-headers,column,1,pdf,False,FAIL,missing,table[0]: not found; closest table 5x4 has 70% of expected cell texts
 table-row-headers-column-pptx,default,table,row-headers,column,1,pptx,False,DEGRADED,role,"table[0]: row_header False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_header False at (4, 0)"
 table-row-headers-column-xlsx,default,table,row-headers,column,1,xlsx,False,PASS,,
-table-row-headers-hierarchical-docx,default,table,row-headers,hierarchical,2,docx,False,DEGRADED,role;extra,"table[0]: row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) | 1 empty item with no counterpart in the source"
+table-row-headers-hierarchical-docx,default,table,row-headers,hierarchical,2,docx,False,DEGRADED,role,"table[0]: row_section False at (1, 0); row_header False at (2, 0); row_header False at (3, 0); row_section False at (4, 0); row_header False at (5, 0); row_header False at (6, 0) | accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-row-headers-hierarchical-html,default,table,row-headers,hierarchical,2,html,False,DEGRADED,role,"table[0]: row_section False at (1, 0); row_section False at (4, 0)"
 table-row-headers-hierarchical-image,default,table,row-headers,hierarchical,2,image,False,FAIL,text;structure;role,"table[0]: 17% cells exact; no cell at (1, 0); no cell at (4, 0); no cell at (6, 1); row_section True at (1, 3); row_header False at (2, 0); row_header False at (3, 0); row_section True at (4, 3); row_header False at (5, 0); row_header False at (6, 0)"
 table-row-headers-hierarchical-xlsx,default,table,row-headers,hierarchical,2,xlsx,False,PASS,,
 table-row-headers-none-asciidoc,default,table,row-headers,none,0,asciidoc,False,PASS,,
-table-row-headers-none-docx,default,table,row-headers,none,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-row-headers-none-docx,default,table,row-headers,none,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-row-headers-none-html,default,table,row-headers,none,0,html,False,PASS,,
 table-row-headers-none-image,default,table,row-headers,none,0,image,False,PASS,,
 table-row-headers-none-md,default,table,row-headers,none,0,md,False,PASS,,
@@ -1211,28 +1211,28 @@ table-row-headers-none-pdf,default,table,row-headers,none,0,pdf,False,PASS,,
 table-row-headers-none-pptx,default,table,row-headers,none,0,pptx,False,PASS,,
 table-row-headers-none-xlsx,default,table,row-headers,none,0,xlsx,False,PASS,,
 table-rowspan-1-asciidoc,default,table,rowspan,1,0,asciidoc,False,PASS,,
-table-rowspan-1-docx,default,table,rowspan,1,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-rowspan-1-docx,default,table,rowspan,1,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-rowspan-1-html,default,table,rowspan,1,0,html,False,PASS,,
 table-rowspan-1-image,default,table,rowspan,1,0,image,False,PASS,,
 table-rowspan-1-pdf,default,table,rowspan,1,0,pdf,False,PASS,,
 table-rowspan-1-pptx,default,table,rowspan,1,0,pptx,False,PASS,,
 table-rowspan-1-xlsx,default,table,rowspan,1,0,xlsx,False,PASS,,
 table-rowspan-2-asciidoc,default,table,rowspan,2,1,asciidoc,False,PASS,,
-table-rowspan-2-docx,default,table,rowspan,2,1,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-rowspan-2-docx,default,table,rowspan,2,1,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-rowspan-2-html,default,table,rowspan,2,1,html,False,PASS,,
 table-rowspan-2-image,default,table,rowspan,2,1,image,False,DEGRADED,text;structure;role,"table[0]: 97% cells exact; span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0)"
 table-rowspan-2-pdf,default,table,rowspan,2,1,pdf,False,DEGRADED,structure;role,"table[0]: span 1x1 at (1, 0), expected 2x1; row_header True at (1, 0); row_header True at (3, 0); row_header True at (4, 0); row_header True at (5, 0)"
 table-rowspan-2-pptx,default,table,rowspan,2,1,pptx,False,PASS,,
 table-rowspan-2-xlsx,default,table,rowspan,2,1,xlsx,False,PASS,,
 table-rowspan-3-asciidoc,default,table,rowspan,3,2,asciidoc,False,PASS,,
-table-rowspan-3-docx,default,table,rowspan,3,2,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-rowspan-3-docx,default,table,rowspan,3,2,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-rowspan-3-html,default,table,rowspan,3,2,html,False,PASS,,
 table-rowspan-3-image,default,table,rowspan,3,2,image,False,DEGRADED,role,"table[0]: row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0)"
 table-rowspan-3-pdf,default,table,rowspan,3,2,pdf,False,DEGRADED,role,"table[0]: row_header True at (1, 0); row_header True at (4, 0); row_header True at (5, 0)"
 table-rowspan-3-pptx,default,table,rowspan,3,2,pptx,False,PASS,,
 table-rowspan-3-xlsx,default,table,rowspan,3,2,xlsx,False,PASS,,
 table-rowspan-4-asciidoc,default,table,rowspan,4,3,asciidoc,False,PASS,,
-table-rowspan-4-docx,default,table,rowspan,4,3,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-rowspan-4-docx,default,table,rowspan,4,3,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-rowspan-4-html,default,table,rowspan,4,3,html,False,PASS,,
 table-rowspan-4-image,default,table,rowspan,4,3,image,False,DEGRADED,role,"table[0]: row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1)"
 table-rowspan-4-pdf,default,table,rowspan,4,3,pdf,False,DEGRADED,role,"table[0]: row_header True at (1, 0); row_header True at (1, 1); row_header True at (2, 1); row_header True at (3, 1); row_header True at (4, 1); row_header True at (5, 0); row_header True at (5, 1)"
@@ -1240,7 +1240,7 @@ table-rowspan-4-pptx,default,table,rowspan,4,3,pptx,False,PASS,,
 table-rowspan-4-xlsx,default,table,rowspan,4,3,xlsx,False,PASS,,
 table-size-100x8-asciidoc,default,table,size,100x8,2,asciidoc,False,PASS,,
 table-size-100x8-csv,default,table,size,100x8,2,csv,False,PASS,,
-table-size-100x8-docx,default,table,size,100x8,2,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-size-100x8-docx,default,table,size,100x8,2,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-size-100x8-html,default,table,size,100x8,2,html,False,PASS,,
 table-size-100x8-image,default,table,size,100x8,2,image,False,FAIL,split,"table[0]: split into 5 tables (21x8, 21x8, 21x8, 21x8, 16x8)"
 table-size-100x8-md,default,table,size,100x8,2,md,False,PASS,,
@@ -1248,14 +1248,14 @@ table-size-100x8-pdf,default,table,size,100x8,2,pdf,False,FAIL,split,"table[0]: 
 table-size-100x8-xlsx,default,table,size,100x8,2,xlsx,False,PASS,,
 table-size-10x15-asciidoc,default,table,size,10x15,3,asciidoc,False,PASS,,
 table-size-10x15-csv,default,table,size,10x15,3,csv,False,PASS,,
-table-size-10x15-docx,default,table,size,10x15,3,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-size-10x15-docx,default,table,size,10x15,3,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-size-10x15-html,default,table,size,10x15,3,html,False,PASS,,
 table-size-10x15-md,default,table,size,10x15,3,md,False,PASS,,
 table-size-10x15-pptx,default,table,size,10x15,3,pptx,False,PASS,,
 table-size-10x15-xlsx,default,table,size,10x15,3,xlsx,False,PASS,,
 table-size-20x6-asciidoc,default,table,size,20x6,1,asciidoc,False,PASS,,
 table-size-20x6-csv,default,table,size,20x6,1,csv,False,PASS,,
-table-size-20x6-docx,default,table,size,20x6,1,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-size-20x6-docx,default,table,size,20x6,1,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-size-20x6-html,default,table,size,20x6,1,html,False,PASS,,
 table-size-20x6-image,default,table,size,20x6,1,image,False,PASS,,
 table-size-20x6-md,default,table,size,20x6,1,md,False,PASS,,
@@ -1263,7 +1263,7 @@ table-size-20x6-pdf,default,table,size,20x6,1,pdf,False,PASS,,
 table-size-20x6-xlsx,default,table,size,20x6,1,xlsx,False,PASS,,
 table-size-3x3-asciidoc,default,table,size,3x3,0,asciidoc,False,PASS,,
 table-size-3x3-csv,default,table,size,3x3,0,csv,False,PASS,,
-table-size-3x3-docx,default,table,size,3x3,0,docx,False,DEGRADED,extra,1 empty item with no counterpart in the source
+table-size-3x3-docx,default,table,size,3x3,0,docx,False,PASS,,"accepted extra: Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1)."
 table-size-3x3-html,default,table,size,3x3,0,html,False,PASS,,
 table-size-3x3-image,default,table,size,3x3,0,image,False,PASS,,
 table-size-3x3-md,default,table,size,3x3,0,md,False,PASS,,

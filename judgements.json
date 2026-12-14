@@ -1,0 +1,686 @@
+{
+  "about": "Our judgement on individual cases (judgements.py): why a case does not pass, or why a finding is accepted. 'accept' overrides the listed finding kinds for that case only; the checker reports each accepted finding in the case's reasons, and an acceptance that did not occur as 'acceptance unused'.",
+  "kinds": {
+    "docling-limit": "Confirmed Docling limit",
+    "docling-choice": "Deliberate Docling choice (DOCLING-CHOICES.md)",
+    "expectation-fixed": "Expectation or generator fixed",
+    "accepted": "Accepted: Docling's output is faithful to the source; the finding is overridden",
+    "open": "Open: needs a decision"
+  },
+  "cases": {
+    "atom-checkbox-0-image": {
+      "kind": "docling-limit",
+      "note": "On the scan the ☑ glyph is not read, so the checked state is lost (in PDF the glyph is read from the text layer)."
+    },
+    "atom-checkbox-0-md": {
+      "kind": "docling-limit",
+      "note": "The task-list item's checked state ([x]) is lost."
+    },
+    "atom-checkbox-0-pdf": {
+      "kind": "docling-limit",
+      "note": "The ☑ glyph is read but stays inside text; no checkbox_selected label."
+    },
+    "atom-checkbox-glyph-0-docx": {
+      "kind": "docling-limit",
+      "note": "A ☑ typed in plain text is not read as a checkbox (pattern 7); the real Word checkbox (atom-checkbox-0-docx) passes."
+    },
+    "atom-checkbox-glyph-0-html": {
+      "kind": "docling-limit",
+      "note": "A ☑ typed in plain text is not read as a checkbox (pattern 7); the real <input type=checkbox> (atom-checkbox-0-html) passes."
+    },
+    "atom-code-0-image": {
+      "kind": "docling-limit",
+      "note": "Short, plain-looking code is not recognised by the layout model (pattern 5): alone it is labelled text, under a paragraph the shaded box is read as a one-cell table. Recognised code in the earlier run was symbol-heavy or long."
+    },
+    "atom-code-0-pdf": {
+      "kind": "docling-limit",
+      "note": "Short, plain-looking code is not recognised by the layout model (pattern 5): alone it is labelled text, under a paragraph the shaded box is read as a one-cell table. Recognised code in the earlier run was symbol-heavy or long."
+    },
+    "atom-form-field-0-html": {
+      "kind": "docling-limit",
+      "note": "Standard <label> + <input value> comes out as two text items. Docling's HTML reader builds form fields only from its own id scheme (id=\"key1\", \"key1_value1\"), not from standard HTML forms (pattern 8)."
+    },
+    "atom-formatted-text-0-image": {
+      "kind": "docling-limit",
+      "note": "Bold is not recovered from the scan; OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+    },
+    "atom-formatted-text-0-pdf": {
+      "kind": "docling-limit",
+      "note": "Bold is not extracted from PDF text under default settings."
+    },
+    "atom-formatted-text-0-pptx": {
+      "kind": "docling-limit",
+      "note": "The bold run in the slide comes out without bold formatting."
+    },
+    "atom-formula-0-html": {
+      "kind": "docling-limit",
+      "note": "MathML is not read: the formula is lost."
+    },
+    "atom-formula-0-image": {
+      "kind": "docling-limit",
+      "note": "The formula drawn as notation comes out as partial text 'a + b', not a formula."
+    },
+    "atom-formula-0-md": {
+      "kind": "docling-limit",
+      "note": "The $$…$$ formula comes out as text, not a formula item."
+    },
+    "atom-formula-0-pdf": {
+      "kind": "docling-limit",
+      "note": "The formula drawn as notation comes out as partial text 'a + b', not a formula."
+    },
+    "atom-link-0-pptx": {
+      "kind": "docling-limit",
+      "note": "The hyperlink on the slide text is not kept."
+    },
+    "atom-table-0-asciidoc": {
+      "kind": "docling-limit",
+      "note": "The single cell is flagged as a column header although the table declares no header row."
+    },
+    "atom-table-0-docx": {
+      "kind": "docling-choice",
+      "note": "C2: a one-cell Word table is unwrapped into body text by design; the extra empty text item is graded 'extra' (pattern 10). The empty text item mirrors an empty paragraph in the source (accepted).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "atom-table-0-pptx": {
+      "kind": "docling-limit",
+      "note": "The single cell is flagged as a column header although the table declares no header row."
+    },
+    "atom-text-0-image": {
+      "kind": "docling-limit",
+      "note": "OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+    },
+    "baseline-none-0-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "composition-chain-cell-table-checkbox-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "composition-chain-item-table-formula-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "composition-list-item-table-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "composition-table-cell-checkbox-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "composition-table-cell-code-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "composition-table-cell-footnote-ref-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "composition-table-cell-formatted-text-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "composition-table-cell-formula-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "composition-table-cell-hyperlink-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "composition-table-cell-picture-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "composition-table-cell-plain-text-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "pair-cell-list-item-1-asciidoc": {
+      "kind": "docling-limit",
+      "note": "The list in the a| cell is flattened into the cell text (no rich cell), and the single cell is flagged as a header."
+    },
+    "pair-cell-list-item-1-docx": {
+      "kind": "docling-choice",
+      "note": "C2: the one-cell table is unwrapped, so the list is no longer in a cell; empty items graded 'extra' (patterns 10, 11). The empty text item mirrors an empty paragraph in the source (accepted).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "pair-cell-list-item-1-html": {
+      "kind": "docling-limit",
+      "note": "U2: a one-item list in a cell is read as plain text (one text run); a three-item list keeps its list (pattern 11)."
+    },
+    "pair-cell-list-item-1-image": {
+      "kind": "docling-limit",
+      "note": "The table is found, but the list inside the cell is flattened into the cell text (no rich cell). Both atoms pass alone, so the cause is the list inside the cell."
+    },
+    "pair-cell-list-item-1-pdf": {
+      "kind": "docling-limit",
+      "note": "Adding a list inside the bordered cell makes the table disappear: the cell's content comes out as body text. Both atoms pass alone."
+    },
+    "pair-heading-text-1-image": {
+      "kind": "docling-limit",
+      "note": "OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+    },
+    "pair-list-item-nested-list-item-1-image": {
+      "kind": "docling-limit",
+      "note": "The nested item comes out at depth 1: list nesting is flat. The single list item passes alone."
+    },
+    "pair-list-item-nested-list-item-1-pdf": {
+      "kind": "docling-limit",
+      "note": "The nested item comes out at depth 1: list nesting is flat. The single list item passes alone."
+    },
+    "pair-picture-caption-1-docx": {
+      "kind": "docling-limit",
+      "note": "U3: Word's Caption style is never labelled caption; only chart titles become captions (pattern 13)."
+    },
+    "pair-picture-caption-1-pdf": {
+      "kind": "docling-limit",
+      "note": "The caption is labelled text and not linked from the picture; the picture alone passes."
+    },
+    "pair-text-code-1-image": {
+      "kind": "docling-limit",
+      "note": "Short, plain-looking code is not recognised by the layout model (pattern 5): alone it is labelled text, under a paragraph the shaded box is read as a one-cell table. Recognised code in the earlier run was symbol-heavy or long."
+    },
+    "pair-text-code-1-pdf": {
+      "kind": "docling-limit",
+      "note": "Short, plain-looking code is not recognised by the layout model (pattern 5): alone it is labelled text, under a paragraph the shaded box is read as a one-cell table. Recognised code in the earlier run was symbol-heavy or long."
+    },
+    "pair-text-footnote-1-asciidoc": {
+      "kind": "docling-limit",
+      "note": "AsciiDoc footnote:[...] is not supported: the raw syntax stays inside the paragraph (pattern 14)."
+    },
+    "pair-text-footnote-1-image": {
+      "kind": "docling-limit",
+      "note": "On the scan the small footnote is only partly read ('…re unaudited.')."
+    },
+    "pair-text-footnote-1-md": {
+      "kind": "docling-limit",
+      "note": "The Markdown [^1] footnote definition comes out as text, not footnote."
+    },
+    "pair-text-footnote-1-pdf": {
+      "kind": "docling-limit",
+      "note": "The footnote is labelled text, not footnote."
+    },
+    "pair-text-formula-1-html": {
+      "kind": "docling-limit",
+      "note": "MathML is not read: the formula is lost (as in atom-formula-0-html)."
+    },
+    "pair-text-formula-1-image": {
+      "kind": "docling-limit",
+      "note": "Inherited from atom-formula-0-image: the formula comes out as partial text; OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+    },
+    "pair-text-formula-1-md": {
+      "kind": "docling-limit",
+      "note": "The $$…$$ formula comes out as text (as in atom-formula-0-md)."
+    },
+    "pair-text-formula-1-pdf": {
+      "kind": "docling-limit",
+      "note": "Inherited from atom-formula-0-pdf: the formula comes out as partial text 'a + b'."
+    },
+    "pair-text-furniture-1-docx": {
+      "kind": "docling-choice",
+      "note": "C4: footer paragraphs are labelled text inside a group named 'page footer' in the furniture layer (pattern 15)."
+    },
+    "pair-text-furniture-1-image": {
+      "kind": "docling-limit",
+      "note": "The page-number footer is not extracted; OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+    },
+    "pair-text-inline-formula-1-asciidoc": {
+      "kind": "docling-limit",
+      "note": "The inline formula stays as markup inside the text."
+    },
+    "pair-text-inline-formula-1-html": {
+      "kind": "docling-limit",
+      "note": "Inline MathML is not read: the formula is lost."
+    },
+    "pair-text-inline-formula-1-image": {
+      "kind": "docling-limit",
+      "note": "The inline formula is lost; only the surrounding text remains."
+    },
+    "pair-text-inline-formula-1-md": {
+      "kind": "docling-limit",
+      "note": "The inline $…$ formula stays as LaTeX inside the text."
+    },
+    "pair-text-inline-formula-1-pdf": {
+      "kind": "docling-limit",
+      "note": "The inline formula drawn inside the sentence is dropped; only 'The ratio holds.' remains."
+    },
+    "pair-text-list-item-1-image": {
+      "kind": "docling-limit",
+      "note": "OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+    },
+    "pair-text-table-1-asciidoc": {
+      "kind": "docling-limit",
+      "note": "Inherited from atom-table-0-asciidoc: the cell is flagged as a header."
+    },
+    "pair-text-table-1-docx": {
+      "kind": "docling-choice",
+      "note": "C2: a one-cell Word table is unwrapped into body text by design; the extra empty text item is graded 'extra' (pattern 10). The empty text item mirrors an empty paragraph in the source (accepted).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "pair-text-table-1-image": {
+      "kind": "docling-limit",
+      "note": "OCR reads the sentence-final full stop as a colon (\"quarter.\" -> \"quarter:\"), consistently on clean 300 dpi scans in this typeface."
+    },
+    "pair-text-table-1-pptx": {
+      "kind": "docling-limit",
+      "note": "Inherited from atom-table-0-pptx: the cell is flagged as a header."
+    },
+    "pair-text-text-1-image": {
+      "kind": "docling-limit",
+      "note": "The two paragraphs are merged into one region; each passes alone apart from OCR slips."
+    },
+    "pair-text-text-1-pdf": {
+      "kind": "docling-limit",
+      "note": "Two short paragraphs on an otherwise empty page are merged into one region, though each passes alone. This is the merging behaviour (baseline-review.md, pattern 1) in its smallest form."
+    },
+    "pair-title-text-1-image": {
+      "kind": "docling-choice",
+      "note": "C1: Docling remaps every title to section_header in PDF and image, by design and without a recorded reason (issue #3957). OCR also reads the sentence-final full stop as a colon."
+    },
+    "pair-title-text-1-pdf": {
+      "kind": "docling-choice",
+      "note": "C1: Docling remaps every title to section_header in PDF and image, by design and without a recorded reason (issue #3957)."
+    },
+    "reading-order-column-balance-even-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "reading-order-column-balance-full-width-between-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "reading-order-column-balance-uneven-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "reading-order-columns-2-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "reading-order-columns-3-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "reading-order-columns-4-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "references-footnote-count-3-in-2-columns-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "references-pair-38-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-cell-content-codes-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-cell-content-numbers-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-cell-content-words-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-cell-text-multi-line-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-cell-text-single-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-colspan-1-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-colspan-2-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-colspan-3-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-colspan-4-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-empty-cells-0-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-empty-cells-10-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-empty-cells-40-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-header-rows-0-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-header-rows-1-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-header-rows-2-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-header-rows-3-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-multiple-tables-one-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-multiple-tables-stacked-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-nesting-0-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-nesting-1-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-nesting-2-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-nesting-3-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-page-break-crosses-1-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-page-break-fits-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-page-break-repeated-header-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-page-break-spans-3-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-pair-51-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-pair-52-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-pair-53-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-pair-54-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-pair-55-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-pair-56-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-row-headers-column-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-row-headers-hierarchical-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-row-headers-none-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-rowspan-1-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-rowspan-2-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-rowspan-3-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-rowspan-4-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-size-100x8-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-size-10x15-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-size-20x6-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    },
+    "table-size-3x3-docx": {
+      "kind": "accepted",
+      "note": "Docling's empty text item mirrors an empty paragraph in the DOCX source (Word requires a paragraph after a table; unwrapped one-cell tables leave theirs): faithful extraction, not an invented item. Checked per case: the source holds at least as many empty paragraphs as Docling emitted empty items (run kaggle-v1).",
+      "accept": [
+        "extra"
+      ]
+    }
+  }
+}
