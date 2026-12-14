@@ -1,5 +1,6 @@
 import argparse
 import hashlib
+import io
 import json
 import re
 import shutil
@@ -31,16 +32,30 @@ FIXED_TIMESTAMP = "2026-01-01T00:00:00Z"
 TIMESTAMP_ELEMENT = re.compile(r"(<dcterms:(?:created|modified)[^>]*>)[^<]*(</dcterms:(?:created|modified)>)")
 
 
+COMMENT_DATE = re.compile(r'(w:date=")[^"]*(")')
+
+
+def deterministic_zip(data: bytes) -> bytes:
+    """An Office zip with fixed timestamps: entry times, document properties, comment dates, and embedded workbooks (chart data) the same way."""
+    with zipfile.ZipFile(io.BytesIO(data)) as source:
+        entries = [(info.filename, source.read(info.filename)) for info in source.infolist()]
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as target:
+        for name, content in entries:
+            if name == "docProps/core.xml":
+                content = TIMESTAMP_ELEMENT.sub(rf"\g<1>{FIXED_TIMESTAMP}\g<2>", content.decode("utf-8")).encode("utf-8")
+            elif name.endswith("comments.xml"):
+                content = COMMENT_DATE.sub(rf"\g<1>{FIXED_TIMESTAMP}\g<2>", content.decode("utf-8")).encode("utf-8")
+            elif name.endswith((".xlsx", ".docx", ".pptx")) and zipfile.is_zipfile(io.BytesIO(content)):
+                content = deterministic_zip(content)
+            target.writestr(zipfile.ZipInfo(name, date_time=FIXED_ZIP_TIME), content, compress_type=zipfile.ZIP_DEFLATED)
+    return buffer.getvalue()
+
+
 def make_deterministic(path: Path) -> None:
     if path.suffix not in OFFICE_SUFFIXES:
         return
-    with zipfile.ZipFile(path) as source:
-        entries = [(info.filename, source.read(info.filename)) for info in source.infolist()]
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as target:
-        for name, data in entries:
-            if name == "docProps/core.xml":
-                data = TIMESTAMP_ELEMENT.sub(rf"\g<1>{FIXED_TIMESTAMP}\g<2>", data.decode("utf-8")).encode("utf-8")
-            target.writestr(zipfile.ZipInfo(name, date_time=FIXED_ZIP_TIME), data, compress_type=zipfile.ZIP_DEFLATED)
+    path.write_bytes(deterministic_zip(path.read_bytes()))
 
 
 MANIFEST = SAMPLES / "manifest.json"
