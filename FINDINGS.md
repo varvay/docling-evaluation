@@ -1,164 +1,90 @@
 # Findings
 
-Where Docling's extraction works, where it breaks, and why. Each finding names the cases in [RESULTS.md](RESULTS.md) that support it. Verdicts follow [SCENARIOS.md](SCENARIOS.md) §6: a severity (`PASS`, `DEGRADED`, `FAIL`) plus the kinds of error found. The same results are browsable at https://varvay.github.io/docling-evaluation/.
+Docling **2.158.0**, test set `7a3962cd7df3` (Kaggle dataset version 1), code commit `f9ae6e6`, run `kaggle-v1` on 2 × Tesla T4 (14 Dec 2026). The baseline was settled at `baseline/7a3962cd7df3`. Raw outputs: Kaggle results dataset version 1. Every case and verdict: the [results page](https://varvay.github.io/docling-evaluation/) and `docs/data/kaggle-v1.json`. Where each feature stops working: [LINES.md](LINES.md).
 
-> These findings come from an evaluation run made before the baseline process and the schema-grounded grading rules (SCHEMA.md). They will be replaced by the first evaluation of a settled baseline.
+## How to read this
 
-**What these results cover:**
-- **Docling:** 2.158.0, on Kaggle (2 × Tesla T4).
-- **Test set:** version 1 on Kaggle, fingerprint `723d7619e0aa`, 1,744 cases in 9 formats.
-- **`default`:** run on every case: 813 `PASS`, 424 `DEGRADED`, 507 `FAIL`.
-- **Other configurations:** the 725 PDF and image cases that did not pass were re-run under `table-accurate`, `ocr-full`, `enrich`, `structure` and `vlm`.
-- **Grading:** every expectation was reviewed against DoclingDocument's schema and Docling's own backends. Where the schema has no label for a construct, the representation Docling produces by design is expected (SCENARIOS.md §6).
+The test set is a pyramid ([SCENARIOS.md](SCENARIOS.md), Structure):
+- **Bottom:** single elements (atoms) and pairs of elements, the baseline.
+- **Above:** each case is one change from the cases it builds on. On an ordered axis, each difficulty step builds on the one before. Each kind (a code language, a form layout) builds on the atom or pair it varies. Combinations and compositions build on their parts.
+
+The run **climbs fail-fast**: a case runs only if every case it builds on held (did not fail). Of 1,926 cases, **1,455 ran and 471 were not run** because something simpler they build on failed. A not-run case is reported with the case that broke. The **pass line** of an axis is the last step that passes, and the **degradation line** the last step still usable (pass or degraded).
 
 ## The short version
 
-- **Markup formats (DOCX, HTML, Markdown, AsciiDoc, PPTX, XLSX, CSV) extract content well.** What they lose is semantics: header flags, row headers, some inline formatting, caption links, and native constructs Docling's backends don't read (task-list states, MathML, Markdown footnotes, DOCX contents).
-- **On born-digital PDFs, the main failure is block merging.** Docling's layout model often joins neighbouring blocks into one region: a list, a code block, a numbered heading or a formula is swallowed by the paragraph next to it, and on a plain page several paragraphs become one. This depends on the typeface (see "Fonts change the layout").
-- **PDF tables and text are otherwise reliable**, but tables split at page breaks, nested tables merge into their parent, borderless tables fail, and the title becomes a section heading.
-- **Heading levels and super/subscript in PDF are recoverable.** They are flat under `default`, but the opt-in `structure` configuration (heading hierarchy and script position) restores every heading depth and both scripts.
-- **Scans add OCR errors.** Every scanned page picks up small text slips. 3° of skew, a rotated page, heavy noise, 4 pt text, a decorative font, or any script other than plain Latin loses content.
-- **`vlm` is the configuration that changes most:** it improves 168 of the 725 hard cases and makes 57 pass, but makes 58 worse.
+- **Markup formats are reliable; PDF and image are where Docling breaks.** Of the cases that ran:
+  - PPTX passes 103 of 118, XLSX 56 of 59, CSV 23 of 23 and HTML 148 of 184
+  - Markdown passes 100 of 147, DOCX 133 of 247 and AsciiDoc 89 of 132
+  - PDF passes only 134 of 354 and image 47 of 191, and another 294 PDF and 136 image cases were not run because a simpler case failed
+- **The weakest point in PDF and image is the simplest one: neighbouring blocks merge.** Two short paragraphs come out as one, so everything built on paragraph pairs is not run: all reading-order, contents and bibliography cases in PDF and image.
+- **Tables hold up well in PDF and image up to a point:**
+  - they pass up to 20 × 6, merged cells across 4 columns, 40% empty cells, multi-line cells and two header rows
+  - they fail at 100 rows, a table crossing a page, a 90° rotation, a nested table, borderless tables and two tables side by side
+- **Scans:** a clean 300 dpi scan is usable (degraded); at 200 dpi PDF fails, while image cases stay usable down to 100 dpi. Skew is usable to 3° and fails at 5°. A page rotated 90° fails.
+- **Fonts and scripts on PDF pages are fine.** Every font style, size down to 4 pt, and Latin, accented Latin, Cyrillic, Greek and Chinese text pass. In scanned images, only plain Latin is usable.
+- **Formulas fail at their atom in PDF and image** (they come out as plain text), so their axes are not run. **Code and checkboxes** are degraded in PDF (code is labelled text; the tick stays in the text) and fail at the atom in images.
+- **Docling's other configurations help only in narrow cases:**
+  - **VLM:** makes 87 re-run cases pass and improves 125, mostly scanned pages and compositions, but makes 44 worse
+  - **Enrichment:** fixes 17 chart cases (classification)
+  - **Heading and script structure:** fixes 8
+  - **Accurate tables:** changes nothing
+  - **Full-page OCR:** improves 12 and worsens 36
 
-## Fonts change the layout
+## The baseline: single elements and pairs
 
-The documents are rendered with open fonts bundled in the repository (Liberation Serif, Sans and Mono, and others; see `fonts/`). An earlier test set used macOS system fonts. Liberation Serif is drawn to the same character widths as Times New Roman, and the two PDFs of the single-column reading-order page have identical text layers: same characters, same line positions. Yet Docling's layout model reads the Times New Roman page as 9 separate regions (a title and 8 paragraphs) and the Liberation Serif page as one region holding all 8 paragraphs. The rendered pages differ by less than 1% per pixel on average.
+The baseline is the bottom of the pyramid: every element alone (an atom) and every pair of elements, in every format where they exist. In this run, 90 of its 144 cases pass, 34 are degraded, 13 fail, and 7 pairs are not run because their atom fails. Every baseline non-pass was reviewed and explained on the baseline run (Docling 2.157.0, 88 passing: [BASELINE.md](BASELINE.md), [baseline-review.md](baseline-review.md)). The two extra passes here are PPTX formatting cases that Docling 2.158.0 fixed. Docling's deliberate choices and the gaps worth reporting upstream are listed in [DOCLING-CHOICES.md](DOCLING-CHOICES.md).
 
-So paragraph and block detection on PDF pages is sensitive to fine detail in the letter shapes. In this run, 42 non-table PDF cases fail because a block was merged into a neighbour (`FAIL [merged]`): headings, code, lists, reading order, nested content and references among them. Results on other typefaces may differ, in either direction.
+**Even the simplest documents show these limits:**
 
-## Tables
+- **Neighbouring blocks merge in PDF and image.** Two one-line paragraphs on an otherwise empty page come out as one paragraph, although each passes alone; a paragraph next to a list, a table or a heading stays separate.
+- **The title is never a title in PDF and image.** Docling's layout post-processing remaps every title to a section header on purpose (an undocumented choice, open upstream as #3957). Docling's other readers do output `title`.
+- **Formatting is not read from PDF or image.** Bold and italic never appear; links survive only in PDF. (In PPTX, a paragraph bold throughout, or a link on its own, lost its formatting in 2.157.0; 2.158.0 fixes it.)
+- **Formulas are not recognised outside DOCX.** In PDF and image a formula comes out as plain text ("a + b"); HTML MathML is broken into one item per symbol; Markdown `$…$` stays raw text.
+- **Short code is not recognised as code.** A one-line code block is labelled text, and under a paragraph its shaded box is read as a one-cell table. In the earlier full run only symbol-heavy or long code (shell, Java, a 60-line block) was recognised.
+- **OCR misreads a full stop as a colon after some letters.** On clear scans, a sentence ending in "r." or "t." often ends in ":" ("quarter." 33 of 33 times), while "s." is read correctly.
+- **Checkboxes are read only when Docling does not take the tick for a list bullet** (PDF, image). Markdown task lists (`- [x]`) are not supported. Real HTML and Word checkboxes are read correctly; a ☑ typed in plain text is not.
+- **Key and value:** a printed "Name: Jane Doe" is a line of text in Docling's terms, and comes out as text, as expected. A fillable PDF form field is read as a form field when `extract_form_fields` is on. A standard HTML form (`<label>` and `<input>`) is not: Docling's HTML reader builds form fields only from its own id naming scheme.
+- **Tables:** the AsciiDoc, PPTX and DOCX readers always mark the first row as a header; a one-cell Word table is unwrapped into body text on purpose; a list inside a table cell survives only in DOCX and in HTML with more than one item.
+- **Nested lists are flat in PDF and image** (never nested in any case), **captions are rarely linked** (hit or miss in PDF and image; never in DOCX), **footnotes** are recognised in DOCX but rarely in PDF and image and not at all in Markdown or AsciiDoc, and **page numbers** are kept in PDF but dropped from scans and labelled text in DOCX.
 
-- **Simple tables pass in every format, including scans.** Sizes up to 10×15, merges across up to 4 columns, empty cells, multi-line cells and cells of words or formatted numbers pass in PDF and image as in the markup formats. (`table-size-*`, `table-colspan-*`, `table-empty-cells-*`, `table-cell-content-*`)
-- **Tables across pages are never stitched back together.** In PDF and image, a table that crosses a page break comes out as one table per page, even with a repeated header row. (`table-page-break-*`, `table-size-100x8-*`: `FAIL [split]`)
-- **Nested tables survive only in markup.** HTML keeps nesting at every depth; DOCX keeps it but gives inner tables a header row. In PDF and image, nesting fails at depth 1: the inner table merges into the outer grid. (`table-nesting-*`)
-- **Borderless tables fail in PDF and image** on structure; horizontal rules alone are enough. (`table-borders-none-*`)
-- **Vertical merges lose their span in PDF and image**, though the cell text survives (`DEGRADED [structure]`). (`table-rowspan-*`)
-- **Adjacent tables merge.** Two tables side by side become one in PDF and image; two stacked without a gap become one in XLSX. (`table-multiple-tables-*`: `FAIL [merged]`)
-- **A table rotated 90° is not extracted.** (`table-rotation-90-*`)
-- **Header semantics are hard-coded in DOCX, PPTX and AsciiDoc**: the first row is always a header and only the first, whatever the file declares (DOCX header rows and table look, PPTX first-row style, AsciiDoc `options="header"`). Row headers are flagged only in HTML, which misses hierarchical ones. (`table-header-rows-*`, `table-row-headers-*`)
-- **XLSX splits a table at fully empty rows**, and includes rows hidden in the sheet (`DEGRADED [role]`). (`table-empty-cells-40-xlsx`, `markup-xlsx-cells-hidden-rows-xlsx`)
-- **Line breaks in Markdown and AsciiDoc cells stay as literal markup** (`<br>`, ` +`). (`table-cell-text-multi-line-md`, `-asciidoc`)
-- **OCR misreads codes in scanned tables.** Cells of alphanumeric codes with look-alike characters ("I3O20-l1S5") fail on a scan; born-digital PDFs read them correctly. (`table-cell-content-codes-image`)
-- **Table structure interacts on born-digital PDFs.** A 20×6 table with a 3-row merge, 3 header rows, horizontal rules and code cells fails on structure, though each of those passes or only degrades alone (`table-pair-22-pdf`, also `table-pair-30-pdf`).
-- **No configuration fixes a hard table case.** `table-accurate` changes nothing.
+## Where the lines fall in PDF and image
 
-## Pages: scans, fonts, contrast, scripts
-
-Measured on a report page (paragraphs, a heading and a small table). The table shows where content starts to be lost; before that point, scans only pick up text slips.
-
-| Axis | PDF: content lost from | Image: content lost from |
+| Axis | PDF | Image |
 |---|---|---|
-| Skew | 3° (1°: text and order errors) | 3° (1°: text errors) |
-| Page rotation | 90° | 90° |
-| Noise | heavy speckle | heavy speckle |
-| Font size | not lost down to 4 pt | 4 pt |
-| Font style | not lost (decorative included) | decorative |
-| Script | not lost (Cyrillic, Greek, CJK, diacritics) | anything but plain Latin: diacritics, Cyrillic, Greek, CJK |
-| Contrast | not lost | not lost |
-| Scan resolution | not lost down to 100 dpi | not lost down to 100 dpi |
-
-Born-digital PDF is robust because Docling reads its text layer. Anything that depends on OCR degrades early. The script failures on images come from the default OCR languages.
-
-## Headings and text
-
-- **Heading hierarchy is flat in PDF and image under `default`**: every heading comes out as level 1. **`structure` restores every depth** in PDF. A heading marked only by its number is merged into the paragraph after it. (`heading-depth-*`, `heading-cue-numbered-*`)
-- **The title becomes a section heading** in PDF and image.
-- **Paragraphs across page breaks are rejoined in PDF**, up to 3 pages, and hyphenated line ends are rejoined. (`text-length-*-pdf`, `text-hyphenation-*-pdf`)
-- **Inline formatting depends on the format:**
-  - **PDF** loses all formatting and links under `default`; **`structure` recovers superscript and subscript**.
-  - **DOCX and HTML** keep everything.
-  - **Markdown** loses underline, superscript and subscript written as inline HTML.
-  - **PPTX** keeps bold, italic, underline and links, but loses strikethrough, superscript and subscript.
-  - **AsciiDoc** keeps its underline, strikethrough and script syntax as literal text.
-
-  (`text-inline-*`)
-- **Images pick up OCR slips in every text case.** (`text-*-image`)
-
-## Lists
-
-- **In PDF and image, lists are often merged into the paragraph above them.** A plain bullet list or a nested list does not come out as list items. (`list-marker-bullet-pdf`, `list-nesting-*-pdf`: `FAIL [merged]`)
-- **Numbered lists keep their numbering wherever it is written.** HTML and AsciiDoc leave the marker empty when the source doesn't state numbers, which is equivalent; letter and roman numbering is lost in HTML and AsciiDoc. (`list-marker-*`)
-- **Multi-paragraph items lose their structure everywhere.** The second paragraph is merged into the item in HTML, and detached from it in DOCX, Markdown, PPTX, AsciiDoc and PDF. (`list-item-body-multi-paragraph-*`)
-
-## Reading order
-
-- **DOCX reads 1–4 columns, uneven columns, sidebars and pull quotes in order.** DOCX and PPTX text boxes, up to 3 overlapping, also come out in order.
-- **In PDF and image, paragraphs on a page are often merged into one region** (see "Fonts change the layout"), so most reading-order cases fail on `merged` before order can be judged. A full-width paragraph between column sections is split.
-- **Images lose order from 2 columns up.**
-- **`vlm` fixes 11 reading-order cases.**
-
-## Pictures, charts, captions
-
-- **Pictures are detected in every format.** Charts are pictures with a chart classification: PPTX and XLSX charts are classified correctly by type, and their full data series is read.
-- **Charts in PDF and image keep their title and axis labels, but not their data values.** (`picture-chart-data-*`)
-- **Captions are extracted but not linked to their picture** in PDF and DOCX, and the PDF caption is mislabelled. (`picture-caption-*`)
-- **A diagram is not detected as a picture in images.** (`picture-kind-diagram-image`)
-
-## Footnotes, page furniture, contents, references
-
-- **DOCX footnotes are extracted as footnotes.** Markdown `[^1]` definitions, and PDF and image footnotes, come out as plain text (`DEGRADED [role]`).
-- **Bibliographies are merged into neighbouring text in PDF and image.** (`references-bibliography-*`)
-- **A table of contents comes out as plain text**, not a document index, in DOCX, PDF and image. (`references-contents-*`)
-- **Page numbers are lost in PDF and image**, and kept as plain text in DOCX. (`references-header-footer-*`)
-
-## Formulas and code
-
-- **Formulas are not decoded under `default`**: in PDF and image a detected formula is left empty by design, and many are merged into text instead. HTML MathML is split into tokens or lost; Markdown `$…$` stays as LaTeX inside text; DOCX equations work, with notation differences from matrices on. (`formula-*`)
-- **PDF and image code blocks are merged into the surrounding text.** (`code-*`)
-- **`vlm` fixes code** (14 hard cases pass), and `enrich` decodes a few.
-
-## Forms and checkboxes
-
-- **Key-value pairs are present but rarely structured.** Every key and value is extracted in PDF and image, mostly only as text; Docling's key-value groups appear in a few layouts. (`form-key-value-layout-*`, `form-empty-fields-*`)
-- **Checkbox states are fragile:**
-  - **PDF, DOCX and HTML:** ☑/☐ glyphs are read but stay in the text rather than as checkbox labels.
-  - **Images:** glyph checkboxes fail.
-  - **Markdown:** task lists drop `[x]`.
-
-  (`form-checkbox-*`)
-
-## Markup-only constructs
-
-- **XLSX formulas return their cached values, and number formats pass.** Hidden rows are included in the table. (`markup-xlsx-cells-*`)
-- **PDF comment annotations are not extracted.** (`markup-comments-one-pdf`)
-- **AsciiDoc admonitions keep their literal syntax**, and PDF form fields come out as plain text. (`markup-construct-*`)
-- **Hidden HTML content is dropped, not marked invisible.** Hidden DOCX text is handled correctly. (`markup-hidden-content-*`)
-- **HTML definition lists come out as nested lists**, the closest structure the schema holds. (`markup-construct-definition-list-html`)
-
-## Composition: content inside containers
-
-Of 195 cases nesting one element inside another, 33 pass, 93 are degraded and 69 fail.
-
-- **Nested content is often flattened.** In 62 cases a nested element is extracted but pulled out of its container, or merged into the container's text. (`composition-*`: `[nesting]`)
-- **In PDF and image, nested content is often merged or lost** (20 `merged`, 38 `missing`).
-- **AsciiDoc has no rich table cells**, so content inside a cell is lost there.
-
-## Pairwise combinations
-
-- **Most pairwise failures are explained by a level that already fails alone**, usually page degradation.
-- **63 cases are candidate interactions under `default`**: they vary at least two levels and fail worse than every one of their levels alone. Almost all are PDF: text (16), tables (13), references (11), forms (9) and headings (8). Two patterns:
-  - **Degradations compound.** A scan alone, or low contrast alone, only degrades the page; combined, content is lost.
-  - **Table structure interacts on born-digital PDFs**, with no scan involved (`table-pair-22-pdf`, `table-pair-30-pdf`).
-- RESULTS.md lists every pairwise case that did not pass, with each level's single-axis verdict. Per SCENARIOS.md §4, the next step is to re-run each candidate's pairs alone to pin down the responsible pair.
+| table size | passes to 20 × 6; 100 × 8 fails | same |
+| merged cells (colspan / rowspan) | colspan passes to 4; rowspan usable to 4 | same |
+| header rows | passes to 2, usable to 3 | same |
+| nested table, rotation, borderless, side-by-side tables | fail as soon as they appear (one nested level, 90°, no borders, two tables) | same |
+| page break | a table that fits passes (PDF) or is usable (image); crossing one page fails | same |
+| scan resolution | usable at 300 dpi, fails at 200 dpi | usable down to 100 dpi |
+| skew | usable to 3°, fails at 5° | same |
+| font size | passes down to 4 pt | usable to 6 pt, fails at 4 pt |
+| scripts | all pass (Latin, accented, Cyrillic, Greek, Chinese) | only plain Latin usable |
+| heading depth | passes at 1, usable to 5, level 6 fails | usable to 6 |
+| list nesting | usable to 4 levels (flattened) | fails at 2 levels |
+| inline formatting | only plain passes; formatting lost but usable | strikethrough fails |
+| charts | usable up to title and axes; full data fails | same |
+| caption above a picture | fails | fails |
+| footnotes | usable for 3 notes; a two-column layout fails | not run (the pair fails) |
+| printed forms | inline merges into one paragraph; stacked keys read as headings; boxed grid not found as a table; a key–value table is extracted, with its first row marked as a header | only the key–value table is usable |
 
 ## Configurations
 
-On the 725 hard PDF and image cases:
+PDF and image cases that ran and did not pass (364) were run again with Docling's other options:
 
-| Config | Better than `default` | Now `PASS` | Worse |
+| Configuration | Now pass | Better than default | Worse than default |
 |---|---|---|---|
-| `vlm` | 168 | 57 | 58 |
-| `ocr-full` | 13 | 0 | 51 |
-| `structure` | 7 | 7 | 0 |
-| `enrich` | 2 | 1 | 0 |
+| `vlm` (granite-docling) | 87 | 125 (scanned pages 42, compositions 23, text 15, code 8) | 44 |
+| `enrich` (formula, code, picture enrichment) | 17 | 17 (all charts) | 0 |
+| `structure` (heading hierarchy, script position) | 8 | 8 (headings 4, text 4) | 0 |
+| `ocr-full` (OCR on the whole page) | 4 | 12 | 36 |
 | `table-accurate` | 0 | 0 | 0 |
 
-- **`vlm` helps** text, lists, code, nested content and reading order, and **hurts** references, tables and forms.
-- **`structure` is a free win**: it fixes PDF heading levels and super/subscript and makes nothing worse.
-- **`ocr-full` hurts more than it helps** on these pages.
+## What this run does not show
 
-Choose `vlm` per document type, not globally; enable `structure` whenever heading levels or scripts matter. Granite Docling V2 is available as `vlm-v2-500m` and `vlm-v2-2b` but was not part of this run.
-
-## Platform
-
-- **On Intel macOS only, image-only PDFs crash Docling's default PDF backend** (`docling_parse`, torch 2.2.2). On Linux the same files convert without errors, so this is a platform build issue, not an extraction limit.
+- **Fail-fast skips are inferred, not measured.** The 471 not-run cases assume that adding difficulty never fixes a failure. The full mode (`JOB_CLIMB=full`) would measure that.
+- **Groups by nature:** reading order, contents, bibliography, markup constructs, charts and Markdown tables hang off the smallest group that holds them, not off a single atom. CSV has no atoms, so its cases always run.
+- **Deferred:**
+  - handwriting, and Arabic and Devanagari in PDF
+  - a code-style axis (symbol-heavy against plain code), planned from the baseline review
+- **Grading choices** are recorded in [DOCLING-CHOICES.md](DOCLING-CHOICES.md): Docling's deliberate choices (C1–C4) and the gaps to report upstream (U1–U3).

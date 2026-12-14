@@ -38,7 +38,8 @@ Docling limits found by this evaluation that look like bugs or gaps in a recent 
 
 - **Behaviour:** run-level formatting and links in PPTX were added by [issue #4442](https://github.com/docling-project/docling/issues/4442) (closed 8 December 2026, before Docling 2.158.0). Formatted runs inside a longer paragraph are kept, but a paragraph whose whole text is bold, or whose whole text is a link, comes out plain.
 - **Cases:** `atom-formatted-text-0-pptx`, `atom-link-0-pptx`.
-- **Status:** not reported yet.
+- **Status:** fixed in Docling 2.158.0: both cases pass in the evaluation run `kaggle-v1`. Nothing to report.
+
 
 ## U2. HTML: a one-item list in a table cell is reduced to plain text
 
