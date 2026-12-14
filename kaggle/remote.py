@@ -283,6 +283,9 @@ def baseline_layout_cases() -> list[str]:
 
 def push(docling: str = "", configs: str = "", baseline: bool = False) -> None:
     validate_run_choice(docling, configs)
+    if not baseline and not docling:
+        raise SystemExit("Name the Docling release for an evaluation: push --docling X.Y.Z (the lock file's version is not used silently).")
+    print(f"Docling {docling or 'as locked in uv.lock'} will be installed for this {'baseline' if baseline else 'evaluation'} run")
     commit = require_published_commit()
     fingerprint = test_set_fingerprint()
     if baseline:

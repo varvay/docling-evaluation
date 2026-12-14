@@ -110,3 +110,10 @@ def test_baselines_and_evaluations_use_separate_notebooks():
     baseline = json.loads((remote.stage_kernel("0" * 16, "feedfacecafe", "", "none", ["baseline-none-0-pdf"], "baseline") / "kernel-metadata.json").read_text(encoding="utf-8"))
     evaluation = json.loads((remote.stage_kernel("0" * 16, "feedfacecafe") / "kernel-metadata.json").read_text(encoding="utf-8"))
     assert baseline["id"].endswith("/docling-evaluation-baseline") and evaluation["id"].endswith("/docling-evaluation-run")
+
+
+def test_evaluation_push_requires_a_named_docling_release():
+    import pytest
+
+    with pytest.raises(SystemExit, match="Name the Docling release"):
+        remote.push(docling="", configs="")
