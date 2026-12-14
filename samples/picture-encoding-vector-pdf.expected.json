@@ -27,7 +27,7 @@
     }
   ],
   "parents": [
-    "picture-encoding-raster-pdf"
+    "atom-picture-0-pdf"
   ],
-  "tier": 2
+  "tier": 1
 }

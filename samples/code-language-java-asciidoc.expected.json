@@ -14,7 +14,7 @@
     }
   ],
   "parents": [
-    "code-language-python-asciidoc"
+    "atom-code-0-asciidoc"
   ],
-  "tier": 2
+  "tier": 1
 }

@@ -70,7 +70,7 @@ def build(output: Path = OUTPUT, samples: Path | None = None) -> str:
     results = verdicts(output, samples)
     axes: dict[tuple[str, str], dict[str, list[dict]]] = {}
     for spec in specs.values():
-        if spec.get("tier") is not None or "factors" in spec or spec["feature"] in {"composition", "baseline"}:
+        if spec["feature"] in {"atom", "pair", "composition", "baseline"} or "factors" in spec:
             continue
         axes.setdefault((spec["feature"], spec["axis"]), {}).setdefault(spec["format"], []).append(spec)
     run = sum(row["severity"] != "NOT_RUN" for row in results.values())

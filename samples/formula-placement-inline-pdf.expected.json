@@ -14,7 +14,7 @@
     }
   ],
   "parents": [
-    "formula-placement-display-pdf"
+    "atom-formula-0-pdf"
   ],
-  "tier": 2
+  "tier": 1
 }

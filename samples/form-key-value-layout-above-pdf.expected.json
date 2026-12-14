@@ -68,7 +68,7 @@
     }
   ],
   "parents": [
-    "form-key-value-layout-inline-pdf"
+    "atom-key-value-0-pdf"
   ],
-  "tier": 2
+  "tier": 1
 }

@@ -49,7 +49,7 @@
     }
   ],
   "parents": [
-    "list-numbering-continuous-asciidoc"
+    "list-marker-decimal-asciidoc"
   ],
-  "tier": 5
+  "tier": 3
 }

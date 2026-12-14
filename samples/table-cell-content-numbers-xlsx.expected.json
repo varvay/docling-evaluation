@@ -281,7 +281,7 @@
     }
   ],
   "parents": [
-    "table-cell-content-words-xlsx"
+    "atom-table-0-xlsx"
   ],
-  "tier": 2
+  "tier": 1
 }

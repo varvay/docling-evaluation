@@ -31,7 +31,7 @@
     }
   ],
   "parents": [
-    "form-checkbox-glyphs-html"
+    "atom-checkbox-0-html"
   ],
-  "tier": 2
+  "tier": 1
 }

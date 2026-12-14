@@ -280,8 +280,6 @@
       "judge_flags": false
     }
   ],
-  "parents": [
-    "table-cell-content-words-csv"
-  ],
-  "tier": 3
+  "parents": [],
+  "tier": 2
 }

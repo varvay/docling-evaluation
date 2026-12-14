@@ -41,7 +41,7 @@ def test_ordered_axis_chains_and_categorical_axis_stars(specs):
     if "table-colspan-3-pdf" in specs:
         assert climb.parents_of("table-colspan-3-pdf", specs) == ["table-colspan-2-pdf"]
     if "page-script-cjk-pdf" in specs:
-        assert climb.parents_of("page-script-cjk-pdf", specs) == ["page-script-latin-pdf"]
+        assert climb.parents_of("page-script-cjk-pdf", specs) == ["atom-text-0-pdf"]  # kinds hang off the anchor, not the first kind
 
 
 def test_first_step_hangs_off_its_anchor(specs):

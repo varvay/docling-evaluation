@@ -49,7 +49,7 @@
     }
   ],
   "parents": [
-    "list-numbering-continuous-image"
+    "list-marker-decimal-image"
   ],
-  "tier": 5
+  "tier": 3
 }

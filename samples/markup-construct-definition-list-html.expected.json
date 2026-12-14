@@ -40,7 +40,7 @@
     }
   ],
   "parents": [
-    "markup-construct-details-html"
+    "atom-text-0-html"
   ],
-  "tier": 2
+  "tier": 1
 }

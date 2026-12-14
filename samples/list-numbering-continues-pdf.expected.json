@@ -49,7 +49,7 @@
     }
   ],
   "parents": [
-    "list-numbering-continuous-pdf"
+    "list-marker-decimal-pdf"
   ],
-  "tier": 5
+  "tier": 3
 }

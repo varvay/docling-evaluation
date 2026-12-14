@@ -286,6 +286,11 @@ def push(docling: str = "", configs: str = "", baseline: bool = False) -> None:
     if not baseline and not docling:
         raise SystemExit("Name the Docling release for an evaluation: push --docling X.Y.Z (the lock file's version is not used silently).")
     print(f"Docling {docling or 'as locked in uv.lock'} will be installed for this {'baseline' if baseline else 'evaluation'} run")
+    import preflight
+
+    problems = preflight.check(evaluation=not baseline)
+    if problems:
+        raise SystemExit("Preflight failed; nothing was published or started:\n  " + "\n  ".join(problems))
     commit = require_published_commit()
     fingerprint = test_set_fingerprint()
     if baseline:

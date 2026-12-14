@@ -24,7 +24,7 @@
     }
   ],
   "parents": [
-    "text-inline-plain-md"
+    "atom-formatted-text-0-md"
   ],
-  "tier": 2
+  "tier": 1
 }

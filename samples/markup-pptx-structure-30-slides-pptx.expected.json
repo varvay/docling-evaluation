@@ -398,7 +398,7 @@
     }
   ],
   "parents": [
-    "markup-pptx-structure-title-body-pptx"
+    "atom-text-0-pptx"
   ],
-  "tier": 2
+  "tier": 1
 }

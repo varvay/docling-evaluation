@@ -24,7 +24,7 @@
     }
   ],
   "parents": [
-    "text-inline-plain-docx"
+    "atom-formatted-text-0-docx"
   ],
-  "tier": 2
+  "tier": 1
 }

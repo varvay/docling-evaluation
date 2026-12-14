@@ -14,7 +14,7 @@
     }
   ],
   "parents": [
-    "formula-placement-display-md"
+    "atom-formula-0-md"
   ],
-  "tier": 2
+  "tier": 1
 }

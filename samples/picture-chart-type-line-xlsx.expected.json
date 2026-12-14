@@ -146,7 +146,7 @@
     }
   ],
   "parents": [
-    "picture-chart-type-bar-xlsx"
+    "atom-table-0-xlsx"
   ],
-  "tier": 2
+  "tier": 1
 }

@@ -49,7 +49,7 @@
     }
   ],
   "parents": [
-    "list-numbering-continuous-md"
+    "list-marker-decimal-md"
   ],
-  "tier": 5
+  "tier": 3
 }

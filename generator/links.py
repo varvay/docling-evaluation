@@ -5,8 +5,10 @@ Every case above the atoms and pairs is reduced to what it tests, and names its 
 - Decorative filler (the report title and introduction, and the lead-in and follow-on sentences
   around a formula, code block or picture) is removed, so a case holds only its feature and the
   context its axis needs (a sentence separating two lists, padding that pushes content across a page).
-- A difficulty step's parent is the step before it on an ordered axis, or the axis's first step on a
-  categorical axis. An axis's first step hangs off the atom or pair that holds its feature.
+- On an ordered axis (increasing difficulty) a step's parent is the step before it; the first step hangs
+  off the atom or pair that holds its feature (the anchor). On a categorical axis the levels are kinds,
+  not harder versions of each other, so every kind hangs off the anchor itself: one kind failing never
+  stops another kind from running.
 - A combination hangs off the single-axis cases of the factor levels it combines; a composition off
   the anchors of its container and content; a chain off its two links.
 
@@ -74,8 +76,8 @@ AXIS_ANCHORS = {
     ("markup", "csv-dialect"): ["atom-table-0"],
 }
 
-# Axes whose levels are each one change from the anchor itself (a cue added or taken away), not from each other.
-STAR_FROM_ANCHOR = {("heading", "cue")}
+# Kinds that build on a step of another axis by nature: their parent is that step, not the anchor.
+KIND_PARENTS = {("list", "marker", "mixed"): "list-nesting-3"}
 
 GROUP_ANCHORS = {"baseline": ["pair-title-text-1", "pair-text-text-1", "pair-text-table-1", "pair-text-list-item-1", "atom-table-0"]}
 FALLBACK_ANCHORS = ["atom-text-0", "atom-table-0"]
@@ -149,12 +151,15 @@ class Index:
 def step_parents(case: Case, index: Index) -> list[str]:
     steps = index.axes[(case.feature, case.axis, case.fmt)]
     position = next(number for number, step in enumerate(steps) if step.case_id == case.case_id)
-    if position == 0 or (case.feature, case.axis) in STAR_FROM_ANCHOR:
+    built_on = KIND_PARENTS.get((case.feature, case.axis, case.level))
+    if built_on and f"{built_on}-{case.fmt}" in index.ids:
+        return [f"{built_on}-{case.fmt}"]
+    if position == 0 or (case.feature, case.axis) not in ORDERED_AXES:
         group = GROUP_ANCHORS.get(case.feature)
         if group:
             return [f"{anchor}-{case.fmt}" for anchor in group if f"{anchor}-{case.fmt}" in index.ids] or first_existing([], case.fmt, index.ids)
         return first_existing(AXIS_ANCHORS.get((case.feature, case.axis), FEATURE_ANCHORS.get(case.feature, [])), case.fmt, index.ids)
-    return [steps[position - 1].case_id] if (case.feature, case.axis) in ORDERED_AXES else [steps[0].case_id]
+    return [steps[position - 1].case_id]
 
 
 def factor_case(feature: str, axis: str, level: str, fmt: str, index: Index) -> str | None:

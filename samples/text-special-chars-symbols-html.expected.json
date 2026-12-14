@@ -13,7 +13,7 @@
     }
   ],
   "parents": [
-    "text-special-chars-none-html"
+    "atom-text-0-html"
   ],
-  "tier": 2
+  "tier": 1
 }

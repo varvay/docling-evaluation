@@ -13,7 +13,7 @@
     }
   ],
   "parents": [
-    "page-font-style-serif-pdf"
+    "atom-text-0-pdf"
   ],
-  "tier": 2
+  "tier": 1
 }

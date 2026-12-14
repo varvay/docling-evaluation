@@ -28,7 +28,7 @@
     }
   ],
   "parents": [
-    "page-script-latin-xlsx"
+    "atom-table-0-xlsx"
   ],
-  "tier": 2
+  "tier": 1
 }

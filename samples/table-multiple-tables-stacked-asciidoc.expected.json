@@ -354,7 +354,7 @@
     }
   ],
   "parents": [
-    "table-multiple-tables-one-asciidoc"
+    "atom-table-0-asciidoc"
   ],
-  "tier": 2
+  "tier": 1
 }
