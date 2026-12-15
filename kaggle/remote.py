@@ -498,7 +498,7 @@ def release(run_id: str) -> None:
         "",
         "Assets: the verdicts as JSON and CSV (cases the fail-fast climb skipped are NOT_RUN), RESULTS.md, LINES.md (the pass and degradation lines) and FINDINGS.md at the time of release.",
     ])
-    assets = [str(ROOT / "docs" / "data" / f"{run_id}.json"), str(ROOT / "docs" / "data" / f"{run_id}.csv"), str(ROOT / "RESULTS.md"), str(ROOT / "LINES.md"), str(ROOT / "FINDINGS.md")]
+    assets = [str(ROOT / "docs" / "data" / f"{run_id}.json"), str(ROOT / "docs" / "data" / f"{run_id}.csv"), str(ROOT / "RESULTS.md"), str(ROOT / "LINES.md"), str(ROOT / "FINDINGS.md")] + ([str(ROOT / "CLIMB-ACCURACY.md")] if (ROOT / "CLIMB-ACCURACY.md").exists() else [])
     subprocess.run(["gh", "release", "create", tag, *assets, "--target", git("rev-parse", "HEAD"), "--title", f"Evaluation {run_id}: Docling {record['docling']}", "--notes", notes], cwd=ROOT, check=True)
     print(f"released {tag}")
 

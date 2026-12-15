@@ -6,26 +6,26 @@ still usable (pass or degraded) with no easier step failing or skipped. On a cat
 increasing difficulty) the lines list the kinds that pass and that are usable. Steps: ✓ pass, ! degraded, ✕ fail,
 – not run (a simpler case it builds on failed; the last column names it).
 
-1455 cases graded, 471 not run.
+1926 cases graded, 0 not run.
 
 ## code
 
 | Axis | Format | Steps | Pass line | Degradation line | Stopped by |
 |---|---|---|---|---|---|
 | indentation | pdf | flat ! nested-4 ! mixed-tabs ! | below the first step | mixed-tabs |  |
-| indentation | image | flat – nested-4 – mixed-tabs – | below the first step | below the first step | atom-code-0-image broke |
+| indentation | image | flat ✕ nested-4 ! mixed-tabs ! | below the first step | below the first step | code-indentation-flat-image failed |
 | indentation | docx | flat ✓ nested-4 ✓ mixed-tabs ✓ | mixed-tabs | mixed-tabs |  |
 | indentation | html | flat ✓ nested-4 ✓ mixed-tabs ✓ | mixed-tabs | mixed-tabs |  |
 | indentation | md | flat ✓ nested-4 ✓ mixed-tabs ✓ | mixed-tabs | mixed-tabs |  |
 | indentation | asciidoc | flat ✓ nested-4 ✓ mixed-tabs ✓ | mixed-tabs | mixed-tabs |  |
 | language (kinds) | pdf | python ! java ! sql ! shell ✕ none ! | none | python, java, sql, none | code-language-shell-pdf failed |
-| language (kinds) | image | python – java – sql – shell – none – | none | none | atom-code-0-image broke |
+| language (kinds) | image | python ! java ✕ sql ! shell ✕ none ✕ | none | python, sql | code-language-java-image failed |
 | language (kinds) | docx | python ✓ java ✓ sql ✓ shell ✓ none ✓ | python, java, sql, shell, none | python, java, sql, shell, none |  |
 | language (kinds) | html | python ✓ java ✓ sql ✓ shell ✓ none ✓ | python, java, sql, shell, none | python, java, sql, shell, none |  |
 | language (kinds) | md | python ✓ java ✓ sql ✓ shell ✓ none ✓ | python, java, sql, shell, none | python, java, sql, shell, none |  |
 | language (kinds) | asciidoc | python ✓ java ✓ sql ✓ shell ✓ none ✓ | python, java, sql, shell, none | python, java, sql, shell, none |  |
 | length | pdf | 5-lines ! 60-lines ✕ | below the first step | 5-lines | code-length-60-lines-pdf failed |
-| length | image | 5-lines – 60-lines – | below the first step | below the first step | atom-code-0-image broke |
+| length | image | 5-lines ! 60-lines ✕ | below the first step | 5-lines | code-length-60-lines-image failed |
 | length | docx | 5-lines ✓ 60-lines ✓ | 60-lines | 60-lines |  |
 | length | html | 5-lines ✓ 60-lines ✓ | 60-lines | 60-lines |  |
 | length | md | 5-lines ✓ 60-lines ✓ | 60-lines | 60-lines |  |
@@ -36,12 +36,12 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | Axis | Format | Steps | Pass line | Degradation line | Stopped by |
 |---|---|---|---|---|---|
 | checkbox (kinds) | pdf | glyphs ! drawn ✕ tick ✕ cross ✕ radio ✕ | none | glyphs | form-checkbox-drawn-pdf failed |
-| checkbox (kinds) | image | glyphs – drawn – tick – cross – radio – | none | none | atom-checkbox-0-image broke |
+| checkbox (kinds) | image | glyphs ✕ drawn ✕ tick ✕ cross ✕ radio ✕ | none | none | form-checkbox-glyphs-image failed |
 | checkbox (kinds) | docx | glyphs ! radio ! | none | glyphs, radio |  |
 | checkbox (kinds) | html | glyphs ! drawn ✓ radio ✓ | drawn, radio | glyphs, drawn, radio |  |
-| checkbox (kinds) | md | glyphs – | none | none | atom-checkbox-0-md broke |
-| empty-fields | pdf | all-filled ✕ some-empty – all-empty – | below the first step | below the first step | form-empty-fields-all-filled-pdf failed |
-| empty-fields | image | all-filled ✕ some-empty – all-empty – | below the first step | below the first step | form-empty-fields-all-filled-image failed |
+| checkbox (kinds) | md | glyphs ✕ | none | none | form-checkbox-glyphs-md failed |
+| empty-fields | pdf | all-filled ✕ some-empty ✕ all-empty ✕ | below the first step | below the first step | form-empty-fields-all-filled-pdf failed |
+| empty-fields | image | all-filled ✕ some-empty ✕ all-empty ✕ | below the first step | below the first step | form-empty-fields-all-filled-image failed |
 | key-value-layout (kinds) | pdf | inline ✕ above ✕ boxed-grid ✕ table ! | none | table | form-key-value-layout-inline-pdf failed |
 | key-value-layout (kinds) | image | inline ✕ above ✕ boxed-grid ✕ table ! | none | table | form-key-value-layout-inline-image failed |
 
@@ -49,15 +49,15 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 
 | Axis | Format | Steps | Pass line | Degradation line | Stopped by |
 |---|---|---|---|---|---|
-| complexity | pdf | a-plus-b – fraction – sum-integral – matrix – aligned – | below the first step | below the first step | atom-formula-0-pdf broke |
-| complexity | image | a-plus-b – fraction – sum-integral – matrix – aligned – | below the first step | below the first step | atom-formula-0-image broke |
+| complexity | pdf | a-plus-b ! fraction ✕ sum-integral ✕ matrix ✕ aligned ✕ | below the first step | a-plus-b | formula-complexity-fraction-pdf failed |
+| complexity | image | a-plus-b ! fraction ✕ sum-integral ✕ matrix ✕ aligned ✕ | below the first step | a-plus-b | formula-complexity-fraction-image failed |
 | complexity | docx | a-plus-b ✓ fraction ✓ sum-integral ✓ matrix ! aligned ✓ | sum-integral | aligned |  |
-| complexity | html | a-plus-b – fraction – sum-integral – matrix – aligned – | below the first step | below the first step | atom-formula-0-html broke |
+| complexity | html | a-plus-b ! fraction ✕ sum-integral ✕ matrix ✕ aligned ✕ | below the first step | a-plus-b | formula-complexity-fraction-html failed |
 | complexity | md | a-plus-b ! fraction ! sum-integral ! matrix ! aligned ! | below the first step | aligned |  |
-| placement (kinds) | pdf | display – inline – | none | none | atom-formula-0-pdf broke |
-| placement (kinds) | image | display – inline – | none | none | atom-formula-0-image broke |
+| placement (kinds) | pdf | display ✕ inline ✕ | none | none | formula-placement-display-pdf failed |
+| placement (kinds) | image | display ✕ inline ✕ | none | none | formula-placement-display-image failed |
 | placement (kinds) | docx | display ✓ inline ✓ | display, inline | display, inline |  |
-| placement (kinds) | html | display – inline – | none | none | atom-formula-0-html broke |
+| placement (kinds) | html | display ✕ inline ✕ | none | none | formula-placement-display-html failed |
 | placement (kinds) | md | display ! inline ! | none | display, inline |  |
 
 ## heading
@@ -78,35 +78,35 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | Axis | Format | Steps | Pass line | Degradation line | Stopped by |
 |---|---|---|---|---|---|
 | item-body | pdf | one-line ✓ multi-line ✓ multi-paragraph ! | multi-line | multi-paragraph |  |
-| item-body | image | one-line – multi-line – multi-paragraph – | below the first step | below the first step | list-marker-decimal-image broke |
+| item-body | image | one-line ✕ multi-line ! multi-paragraph ✕ | below the first step | below the first step | list-item-body-one-line-image failed |
 | item-body | docx | one-line ✓ multi-line ✓ multi-paragraph ! | multi-line | multi-paragraph |  |
 | item-body | pptx | one-line ✓ multi-line ✓ multi-paragraph ! | multi-line | multi-paragraph |  |
 | item-body | html | one-line ! multi-line ! multi-paragraph ✕ | below the first step | multi-line | list-item-body-multi-paragraph-html failed |
 | item-body | md | one-line ✓ multi-line ✓ multi-paragraph ! | multi-line | multi-paragraph |  |
 | item-body | asciidoc | one-line ! multi-line ! multi-paragraph ! | below the first step | multi-paragraph |  |
 | marker (kinds) | pdf | bullet ✓ decimal ✓ alpha ✓ roman ✓ mixed ! custom ✓ | bullet, decimal, alpha, roman, custom | bullet, decimal, alpha, roman, mixed, custom |  |
-| marker (kinds) | image | bullet ✓ decimal ✕ alpha ✓ roman ! mixed – custom ✓ | bullet, alpha, custom | bullet, alpha, roman, custom | list-marker-decimal-image failed |
+| marker (kinds) | image | bullet ✓ decimal ✕ alpha ✓ roman ! mixed ✕ custom ✓ | bullet, alpha, custom | bullet, alpha, roman, custom | list-marker-decimal-image failed |
 | marker (kinds) | docx | bullet ✓ decimal ✓ alpha ✓ roman ✓ mixed ✓ custom ✓ | bullet, decimal, alpha, roman, mixed, custom | bullet, decimal, alpha, roman, mixed, custom |  |
 | marker (kinds) | pptx | bullet ✓ decimal ✓ alpha ✓ roman ✓ mixed ✓ custom ✓ | bullet, decimal, alpha, roman, mixed, custom | bullet, decimal, alpha, roman, mixed, custom |  |
 | marker (kinds) | html | bullet ✓ decimal ! alpha ! roman ! mixed ! custom ✓ | bullet, custom | bullet, decimal, alpha, roman, mixed, custom |  |
 | marker (kinds) | md | bullet ✓ decimal ✓ | bullet, decimal | bullet, decimal |  |
 | marker (kinds) | asciidoc | bullet ✓ decimal ! alpha ! roman ! mixed ! | bullet | bullet, decimal, alpha, roman, mixed |  |
 | nesting | pdf | 1 ✓ 2 ! 3 ! 4 ! | 1 | 4 |  |
-| nesting | image | 1 ✓ 2 ✕ 3 – 4 – | 1 | 1 | list-nesting-2-image failed |
+| nesting | image | 1 ✓ 2 ✕ 3 ! 4 ! | 1 | 1 | list-nesting-2-image failed |
 | nesting | docx | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | nesting | pptx | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | nesting | html | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | nesting | md | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | nesting | asciidoc | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | numbering (kinds) | pdf | continuous ✓ restarts ✓ continues ✓ | continuous, restarts, continues | continuous, restarts, continues |  |
-| numbering (kinds) | image | continuous – restarts – continues – | none | none | list-marker-decimal-image broke |
+| numbering (kinds) | image | continuous ! restarts ✕ continues ✕ | none | continuous | list-numbering-restarts-image failed |
 | numbering (kinds) | docx | continuous ✓ restarts ✓ continues ✓ | continuous, restarts, continues | continuous, restarts, continues |  |
 | numbering (kinds) | pptx | continuous ✓ restarts ✓ continues ✓ | continuous, restarts, continues | continuous, restarts, continues |  |
 | numbering (kinds) | html | continuous ! restarts ! continues ! | none | continuous, restarts, continues |  |
 | numbering (kinds) | md | continuous ✓ restarts ✓ continues ✓ | continuous, restarts, continues | continuous, restarts, continues |  |
 | numbering (kinds) | asciidoc | continuous ! restarts ! continues ! | none | continuous, restarts, continues |  |
 | page-break | pdf | none ✓ crosses-1 ✓ | crosses-1 | crosses-1 |  |
-| page-break | image | none – crosses-1 – | below the first step | below the first step | list-marker-decimal-image broke |
+| page-break | image | none ✕ crosses-1 ✕ | below the first step | below the first step | list-page-break-none-image failed |
 | page-break | docx | none ✓ crosses-1 ✓ | crosses-1 | crosses-1 |  |
 
 ## markup
@@ -149,9 +149,9 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | script (kinds) | html | latin ✓ latin-diacritics ✓ cyrillic ✓ greek ✓ cjk ✓ arabic ✓ devanagari ✓ | latin, latin-diacritics, cyrillic, greek, cjk, arabic, devanagari | latin, latin-diacritics, cyrillic, greek, cjk, arabic, devanagari |  |
 | script (kinds) | md | latin ✓ latin-diacritics ✓ cyrillic ✓ greek ✓ cjk ✓ arabic ✓ devanagari ✓ | latin, latin-diacritics, cyrillic, greek, cjk, arabic, devanagari | latin, latin-diacritics, cyrillic, greek, cjk, arabic, devanagari |  |
 | script (kinds) | asciidoc | latin ✓ latin-diacritics ✓ cyrillic ✓ greek ✓ cjk ✓ arabic ✓ devanagari ✓ | latin, latin-diacritics, cyrillic, greek, cjk, arabic, devanagari | latin, latin-diacritics, cyrillic, greek, cjk, arabic, devanagari |  |
-| skew | pdf | 0 ! 1 ! 3 ! 5 ✕ 10 – | below the first step | 3 | page-skew-5-pdf failed |
-| skew | image | 0 ! 1 ! 3 ! 5 ✕ 10 – | below the first step | 3 | page-skew-5-image failed |
-| source | pdf | born-digital ✓ scanned-300 ! scanned-200 ✕ scanned-150 – scanned-100 – | born-digital | scanned-300 | page-source-scanned-200-pdf failed |
+| skew | pdf | 0 ! 1 ! 3 ! 5 ✕ 10 ✕ | below the first step | 3 | page-skew-5-pdf failed |
+| skew | image | 0 ! 1 ! 3 ! 5 ✕ 10 ✕ | below the first step | 3 | page-skew-5-image failed |
+| source | pdf | born-digital ✓ scanned-300 ! scanned-200 ✕ scanned-150 ! scanned-100 ! | born-digital | scanned-300 | page-source-scanned-200-pdf failed |
 | source | image | born-digital ! scanned-300 ! scanned-200 ! scanned-150 ! scanned-100 ! | below the first step | scanned-100 |  |
 
 ## picture
@@ -186,14 +186,14 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 
 | Axis | Format | Steps | Pass line | Degradation line | Stopped by |
 |---|---|---|---|---|---|
-| column-balance (kinds) | pdf | even – uneven – full-width-between – | none | none | pair-text-text-1-pdf broke |
-| column-balance (kinds) | image | even – uneven – full-width-between – | none | none | pair-text-text-1-image broke |
+| column-balance (kinds) | pdf | even ✕ uneven ! full-width-between ✕ | none | uneven | reading-order-column-balance-even-pdf failed |
+| column-balance (kinds) | image | even ✕ uneven ✕ full-width-between ✕ | none | none | reading-order-column-balance-even-image failed |
 | column-balance (kinds) | docx | even ✓ uneven ✓ full-width-between ✓ | even, uneven, full-width-between | even, uneven, full-width-between |  |
-| columns | pdf | 1 – 2 – 3 – 4 – | below the first step | below the first step | pair-text-text-1-pdf broke |
-| columns | image | 1 – 2 – 3 – 4 – | below the first step | below the first step | pair-text-text-1-image broke |
+| columns | pdf | 1 ✕ 2 ✕ 3 ✕ 4 ✕ | below the first step | below the first step | reading-order-columns-1-pdf failed |
+| columns | image | 1 ✕ 2 ✕ 3 ✕ 4 ✕ | below the first step | below the first step | reading-order-columns-1-image failed |
 | columns | docx | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
-| floats (kinds) | pdf | none – sidebar – pull-quote – figure-interrupts – | none | none | pair-text-text-1-pdf broke |
-| floats (kinds) | image | none – sidebar – pull-quote – figure-interrupts – | none | none | pair-text-text-1-image broke |
+| floats (kinds) | pdf | none ✕ sidebar ✕ pull-quote ✕ figure-interrupts ✕ | none | none | reading-order-floats-none-pdf failed |
+| floats (kinds) | image | none ✕ sidebar ✕ pull-quote ✕ figure-interrupts ✕ | none | none | reading-order-floats-none-image failed |
 | floats (kinds) | docx | none ✓ sidebar ✓ pull-quote ✓ | none, sidebar, pull-quote | none, sidebar, pull-quote |  |
 | text-boxes | docx | 0 ✓ 1 ✓ 3 ✓ | 3 | 3 |  |
 | text-boxes | pptx | 0 ✓ 1 ✓ 3 ✓ | 3 | 3 |  |
@@ -202,20 +202,20 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 
 | Axis | Format | Steps | Pass line | Degradation line | Stopped by |
 |---|---|---|---|---|---|
-| bibliography | pdf | 5 – 50 – numbered – | below the first step | below the first step | pair-text-text-1-pdf broke |
-| bibliography | image | 5 – 50 – numbered – | below the first step | below the first step | pair-text-text-1-image broke |
+| bibliography | pdf | 5 ✕ 50 ✕ numbered ✕ | below the first step | below the first step | references-bibliography-5-pdf failed |
+| bibliography | image | 5 ✕ 50 ✕ numbered ✕ | below the first step | below the first step | references-bibliography-5-image failed |
 | bibliography | docx | 5 ! 50 ! numbered ! | below the first step | numbered |  |
-| contents | pdf | flat – 2-levels – 3-levels-leaders – | below the first step | below the first step | pair-text-text-1-pdf broke |
-| contents | image | flat – 2-levels – 3-levels-leaders – | below the first step | below the first step | pair-text-text-1-image broke |
+| contents | pdf | flat ! 2-levels ! 3-levels-leaders ! | below the first step | 3-levels-leaders |  |
+| contents | image | flat ! 2-levels ! 3-levels-leaders ! | below the first step | 3-levels-leaders |  |
 | contents | docx | flat ! 2-levels ! 3-levels-leaders ! | below the first step | 3-levels-leaders |  |
 | footnote-count | pdf | 1 ! 3 ! 3-in-2-columns ✕ | below the first step | 3 | references-footnote-count-3-in-2-columns-pdf failed |
-| footnote-count | image | 1 – 3 – 3-in-2-columns – | below the first step | below the first step | pair-text-footnote-1-image broke |
+| footnote-count | image | 1 ✕ 3 ✕ 3-in-2-columns ! | below the first step | below the first step | references-footnote-count-1-image failed |
 | footnote-count | docx | 1 ✓ 3 ✓ 3-in-2-columns ✓ | 3-in-2-columns | 3-in-2-columns |  |
 | footnote-kind (kinds) | pdf | footnote ! endnote ✕ | none | footnote | references-footnote-kind-endnote-pdf failed |
 | footnote-kind (kinds) | docx | footnote ✓ endnote ✓ | footnote, endnote | footnote, endnote |  |
 | footnote-kind (kinds) | md | footnote ! | none | footnote |  |
 | header-footer (kinds) | pdf | page-number ✓ text-and-number ✓ odd-even ✕ first-page ✕ | page-number, text-and-number | page-number, text-and-number | references-header-footer-odd-even-pdf failed |
-| header-footer (kinds) | image | page-number – text-and-number – odd-even – first-page – | none | none | pair-text-furniture-1-image broke |
+| header-footer (kinds) | image | page-number ✕ text-and-number ! odd-even ✕ first-page ✕ | none | text-and-number | references-header-footer-page-number-image failed |
 | header-footer (kinds) | docx | page-number ! text-and-number ! odd-even ! first-page ! | none | page-number, text-and-number, odd-even, first-page |  |
 
 ## table
@@ -273,16 +273,16 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | multiple-tables (kinds) | html | one ✓ stacked ✓ | one, stacked | one, stacked |  |
 | multiple-tables (kinds) | md | one ✓ stacked ✓ | one, stacked | one, stacked |  |
 | multiple-tables (kinds) | asciidoc | one ✓ stacked ✓ | one, stacked | one, stacked |  |
-| nesting | pdf | 0 ✓ 1 ✕ 2 – 3 – | 0 | 0 | table-nesting-1-pdf failed |
-| nesting | image | 0 ✓ 1 ✕ 2 – 3 – | 0 | 0 | table-nesting-1-image failed |
+| nesting | pdf | 0 ✓ 1 ✕ 2 ✕ 3 ✕ | 0 | 0 | table-nesting-1-pdf failed |
+| nesting | image | 0 ✓ 1 ✕ 2 ✕ 3 ✕ | 0 | 0 | table-nesting-1-image failed |
 | nesting | docx | 0 ✓ 1 ! 2 ! 3 ! | 0 | 3 |  |
 | nesting | html | 0 ✓ 1 ✓ 2 ✓ 3 ✓ | 3 | 3 |  |
-| page-break | pdf | fits ✓ crosses-1 ✕ repeated-header – spans-3 – | fits | fits | table-page-break-crosses-1-pdf failed |
-| page-break | image | fits ! crosses-1 ✕ repeated-header – spans-3 – | below the first step | fits | table-page-break-crosses-1-image failed |
+| page-break | pdf | fits ✓ crosses-1 ✕ repeated-header ✕ spans-3 ✕ | fits | fits | table-page-break-crosses-1-pdf failed |
+| page-break | image | fits ! crosses-1 ✕ repeated-header ✕ spans-3 ✕ | below the first step | fits | table-page-break-crosses-1-image failed |
 | page-break | docx | fits ✓ crosses-1 ✓ repeated-header ✓ spans-3 ✓ | spans-3 | spans-3 |  |
 | rotation | pdf | 0 ✓ 90 ✕ | 0 | 0 | table-rotation-90-pdf failed |
 | rotation | image | 0 ✓ 90 ✕ | 0 | 0 | table-rotation-90-image failed |
-| row-headers | pdf | none ✓ column ✕ hierarchical – | none | none | table-row-headers-column-pdf failed |
+| row-headers | pdf | none ✓ column ✕ hierarchical ✕ | none | none | table-row-headers-column-pdf failed |
 | row-headers | image | none ✓ column ! hierarchical ✕ | none | column | table-row-headers-hierarchical-image failed |
 | row-headers | docx | none ✓ column ! hierarchical ! | none | hierarchical |  |
 | row-headers | pptx | none ✓ column ! | none | column |  |
@@ -297,8 +297,8 @@ increasing difficulty) the lines list the kinds that pass and that are usable. S
 | rowspan | xlsx | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | rowspan | html | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
 | rowspan | asciidoc | 1 ✓ 2 ✓ 3 ✓ 4 ✓ | 4 | 4 |  |
-| size | pdf | 3x3 ✓ 20x6 ✓ 100x8 ✕ 10x15 – | 20x6 | 20x6 | table-size-100x8-pdf failed |
-| size | image | 3x3 ✓ 20x6 ✓ 100x8 ✕ 10x15 – | 20x6 | 20x6 | table-size-100x8-image failed |
+| size | pdf | 3x3 ✓ 20x6 ✓ 100x8 ✕ 10x15 ✓ | 20x6 | 20x6 | table-size-100x8-pdf failed |
+| size | image | 3x3 ✓ 20x6 ✓ 100x8 ✕ 10x15 ✕ | 20x6 | 20x6 | table-size-100x8-image failed |
 | size | docx | 3x3 ✓ 20x6 ✓ 100x8 ✓ 10x15 ✓ | 10x15 | 10x15 |  |
 | size | pptx | 3x3 ✓ 10x15 ✓ | 10x15 | 10x15 |  |
 | size | xlsx | 3x3 ✓ 20x6 ✓ 100x8 ✓ 10x15 ✓ | 10x15 | 10x15 |  |

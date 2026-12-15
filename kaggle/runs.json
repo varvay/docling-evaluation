@@ -14,5 +14,21 @@
     "gpus": "2",
     "finished": "2026-12-14",
     "results_version": 1
+  },
+  "kaggle-v2": {
+    "docling": "2.158.0",
+    "test_set": "7a3962cd7df3",
+    "commit": "7f57c16766c738441467c63e75ed84c1295b8b30",
+    "configs": [
+      "default",
+      "vlm",
+      "table-accurate",
+      "ocr-full",
+      "enrich",
+      "structure"
+    ],
+    "gpus": "2",
+    "finished": "2026-12-15",
+    "results_version": 2
   }
 }

@@ -78,3 +78,15 @@ Questions found after a run that change how the next test set grades. Each must 
 - **Effect on published results:** none. The key-value table is `DEGRADED` under either expectation, because Docling marks its first row as a header.
 - **Decision (user):** no automatic rule. Consistent Docling behaviour does not set the expectation by itself: each case needs a human judgement, made in review as for the baseline patterns. The expectations already judged stand: pattern 9 (the forced first-row header is a Docling limit) and the row-header axis (a visually marked first column is expected as row headers). The key column of the printed key-value table keeps its current expectation (plain cells) and goes to the next review for a judgement.
 
+## Q2. Group anchors: is the two-paragraph pair a real prerequisite?
+
+- **Raised by:** the full run `kaggle-v2` (CLIMB-ACCURACY.md). Contents, bibliography and reading-order cases hang off `pair-text-text`, which fails in PDF and image (neighbouring paragraphs merge), so fail-fast prunes them all. In the full run some of them hold, for example `references-contents-2-levels-image` (degraded) and `reading-order-column-balance` (1 case).
+- **The question:** should these groups hang off an anchor they really build on (for contents, the heading pair and a table; for a bibliography, the list pair), rather than the paragraph pair?
+- **Decision:** open, to be investigated and decided before the next run.
+
+## Q3. The formula anchor is harder than the complexity axis's first step
+
+- **Raised by:** the full run `kaggle-v2`. The formula atom is a fraction, while the complexity axis starts at `a + b`, which is simpler. In HTML the atom fails, but `formula-complexity-a-plus-b-html` is degraded, so fail-fast wrongly prunes the axis.
+- **The question:** make the formula atom the simplest formula (`a + b`) so the axis climbs from it, or anchor the complexity axis on its own first step?
+- **Decision:** open, to be investigated and decided before the next run.
+

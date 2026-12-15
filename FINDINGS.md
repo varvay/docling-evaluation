@@ -82,9 +82,22 @@ PDF and image cases that ran and did not pass (364) were run again with Docling'
 | `ocr-full` (OCR on the whole page) | 4 | 12 | 36 |
 | `table-accurate` | 0 | 0 | 0 |
 
+## The full run: how accurate is fail-fast? (run `kaggle-v2`)
+
+A second run on the same Docling release and test set ran **every** case (`--climb full`), to measure the fail-fast climb ([CLIMB-ACCURACY.md](CLIMB-ACCURACY.md)):
+
+- **Docling's results are reproducible:** the two runs agree on all 1,455 cases both ran.
+- **Fail-fast pruned 471 cases. 383 of them really fail; 88 (19%) would have held** (pass or degraded). With every case run, default settings give 889 pass, 493 degraded and 544 fail.
+- **Why the 88 held:**
+  - **Docling is not monotonic along some axes.** In PDF, a 200 dpi scan fails while 100 dpi is usable, so cases built on the 200 dpi step were pruned.
+  - **Some combinations are easier than a parent alone.** `heading-pair-09-pdf` passes although the numbered-only heading cue it combines fails.
+  - **Two anchors in our pyramid are too strict** (open questions Q2 and Q3 in DOCLING-CHOICES.md): contents and bibliography hang off the two-paragraph pair, which is not a real prerequisite for them; and the formula atom (a fraction) is harder than the complexity axis's first step (`a + b`).
+  - Of the 88, 49 are combinations, 13 compositions and 26 single-axis cases.
+- **203 cases fail although every case they build on held:** interactions that no simpler case predicts.
+
 ## What this run does not show
 
-- **Fail-fast skips are inferred, not measured.** The 471 not-run cases assume that adding difficulty never fixes a failure. The full mode (`JOB_CLIMB=full`) would measure that.
+- **Fail-fast skips are inferred.** The full run above measures how often that inference is wrong (19% of the pruned cases).
 - **Groups by nature:** reading order, contents, bibliography, markup constructs, charts and Markdown tables hang off the smallest group that holds them, not off a single atom. CSV has no atoms, so its cases always run.
 - **Deferred:**
   - handwriting, and Arabic and Devanagari in PDF
