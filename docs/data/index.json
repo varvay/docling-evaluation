@@ -9,8 +9,8 @@
         "kaggle_version": 1
       },
       "code_commit": "7f57c16766c738441467c63e75ed84c1295b8b30",
-      "grader_commit": "7f57c16766c738441467c63e75ed84c1295b8b30",
-      "graded": "2026-12-15 15:10 UTC",
+      "grader_commit": "1974c8d32a995c32d1ee1b3c007f7acea848258b",
+      "graded": "2026-12-16 14:29 UTC",
       "finished": "2026-12-15",
       "configs": [
         "default",
@@ -39,8 +39,8 @@
         "kaggle_version": 1
       },
       "code_commit": "f9ae6e6f5fc39f698253e5a749a36b007f056803",
-      "grader_commit": "883858c99124d768f27298edf057cc6e05d112a7",
-      "graded": "2026-12-14 10:55 UTC",
+      "grader_commit": "1974c8d32a995c32d1ee1b3c007f7acea848258b",
+      "graded": "2026-12-16 14:28 UTC",
       "finished": "2026-12-14",
       "configs": [
         "default",
@@ -50,6 +50,7 @@
         "structure",
         "vlm"
       ],
+      "climb": "fail-fast",
       "default_summary": {
         "PASS": 880,
         "DEGRADED": 414,

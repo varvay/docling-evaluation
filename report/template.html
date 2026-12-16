@@ -57,6 +57,7 @@ section { padding: 28px 0 4px; }
 h2 { font-size: 21px; margin: 0 0 6px; }
 .sub { color: var(--ink-2); margin: 0 0 16px; max-width: 760px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.card.accuracy { margin-top: 16px; } .card.accuracy h3 { margin: 0 0 6px; font-size: 1.05rem; } .card.accuracy .stats { margin-top: 12px; }
 
 .summary { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: center; }
 .bigbar { display: flex; gap: 2px; height: 18px; margin: 8px 0 14px; }
@@ -212,6 +213,7 @@ footer { color: var(--ink-2); font-size: 14px; padding: 36px 0 48px; }
         <li><span class="badge NOT_RUN" aria-hidden="true">–</span><span><b>Not run</b>Skipped by the fail-fast climb: a simpler case it builds on already failed, so its line is drawn below it.</span></li>
       </ul>
     </div>
+    <div class="card accuracy" id="accuracy" hidden></div>
   </section>
 
   <section aria-labelledby="h-highlights">
@@ -338,6 +340,17 @@ function renderSummary() {
     `<div class="stat"><div class="lab">${badge(s)}${title(s)}</div><div class="num">${pct(c[s], total)}%</div><div class="cnt">${c[s].toLocaleString()} cases</div></div>`).join("");
 }
 
+function renderAccuracy() {
+  const a = RUN.climb_accuracy, box = $("accuracy");
+  if (!a) { box.hidden = true; box.innerHTML = ""; return; }
+  const share = a.pruned ? Math.round((a.pruned_would_hold / a.pruned) * 100) : 0;
+  const stat = (label, value, note) => `<div class="stat"><div class="lab">${esc(label)}</div><div class="num">${esc(String(value))}</div><div class="cnt">${esc(note)}</div></div>`;
+  box.innerHTML = `<h3>How accurate is fail-fast?</h3>
+    <p class="muted">Measured by the full run <code>${esc(a.full_run)}</code>, which ran every case, against the fail-fast run <code>${esc(a.fail_fast_run)}</code>: the climb is replayed on the full run's real verdicts. <a href="https://github.com/varvay/docling-evaluation/blob/master/CLIMB-ACCURACY.md">Details</a>.</p>
+    <div class="stats">${stat("Pruned by fail-fast", a.pruned.toLocaleString(), "cases not run")}${stat("Pruned correctly", a.pruned_failing.toLocaleString(), "really fail")}${stat("Would have held", `${share}%`, `${a.pruned_would_hold} pruned cases pass or degrade`)}${stat("Interactions", a.interactions.toLocaleString(), "fail although every parent held")}${stat("Runs agree", `${a.agreement[0]} / ${a.agreement[1]}`, "cases both ran")}</div>`;
+  box.hidden = false;
+}
+
 function groups(rows) {
   const map = {};
   rows.forEach((r) => (map[`${r.feature}|${r.format}`] ||= []).push(r));
@@ -446,7 +459,7 @@ async function loadRun(runId, config, cell) {
   renderRun();
   $("config").value = config && RUN.configs.includes(config) ? config : "default";
   selected = cell || null;
-  renderSummary(); renderHighlights(); renderConfigs(); render();
+  renderSummary(); renderAccuracy(); renderHighlights(); renderConfigs(); render();
 }
 
 async function init() {

@@ -39,3 +39,27 @@ def test_not_run_cases_are_listed_with_their_broken_parent(tmp_path, monkeypatch
     rows = results_page.not_run_rows("kaggle-v1", None)
     assert [(row["case"], row["severity"], row["reasons"]) for row in rows] == [("table-colspan-2-pdf", "NOT_RUN", ["not run: table-colspan-1-pdf broke"])]
     assert results_page.climb_mode("kaggle-v1") == "fail-fast"
+
+
+def test_climb_accuracy_pairs_a_full_run_with_its_fail_fast_run(tmp_path, monkeypatch):
+    import json
+    from collections import Counter
+
+    import climb_accuracy
+    import results_page
+
+    for run in ["kaggle-v1", "kaggle-v2"]:
+        (tmp_path / run / "output").mkdir(parents=True)
+    (tmp_path / "kaggle-v1" / "climb.json").write_text(json.dumps({"mode": "fail-fast", "verdicts": {}}))
+    runs = tmp_path / "runs.json"
+    runs.write_text(json.dumps({"kaggle-v1": {"docling": "2.158.0", "test_set": "fp"}, "kaggle-v2": {"docling": "2.158.0", "test_set": "fp"}, "kaggle-v9": {"docling": "2.157.0", "test_set": "fp"}}))
+    monkeypatch.setattr(results_page, "RUN_STORE", tmp_path)
+    monkeypatch.setattr(results_page, "RUNS", runs)
+    monkeypatch.setattr(results_page, "specs", lambda record: None)
+    monkeypatch.setattr(climb_accuracy, "run_verdicts", lambda run, samples=None: {"run": run})
+    monkeypatch.setattr(climb_accuracy, "measure", lambda specs, full, fail_fast: {"pruned": 10, "pruned_failing": 8, "pruned_would_hold": ["x", "y"], "interactions": ["z"], "agreement": (5, 5), "by_axis": Counter({"table/size": 2})})
+    for run in ["kaggle-v1", "kaggle-v2"]:
+        accuracy = results_page.climb_accuracy_for(run, {"docling": "2.158.0", "test_set": "fp"})
+        assert accuracy["full_run"] == "kaggle-v2" and accuracy["fail_fast_run"] == "kaggle-v1"
+        assert (accuracy["pruned"], accuracy["pruned_would_hold"], accuracy["interactions"], accuracy["agreement"]) == (10, 2, 1, [5, 5])
+    assert results_page.climb_accuracy_for("kaggle-v9", {"docling": "2.157.0", "test_set": "fp"}) is None

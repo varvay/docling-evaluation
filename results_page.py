@@ -74,7 +74,37 @@ def run_results(run_id: str, record: dict) -> dict:
         "environment": hardware,
         "configs": configs,
         "climb": climb_mode(run_id),
+        "climb_accuracy": climb_accuracy_for(run_id, record),
         "results": {config: [case_row(row) for row in check.check_config(output / config, specs(record))] + (not_run_rows(run_id, specs(record)) if config == "default" else []) for config in configs},
+    }
+
+
+def climb_accuracy_for(run_id: str, record: dict) -> dict | None:
+    """Fail-fast accuracy, when this run has a counterpart of the other mode (same Docling release and test set) in the run store."""
+    import climb
+    import climb_accuracy
+
+    runs = json.loads(RUNS.read_text(encoding="utf-8")) if RUNS.exists() else {}
+    same = [other for other, entry in runs.items() if other != run_id and entry.get("docling") == record.get("docling") and entry.get("test_set") == record.get("test_set") and (RUN_STORE / other / "output").exists()]
+    mine = climb_mode(run_id)
+    partners = [other for other in same if climb_mode(other) != mine]
+    if not partners:
+        return None
+    partner = sorted(partners, key=lambda other: int(other.rsplit("v", 1)[-1]) if other.rsplit("v", 1)[-1].isdigit() else 0)[-1]
+    full_run, fail_fast_run = (run_id, partner) if mine == "full" else (partner, run_id)
+    samples = specs(record)
+    specs_by_case = climb.load_specs(samples) if samples else climb.load_specs()
+    result = climb_accuracy.measure(specs_by_case, climb_accuracy.run_verdicts(full_run, samples), climb_accuracy.run_verdicts(fail_fast_run, samples))
+    same_cases, both = result.get("agreement", (0, 0))
+    return {
+        "full_run": full_run,
+        "fail_fast_run": fail_fast_run,
+        "pruned": result["pruned"],
+        "pruned_failing": result["pruned_failing"],
+        "pruned_would_hold": len(result["pruned_would_hold"]),
+        "interactions": len(result["interactions"]),
+        "agreement": [same_cases, both],
+        "by_axis": result["by_axis"].most_common(5),
     }
 
 
