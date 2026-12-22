@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results by feature and format · Docling Evaluation</title>
+<meta name="description" content="Each cell shows the share of cases that pass, and a bar splitting pass, degraded and fail. Select a cell for the difficulty at which the feature first breaks, and every case behind it.">
+<link rel="stylesheet" href="assets/style.css?v=305bd564ef">
+</head>
+<body data-page="results">
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="index.html" data-keep-run>Docling Evaluation</a>
+  <nav class="sections" aria-label="Pages">
+    <a href="index.html" data-keep-run>Overview</a>
+    <a href="findings.html" data-keep-run>Findings</a>
+    <a href="results.html" data-keep-run aria-current="page">Results</a>
+    <a href="lines.html" data-keep-run>Breaking points</a>
+    <a href="configurations.html" data-keep-run>Configurations</a>
+    <a href="method.html" data-keep-run>How to read</a>
+    <a href="data.html" data-keep-run>Data</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <header class="hero">
+    <h1>Results by feature and format</h1>
+    <p class="lede">Each cell shows the share of cases that pass, and a bar splitting pass, degraded and fail. Select a cell for the difficulty at which the feature first breaks, and every case behind it.</p>
+    <div class="runbar">
+      <label for="run">Run</label>
+      <select id="run"></select>
+      <span class="runmeta" id="runmeta"></span>
+    </div>
+  </header>
+
+  <section>
+    <div class="card">
+      <div class="controls" role="group" aria-label="Filters">
+        <label>Configuration <select id="config"></select></label>
+        <label>Cases <select id="kind">
+          <option value="all">All cases</option>
+          <option value="single">One difficulty at a time</option>
+          <option value="pairwise">Two difficulties combined</option>
+        </select></label>
+        <label>Find a case <input type="search" id="search" placeholder="e.g. table-nesting"></label>
+      </div>
+      <p class="muted" id="configNote"></p>
+      <div class="legend" id="legend"></div>
+      <div class="scroll"><table class="matrix" id="matrix"></table></div>
+    </div>
+  </section>
+
+  <section id="detail" class="detail" aria-live="polite" hidden>
+    <div class="card">
+      <div class="detail-head"><h2 id="detailTitle"></h2><button class="link" id="closeDetail">Close</button></div>
+      <div id="detailBody"></div>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="Previous and next page"><a href="findings.html" data-keep-run>← Findings</a><a href="lines.html" data-keep-run>Breaking points →</a></nav>
+
+  <footer>
+    Code MIT; test set and results CC BY 4.0, by Varid Vaya Yusuf. Produced with <a href="https://github.com/docling-project/docling">Docling</a>; not affiliated with the Docling project.
+  </footer>
+</main>
+<div id="tooltip" role="tooltip"></div>
+<script src="assets/app.js?v=305bd564ef"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Docling Evaluation</title>
+<meta name="description" content="{{description}}">
+<link rel="stylesheet" href="assets/style.css?v={{version}}">
+</head>
+<body data-page="{{page}}">
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="index.html" data-keep-run>Docling Evaluation</a>
+  <nav class="sections" aria-label="Pages">
+{{nav}}
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <header class="hero">
+    <h1>{{heading}}</h1>
+    <p class="lede">{{lede}}</p>
+{{runbar}}  </header>
+
+{{content}}
+  <nav class="pager" aria-label="Previous and next page">{{pager}}</nav>
+
+  <footer>
+    Code MIT; test set and results CC BY 4.0, by Varid Vaya Yusuf. Produced with <a href="https://github.com/docling-project/docling">Docling</a>; not affiliated with the Docling project.
+  </footer>
+</main>
+<div id="tooltip" role="tooltip"></div>
+<script src="assets/app.js?v={{version}}"></script>
+</body>
+</html>

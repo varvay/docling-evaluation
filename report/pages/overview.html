@@ -1,0 +1,26 @@
+  <section aria-labelledby="h-summary">
+    <h2 id="h-summary">Summary</h2>
+    <p class="sub" id="summarySub"></p>
+    <div class="card summary">
+      <div>
+        <div class="bigbar" id="bigbar" role="img"></div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <ul class="defs">
+        <li><span class="badge PASS" aria-hidden="true">✓</span><span><b>Pass</b>Extracted correctly: right element types, structure and text.</span></li>
+        <li><span class="badge DEGRADED" aria-hidden="true">!</span><span><b>Degraded</b>Extracted, but with errors: small text slips, a wrong label, lost formatting or nesting.</span></li>
+        <li><span class="badge FAIL" aria-hidden="true">✕</span><span><b>Fail</b>Missing, or too broken to use: wrong structure or text, split or merged.</span></li>
+        <li><span class="badge NOT_RUN" aria-hidden="true">–</span><span><b>Not run</b>Skipped by the fail-fast climb: a simpler case it builds on already failed, so its line is drawn below it.</span></li>
+      </ul>
+    </div>
+    <div class="card accuracy" id="accuracy" hidden></div>
+  </section>
+
+  <section aria-labelledby="h-highlights">
+    <h2 id="h-highlights">Where it works and where it breaks</h2>
+    <p class="sub">Feature and format combinations with at least 5 cases, ranked by the share that pass, with Docling's default settings. Select one to see its cases.</p>
+    <div class="card two">
+      <div><h3 class="good">Works best</h3><ul class="hl" id="best"></ul></div>
+      <div><h3 class="bad">Breaks most</h3><ul class="hl" id="worst"></ul></div>
+    </div>
+  </section>

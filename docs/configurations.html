@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do other configurations help? · Docling Evaluation</title>
+<meta name="description" content="PDF and image cases that did not pass with Docling's default settings were run again with other options. The table counts how they did.">
+<link rel="stylesheet" href="assets/style.css?v=305bd564ef">
+</head>
+<body data-page="configurations">
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="index.html" data-keep-run>Docling Evaluation</a>
+  <nav class="sections" aria-label="Pages">
+    <a href="index.html" data-keep-run>Overview</a>
+    <a href="findings.html" data-keep-run>Findings</a>
+    <a href="results.html" data-keep-run>Results</a>
+    <a href="lines.html" data-keep-run>Breaking points</a>
+    <a href="configurations.html" data-keep-run aria-current="page">Configurations</a>
+    <a href="method.html" data-keep-run>How to read</a>
+    <a href="data.html" data-keep-run>Data</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <header class="hero">
+    <h1>Do other configurations help?</h1>
+    <p class="lede">PDF and image cases that did not pass with Docling's default settings were run again with other options. The table counts how they did.</p>
+    <div class="runbar">
+      <label for="run">Run</label>
+      <select id="run"></select>
+      <span class="runmeta" id="runmeta"></span>
+    </div>
+  </header>
+
+  <section>
+    <div class="card scroll"><table class="configs" id="configs"></table></div>
+  </section>
+
+  <nav class="pager" aria-label="Previous and next page"><a href="lines.html" data-keep-run>← Breaking points</a><a href="method.html" data-keep-run>How to read →</a></nav>
+
+  <footer>
+    Code MIT; test set and results CC BY 4.0, by Varid Vaya Yusuf. Produced with <a href="https://github.com/docling-project/docling">Docling</a>; not affiliated with the Docling project.
+  </footer>
+</main>
+<div id="tooltip" role="tooltip"></div>
+<script src="assets/app.js?v=305bd564ef"></script>
+</body>
+</html>
