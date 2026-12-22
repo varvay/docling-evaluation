@@ -112,7 +112,7 @@ On Kaggle, the job:
 
 ## Results
 
-The results page, `docs/index.html`, shows one run at a time; the reader picks the run, latest first. The same results are published for machines:
+The results site in `docs/` has one page per topic: overview, findings, results by feature and format, breaking points, configurations, how to read, and data. The reader picks a run, latest first, and it stays picked from page to page. After changing a design file in `report/` or a run's findings, `uv run pages.py` rebuilds the pages. The same results are published for machines:
 
 | File | Contents |
 |---|---|
@@ -138,6 +138,7 @@ They can be read straight from GitHub, for example `https://raw.githubuserconten
 | `lines.py` | writes `LINES.md`: where each feature stops passing and stops being usable, per axis and format |
 | `climb_accuracy.py` | for a full run (`push --climb full`, every case runs): replays fail-fast on its real verdicts and writes `CLIMB-ACCURACY.md` (how many pruned cases would have held, interactions, agreement with the fail-fast run) |
 | `results_page.py` | grades every run in `runs/`, publishes the results page and its data under `docs/`, and writes each run's `RESULTS.md` and `LINES.md` |
+| `pages.py` | builds the pages of the results site from `report/` and renders each run's findings and lines for it |
 | `evaluations/` | one folder per run: its findings, every verdict, and where each feature breaks |
 | `kaggle/` | the Kaggle job, push, pull, archive and fetch helpers, and the records of test sets (`test-sets.json`) and runs (`runs.json`) |
 | `tests/` | unit tests and an end-to-end test of the Kaggle job with Docling mocked |

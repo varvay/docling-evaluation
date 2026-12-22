@@ -1,0 +1,12 @@
+  <section>
+    <dl class="glossary">
+      <div><dt>Case</dt><dd>One generated document, in one format, with its expected content written alongside it.</dd></div>
+      <div><dt>Feature</dt><dd>What a case tests: tables, lists, headings, formulas, forms, pages (scan quality), and more. <b>Atoms</b> (one element alone) and <b>pairs</b> (two elements together) are the baseline at the bottom; every other case builds on them.</dd></div>
+      <div><dt>Difficulty axis and level</dt><dd>Each feature has axes such as "merged cells", with levels from easy to hard. One axis changes at a time, so the level where a case first fails shows where the feature breaks.</dd></div>
+      <div><dt>Combined cases</dt><dd>Cases that change two or more axes at once, chosen so every pair of levels appears together, to catch difficulties that only fail together.</dd></div>
+      <div><dt>Fail-fast climb</dt><dd>Each case builds on simpler ones (its parents). A case runs only if every parent held; when a parent fails, the cases above it are <b>not run</b>, so a feature's line is drawn where it first breaks.</dd></div>
+      <div><dt>Configuration</dt><dd>The Docling settings used. <code>default</code> climbs the whole pyramid; the others re-run the PDF and image cases that ran and did not pass.</dd></div>
+      <div><dt>Kinds of error</dt><dd>What went wrong: <code>text</code>, <code>structure</code>, <code>role</code> (wrong label), <code>inline</code> (formatting), <code>nesting</code>, <code>split</code>, <code>merged</code>, <code>order</code>, <code>missing</code>, <code>extra</code> (an item with no counterpart in the source).</dd></div>
+    </dl>
+    <p class="muted">The full method, grading rules and every difficulty axis are in the <a href="https://github.com/varvay/docling-evaluation/blob/master/SCENARIOS.md">scenario design</a>; the written findings of every run are listed in <a href="findings.html" data-keep-run>Findings</a>.</p>
+  </section>

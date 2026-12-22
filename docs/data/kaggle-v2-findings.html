@@ -1,0 +1,410 @@
+<nav class="contents" aria-label="On this page"><ul><li><a href="#the-short-version">The short version</a></li><li><a href="#how-to-read-this">How to read this</a></li><li><a href="#pdf-and-image-by-feature">PDF and image by feature</a></li><li><a href="#the-baseline-single-elements-and-pairs">The baseline: single elements and pairs</a></li><li><a href="#where-the-lines-fall-in-pdf-and-image">Where the lines fall in PDF and image</a></li><li><a href="#doclings-other-configurations">Docling's other configurations</a></li><li><a href="#how-accurate-is-fail-fast">How accurate is fail-fast?</a></li><li><a href="#what-these-results-do-not-show">What these results do not show</a></li></ul></nav>
+<article class="prose">
+<p>Docling <strong>2.158.0</strong> on test set <code>7a3962cd7df3</code>: 1,926 synthetic documents in 9 formats, each with known ground truth. The figures come from the full run <code>kaggle-v2</code> (15 Dec 2026, 2 × Tesla T4), in which <strong>every case ran</strong>. The fail-fast run of the same evaluation has <a href="findings.html?run=kaggle-v1">its own findings</a>; <a href="https://github.com/varvay/docling-evaluation/blob/master/FINDINGS.md">FINDINGS.md</a> lists every run.</p>
+<ul>
+<li><strong>Every case and verdict:</strong> <a href="results.html?run=kaggle-v2">Results</a>, the <a href="https://varvay.github.io/docling-evaluation/#kaggle-v2">results page</a> and <a href="https://github.com/varvay/docling-evaluation/blob/master/docs/data/kaggle-v2.json"><code>docs/data/kaggle-v2.json</code></a></li>
+<li><strong>Where each feature stops working:</strong> <a href="lines.html?run=kaggle-v2">Breaking points</a></li>
+<li><strong>Raw outputs:</strong> Kaggle results dataset, version 2</li>
+</ul>
+<h2 id="the-short-version">The short version</h2>
+<p>With default settings, <strong>889 cases pass, 493 are degraded</strong> (usable, with something lost) <strong>and 544 fail</strong>.</p>
+<ul>
+<li>
+<p><strong>Markup and Office formats are mostly reliable; PDF and image are where Docling breaks.</strong> PDF and image hold 491 of the 544 failures.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Cases</th>
+<th>Pass</th>
+<th>Degraded</th>
+<th>Fail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSV</td>
+<td>23</td>
+<td>23</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>XLSX</td>
+<td>60</td>
+<td>56</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>PPTX</td>
+<td>118</td>
+<td>103</td>
+<td>15</td>
+<td>0</td>
+</tr>
+<tr>
+<td>DOCX</td>
+<td>250</td>
+<td>180</td>
+<td>68</td>
+<td>2</td>
+</tr>
+<tr>
+<td>HTML</td>
+<td>206</td>
+<td>148</td>
+<td>38</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Markdown</td>
+<td>151</td>
+<td>100</td>
+<td>44</td>
+<td>7</td>
+</tr>
+<tr>
+<td>AsciiDoc</td>
+<td>143</td>
+<td>89</td>
+<td>33</td>
+<td>21</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td>648</td>
+<td>143</td>
+<td>185</td>
+<td>320</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>327</td>
+<td>47</td>
+<td>109</td>
+<td>171</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><strong>The most damaging fault is also the simplest: neighbouring paragraphs merge.</strong> In PDF and image, two short paragraphs come out as one. The same fault breaks:</p>
+<ul>
+<li><strong>reading order:</strong> 21 of 22 cases fail, even with a single column</li>
+<li><strong>bibliographies:</strong> all 6 fail</li>
+<li><strong>sidebars:</strong> all 18 fail</li>
+</ul>
+</li>
+<li>
+<p><strong>The vision model fixes most of that.</strong> Docling's <code>vlm</code> configuration keeps the two paragraphs apart and improves 20 of the 22 reading-order cases, 14 of which then pass. It also reads the scans that default OCR struggles with. It is not a free win: it improves 215 of the 785 cases re-run and makes 77 worse.</p>
+</li>
+<li>
+<p><strong>Printed forms and formulas mostly fail in PDF and image.</strong> 96 of 105 form cases and 44 of 51 formula cases fail.</p>
+</li>
+<li>
+<p><strong>Tables hold up well to a point.</strong> They pass up to 20 × 6, with cells merged across 4 columns, 40% empty cells, multi-line cells and two header rows. They fail at 100 rows, across a page break, rotated by 90°, nested, without borders, or with two tables on a page.</p>
+</li>
+<li>
+<p><strong>Clean scans are usable.</strong> Image files stay usable from 300 down to 100 dpi, and so do scanned PDFs except at 200 dpi, where one case fails. Skew is usable to 3° and fails at 5°. A page rotated by 90°, 180° or 270° fails.</p>
+</li>
+<li>
+<p><strong>Fonts and scripts are fine in PDFs that contain real text:</strong> every font style, sizes down to 4 pt, and Latin, accented Latin, Cyrillic, Greek and Chinese all pass. In images, only plain Latin is usable by default.</p>
+</li>
+</ul>
+<h2 id="how-to-read-this">How to read this</h2>
+<ul>
+<li><strong>Verdicts:</strong> <em>pass</em> means extracted correctly, <em>degraded</em> means usable with something lost (such as a label or formatting), and <em>fail</em> means content is missing, merged or wrong.</li>
+<li><strong>The test set is a pyramid</strong> (<a href="https://github.com/varvay/docling-evaluation/blob/master/SCENARIOS.md">SCENARIOS.md</a>, Structure). At the bottom are single elements (atoms) and pairs of elements. Each case above changes one thing from the cases it builds on: a harder step on an axis, a different kind, or a combination.</li>
+<li><strong>The lines:</strong> the <em>pass line</em> of an axis is the last step that passes with every easier step passing. The <em>degradation line</em> is the last step still usable with no easier step failing.</li>
+</ul>
+<h2 id="pdf-and-image-by-feature">PDF and image by feature</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>PDF: pass / degraded / fail</th>
+<th>Image: pass / degraded / fail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tables</td>
+<td>31 / 16 / 49</td>
+<td>23 / 7 / 19</td>
+</tr>
+<tr>
+<td>text</td>
+<td>22 / 21 / 22</td>
+<td>1 / 17 / 10</td>
+</tr>
+<tr>
+<td>page (scans, fonts, scripts, skew)</td>
+<td>18 / 11 / 6</td>
+<td>0 / 24 / 11</td>
+</tr>
+<tr>
+<td>headings</td>
+<td>18 / 14 / 28</td>
+<td>5 / 7 / 4</td>
+</tr>
+<tr>
+<td>lists</td>
+<td>25 / 11 / 19</td>
+<td>4 / 5 / 16</td>
+</tr>
+<tr>
+<td>pictures and charts</td>
+<td>11 / 26 / 16</td>
+<td>6 / 9 / 7</td>
+</tr>
+<tr>
+<td>references (contents, footnotes, bibliography, headers and footers)</td>
+<td>2 / 28 / 31</td>
+<td>0 / 5 / 13</td>
+</tr>
+<tr>
+<td>compositions (elements inside others)</td>
+<td>2 / 28 / 23</td>
+<td>1 / 18 / 34</td>
+</tr>
+<tr>
+<td>code</td>
+<td>0 / 8 / 2</td>
+<td>0 / 5 / 5</td>
+</tr>
+<tr>
+<td>formulas</td>
+<td>0 / 5 / 34</td>
+<td>0 / 2 / 10</td>
+</tr>
+<tr>
+<td>forms</td>
+<td>2 / 6 / 74</td>
+<td>0 / 1 / 22</td>
+</tr>
+<tr>
+<td>reading order</td>
+<td>0 / 1 / 10</td>
+<td>0 / 0 / 11</td>
+</tr>
+</tbody>
+</table></div>
+<p>The single elements and pairs of the baseline, and one markup axis, are not listed.</p>
+<h2 id="the-baseline-single-elements-and-pairs">The baseline: single elements and pairs</h2>
+<p>The baseline is every element alone and every pair of elements, in every format where they exist. Of its 144 cases, 90 pass, 34 are degraded and 20 fail. Every non-pass was reviewed and explained on the baseline run (Docling 2.157.0, 88 passing: <a href="https://github.com/varvay/docling-evaluation/blob/master/BASELINE.md">BASELINE.md</a>, <a href="https://github.com/varvay/docling-evaluation/blob/master/baseline-review.md">baseline-review.md</a>). The two extra passes here are PPTX formatting cases that Docling 2.158.0 fixed. Docling's deliberate choices and the gaps worth reporting upstream are in <a href="https://github.com/varvay/docling-evaluation/blob/master/DOCLING-CHOICES.md">DOCLING-CHOICES.md</a>.</p>
+<p><strong>Even the simplest documents show these limits:</strong></p>
+<ul>
+<li><strong>Neighbouring blocks merge in PDF and image.</strong> Two one-line paragraphs on an otherwise empty page come out as one paragraph, although each passes alone; a paragraph next to a list, a table or a heading stays separate.</li>
+<li><strong>The title is never a title in PDF and image.</strong> Docling's layout post-processing remaps every title to a section header on purpose (an undocumented choice, open upstream as #3957). Docling's other readers do output <code>title</code>.</li>
+<li><strong>Formatting is not read from PDF or image.</strong> Bold and italic never appear; links survive only in PDF. (In PPTX, a paragraph bold throughout, or a link on its own, lost its formatting in 2.157.0; 2.158.0 fixes it.)</li>
+<li><strong>Formulas are not recognised outside DOCX.</strong> In PDF and image a formula comes out as plain text (&quot;a + b&quot;); HTML MathML is broken into one item per symbol; Markdown <code>$…$</code> stays raw text.</li>
+<li><strong>Short code is not recognised as code.</strong> A one-line code block is labelled text, and under a paragraph its shaded box is read as a one-cell table. In the earlier full run only symbol-heavy or long code (shell, Java, a 60-line block) was recognised.</li>
+<li><strong>OCR misreads a full stop as a colon after some letters.</strong> On clear scans, a sentence ending in &quot;r.&quot; or &quot;t.&quot; often ends in &quot;:&quot; (&quot;quarter.&quot; 33 of 33 times), while &quot;s.&quot; is read correctly.</li>
+<li><strong>Checkboxes are read only when Docling does not take the tick for a list bullet</strong> (PDF, image). Markdown task lists (<code>- [x]</code>) are not supported. Real HTML and Word checkboxes are read correctly; a ☑ typed in plain text is not.</li>
+<li><strong>Key and value:</strong> a printed &quot;Name: Jane Doe&quot; is a line of text in Docling's terms, and comes out as text, as expected. A fillable PDF form field is read as a form field when <code>extract_form_fields</code> is on. A standard HTML form (<code>&lt;label&gt;</code> and <code>&lt;input&gt;</code>) is not: Docling's HTML reader builds form fields only from its own id naming scheme.</li>
+<li><strong>Tables:</strong> the AsciiDoc, PPTX and DOCX readers always mark the first row as a header; a one-cell Word table is unwrapped into body text on purpose; a list inside a table cell survives only in DOCX and in HTML with more than one item.</li>
+<li><strong>Nested lists are flat in PDF and image</strong> (never nested in any case), <strong>captions are rarely linked</strong> (hit or miss in PDF and image; never in DOCX), <strong>footnotes</strong> are recognised in DOCX but rarely in PDF and image and not at all in Markdown or AsciiDoc, and <strong>page numbers</strong> are kept in PDF but dropped from scans and labelled text in DOCX.</li>
+</ul>
+<h2 id="where-the-lines-fall-in-pdf-and-image">Where the lines fall in PDF and image</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Axis</th>
+<th>PDF</th>
+<th>Image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>table size</td>
+<td>passes to 20 × 6; 100 × 8 fails; the wide 10 × 15 passes</td>
+<td>passes to 20 × 6; 100 × 8 and 10 × 15 fail</td>
+</tr>
+<tr>
+<td>merged cells</td>
+<td>colspan passes to 4; rowspan usable to 4</td>
+<td>same</td>
+</tr>
+<tr>
+<td>header rows</td>
+<td>passes to 2, usable to 3</td>
+<td>same</td>
+</tr>
+<tr>
+<td>nested, rotated, borderless or several tables</td>
+<td>fail as soon as they appear</td>
+<td>same</td>
+</tr>
+<tr>
+<td>table across a page break</td>
+<td>fails; a table that fits on the page passes</td>
+<td>fails; a table that fits is usable</td>
+</tr>
+<tr>
+<td>scan resolution</td>
+<td>usable at 300, 150 and 100 dpi; 200 dpi fails (see below)</td>
+<td>usable from 300 to 100 dpi</td>
+</tr>
+<tr>
+<td>skew</td>
+<td>usable to 3°, fails at 5°</td>
+<td>same</td>
+</tr>
+<tr>
+<td>page rotation</td>
+<td>90°, 180° and 270° all fail</td>
+<td>same</td>
+</tr>
+<tr>
+<td>font size</td>
+<td>passes down to 4 pt</td>
+<td>usable to 6 pt, fails at 4 pt</td>
+</tr>
+<tr>
+<td>scripts</td>
+<td>all pass (Latin, accented, Cyrillic, Greek, Chinese)</td>
+<td>only plain Latin usable</td>
+</tr>
+<tr>
+<td>heading depth</td>
+<td>passes at 1, usable to 5, level 6 fails</td>
+<td>passes at 1, usable to 6</td>
+</tr>
+<tr>
+<td>list nesting</td>
+<td>passes at 1, usable to 4 levels (flattened)</td>
+<td>passes at 1; 2 levels fail, though 3 and 4 are usable</td>
+</tr>
+<tr>
+<td>inline formatting</td>
+<td>only plain text passes; formatting is lost but the text is usable</td>
+<td>same, but strikethrough fails</td>
+</tr>
+<tr>
+<td>columns</td>
+<td>fail from a single column, because paragraphs merge</td>
+<td>same</td>
+</tr>
+<tr>
+<td>contents pages</td>
+<td>usable: the entries are extracted, but not labelled as contents</td>
+<td>same</td>
+</tr>
+<tr>
+<td>bibliography</td>
+<td>fails from 5 entries, which merge</td>
+<td>same</td>
+</tr>
+<tr>
+<td>footnotes</td>
+<td>usable for 3 notes; in a two-column layout they fail</td>
+<td>fail for 1 and 3 notes</td>
+</tr>
+<tr>
+<td>formula complexity</td>
+<td><code>a + b</code> is usable, as plain text; fractions and anything harder fail</td>
+<td>same</td>
+</tr>
+<tr>
+<td>charts</td>
+<td>usable up to title and axes; full data fails</td>
+<td>same</td>
+</tr>
+<tr>
+<td>caption position</td>
+<td>usable below or beside the picture, fails above it</td>
+<td>passes below, usable beside, fails above</td>
+</tr>
+<tr>
+<td>printed forms</td>
+<td>only a key–value table is usable; inline, stacked and boxed layouts fail</td>
+<td>same</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The 200 dpi result is an anomaly, not a limit.</strong> The scanned PDF at 200 dpi reads with 80% text similarity, against 97% at 300, 150 and 100 dpi. LINES.md puts the degradation line at 300 dpi because it stops at the first failure. Each step is one document, so this shows that OCR can stumble on a readable scan, not that 200 dpi is too low.</p>
+<h2 id="doclings-other-configurations">Docling's other configurations</h2>
+<p>All 785 PDF and image cases that did not pass were run again with Docling's other options:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Better than default</th>
+<th>Of which now pass</th>
+<th>Worse than default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vlm</code> (granite-docling)</td>
+<td>215</td>
+<td>131</td>
+<td>77</td>
+</tr>
+<tr>
+<td><code>ocr-full</code> (OCR on the whole page)</td>
+<td>21</td>
+<td>4</td>
+<td>50</td>
+</tr>
+<tr>
+<td><code>enrich</code> (formula, code and picture enrichment)</td>
+<td>17</td>
+<td>17</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>structure</code> (heading hierarchy, script position)</td>
+<td>8</td>
+<td>8</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>table-accurate</code></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>vlm</code> is the only option that changes the picture,</strong> and 142 of its 215 improvements turn a failure into something usable.
+<ul>
+<li><strong>Where it helps:</strong>
+<ul>
+<li>scans at every resolution, skew up to 10°, and accented Latin, Cyrillic, Greek and Chinese in images, all of which pass</li>
+<li>reading order (20 cases better), and most sidebars</li>
+<li>borderless and side-by-side tables, which become usable</li>
+</ul>
+</li>
+<li><strong>Where it hurts:</strong> references (22 cases worse), tables (11), compositions (11) and lists (10). Contents pages with 3 levels and tables with 3 header rows go from usable to failing.</li>
+<li><strong>What it leaves broken:</strong> rotated pages.</li>
+</ul>
+</li>
+<li><strong><code>enrich</code></strong> fixes 17 chart cases, by classifying the chart. It does not fix a single formula or code case.</li>
+<li><strong><code>structure</code></strong> fixes 4 heading and 4 text cases.</li>
+<li><strong><code>ocr-full</code></strong> does more harm than good, and <strong><code>table-accurate</code></strong> changes no verdict.</li>
+</ul>
+<p>Only cases that did not pass by default were re-run, so these figures do not show whether a configuration breaks cases that already pass.</p>
+<h2 id="how-accurate-is-fail-fast">How accurate is fail-fast?</h2>
+<p>A fail-fast run executes a case only if every case it builds on held (passed or degraded), which saves time by assuming the rest would fail. Comparing <code>kaggle-v1</code> (fail-fast) with <code>kaggle-v2</code> (full) tests that assumption (<a href="https://github.com/varvay/docling-evaluation/blob/master/CLIMB-ACCURACY.md">CLIMB-ACCURACY.md</a>):</p>
+<ul>
+<li><strong>Docling's results are reproducible:</strong> the two runs agree on all 1,455 cases both ran.</li>
+<li><strong>Fail-fast skipped 471 cases and was right about 383 of them (81%).</strong> The other 88 would have held: 79 degraded and 9 passing. They are 49 combinations, 13 compositions and 26 single-axis cases.</li>
+<li><strong>Why the 88 held:</strong>
+<ul>
+<li><strong>Difficulty is not always monotonic.</strong> The 200 dpi scan above is the clearest example.</li>
+<li><strong>Some combinations are easier than one of their parts.</strong> <code>heading-pair-09-pdf</code> passes although the numbered-only heading cue it includes fails.</li>
+<li><strong>Two starting points in our pyramid are too strict</strong> (open questions Q2 and Q3 in DOCLING-CHOICES.md). Contents pages build on the two-paragraph pair, although they do not need it. The formula atom, a fraction, is harder than the first step of the complexity axis, <code>a + b</code>.</li>
+</ul>
+</li>
+<li><strong>203 cases fail although everything they build on held:</strong> problems that no simpler case predicts.</li>
+</ul>
+<h2 id="what-these-results-do-not-show">What these results do not show</h2>
+<ul>
+<li><strong>How often a problem occurs in real documents.</strong> Every document is synthetic and most steps of an axis are a single document, so the results show what breaks, not how frequently.</li>
+<li><strong>Deferred:</strong> handwriting, Arabic and Devanagari in PDF, and a code-style axis (symbol-heavy against plain code).</li>
+<li><strong>Our judgement calls.</strong> Where the right output is debatable, the decision is recorded in <a href="https://github.com/varvay/docling-evaluation/blob/master/DOCLING-CHOICES.md">DOCLING-CHOICES.md</a> (Docling's deliberate choices, and gaps to report upstream) and in <a href="https://github.com/varvay/docling-evaluation/blob/master/judgements.json">judgements.json</a> (case by case).</li>
+</ul>
+</article>

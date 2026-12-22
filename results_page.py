@@ -8,9 +8,9 @@ from pathlib import Path
 
 import check
 import lines
+import pages
 
 ROOT = Path(__file__).parent
-TEMPLATE = ROOT / "report" / "template.html"
 SITE = ROOT / "docs"
 DATA = SITE / "data"
 RUN_STORE = ROOT / "runs"
@@ -187,13 +187,12 @@ def publish(run_ids: list[str] | None = None) -> None:
         print(f"published {run_id}: docling {results['docling']}, test set {results['test_set']['fingerprint']}, {len(results['configs'])} configs")
     index["runs"] = sorted(entries.values(), key=lambda entry: (entry.get("finished") or "", int(entry["run"].rsplit("v", 1)[-1]) if entry["run"].rsplit("v", 1)[-1].isdigit() else 0), reverse=True)
     index_path.write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
-    (SITE / "index.html").write_text(TEMPLATE.read_text(encoding="utf-8"), encoding="utf-8")
-    (SITE / ".nojekyll").write_text("", encoding="utf-8")
+    pages.build([entry["run"] for entry in index["runs"]])
 
 
 def main() -> None:
     publish(sys.argv[1:] or None)
-    print(f"wrote {SITE / 'index.html'} and {DATA}")
+    print(f"wrote the pages in {SITE} and {DATA}")
 
 
 if __name__ == "__main__":

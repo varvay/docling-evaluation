@@ -15,6 +15,8 @@ def test_each_run_is_published_as_json_and_csv(tmp_path, monkeypatch):
     monkeypatch.setattr(results_page, "SITE", tmp_path / "site")
     monkeypatch.setattr(results_page, "DATA", tmp_path / "site" / "data")
     monkeypatch.setattr(results_page, "REPORTS", tmp_path / "evaluations")
+    monkeypatch.setattr(results_page.pages, "SITE", tmp_path / "site")
+    monkeypatch.setattr(results_page.pages, "REPORTS", tmp_path / "evaluations")
     results_page.publish()
     index = json.loads((tmp_path / "site" / "data" / "index.json").read_text(encoding="utf-8"))
     assert [entry["run"] for entry in index["runs"]] == ["kaggle-v1"]
