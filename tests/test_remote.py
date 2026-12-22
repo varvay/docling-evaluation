@@ -170,23 +170,37 @@ def staged_release(tmp_path, monkeypatch, lines: str) -> None:
     (tmp_path / "docs" / "data").mkdir(parents=True)
     rows = [{"severity": "PASS"}, {"severity": "NOT_RUN"}]
     (tmp_path / "docs" / "data" / "kaggle-v1.json").write_text(json.dumps({"results": {"default": rows}}), encoding="utf-8")
-    for name in ["docs/data/kaggle-v1.csv", "RESULTS.md", "FINDINGS.md"]:
-        (tmp_path / name).write_text("x", encoding="utf-8")
-    (tmp_path / "LINES.md").write_text(lines, encoding="utf-8")
+    reports = tmp_path / "evaluations" / "kaggle-v1"
+    reports.mkdir(parents=True)
+    for path in [tmp_path / "docs" / "data" / "kaggle-v1.csv", reports / "RESULTS.md", reports / "FINDINGS.md"]:
+        path.write_text("x", encoding="utf-8")
+    (reports / "LINES.md").write_text(lines, encoding="utf-8")
     monkeypatch.setattr(remote, "ROOT", tmp_path)
-    monkeypatch.setattr(remote, "BUILD", tmp_path / "build")
     monkeypatch.setattr(remote, "recorded_runs", lambda: {"kaggle-v1": {}})
 
 
 def test_release_attaches_reports_that_describe_the_run(tmp_path, monkeypatch):
     staged_release(tmp_path, monkeypatch, "# Lines\n\n1 cases graded, 1 not run.\n")
-    assert [path.name for path in remote.release_assets("kaggle-v1")] == ["FINDINGS.md", "LINES.md", "RESULTS.md", "kaggle-v1.csv", "kaggle-v1.json"]
+    assert [path.name for path in remote.release_assets("kaggle-v1")] == ["FINDINGS.md", "RESULTS.md", "LINES.md", "kaggle-v1.json", "kaggle-v1.csv"]
 
 
 def test_release_refuses_reports_of_another_run(tmp_path, monkeypatch):
     staged_release(tmp_path, monkeypatch, "# Lines\n\n2 cases graded, 0 not run.\n")
     with pytest.raises(SystemExit, match="does not describe kaggle-v1"):
         remote.release_assets("kaggle-v1")
+
+
+def test_release_refuses_a_run_without_findings(tmp_path, monkeypatch):
+    staged_release(tmp_path, monkeypatch, "# Lines\n\n1 cases graded, 1 not run.\n")
+    (tmp_path / "evaluations" / "kaggle-v1" / "FINDINGS.md").unlink()
+    with pytest.raises(SystemExit, match="has no FINDINGS.md"):
+        remote.release_assets("kaggle-v1")
+
+
+@pytest.mark.parametrize("run_id", sorted(remote.published_modes()))
+def test_every_published_run_has_its_own_reports_and_is_listed(run_id):
+    assert remote.release_assets(run_id)
+    assert f"evaluations/{run_id}/FINDINGS.md" in (ROOT / "FINDINGS.md").read_text(encoding="utf-8")
 
 
 def test_release_dry_run_publishes_nothing(monkeypatch, capsys):

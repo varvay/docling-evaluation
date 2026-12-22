@@ -424,7 +424,7 @@ def pull(run_type: str = "evaluation") -> None:
     shutil.rmtree(keep, ignore_errors=True)
     shutil.copytree(results, keep)
     runs = recorded_runs()
-    kept = {key: value for key, value in runs.get(run_id, {}).items() if key in {"corrections", "reports_commit"}}
+    kept = {key: value for key, value in runs.get(run_id, {}).items() if key == "corrections"}
     runs[run_id] = run_record((results / "environment.txt").read_text(encoding="utf-8")) | {
         "finished": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "results_version": runs.get(run_id, {}).get("results_version"),
@@ -618,29 +618,25 @@ def release_notes(run_id: str) -> str:
         f"- `{run_id}.json`, `{run_id}.csv`: every verdict" + (" (skipped cases are `NOT_RUN`)" if data["climb"] == "fail-fast" else ""),
         "- `RESULTS.md`: this run's verdicts and the level at which each axis breaks",
         "- `LINES.md`: this run's pass and degradation lines",
-        "- `FINDINGS.md`: what the results mean, across the runs of this test set",
+        "- `FINDINGS.md`: what this run's results mean",
         *(["- `CLIMB-ACCURACY.md`: the fail-fast measurement, case by case"] if data.get("climb_accuracy") else []),
         "",
     ])
 
 
 def release_assets(run_id: str) -> list[Path]:
-    """The run's files. RESULTS.md and LINES.md describe one run at a time, so an older run's are read from its `reports_commit`."""
-    data, commit = published_run(run_id), recorded_runs()[run_id].get("reports_commit")
-    target = BUILD / "release" / run_id
-    shutil.rmtree(target, ignore_errors=True)
-    target.mkdir(parents=True)
-    for name in ["RESULTS.md", "LINES.md"]:
-        text = git("show", f"{commit}:{name}") + "\n" if commit else (ROOT / name).read_text(encoding="utf-8")
-        (target / name).write_text(text, encoding="utf-8")
+    """The run's verdicts and its own reports, refusing a report that is missing or describes another run."""
+    data, reports = published_run(run_id), ROOT / "evaluations" / run_id
+    assets = [reports / name for name in ["FINDINGS.md", "RESULTS.md", "LINES.md"]]
+    missing = [path.name for path in assets if not path.exists()]
+    if missing:
+        raise SystemExit(f"{run_id} has no {', '.join(missing)} in {reports}: results_page.py {run_id} writes RESULTS.md and LINES.md, FINDINGS.md is written by hand")
     totals = severity_counts(data["results"]["default"])
     expected = f"{sum(totals.values()) - totals['NOT_RUN']} cases graded, {totals['NOT_RUN']} not run."
-    if expected not in (target / "LINES.md").read_text(encoding="utf-8").splitlines():
-        raise SystemExit(f"LINES.md does not describe {run_id} (expected \"{expected}\"): regenerate RESULTS.md and LINES.md for it, or set its reports_commit in {RUNS.name}")
-    shared = ["FINDINGS.md"] + (["CLIMB-ACCURACY.md"] if data.get("climb_accuracy") else [])
-    for path in [ROOT / "docs" / "data" / f"{run_id}.json", ROOT / "docs" / "data" / f"{run_id}.csv", *(ROOT / name for name in shared)]:
-        shutil.copy(path, target / path.name)
-    return sorted(target.iterdir())
+    if expected not in (reports / "LINES.md").read_text(encoding="utf-8").splitlines():
+        raise SystemExit(f"LINES.md does not describe {run_id} (expected \"{expected}\"): run results_page.py {run_id} again")
+    assets += [ROOT / "docs" / "data" / f"{run_id}.json", ROOT / "docs" / "data" / f"{run_id}.csv"] + ([ROOT / "CLIMB-ACCURACY.md"] if data.get("climb_accuracy") else [])
+    return assets
 
 
 def release(run_id: str, dry_run: bool = False) -> None:

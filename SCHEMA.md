@@ -201,7 +201,7 @@ Observed in evaluation run `kaggle-v1` (Docling 2.158.0, default settings) and t
 | form fields | printed "Key: value" is text (correct: nothing fillable); fillable fields ✓ with `extract_form_fields` | n/a | standard `<label>` + `<input>` come out as text (Docling uses its own id scheme) | n/a | n/a | n/a |
 | empty items | | an empty `text` item for each empty paragraph in the source (faithful) | | | | |
 
-Where the definitions are not met, [DOCLING-CHOICES.md](DOCLING-CHOICES.md) records which behaviours are deliberate (C-entries) and which are gaps reported or to report upstream (U-entries). [FINDINGS.md](FINDINGS.md) and [LINES.md](LINES.md) show where each feature stops working as documents get harder.
+Where the definitions are not met, [DOCLING-CHOICES.md](DOCLING-CHOICES.md) records which behaviours are deliberate (C-entries) and which are gaps reported or to report upstream (U-entries). [FINDINGS.md](FINDINGS.md) and the lines of each run, listed there, show where each feature stops working as documents get harder.
 
 # Part 4: what this means for expectations
 

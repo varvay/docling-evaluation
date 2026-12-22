@@ -7,4 +7,6 @@ samples/*
 !samples/skipped.json
 !samples/manifest.json
 runs/
+/RESULTS.md
+/LINES.md
 output-baseline/

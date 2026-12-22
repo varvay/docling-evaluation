@@ -4,8 +4,8 @@ Systematic evaluation of [Docling](https://github.com/docling-project/docling): 
 
 Every test document is synthetic and built by code, so the correct extraction is known exactly. Docling converts each document, and a deterministic checker compares Docling's output with that ground truth. The result is a map of where extraction holds up and where it breaks, feature by feature and format by format.
 
-- **[FINDINGS.md](FINDINGS.md)**: what the results mean. Start here.
-- **[RESULTS.md](RESULTS.md)**: every verdict, plus the level at which each difficulty axis breaks. Generated; don't edit.
+- **[FINDINGS.md](FINDINGS.md)**: every evaluation run, each presented in full. Start here and pick a run.
+- **`evaluations/<run>/`**: one run's reports. `FINDINGS.md` says what its results mean, `RESULTS.md` has every verdict, and `LINES.md` shows where each feature breaks. The last two are generated; don't edit them.
 - **[SCENARIOS.md](SCENARIOS.md)**: the method: features, difficulty axes, combinations and grading rules.
 
 ## How it works
@@ -34,9 +34,10 @@ Every test set goes through two kinds of run:
    uv run kaggle/remote.py push --docling X.Y.Z   # starts the evaluation; the Docling release must be named
    uv run kaggle/remote.py push --docling X.Y.Z --climb full   # every case runs, to measure fail-fast (climb_accuracy.py)
    uv run kaggle/remote.py pull      # outputs and climb.json into output/ and runs/<run>/
-   uv run check.py                   # RESULTS.md
-   uv run lines.py                   # LINES.md: pass line and degradation line per axis and format
-   uv run results_page.py <run>      # the results page and its data
+   uv run check.py                   # a first look: RESULTS.md for output/ (local, not committed)
+   uv run lines.py                   # LINES.md for output/ (local, not committed)
+   uv run results_page.py <run>      # the results page, its data, and the run's RESULTS.md and LINES.md in evaluations/<run>/
+   # write evaluations/<run>/FINDINGS.md by hand and list the run in FINDINGS.md
    uv run kaggle/remote.py archive <run>   # raw outputs as a version of the Kaggle results dataset
    uv run kaggle/remote.py release <run>   # the GitHub release of this evaluation
    ```
@@ -100,9 +101,7 @@ uv run kaggle/remote.py fetch-run kaggle-v6   # downloads an archived run into r
 uv run releases.py kaggle-v6 kaggle-v7        # regrades both runs with the current grader; writes RELEASES.md
 ```
 
-A release is named after what was evaluated: tag `docling-<release>/testset-<fingerprint>/<mode>`, for example `docling-2.158.0/testset-7a3962cd7df3/full`. The mode is `fail-fast` or `full`; running the same evaluation again adds `-2`, `-3` and so on. The notes always have the same sections: what ran, results, fail-fast accuracy, corrections and assets. Two optional fields of a run in `kaggle/runs.json` feed them:
-- `corrections`: dated regrades since the run was first published
-- `reports_commit`: the commit whose RESULTS.md and LINES.md describe this run, needed once a later run has replaced them; `release` refuses files that describe another run
+A release is named after what was evaluated: tag `docling-<release>/testset-<fingerprint>/<mode>`, for example `docling-2.158.0/testset-7a3962cd7df3/full`. The mode is `fail-fast` or `full`; running the same evaluation again adds `-2`, `-3` and so on. The notes always have the same sections: what ran, results, fail-fast accuracy, corrections and assets. Corrections come from the run's optional `corrections` list in `kaggle/runs.json`. The files attached are the run's own, from `evaluations/<run>/`.
 
 To compare two runs, both must use the same test set. They are regraded with the same grader, so differences come from Docling, not from changes to the grader.
 
@@ -138,13 +137,14 @@ They can be read straight from GitHub, for example `https://raw.githubuserconten
 | `climb.py` | every case's parents and depth in the pyramid, read from the expected results; the fail-fast rule |
 | `lines.py` | writes `LINES.md`: where each feature stops passing and stops being usable, per axis and format |
 | `climb_accuracy.py` | for a full run (`push --climb full`, every case runs): replays fail-fast on its real verdicts and writes `CLIMB-ACCURACY.md` (how many pruned cases would have held, interactions, agreement with the fail-fast run) |
-| `results_page.py` | grades every run in `runs/` and publishes the results page and its data under `docs/` |
+| `results_page.py` | grades every run in `runs/`, publishes the results page and its data under `docs/`, and writes each run's `RESULTS.md` and `LINES.md` |
+| `evaluations/` | one folder per run: its findings, every verdict, and where each feature breaks |
 | `kaggle/` | the Kaggle job, push, pull, archive and fetch helpers, and the records of test sets (`test-sets.json`) and runs (`runs.json`) |
 | `tests/` | unit tests and an end-to-end test of the Kaggle job with Docling mocked |
 
 ## Status
 
-The test set covers every axis in SCENARIOS.md, apart from those it marks as deferred (handwriting; Arabic and Devanagari in PDF). Every section is graded; FINDINGS.md has the findings of the latest run, and the results page has every published run.
+The test set covers every axis in SCENARIOS.md, apart from those it marks as deferred (handwriting; Arabic and Devanagari in PDF). Every section is graded; FINDINGS.md and the results page both list every published run.
 
 ## Licence
 

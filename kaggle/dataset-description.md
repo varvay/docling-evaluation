@@ -25,7 +25,7 @@ To reproduce an evaluation, check out the commit recorded for the version, then 
 uv run kaggle/remote.py fetch --fingerprint e1d58c6bb4b1
 ```
 
-Grade Docling's output with `check.py` from the same repository. The method and grading rules are in `SCENARIOS.md`. Results and their interpretation are in `RESULTS.md` and `FINDINGS.md`.
+Grade Docling's output with `check.py` from the same repository. The method and grading rules are in `SCENARIOS.md`. Every run's results and their interpretation are listed in `FINDINGS.md`.
 
 ## Licence
 

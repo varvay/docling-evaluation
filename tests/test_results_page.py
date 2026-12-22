@@ -14,6 +14,7 @@ def test_each_run_is_published_as_json_and_csv(tmp_path, monkeypatch):
     monkeypatch.setattr(results_page, "RUNS", runs)
     monkeypatch.setattr(results_page, "SITE", tmp_path / "site")
     monkeypatch.setattr(results_page, "DATA", tmp_path / "site" / "data")
+    monkeypatch.setattr(results_page, "REPORTS", tmp_path / "evaluations")
     results_page.publish()
     index = json.loads((tmp_path / "site" / "data" / "index.json").read_text(encoding="utf-8"))
     assert [entry["run"] for entry in index["runs"]] == ["kaggle-v1"]
@@ -25,6 +26,8 @@ def test_each_run_is_published_as_json_and_csv(tmp_path, monkeypatch):
         rows = list(csv.DictReader(handle))
     assert rows[0]["config"] == "default" and rows[0]["severity"] == "FAIL"
     assert (tmp_path / "site" / "index.html").exists()
+    assert "heading-depth-1-md" in (tmp_path / "evaluations" / "kaggle-v1" / "RESULTS.md").read_text(encoding="utf-8")
+    assert "1 cases graded, 0 not run." in (tmp_path / "evaluations" / "kaggle-v1" / "LINES.md").read_text(encoding="utf-8")
 
 
 def test_not_run_cases_are_listed_with_their_broken_parent(tmp_path, monkeypatch):

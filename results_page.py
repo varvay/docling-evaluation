@@ -7,12 +7,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import check
+import lines
 
 ROOT = Path(__file__).parent
 TEMPLATE = ROOT / "report" / "template.html"
 SITE = ROOT / "docs"
 DATA = SITE / "data"
 RUN_STORE = ROOT / "runs"
+REPORTS = ROOT / "evaluations"
 RUNS = ROOT / "kaggle" / "runs.json"
 TEST_SETS = ROOT / "kaggle" / "test-sets.json"
 CONFIG_ORDER = ["default", "table-accurate", "ocr-full", "enrich", "structure", "vlm", "vlm-v2-500m", "vlm-v2-2b"]
@@ -48,11 +50,31 @@ def specs(record: dict) -> Path | None:
     return check.specs_at(commit) if commit and len(commit) == 40 and set(commit) != {"0"} else None
 
 
-def run_results(run_id: str, record: dict) -> dict:
+def graded_run(run_id: str, record: dict) -> dict[str, list[dict]]:
     output = RUN_STORE / run_id / "output"
     if not output.exists():
         raise SystemExit(f"{run_id} is recorded but not in {RUN_STORE}; run kaggle/remote.py fetch-run {run_id}")
     configs = ordered([path.name for path in output.iterdir() if path.is_dir()])
+    return {config: check.check_config(output / config, specs(record)) for config in configs}
+
+
+def write_reports(run_id: str, record: dict, graded: dict[str, list[dict]]) -> None:
+    """The run's own RESULTS.md and LINES.md, next to its FINDINGS.md (written by hand)."""
+    folder = REPORTS / run_id
+    folder.mkdir(parents=True, exist_ok=True)
+    previous = check.OUTPUT
+    check.OUTPUT = RUN_STORE / run_id
+    try:
+        (folder / "RESULTS.md").write_text(check.render(graded), encoding="utf-8")
+    finally:
+        check.OUTPUT = previous
+    (folder / "LINES.md").write_text(lines.build(RUN_STORE / run_id, specs(record), graded.get("default", [])), encoding="utf-8")
+    if not (folder / "FINDINGS.md").exists():
+        print(f"{run_id} has no findings yet: write {folder / 'FINDINGS.md'} and list the run in FINDINGS.md")
+
+
+def run_results(run_id: str, record: dict, graded: dict[str, list[dict]]) -> dict:
+    configs = list(graded)
     test_set = record["test_set"]
     environment = RUN_STORE / run_id / "environment.txt"
     previous = check.OUTPUT
@@ -75,7 +97,7 @@ def run_results(run_id: str, record: dict) -> dict:
         "configs": configs,
         "climb": climb_mode(run_id),
         "climb_accuracy": climb_accuracy_for(run_id, record),
-        "results": {config: [case_row(row) for row in check.check_config(output / config, specs(record))] + (not_run_rows(run_id, specs(record)) if config == "default" else []) for config in configs},
+        "results": {config: [case_row(row) for row in graded[config]] + (not_run_rows(run_id, specs(record)) if config == "default" else []) for config in configs},
     }
 
 
@@ -152,7 +174,9 @@ def publish(run_ids: list[str] | None = None) -> None:
     for run_id in run_ids or [run for run in runs if (RUN_STORE / run).exists()]:
         if run_id not in runs:
             raise SystemExit(f"{run_id} is not in {RUNS.name}; known runs: {sorted(runs)}")
-        results = run_results(run_id, runs[run_id])
+        graded = graded_run(run_id, runs[run_id])
+        results = run_results(run_id, runs[run_id], graded)
+        write_reports(run_id, runs[run_id], graded)
         (DATA / f"{run_id}.json").write_text(json.dumps(results, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (DATA / f"{run_id}.csv").write_text(run_csv(results), encoding="utf-8")
         entries[run_id] = {key: results[key] for key in ["run", "docling", "test_set", "code_commit", "grader_commit", "graded", "finished", "configs", "climb"]} | {

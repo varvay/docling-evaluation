@@ -25,8 +25,8 @@ SYMBOL = {"PASS": "✓", "DEGRADED": "!", "FAIL": "✕", "INVALID": "?", "NOT_RU
 FORMATS = ["pdf", "image", "docx", "pptx", "xlsx", "html", "md", "asciidoc", "csv"]
 
 
-def verdicts(output: Path = OUTPUT, samples: Path | None = None) -> dict[str, dict]:
-    graded = {row["case"]: row for row in check.check_config(output / "default", samples)}
+def verdicts(output: Path = OUTPUT, samples: Path | None = None, rows: list[dict] | None = None) -> dict[str, dict]:
+    graded = {row["case"]: row for row in (check.check_config(output / "default", samples) if rows is None else rows)}
     climb_file = output / "climb.json"
     skipped = json.loads(climb_file.read_text(encoding="utf-8")).get("verdicts", {}) if climb_file.exists() else {}
     for case, verdict in skipped.items():
@@ -65,9 +65,10 @@ def stopped_by(steps: list[dict], results: dict[str, dict]) -> str:
     return ""
 
 
-def build(output: Path = OUTPUT, samples: Path | None = None) -> str:
+def build(output: Path = OUTPUT, samples: Path | None = None, rows: list[dict] | None = None) -> str:
+    """LINES.md for the run in `output`; `rows` are its default results when they are already graded."""
     specs = climb.load_specs(samples or climb.SAMPLES)
-    results = verdicts(output, samples)
+    results = verdicts(output, samples, rows)
     axes: dict[tuple[str, str], dict[str, list[dict]]] = {}
     for spec in specs.values():
         if spec["feature"] in {"atom", "pair", "composition", "baseline"} or "factors" in spec:

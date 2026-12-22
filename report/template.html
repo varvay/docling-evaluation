@@ -195,12 +195,13 @@ footer { color: var(--ink-2); font-size: 14px; padding: 36px 0 48px; }
       <div><dt>Configuration</dt><dd>The Docling settings used. <code>default</code> climbs the whole pyramid; the others re-run the PDF and image cases that ran and did not pass.</dd></div>
       <div><dt>Kinds of error</dt><dd>What went wrong: <code>text</code>, <code>structure</code>, <code>role</code> (wrong label), <code>inline</code> (formatting), <code>nesting</code>, <code>split</code>, <code>merged</code>, <code>order</code>, <code>missing</code>, <code>extra</code> (an item with no counterpart in the source).</dd></div>
     </dl>
-    <p class="muted">The full method, grading rules and every difficulty axis are in the <a href="https://github.com/varvay/docling-evaluation/blob/master/SCENARIOS.md">scenario design</a>; the written findings are in <a href="https://github.com/varvay/docling-evaluation/blob/master/FINDINGS.md">FINDINGS.md</a>.</p>
+    <p class="muted">The full method, grading rules and every difficulty axis are in the <a href="https://github.com/varvay/docling-evaluation/blob/master/SCENARIOS.md">scenario design</a>; the written findings of every run are listed in <a href="https://github.com/varvay/docling-evaluation/blob/master/FINDINGS.md">FINDINGS.md</a>.</p>
   </section>
 
   <section aria-labelledby="h-summary">
     <h2 id="h-summary">Summary</h2>
     <p class="sub" id="summarySub"></p>
+    <p class="muted" id="reports"></p>
     <div class="card summary">
       <div>
         <div class="bigbar" id="bigbar" role="img"></div>
@@ -334,6 +335,8 @@ function renderRun() {
 function renderSummary() {
   const rows = rowsFor("default", "all", ""), c = counts(rows), total = rows.length;
   $("summarySub").textContent = `${total.toLocaleString()} cases across ${new Set(rows.map((r) => r.format)).size} formats, with Docling's default settings.`;
+  const report = (name, text) => `<a href="${REPO}/blob/master/evaluations/${encodeURIComponent(RUN.run)}/${name}">${text}</a>`;
+  $("reports").innerHTML = `Read this run in full: ${report("FINDINGS.md", "findings")} · ${report("RESULTS.md", "every verdict")} · ${report("LINES.md", "where each feature breaks")}`;
   $("bigbar").innerHTML = SEVERITIES.filter((s) => c[s]).map((s) => `<i class="s-${s}" style="flex:${c[s]}"></i>`).join("");
   $("bigbar").setAttribute("aria-label", SEVERITIES.filter((s) => c[s]).map((s) => `${c[s]} ${title(s).toLowerCase()}`).join(", "));
   $("stats").innerHTML = ["PASS", "DEGRADED", "FAIL"].concat(c.NOT_RUN ? ["NOT_RUN"] : []).map((s) =>
