@@ -639,13 +639,27 @@ def release_assets(run_id: str) -> list[Path]:
     return assets
 
 
+def existing_release(run_id: str) -> dict | None:
+    """The run's release on GitHub, whatever its tag: the one that carries the run's verdicts."""
+    listing = subprocess.run(["gh", "api", f"repos/{OWNER}/docling-evaluation/releases?per_page=100"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    return next((entry for entry in json.loads(listing) if any(asset["name"] == f"{run_id}.json" for asset in entry["assets"])), None)
+
+
 def release(run_id: str, dry_run: bool = False) -> None:
+    """Publish the run's release, or update the one it already has: a run never has two."""
     published_run(run_id)
     tag, title, notes, assets = release_tag(run_id), release_title(run_id), release_notes(run_id), release_assets(run_id)
     if dry_run:
         print(f"Tag: {tag}\nTitle: {title}\nFiles: {', '.join(path.name for path in assets)}\n\n{notes}")
         return
-    subprocess.run(["gh", "release", "create", tag, *map(str, assets), "--target", require_published_commit(), "--title", title, "--notes", notes], cwd=ROOT, check=True)
+    commit, existing = require_published_commit(), existing_release(run_id)
+    if existing:
+        change = json.dumps({"tag_name": tag, "target_commitish": commit, "name": title, "body": notes})
+        subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{OWNER}/docling-evaluation/releases/{existing['id']}", "--input", "-"], cwd=ROOT, input=change, text=True, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["gh", "release", "upload", tag, *map(str, assets), "--clobber"], cwd=ROOT, check=True)
+        print(f"updated {tag}" + (f" (was {existing['tag_name']})" if existing["tag_name"] != tag else ""))
+        return
+    subprocess.run(["gh", "release", "create", tag, *map(str, assets), "--target", commit, "--title", title, "--notes", notes], cwd=ROOT, check=True)
     print(f"released {tag}")
 
 

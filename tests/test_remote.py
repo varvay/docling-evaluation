@@ -210,3 +210,15 @@ def test_release_dry_run_publishes_nothing(monkeypatch, capsys):
     monkeypatch.setattr(remote.subprocess, "run", lambda *args, **kwargs: pytest.fail("the dry run started a command"))
     remote.release("kaggle-v1", dry_run=True)
     assert "the/tag" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("existing, expected", [({"id": 7, "tag_name": "old/tag"}, ["api", "release upload"]), (None, ["release create"])])
+def test_release_updates_the_runs_release_instead_of_adding_another(monkeypatch, existing, expected):
+    monkeypatch.setattr(remote, "published_run", lambda run_id: {})
+    for name, value in {"release_tag": "the/tag", "release_title": "The title", "release_notes": "The notes", "release_assets": [Path("LINES.md")], "existing_release": existing}.items():
+        monkeypatch.setattr(remote, name, lambda run_id, value=value: value)
+    monkeypatch.setattr(remote, "require_published_commit", lambda: "abc")
+    commands = []
+    monkeypatch.setattr(remote.subprocess, "run", lambda command, **kwargs: commands.append(command))
+    remote.release("kaggle-v1")
+    assert [" ".join(command[1:3]) if command[1] == "release" else command[1] for command in commands] == expected

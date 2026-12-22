@@ -101,7 +101,7 @@ uv run kaggle/remote.py fetch-run kaggle-v6   # downloads an archived run into r
 uv run releases.py kaggle-v6 kaggle-v7        # regrades both runs with the current grader; writes RELEASES.md
 ```
 
-A release is named after what was evaluated: tag `docling-<release>/testset-<fingerprint>/<mode>`, for example `docling-2.158.0/testset-7a3962cd7df3/full`. The mode is `fail-fast` or `full`; running the same evaluation again adds `-2`, `-3` and so on. The notes always have the same sections: what ran, results, fail-fast accuracy, corrections and assets. Corrections come from the run's optional `corrections` list in `kaggle/runs.json`. The files attached are the run's own, from `evaluations/<run>/`.
+A release is named after what was evaluated: tag `docling-<release>/testset-<fingerprint>/<mode>`, for example `docling-2.158.0/testset-7a3962cd7df3/full`. The mode is `fail-fast` or `full`; running the same evaluation again adds `-2`, `-3` and so on. The notes always have the same sections: what ran, results, fail-fast accuracy, corrections and assets. Corrections come from the run's optional `corrections` list in `kaggle/runs.json`. The files attached are the run's own, from `evaluations/<run>/`. A run has one release: running `release` again, for example after a regrade, updates it in place.
 
 To compare two runs, both must use the same test set. They are regraded with the same grader, so differences come from Docling, not from changes to the grader.
 
