@@ -13,7 +13,14 @@
     ],
     "gpus": "2",
     "finished": "2026-12-14",
-    "results_version": 1
+    "results_version": 1,
+    "reports_commit": "566b8c6bfc8b7584784297a0b2fcbfcedb925137",
+    "corrections": [
+      {
+        "date": "2026-12-14",
+        "text": "regrade only, no new Docling run. The empty text item Docling emits for the empty paragraph Word requires after a table was counted as an error, but that paragraph is in the source, so the item is faithful. 66 DOCX cases now carry an override in judgements.json, each checked against its source. Default settings: 880 pass, 414 degraded, 161 fail (was 833, 461, 161)."
+      }
+    ]
   },
   "kaggle-v2": {
     "docling": "2.158.0",

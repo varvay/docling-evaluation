@@ -1,40 +1,67 @@
 # Findings
 
-Docling **2.158.0**, test set `7a3962cd7df3` (Kaggle dataset version 1), code commit `f9ae6e6`, run `kaggle-v1` on 2 × Tesla T4 (14 Dec 2026). The baseline was settled at `baseline/7a3962cd7df3`. Raw outputs: Kaggle results dataset version 1. Every case and verdict: the [results page](https://varvay.github.io/docling-evaluation/) and `docs/data/kaggle-v1.json`. Where each feature stops working: [LINES.md](LINES.md).
+Docling **2.158.0** on test set `7a3962cd7df3`: 1,926 synthetic documents in 9 formats, each with known ground truth. The figures come from the full run `kaggle-v2` (15 Dec 2026, 2 × Tesla T4), in which every case ran. An earlier fail-fast run, `kaggle-v1`, is used only in [How accurate is fail-fast?](#how-accurate-is-fail-fast).
 
-> **Correction (regrade, no new Docling run):** the first publication counted, as an error, the empty text item Docling emits for the empty paragraph Word requires after a table. That paragraph is in the source, so the item is faithful. The 66 DOCX cases affected now carry an override in [judgements.json](judgements.json), checked case by case against the source. 47 of them pass, and default settings now give 880 pass, 414 degraded and 161 fail (previously 833, 461 and 161). DOCX tables pass 32 of 43 (previously 0).
-
-## How to read this
-
-The test set is a pyramid ([SCENARIOS.md](SCENARIOS.md), Structure):
-- **Bottom:** single elements (atoms) and pairs of elements, the baseline.
-- **Above:** each case is one change from the cases it builds on. On an ordered axis, each difficulty step builds on the one before. Each kind (a code language, a form layout) builds on the atom or pair it varies. Combinations and compositions build on their parts.
-
-The run **climbs fail-fast**: a case runs only if every case it builds on held (did not fail). Of 1,926 cases, **1,455 ran and 471 were not run** because something simpler they build on failed. A not-run case is reported with the case that broke. The **pass line** of an axis is the last step that passes, and the **degradation line** the last step still usable (pass or degraded).
+- **Every case and verdict:** the [results page](https://varvay.github.io/docling-evaluation/) and `docs/data/kaggle-v2.json`
+- **Where each feature stops working:** [LINES.md](LINES.md)
+- **Raw outputs:** Kaggle results dataset, version 2
 
 ## The short version
 
-- **Markup formats are reliable; PDF and image are where Docling breaks.** Of the cases that ran:
-  - PPTX passes 103 of 118, XLSX 56 of 59, CSV 23 of 23 and HTML 148 of 184
-  - DOCX passes 180 of 247, Markdown 100 of 147 and AsciiDoc 89 of 132
-  - PDF passes only 134 of 354 and image 47 of 191, and another 294 PDF and 136 image cases were not run because a simpler case failed
-- **The weakest point in PDF and image is the simplest one: neighbouring blocks merge.** Two short paragraphs come out as one, so everything built on paragraph pairs is not run: all reading-order, contents and bibliography cases in PDF and image.
-- **Tables hold up well in PDF and image up to a point:**
-  - they pass up to 20 × 6, merged cells across 4 columns, 40% empty cells, multi-line cells and two header rows
-  - they fail at 100 rows, a table crossing a page, a 90° rotation, a nested table, borderless tables and two tables side by side
-- **Scans:** a clean 300 dpi scan is usable (degraded); at 200 dpi PDF fails, while image cases stay usable down to 100 dpi. Skew is usable to 3° and fails at 5°. A page rotated 90° fails.
-- **Fonts and scripts on PDF pages are fine.** Every font style, size down to 4 pt, and Latin, accented Latin, Cyrillic, Greek and Chinese text pass. In scanned images, only plain Latin is usable.
-- **Formulas fail at their atom in PDF and image** (they come out as plain text), so their axes are not run. **Code and checkboxes** are degraded in PDF (code is labelled text; the tick stays in the text) and fail at the atom in images.
-- **Docling's other configurations help only in narrow cases:**
-  - **VLM:** makes 87 re-run cases pass and improves 125, mostly scanned pages and compositions, but makes 44 worse
-  - **Enrichment:** fixes 17 chart cases (classification)
-  - **Heading and script structure:** fixes 8
-  - **Accurate tables:** changes nothing
-  - **Full-page OCR:** improves 12 and worsens 36
+With default settings, **889 cases pass, 493 are degraded** (usable, with something lost) **and 544 fail**.
+
+- **Markup and Office formats are mostly reliable; PDF and image are where Docling breaks.** PDF and image hold 491 of the 544 failures.
+
+  | Format | Cases | Pass | Degraded | Fail |
+  |---|---|---|---|---|
+  | CSV | 23 | 23 | 0 | 0 |
+  | XLSX | 60 | 56 | 1 | 3 |
+  | PPTX | 118 | 103 | 15 | 0 |
+  | DOCX | 250 | 180 | 68 | 2 |
+  | HTML | 206 | 148 | 38 | 20 |
+  | Markdown | 151 | 100 | 44 | 7 |
+  | AsciiDoc | 143 | 89 | 33 | 21 |
+  | PDF | 648 | 143 | 185 | 320 |
+  | Image | 327 | 47 | 109 | 171 |
+
+- **The most damaging fault is also the simplest: neighbouring paragraphs merge.** In PDF and image, two short paragraphs come out as one. The same fault breaks:
+  - **reading order:** 21 of 22 cases fail, even with a single column
+  - **bibliographies:** all 6 fail
+  - **sidebars:** all 18 fail
+- **The vision model fixes most of that.** Docling's `vlm` configuration keeps the two paragraphs apart and improves 20 of the 22 reading-order cases, 14 of which then pass. It also reads the scans that default OCR struggles with. It is not a free win: it improves 215 of the 785 cases re-run and makes 77 worse.
+- **Printed forms and formulas mostly fail in PDF and image.** 96 of 105 form cases and 44 of 51 formula cases fail.
+- **Tables hold up well to a point.** They pass up to 20 × 6, with cells merged across 4 columns, 40% empty cells, multi-line cells and two header rows. They fail at 100 rows, across a page break, rotated by 90°, nested, without borders, or with two tables on a page.
+- **Clean scans are usable.** Image files stay usable from 300 down to 100 dpi, and so do scanned PDFs except at 200 dpi, where one case fails. Skew is usable to 3° and fails at 5°. A page rotated by 90°, 180° or 270° fails.
+- **Fonts and scripts are fine in PDFs that contain real text:** every font style, sizes down to 4 pt, and Latin, accented Latin, Cyrillic, Greek and Chinese all pass. In images, only plain Latin is usable by default.
+
+## How to read this
+
+- **Verdicts:** *pass* means extracted correctly, *degraded* means usable with something lost (such as a label or formatting), and *fail* means content is missing, merged or wrong.
+- **The test set is a pyramid** ([SCENARIOS.md](SCENARIOS.md), Structure). At the bottom are single elements (atoms) and pairs of elements. Each case above changes one thing from the cases it builds on: a harder step on an axis, a different kind, or a combination.
+- **The lines:** the *pass line* of an axis is the last step that passes with every easier step passing. The *degradation line* is the last step still usable with no easier step failing.
+
+## PDF and image by feature
+
+| Feature | PDF: pass / degraded / fail | Image: pass / degraded / fail |
+|---|---|---|
+| tables | 31 / 16 / 49 | 23 / 7 / 19 |
+| text | 22 / 21 / 22 | 1 / 17 / 10 |
+| page (scans, fonts, scripts, skew) | 18 / 11 / 6 | 0 / 24 / 11 |
+| headings | 18 / 14 / 28 | 5 / 7 / 4 |
+| lists | 25 / 11 / 19 | 4 / 5 / 16 |
+| pictures and charts | 11 / 26 / 16 | 6 / 9 / 7 |
+| references (contents, footnotes, bibliography, headers and footers) | 2 / 28 / 31 | 0 / 5 / 13 |
+| compositions (elements inside others) | 2 / 28 / 23 | 1 / 18 / 34 |
+| code | 0 / 8 / 2 | 0 / 5 / 5 |
+| formulas | 0 / 5 / 34 | 0 / 2 / 10 |
+| forms | 2 / 6 / 74 | 0 / 1 / 22 |
+| reading order | 0 / 1 / 10 | 0 / 0 / 11 |
+
+The single elements and pairs of the baseline, and one markup axis, are not listed.
 
 ## The baseline: single elements and pairs
 
-The baseline is the bottom of the pyramid: every element alone (an atom) and every pair of elements, in every format where they exist. In this run, 90 of its 144 cases pass, 34 are degraded, 13 fail, and 7 pairs are not run because their atom fails. Every baseline non-pass was reviewed and explained on the baseline run (Docling 2.157.0, 88 passing: [BASELINE.md](BASELINE.md), [baseline-review.md](baseline-review.md)). The two extra passes here are PPTX formatting cases that Docling 2.158.0 fixed. Docling's deliberate choices and the gaps worth reporting upstream are listed in [DOCLING-CHOICES.md](DOCLING-CHOICES.md).
+The baseline is every element alone and every pair of elements, in every format where they exist. Of its 144 cases, 90 pass, 34 are degraded and 20 fail. Every non-pass was reviewed and explained on the baseline run (Docling 2.157.0, 88 passing: [BASELINE.md](BASELINE.md), [baseline-review.md](baseline-review.md)). The two extra passes here are PPTX formatting cases that Docling 2.158.0 fixed. Docling's deliberate choices and the gaps worth reporting upstream are in [DOCLING-CHOICES.md](DOCLING-CHOICES.md).
 
 **Even the simplest documents show these limits:**
 
@@ -53,53 +80,69 @@ The baseline is the bottom of the pyramid: every element alone (an atom) and eve
 
 | Axis | PDF | Image |
 |---|---|---|
-| table size | passes to 20 × 6; 100 × 8 fails | same |
-| merged cells (colspan / rowspan) | colspan passes to 4; rowspan usable to 4 | same |
+| table size | passes to 20 × 6; 100 × 8 fails; the wide 10 × 15 passes | passes to 20 × 6; 100 × 8 and 10 × 15 fail |
+| merged cells | colspan passes to 4; rowspan usable to 4 | same |
 | header rows | passes to 2, usable to 3 | same |
-| nested table, rotation, borderless, side-by-side tables | fail as soon as they appear (one nested level, 90°, no borders, two tables) | same |
-| page break | a table that fits passes (PDF) or is usable (image); crossing one page fails | same |
-| scan resolution | usable at 300 dpi, fails at 200 dpi | usable down to 100 dpi |
+| nested, rotated, borderless or several tables | fail as soon as they appear | same |
+| table across a page break | fails; a table that fits on the page passes | fails; a table that fits is usable |
+| scan resolution | usable at 300, 150 and 100 dpi; 200 dpi fails (see below) | usable from 300 to 100 dpi |
 | skew | usable to 3°, fails at 5° | same |
+| page rotation | 90°, 180° and 270° all fail | same |
 | font size | passes down to 4 pt | usable to 6 pt, fails at 4 pt |
 | scripts | all pass (Latin, accented, Cyrillic, Greek, Chinese) | only plain Latin usable |
-| heading depth | passes at 1, usable to 5, level 6 fails | usable to 6 |
-| list nesting | usable to 4 levels (flattened) | fails at 2 levels |
-| inline formatting | only plain passes; formatting lost but usable | strikethrough fails |
+| heading depth | passes at 1, usable to 5, level 6 fails | passes at 1, usable to 6 |
+| list nesting | passes at 1, usable to 4 levels (flattened) | passes at 1; 2 levels fail, though 3 and 4 are usable |
+| inline formatting | only plain text passes; formatting is lost but the text is usable | same, but strikethrough fails |
+| columns | fail from a single column, because paragraphs merge | same |
+| contents pages | usable: the entries are extracted, but not labelled as contents | same |
+| bibliography | fails from 5 entries, which merge | same |
+| footnotes | usable for 3 notes; in a two-column layout they fail | fail for 1 and 3 notes |
+| formula complexity | `a + b` is usable, as plain text; fractions and anything harder fail | same |
 | charts | usable up to title and axes; full data fails | same |
-| caption above a picture | fails | fails |
-| footnotes | usable for 3 notes; a two-column layout fails | not run (the pair fails) |
-| printed forms | inline merges into one paragraph; stacked keys read as headings; boxed grid not found as a table; a key–value table is extracted, with its first row marked as a header | only the key–value table is usable |
+| caption position | usable below or beside the picture, fails above it | passes below, usable beside, fails above |
+| printed forms | only a key–value table is usable; inline, stacked and boxed layouts fail | same |
 
-## Configurations
+**The 200 dpi result is an anomaly, not a limit.** The scanned PDF at 200 dpi reads with 80% text similarity, against 97% at 300, 150 and 100 dpi. LINES.md puts the degradation line at 300 dpi because it stops at the first failure. Each step is one document, so this shows that OCR can stumble on a readable scan, not that 200 dpi is too low.
 
-PDF and image cases that ran and did not pass (364) were run again with Docling's other options:
+## Docling's other configurations
 
-| Configuration | Now pass | Better than default | Worse than default |
+All 785 PDF and image cases that did not pass were run again with Docling's other options:
+
+| Configuration | Better than default | Of which now pass | Worse than default |
 |---|---|---|---|
-| `vlm` (granite-docling) | 87 | 125 (scanned pages 42, compositions 23, text 15, code 8) | 44 |
-| `enrich` (formula, code, picture enrichment) | 17 | 17 (all charts) | 0 |
-| `structure` (heading hierarchy, script position) | 8 | 8 (headings 4, text 4) | 0 |
-| `ocr-full` (OCR on the whole page) | 4 | 12 | 36 |
+| `vlm` (granite-docling) | 215 | 131 | 77 |
+| `ocr-full` (OCR on the whole page) | 21 | 4 | 50 |
+| `enrich` (formula, code and picture enrichment) | 17 | 17 | 0 |
+| `structure` (heading hierarchy, script position) | 8 | 8 | 0 |
 | `table-accurate` | 0 | 0 | 0 |
 
-## The full run: how accurate is fail-fast? (run `kaggle-v2`)
+- **`vlm` is the only option that changes the picture,** and 142 of its 215 improvements turn a failure into something usable.
+  - **Where it helps:**
+    - scans at every resolution, skew up to 10°, and accented Latin, Cyrillic, Greek and Chinese in images, all of which pass
+    - reading order (20 cases better), and most sidebars
+    - borderless and side-by-side tables, which become usable
+  - **Where it hurts:** references (22 cases worse), tables (11), compositions (11) and lists (10). Contents pages with 3 levels and tables with 3 header rows go from usable to failing.
+  - **What it leaves broken:** rotated pages.
+- **`enrich`** fixes 17 chart cases, by classifying the chart. It does not fix a single formula or code case.
+- **`structure`** fixes 4 heading and 4 text cases.
+- **`ocr-full`** does more harm than good, and **`table-accurate`** changes no verdict.
 
-A second run on the same Docling release and test set ran **every** case (`--climb full`), to measure the fail-fast climb ([CLIMB-ACCURACY.md](CLIMB-ACCURACY.md)):
+Only cases that did not pass by default were re-run, so these figures do not show whether a configuration breaks cases that already pass.
+
+## How accurate is fail-fast?
+
+A fail-fast run executes a case only if every case it builds on held (passed or degraded), which saves time by assuming the rest would fail. Comparing `kaggle-v1` (fail-fast) with `kaggle-v2` (full) tests that assumption ([CLIMB-ACCURACY.md](CLIMB-ACCURACY.md)):
 
 - **Docling's results are reproducible:** the two runs agree on all 1,455 cases both ran.
-- **Fail-fast pruned 471 cases. 383 of them really fail; 88 (19%) would have held** (pass or degraded). With every case run, default settings give 889 pass, 493 degraded and 544 fail.
+- **Fail-fast skipped 471 cases and was right about 383 of them (81%).** The other 88 would have held: 79 degraded and 9 passing. They are 49 combinations, 13 compositions and 26 single-axis cases.
 - **Why the 88 held:**
-  - **Docling is not monotonic along some axes.** In PDF, a 200 dpi scan fails while 100 dpi is usable, so cases built on the 200 dpi step were pruned.
-  - **Some combinations are easier than a parent alone.** `heading-pair-09-pdf` passes although the numbered-only heading cue it combines fails.
-  - **Two anchors in our pyramid are too strict** (open questions Q2 and Q3 in DOCLING-CHOICES.md): contents and bibliography hang off the two-paragraph pair, which is not a real prerequisite for them; and the formula atom (a fraction) is harder than the complexity axis's first step (`a + b`).
-  - Of the 88, 49 are combinations, 13 compositions and 26 single-axis cases.
-- **203 cases fail although every case they build on held:** interactions that no simpler case predicts.
+  - **Difficulty is not always monotonic.** The 200 dpi scan above is the clearest example.
+  - **Some combinations are easier than one of their parts.** `heading-pair-09-pdf` passes although the numbered-only heading cue it includes fails.
+  - **Two starting points in our pyramid are too strict** (open questions Q2 and Q3 in DOCLING-CHOICES.md). Contents pages build on the two-paragraph pair, although they do not need it. The formula atom, a fraction, is harder than the first step of the complexity axis, `a + b`.
+- **203 cases fail although everything they build on held:** problems that no simpler case predicts.
 
-## What this run does not show
+## What these results do not show
 
-- **Fail-fast skips are inferred.** The full run above measures how often that inference is wrong (19% of the pruned cases).
-- **Groups by nature:** reading order, contents, bibliography, markup constructs, charts and Markdown tables hang off the smallest group that holds them, not off a single atom. CSV has no atoms, so its cases always run.
-- **Deferred:**
-  - handwriting, and Arabic and Devanagari in PDF
-  - a code-style axis (symbol-heavy against plain code), planned from the baseline review
-- **Grading choices** are recorded in [DOCLING-CHOICES.md](DOCLING-CHOICES.md): Docling's deliberate choices (C1–C4) and the gaps to report upstream (U1–U3).
+- **How often a problem occurs in real documents.** Every document is synthetic and most steps of an axis are a single document, so the results show what breaks, not how frequently.
+- **Deferred:** handwriting, Arabic and Devanagari in PDF, and a code-style axis (symbol-heavy against plain code).
+- **Our judgement calls.** Where the right output is debatable, the decision is recorded in [DOCLING-CHOICES.md](DOCLING-CHOICES.md) (Docling's deliberate choices, and gaps to report upstream) and in [judgements.json](judgements.json) (case by case).

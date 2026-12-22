@@ -144,3 +144,55 @@ def test_settled_tag_takes_the_latest_resettle(monkeypatch):
     ])
     monkeypatch.setattr(remote, "git", lambda *args: listing)
     assert remote.settled_tag("abc123456789") == "baseline/abc123456789.10"
+
+
+def test_release_names_say_what_was_evaluated(monkeypatch):
+    record = {"docling": "2.158.0", "test_set": "abc123456789"}
+    monkeypatch.setattr(remote, "recorded_runs", lambda: {f"kaggle-v{n}": record for n in (1, 2, 3)})
+    monkeypatch.setattr(remote, "published_modes", lambda: {"kaggle-v1": "fail-fast", "kaggle-v2": "full", "kaggle-v3": "full"})
+    assert remote.release_tag("kaggle-v1") == "docling-2.158.0/testset-abc123456789/fail-fast"
+    assert remote.release_tag("kaggle-v2") == "docling-2.158.0/testset-abc123456789/full"
+    assert remote.release_tag("kaggle-v3") == "docling-2.158.0/testset-abc123456789/full-2"
+    assert remote.release_title("kaggle-v1") == "Docling 2.158.0 · test set abc123456789 · fail-fast run"
+    assert remote.release_title("kaggle-v3") == "Docling 2.158.0 · test set abc123456789 · full run 2"
+
+
+@pytest.mark.parametrize("run_id, other", [("kaggle-v1", "full"), ("kaggle-v2", "fail-fast")])
+def test_release_notes_keep_their_sections_and_link_the_other_mode(monkeypatch, run_id, other):
+    monkeypatch.setattr(remote, "settled_baseline_of", lambda record: "baseline/7a3962cd7df3")
+    notes = remote.release_notes(run_id)
+    assert [line for line in notes.splitlines() if line.startswith("## ")] == ["## What ran", "## Results", "## Fail-fast accuracy", "## Corrections", "## Assets"]
+    assert f"/releases/tag/docling-2.158.0/testset-7a3962cd7df3/{other})" in notes
+    assert ("Not run" in notes) == (other == "full")
+
+
+def staged_release(tmp_path, monkeypatch, lines: str) -> None:
+    (tmp_path / "docs" / "data").mkdir(parents=True)
+    rows = [{"severity": "PASS"}, {"severity": "NOT_RUN"}]
+    (tmp_path / "docs" / "data" / "kaggle-v1.json").write_text(json.dumps({"results": {"default": rows}}), encoding="utf-8")
+    for name in ["docs/data/kaggle-v1.csv", "RESULTS.md", "FINDINGS.md"]:
+        (tmp_path / name).write_text("x", encoding="utf-8")
+    (tmp_path / "LINES.md").write_text(lines, encoding="utf-8")
+    monkeypatch.setattr(remote, "ROOT", tmp_path)
+    monkeypatch.setattr(remote, "BUILD", tmp_path / "build")
+    monkeypatch.setattr(remote, "recorded_runs", lambda: {"kaggle-v1": {}})
+
+
+def test_release_attaches_reports_that_describe_the_run(tmp_path, monkeypatch):
+    staged_release(tmp_path, monkeypatch, "# Lines\n\n1 cases graded, 1 not run.\n")
+    assert [path.name for path in remote.release_assets("kaggle-v1")] == ["FINDINGS.md", "LINES.md", "RESULTS.md", "kaggle-v1.csv", "kaggle-v1.json"]
+
+
+def test_release_refuses_reports_of_another_run(tmp_path, monkeypatch):
+    staged_release(tmp_path, monkeypatch, "# Lines\n\n2 cases graded, 0 not run.\n")
+    with pytest.raises(SystemExit, match="does not describe kaggle-v1"):
+        remote.release_assets("kaggle-v1")
+
+
+def test_release_dry_run_publishes_nothing(monkeypatch, capsys):
+    monkeypatch.setattr(remote, "published_run", lambda run_id: {})
+    for name, value in {"release_tag": "the/tag", "release_title": "The title", "release_notes": "The notes", "release_assets": [Path("LINES.md")]}.items():
+        monkeypatch.setattr(remote, name, lambda run_id, value=value: value)
+    monkeypatch.setattr(remote.subprocess, "run", lambda *args, **kwargs: pytest.fail("the dry run started a command"))
+    remote.release("kaggle-v1", dry_run=True)
+    assert "the/tag" in capsys.readouterr().out

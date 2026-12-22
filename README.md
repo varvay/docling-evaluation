@@ -94,12 +94,17 @@ Each pulled run is kept in `runs/<run>` (for example `runs/kaggle-v7`) and recor
 
 ```sh
 uv run kaggle/remote.py archive kaggle-v7     # uploads the run's outputs as a version of the results dataset
-uv run kaggle/remote.py release kaggle-v7     # publishes the run's results as a GitHub release, tag evaluation/kaggle-v7
+uv run kaggle/remote.py release kaggle-v7 --dry-run   # prints the release's tag, title, files and notes; publishes nothing
+uv run kaggle/remote.py release kaggle-v7     # publishes the run's results as a GitHub release
 uv run kaggle/remote.py fetch-run kaggle-v6   # downloads an archived run into runs/
 uv run releases.py kaggle-v6 kaggle-v7        # regrades both runs with the current grader; writes RELEASES.md
 ```
 
-Both runs must use the same test set. They are regraded with the same grader, so differences come from Docling, not from changes to the grader.
+A release is named after what was evaluated: tag `docling-<release>/testset-<fingerprint>/<mode>`, for example `docling-2.158.0/testset-7a3962cd7df3/full`. The mode is `fail-fast` or `full`; running the same evaluation again adds `-2`, `-3` and so on. The notes always have the same sections: what ran, results, fail-fast accuracy, corrections and assets. Two optional fields of a run in `kaggle/runs.json` feed them:
+- `corrections`: dated regrades since the run was first published
+- `reports_commit`: the commit whose RESULTS.md and LINES.md describe this run, needed once a later run has replaced them; `release` refuses files that describe another run
+
+To compare two runs, both must use the same test set. They are regraded with the same grader, so differences come from Docling, not from changes to the grader.
 
 On Kaggle, the job:
 1. Clones the pinned commit and copies the test set in, verifying every file against the commit's manifest. It refuses to run on a mismatch.

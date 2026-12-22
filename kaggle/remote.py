@@ -38,6 +38,11 @@ RESULTS_SUBTITLE = "Raw Docling outputs of every evaluation run, one dataset ver
 RESULTS_DESCRIPTION = ROOT / "kaggle" / "results-description.md"
 RUNS = ROOT / "kaggle" / "runs.json"
 RUN_STORE = ROOT / "runs"
+REPOSITORY_URL = "https://github.com/varvay/docling-evaluation"
+MODE_EXPLAINED = {
+    "fail-fast": "A case runs only if every simpler case it builds on held (passed or degraded); the others are reported as not run.",
+    "full": "Every case runs, whatever happened to the cases it builds on.",
+}
 DOWNLOAD_THREADS = 16
 DOWNLOAD_ATTEMPTS = 3
 JOB_CONSTANTS = {
@@ -419,10 +424,11 @@ def pull(run_type: str = "evaluation") -> None:
     shutil.rmtree(keep, ignore_errors=True)
     shutil.copytree(results, keep)
     runs = recorded_runs()
+    kept = {key: value for key, value in runs.get(run_id, {}).items() if key in {"corrections", "reports_commit"}}
     runs[run_id] = run_record((results / "environment.txt").read_text(encoding="utf-8")) | {
         "finished": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "results_version": runs.get(run_id, {}).get("results_version"),
-    }
+    } | kept
     RUNS.write_text(json.dumps(runs, indent=2) + "\n", encoding="utf-8")
     print(f"pulled {run_id} ({sorted(path.name for path in configs)}) into {target} and {keep}; run check.py, then archive {run_id}")
 
@@ -481,25 +487,169 @@ def archive(run_id: str) -> None:
     print(f"archived {run_id} as {OWNER}/{RESULTS_SLUG} version {version}; commit kaggle/runs.json")
 
 
-def release(run_id: str) -> None:
-    record = recorded_runs().get(run_id)
-    if not record or not (ROOT / "docs" / "data" / f"{run_id}.json").exists():
+def published_run(run_id: str) -> dict:
+    path = ROOT / "docs" / "data" / f"{run_id}.json"
+    if run_id not in recorded_runs() or not path.exists():
         raise SystemExit(f"{run_id} is not published yet; run results_page.py {run_id} first")
-    tag = f"evaluation/{run_id}"
-    data = json.loads((ROOT / "docs" / "data" / f"{run_id}.json").read_text(encoding="utf-8"))
-    totals = {severity: sum(row["severity"] == severity for row in data["results"]["default"]) for severity in ["PASS", "DEGRADED", "FAIL"]}
-    notes = "\n".join([
-        f"Evaluation run {run_id}: Docling {record['docling']}, test set `{record['test_set']}`, settled at tag `{baseline_tag(record['test_set'])}`.",
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def published_modes() -> dict[str, str]:
+    """The climb mode of every published run, oldest run first."""
+    index = json.loads((ROOT / "docs" / "data" / "index.json").read_text(encoding="utf-8"))
+    return {entry["run"]: entry["climb"] for entry in sorted(index["runs"], key=lambda entry: int(entry["run"].rsplit("v", 1)[-1]))}
+
+
+def release_tag(run_id: str) -> str:
+    """docling-<release>/testset-<fingerprint>/<mode>, with -2, -3, … when the same evaluation was run before."""
+    runs, modes = recorded_runs(), published_modes()
+    identity = lambda run: (runs[run]["docling"], runs[run]["test_set"], modes[run])
+    docling, fingerprint, mode = identity(run_id)
+    repeats = [run for run in modes if run in runs and identity(run) == identity(run_id)]
+    number = repeats.index(run_id) + 1
+    return f"docling-{docling}/testset-{fingerprint}/{mode}" + (f"-{number}" if number > 1 else "")
+
+
+def release_title(run_id: str) -> str:
+    record, mode = recorded_runs()[run_id], published_modes()[run_id]
+    repeat = re.search(r"-(\d+)$", release_tag(run_id).rsplit("/", 1)[-1])
+    return f"Docling {record['docling']} · test set {record['test_set']} · {mode} run" + (f" {repeat.group(1)}" if repeat else "")
+
+
+def release_link(run_id: str) -> str:
+    return f"[{release_title(run_id)}]({REPOSITORY_URL}/releases/tag/{release_tag(run_id)})"
+
+
+def severity_counts(rows: list[dict]) -> dict[str, int]:
+    return {severity: sum(row["severity"] == severity for row in rows) for severity in ["PASS", "DEGRADED", "FAIL", "INVALID", "NOT_RUN"]}
+
+
+def results_section(data: dict) -> list[str]:
+    default = data["results"]["default"]
+    totals = severity_counts(default)
+    shown = [severity for severity, count in totals.items() if count or severity in {"PASS", "DEGRADED", "FAIL"}]
+    names = {"PASS": "Pass", "DEGRADED": "Degraded", "FAIL": "Fail", "INVALID": "Invalid", "NOT_RUN": "Not run"}
+    row = lambda name, counts: f"| {name} | {sum(counts.values())} | " + " | ".join(str(counts[severity]) for severity in shown) + " |"
+    formats = sorted({entry["format"] for entry in default})
+    lines = [
+        "Default settings:",
         "",
-        f"Default configuration: {totals['PASS']} PASS, {totals['DEGRADED']} DEGRADED, {totals['FAIL']} FAIL of {sum(totals.values())} cases.",
+        "| Format | Cases | " + " | ".join(names[severity] for severity in shown) + " |",
+        "|---" * (len(shown) + 2) + "|",
+        *[row(name, severity_counts([entry for entry in default if entry["format"] == name])) for name in formats],
+        row("**All**", totals),
         "",
-        f"Results page: https://varvay.github.io/docling-evaluation/#{run_id}",
-        f"Raw Docling output: https://www.kaggle.com/datasets/{OWNER}/{RESULTS_SLUG}" + (f"/versions/{record['results_version']}" if record.get("results_version") else ""),
+    ]
+    others = [config for config in data["results"] if config != "default"]
+    if others:
+        rank = {"PASS": 0, "DEGRADED": 1, "FAIL": 2, "INVALID": 3}
+        before = {entry["case"]: rank.get(entry["severity"], 3) for entry in default}
+        lines += [
+            "PDF and image cases that did not pass were run again under Docling's other configurations:",
+            "",
+            "| Configuration | Cases | Better than default (of which now pass) | Worse than default |",
+            "|---|---|---|---|",
+        ]
+        for config in others:
+            rows = data["results"][config]
+            better = [entry for entry in rows if rank[entry["severity"]] < before[entry["case"]]]
+            worse = [entry for entry in rows if rank[entry["severity"]] > before[entry["case"]]]
+            lines.append(f"| `{config}` | {len(rows)} | {len(better)} ({sum(entry['severity'] == 'PASS' for entry in better)}) | {len(worse)} |")
+        lines.append("")
+    return lines
+
+
+def accuracy_section(run_id: str, data: dict) -> list[str]:
+    accuracy = data.get("climb_accuracy")
+    if not accuracy:
+        return ["Not measured: it needs both a fail-fast and a full run of the same Docling release and test set.", ""]
+    share = round(100 * accuracy["pruned_failing"] / accuracy["pruned"]) if accuracy["pruned"] else 100
+    same, both = accuracy["agreement"]
+    if data["climb"] == "full":
+        intro = f"This run measures how accurate fail-fast is, against {release_link(accuracy['fail_fast_run'])}."
+    else:
+        intro = f"Measured by the full run of the same Docling release and test set, {release_link(accuracy['full_run'])}."
+    return [
+        intro,
         "",
-        "Assets: the verdicts as JSON and CSV (cases the fail-fast climb skipped are NOT_RUN), RESULTS.md, LINES.md (the pass and degradation lines) and FINDINGS.md at the time of release.",
+        f"- Fail-fast skipped {accuracy['pruned']} cases. {accuracy['pruned_failing']} of them ({share}%) do fail; {accuracy['pruned_would_hold']} would have held (pass or degraded).",
+        f"- {accuracy['interactions']} cases fail although every case they build on held.",
+        f"- The two runs agree on {same} of the {both} cases both ran.",
+        "",
+    ]
+
+
+def settled_baseline_of(record: dict) -> str | None:
+    """The latest settle tag of the run's test set that the run's commit contains."""
+    base = baseline_tag(record["test_set"])
+    held = [name for name in git("tag", "--list", f"{base}*", "--merged", record["commit"]).splitlines() if name == base or re.fullmatch(re.escape(base) + r"\.\d+", name)]
+    return max(held, key=lambda name: int(name[len(base) + 1:] or 1)) if held else None
+
+
+def release_notes(run_id: str) -> str:
+    data, record = published_run(run_id), recorded_runs()[run_id]
+    baseline = settled_baseline_of(record)
+    results_url = f"https://www.kaggle.com/datasets/{OWNER}/{RESULTS_SLUG}" + (f"/versions/{record['results_version']}" if record.get("results_version") else "")
+    corrections = [f"- **{entry['date']}:** {entry['text']}" for entry in record.get("corrections", [])] or ["None."]
+    return "\n".join([
+        "## What ran",
+        "",
+        f"- **Mode:** {data['climb']}. {MODE_EXPLAINED[data['climb']]}",
+        f"- **Docling:** {record['docling']}",
+        f"- **Test set:** `{record['test_set']}`" + (f", baseline settled at tag `{baseline}`" if baseline else ""),
+        f"- **Run:** `{run_id}`, finished {record['finished']}, code commit {record['commit'][:7]}",
+        f"- **Graded by:** commit {data['grader_commit'][:7]}",
+        f"- **Environment:** {data['environment']}",
+        f"- **Results page:** https://varvay.github.io/docling-evaluation/#{run_id}",
+        f"- **Raw Docling output:** {results_url}",
+        "",
+        "## Results",
+        "",
+        *results_section(data),
+        "## Fail-fast accuracy",
+        "",
+        *accuracy_section(run_id, data),
+        "## Corrections",
+        "",
+        *corrections,
+        "",
+        "## Assets",
+        "",
+        f"- `{run_id}.json`, `{run_id}.csv`: every verdict" + (" (skipped cases are `NOT_RUN`)" if data["climb"] == "fail-fast" else ""),
+        "- `RESULTS.md`: this run's verdicts and the level at which each axis breaks",
+        "- `LINES.md`: this run's pass and degradation lines",
+        "- `FINDINGS.md`: what the results mean, across the runs of this test set",
+        *(["- `CLIMB-ACCURACY.md`: the fail-fast measurement, case by case"] if data.get("climb_accuracy") else []),
+        "",
     ])
-    assets = [str(ROOT / "docs" / "data" / f"{run_id}.json"), str(ROOT / "docs" / "data" / f"{run_id}.csv"), str(ROOT / "RESULTS.md"), str(ROOT / "LINES.md"), str(ROOT / "FINDINGS.md")] + ([str(ROOT / "CLIMB-ACCURACY.md")] if (ROOT / "CLIMB-ACCURACY.md").exists() else [])
-    subprocess.run(["gh", "release", "create", tag, *assets, "--target", git("rev-parse", "HEAD"), "--title", f"Evaluation {run_id}: Docling {record['docling']}", "--notes", notes], cwd=ROOT, check=True)
+
+
+def release_assets(run_id: str) -> list[Path]:
+    """The run's files. RESULTS.md and LINES.md describe one run at a time, so an older run's are read from its `reports_commit`."""
+    data, commit = published_run(run_id), recorded_runs()[run_id].get("reports_commit")
+    target = BUILD / "release" / run_id
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    for name in ["RESULTS.md", "LINES.md"]:
+        text = git("show", f"{commit}:{name}") + "\n" if commit else (ROOT / name).read_text(encoding="utf-8")
+        (target / name).write_text(text, encoding="utf-8")
+    totals = severity_counts(data["results"]["default"])
+    expected = f"{sum(totals.values()) - totals['NOT_RUN']} cases graded, {totals['NOT_RUN']} not run."
+    if expected not in (target / "LINES.md").read_text(encoding="utf-8").splitlines():
+        raise SystemExit(f"LINES.md does not describe {run_id} (expected \"{expected}\"): regenerate RESULTS.md and LINES.md for it, or set its reports_commit in {RUNS.name}")
+    shared = ["FINDINGS.md"] + (["CLIMB-ACCURACY.md"] if data.get("climb_accuracy") else [])
+    for path in [ROOT / "docs" / "data" / f"{run_id}.json", ROOT / "docs" / "data" / f"{run_id}.csv", *(ROOT / name for name in shared)]:
+        shutil.copy(path, target / path.name)
+    return sorted(target.iterdir())
+
+
+def release(run_id: str, dry_run: bool = False) -> None:
+    published_run(run_id)
+    tag, title, notes, assets = release_tag(run_id), release_title(run_id), release_notes(run_id), release_assets(run_id)
+    if dry_run:
+        print(f"Tag: {tag}\nTitle: {title}\nFiles: {', '.join(path.name for path in assets)}\n\n{notes}")
+        return
+    subprocess.run(["gh", "release", "create", tag, *map(str, assets), "--target", require_published_commit(), "--title", title, "--notes", notes], cwd=ROOT, check=True)
     print(f"released {tag}")
 
 
@@ -549,7 +699,7 @@ def fetch(version: int | None, fingerprint: str | None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the evaluation on a Kaggle GPU notebook, and fetch published test sets.")
     parser.add_argument("action", choices=["push", "publish", "status", "pull", "archive", "release", "fetch", "fetch-run", "describe"])
-    parser.add_argument("run", nargs="?", help="run id for archive and fetch-run, such as kaggle-v7")
+    parser.add_argument("run", nargs="?", help="run id for archive, release and fetch-run, such as kaggle-v7")
     parser.add_argument("--docling", default="", help="Docling release to run, such as 2.158.0 (the locked version when omitted)")
     parser.add_argument("--baseline", action="store_true", help="the baseline notebook: push runs only the PDF and image baseline cases with default settings; status and pull read the baseline notebook")
     parser.add_argument("--configs", default="", help="comma-separated re-run configs, such as vlm,vlm-v2-500m (the default set when omitted)")
@@ -557,7 +707,10 @@ def main() -> None:
     parser.add_argument("--fingerprint", help="test-set fingerprint for fetch, looked up in kaggle/test-sets.json")
     parser.add_argument("--skip-tests", action="store_true", help="push without running the test suite first")
     parser.add_argument("--climb", default="fail-fast", choices=sorted(CLIMB_MODES), help="evaluation mode: fail-fast (default) or full (every case runs, to measure fail-fast)")
+    parser.add_argument("--dry-run", action="store_true", help="release: print the tag, title, files and notes without publishing anything")
     args = parser.parse_args()
+    if args.dry_run and args.action != "release":
+        raise SystemExit("--dry-run only applies to release")
     if args.action == "push":
         if not args.skip_tests:
             run_tests()
@@ -566,10 +719,12 @@ def main() -> None:
         publish_test_set(test_set_fingerprint(), require_published_commit())
     elif args.action == "fetch":
         fetch(args.version, args.fingerprint)
+    elif args.action == "release" and args.run:
+        release(args.run, args.dry_run)
     elif args.action in {"archive", "fetch-run", "release"}:
         if not args.run:
             raise SystemExit(f"{args.action} needs a run id, such as kaggle-v7")
-        {"archive": archive, "fetch-run": fetch_run, "release": release}[args.action](args.run)
+        {"archive": archive, "fetch-run": fetch_run}[args.action](args.run)
     else:
         run_type = "baseline" if args.baseline else "evaluation"
         if args.action == "describe":
